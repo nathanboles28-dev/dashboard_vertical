@@ -5447,7 +5447,7 @@ async function wlArt(){const q=wlPick(WL_ART),B=`https://collectionapi.metmuseum
   let s=await tfetch(B+'&offset=0',9000).then(r=>r.json());if((s.total||0)>80){const s2=await tfetch(B+'&offset='+Math.floor(Math.random()*Math.min(s.total-80,2000)),9000).then(r=>r.json()).catch(()=>null);if(s2&&s2.objectIDs&&s2.objectIDs.length)s=s2}
   const ids=(s.objectIDs||[]).filter(id=>!WL.seen.includes('met'+id));for(let n=0;n<12&&ids.length;n++){const id=ids.splice(Math.floor(Math.random()*ids.length),1)[0];
     const o=await tfetch(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`,9000).then(r=>r.json()).catch(()=>null);
-    if(!o||!o.isPublicDomain||!o.primaryImage||WL_BAD.test(o.title+' '+(o.tags||[]).map(t=>t.term).join(' '))||(o.tags||[]).some(t=>/nude|religio|saint|christ|death/i.test(t.term)))continue;
+    if(!o||!o.isPublicDomain||!o.primaryImage||WL_BAD.test(o.title+' '+(o.tags||[]).map(t=>t.term).join(' '))||(o.tags||[]).some(t=>/nude|religio|saint|christ|death|portrait|women|woman|girl|men\b|man\b|boy|child|lady|family/i.test(t.term))||/portrait|woman|girl|lady|madame|mrs\.?|miss |boy|child|man in|men in|self-portrait/i.test(o.title))continue;   /* landscapes, not people */
     return {url:o.primaryImage,title:o.title.slice(0,70),by:`${o.artistDisplayName||'Unknown artist'}${o.objectDate?', '+o.objectDate:''} · The Met`,desc:[o.title,o.artistDisplayName&&'by '+o.artistDisplayName,o.objectDate,o.medium].filter(Boolean).join(', '),key:'met'+id}}
   return null}
 async function wlSpace(){const q=wlPick(WL_SPACE),s=await tfetch(`https://images-api.nasa.gov/search?media_type=image&q=${encodeURIComponent(q)}`,9000).then(r=>r.json());
@@ -10935,7 +10935,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 339';
+document.getElementById('ver').textContent='build nova 340';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
