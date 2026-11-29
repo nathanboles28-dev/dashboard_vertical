@@ -5535,7 +5535,7 @@ const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${
 const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
   let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){return "I couldn't reach Jellyfin."}
-  if(!j||j.error||j.none||!j.url)return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin.";
+  if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
   jwStop(true);JW.it=j;JW.on=true;try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;
   const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
@@ -5574,7 +5574,7 @@ function jwCmd(t){let m;
   if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in|and|with|off|of)\s+(?:jelly ?(?:fin|finn|fins|fish|fan|fun|film|phone|feet)|jellyfin)$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
   if(JW.skip!==t&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
     const q=m[1];return tfetch(relayBase()+'/jfplay?exact=1&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(SECRETS.calkey||''),3500).then(r=>r.json()).catch(()=>null)
-      .then(j=>{if(j&&j.url&&!j.none)return jwPlay(q);JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
+      .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
   if(!JW.on)return null;const v=$('jwVid');
   if(/^(?:pause|hold on|wait)(?: the| it| that)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.pause();jwProg();return 'Paused.'}
   if(/^(?:resume|play|unpause|keep going|continue)(?: the| it)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.play().catch(()=>{});return 'Okay.'}
@@ -11090,7 +11090,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 344';
+document.getElementById('ver').textContent='build nova 345';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
