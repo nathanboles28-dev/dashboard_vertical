@@ -2996,6 +2996,35 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+body.pgEcho #mini{opacity:0!important;transition:opacity .4s}body.pgEcho #npMini{display:none!important}body.pgEcho #pEcho{bottom:0!important;height:auto!important}
+#pEcho{overflow:hidden}
+#pEcho .ec{position:absolute;inset:calc(1.6*var(--u)) calc(2.8*var(--u)) calc(6.8*var(--u));display:flex;flex-direction:column;gap:calc(1.9*var(--u))}
+#pEcho .ec-photo{position:relative;flex:0 0 44%;border-radius:calc(3*var(--u));overflow:hidden;background:linear-gradient(180deg,#2a3348,#121826)}
+#pEcho .ec-img{position:absolute;inset:0;background:center/cover no-repeat;animation:wlKb 60s ease-in-out infinite alternate}
+#pEcho .ec-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42),transparent 38%,transparent 62%,rgba(0,0,0,.6))}
+#pEcho .ec-clock{position:absolute;left:calc(4*var(--u));top:calc(3.4*var(--u));color:#fff;text-shadow:0 .4vw 2.4vw rgba(0,0,0,.4)}
+#pEcho .ec-time{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(14.5*var(--u));line-height:.86}
+#pEcho .ec-wx{font-size:calc(2.9*var(--u));font-weight:600;margin-top:calc(2.4*var(--u))}
+#pEcho .ec-cr{position:absolute;left:calc(4*var(--u));right:calc(4*var(--u));bottom:calc(2.6*var(--u));color:rgba(255,255,255,.85);font-size:calc(2*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pEcho .ec-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:calc(1.9*var(--u))}
+#pEcho .ec-t{border-radius:calc(2.5*var(--u));padding:calc(2.4*var(--u)) calc(2.6*var(--u));overflow:hidden;color:#fff;min-width:0;min-height:0}
+#pEcho .ec-k{font-size:calc(1.85*var(--u));font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#pEcho .ec-li{font-size:calc(2.55*var(--u));font-weight:500;line-height:1.2;margin-top:calc(1.3*var(--u));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pEcho .ec-li small{display:block;font-size:calc(1.85*var(--u));opacity:.78;margin-bottom:.1em}
+#pEcho .ec-s{font-size:calc(1.95*var(--u));opacity:.8;margin-top:calc(.5*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pEcho .ec-dim{opacity:.65}#pEcho .ec-dim2{opacity:.55;font-size:calc(3*var(--u))!important}
+#pEcho .ec-today{grid-row:1/3;background:linear-gradient(160deg,#2f6f8f,#1e4a66)}
+#pEcho .ec-note{grid-column:2/4;background:#f6e7a6;color:#3a3220}#pEcho .ec-note .ec-k{color:#6b5a1e;opacity:1}
+#pEcho .ec-nt{font-family:'Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:calc(3.7*var(--u));line-height:1.22;margin-top:calc(1*var(--u));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pEcho .ec-list{background:linear-gradient(160deg,#5c8a4e,#3d6638)}#pEcho .ec-list .ec-li{font-size:calc(2.35*var(--u));-webkit-line-clamp:1}
+#pEcho .ec-leave{background:linear-gradient(160deg,#7a3b8f,#4a2460)}#pEcho .ec-tom{background:linear-gradient(160deg,#3a4a6b,#252f47)}
+#pEcho .ec-big{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(6.2*var(--u));line-height:1;margin-top:calc(1.2*var(--u))}
+#pEcho .ec-game{grid-column:1/3;background:linear-gradient(160deg,#1f2a44,#141b2d);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:calc(2*var(--u))}
+#pEcho .ec-game>img,#pEcho .ec-game .lg{width:calc(7.4*var(--u));height:calc(7.4*var(--u));flex:none;object-fit:contain}#pEcho .ec-game>div{min-width:0}
+#pEcho .ec-gt{font-size:calc(3.4*var(--u));font-weight:700;margin-top:calc(.5*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pEcho .ec-fm{background:linear-gradient(160deg,#c0582f,#8a3518)}
+#pEcho .ec-art{width:calc(6*var(--u));height:calc(6*var(--u));border-radius:calc(1*var(--u));margin-top:calc(1.2*var(--u));background:rgba(255,255,255,.18) center/cover}
+#pEcho .ec-st{font-size:calc(2.3*var(--u));font-weight:700;margin-top:calc(.9*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.nvView #ver::after{content:' · view only'}
 html.nvView body{touch-action:pan-y}
 /* wallpaper page: just the photo, the clock and the song at the top; no music bar or page bar at the bottom */
@@ -3432,6 +3461,7 @@ html.th-bc #rvBody .rv-r{transform:skewX(-10deg)}
 <section id="pCar" class="page"><div id="carBody"></div></section>
 <section id="pRecap" class="page"><div id="rcBody"></div></section>
 <section id="pCost" class="page"><div class="pwrap"><div class="ptitle">What Nova costs</div><div id="costBody"></div></div></section>
+<section id="pEcho" class="page"><div class="ec" id="ecBody"></div></section>
 <section id="pWall" class="page"><div id="wlImg" class="wl-img"></div><div id="wlImg2" class="wl-img"></div><div class="wl-shade"></div><div id="wlNp" class="wl-np"></div><div class="wl-clock"><div id="wlTime"></div><div id="wlSub"></div></div><div id="wlCr" class="wl-cr"></div></section>
 <section id="pReview" class="page"><div class="pwrap"><div class="ptitle">Week in review</div><div id="rvBody"></div></div></section>
 <section id="pKHub" class="page"><div id="khBody"></div></section>
@@ -3499,7 +3529,7 @@ const CFG={
   pages:[
     // your day
     {type:'wall',      secs:120},   // Wallpaper: a big photo with the clock (art, nature, animals, space or a mix: "wallpaper animals")
-    {type:'dashboard', secs:30},
+    {type:'echo', secs:30},          /* the main screen: photo, clock and tiles (the old main page is type 'dashboard') */
     {type:'radio',     secs:35},   // your team's game on the radio (Apple Music station on the MacBook): only while it's playing
     {type:'np',        secs:25},
     {type:'forecast',  secs:20},
@@ -4228,7 +4258,7 @@ function renderGames(){
 setInterval(()=>{if($('pGames').classList.contains('on'))renderGames()},5000);
 
 /* ---------- Page rotation ---------- */
-const PAGE_EL={wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',maps:'pRLoop',aqua:'pAqua',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
+const PAGE_EL={echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',maps:'pRLoop',aqua:'pAqua',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
 let paused=false;
 let pIdx=-1,pTimer;
 /* bottom page bar: the current page's segment fills left to right, then drains left to right as its time runs out */
@@ -4278,6 +4308,7 @@ function nextPage(force,hold){
   if(p.type==='ws'){renderWS();loadWS()}
   if(p.type==='review')renderReview();
   document.body.classList.toggle('pgWall',p.type==='wall');if(p.type==='wall')renderWall();
+  document.body.classList.toggle('pgEcho',p.type==='echo');if(p.type==='echo')renderEcho();
   if(p.type==='cost')renderCost();
   if(p.type==='recap'){if(!force)rcPick++;renderRecap()}
   if(p.type==='khub'){window._khubNews=(window._khubNews||0)+1;hubSigs.khub='';renderKHub();if(Date.now()-khAt>600000)loadKHub()}
@@ -4811,7 +4842,7 @@ function monthHTML(){
     <div class="mgrid">${['S','M','T','W','T','F','S'].map(x=>`<div class="mh">${x}</div>`).join('')}${cells}</div></div>`;
 }
 let comSig='';
-const PG_NAMES={wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',aqua:'Aquarium',car:'Car',morn:'Morning'};
+const PG_NAMES={echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',aqua:'Aquarium',car:'Car',morn:'Morning'};
 function n2AlignClock(){const m=$('mini'),t=document.body.classList.contains('cooking')?document.querySelector('#cook.on .ck-title'):document.querySelector('.page.on :is(.jf-title,.ptitle),#pNP.on.npv .npv-logo');if(!m)return;if(!t||!t.offsetHeight){m.style.top='';return}
   const r=t.getBoundingClientRect(),mh=m.getBoundingClientRect().height;if(r.top<0||r.top>window.innerHeight*.3)return;m.style.top=Math.round(r.top+r.height/2-mh/2)+'px'}
 function n2FitTitles(){setTimeout(n2AlignClock,900);n2AlignClock();document.querySelectorAll('.page.on :is(.jf-title,.ptitle),#cook.on .ck-title').forEach(t=>{t.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(t).fontSize),n=0;
@@ -5474,6 +5505,50 @@ function wlTick(){const P=$('pWall');if(!P||!P.classList.contains('on')){clearIn
   const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');wlSet('wlTime',`${h}<span class="wl-col">:</span>${m}`);
   const c=WXD&&WXD.c,w=c?(WX[c.weather_code]||['',''])[0]:'';wlSet('wlSub',`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`);
   const np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`:'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
+/* ================= Main screen (Echo Show style): framed photo with the clock, then tiles ================= */
+const EC={tk:0,sig:'',img:null};
+function ecNote(){const n=NM.get('nvnote',null);return n&&n.t?n:null}
+function ecToday(){const now=Date.now(),eod=new Date();eod.setHours(23,59,59,999);const tom=new Date(eod.getTime()+864e5);
+  const L=(calEvents||[]).filter(e=>e.start instanceof Date&&(e.allDay?(e.end||e.start)>=new Date(new Date().setHours(0,0,0,0)):e.start.getTime()>now-30*60000)&&e.start<=tom).sort((a,b)=>a.start-b.start);
+  return L.slice(0,4).map(e=>({t:e.title,w:e.allDay?(e.start<=eod?'All day':'Tomorrow'):(e.start>eod?'Tomorrow '+fmt(e.start):fmt(e.start))}))}
+function ecLeave(){try{if(typeof calOn==='function'&&!calOn())return null;const now=Date.now();let best=null;
+  for(const e0 of calEvents||[]){if(e0.allDay||!(e0.start instanceof Date))continue;let e=e0,pu=null;
+    if(puIs(e0)){pu=puPlan(e0);e=Object.assign({},e0,{loc:'Toronto Pearson Airport'+(pu.term?' Terminal '+pu.term.slice(1):''),start:new Date(pu.ready)})}
+    if(!e.loc)continue;const st=e.start.getTime();if(st<now||st>now+8*36e5)continue;const r=rtGet(e.loc);if(!r){routeTo(e.loc);continue}
+    const b=(pu?((CFG.leave&&CFG.leave.pickupEarly)||15):((CFG.leave&&CFG.leave.buffer)||5))*60000,at=st-(r.min||0)*60000-b;
+    if(at<now-20*60000)continue;if(!best||at<best.at)best={at,min:r.min||0,where:pu?'Pearson':String(e.loc).split(',')[0],title:e.title}}
+  return best}catch(x){return null}}
+function ecGame(){const R=(typeof nextRows!=='undefined'&&nextRows)||[];if(!R.length)return null;
+  const mine=R.find(r=>/leafs/i.test((r.me||'')+' '+r.L.label))||R[0],d=daysUntil(mine.date);
+  return {r:mine,when:(d===0?(mine.date.getHours()>=17?'Tonight':'Today'):d===1?'Tomorrow':mine.date.toLocaleDateString([],{weekday:'long'}))+' '+fmt(mine.date),more:R.filter(x=>x!==mine).slice(0,1)[0]}}
+function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
+  if(!EC.img){EC.img=WL.cur||WL.next||null;if(!EC.img&&wlOn())wlFetch().then(r=>{if(r){EC.img=r;EC.sig='';renderEcho()}}).catch(()=>{})}
+  const c=WXD&&WXD.c,dl=WXD&&WXD.dl,w=c?(WX[c.weather_code]||['',''])[0]:'',hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
+  const n=ecNote(),T=ecToday(),lv=ecLeave(),G=ecGame(),items=(TK.list||[]).filter(x=>!x.done).map(x=>x.t),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title;
+  const art=playing?npvArt(s):'';
+  const sig=JSON.stringify([EC.img&&EC.img.url,c&&c.temperature_2m,c&&c.weather_code,n,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],items,playing&&[s.title,s.artist,art]]);
+  if(sig!==EC.sig){EC.sig=sig;const im=EC.img;
+  const small=lv?`<div class="ec-t ec-leave"><div class="ec-k">Leave by</div><div class="ec-big">${fmt(new Date(lv.at)).replace(/\s?[AP]M/i,'')}</div><div class="ec-s">for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</div></div>`
+    :`<div class="ec-t ec-tom"><div class="ec-k">Tomorrow</div><div class="ec-big">${dl?(WX[dl.weather_code&&dl.weather_code[1]]||['☁️'])[0]+' '+Math.round(dl.temperature_2m_max[1])+'°':'—'}</div><div class="ec-s">${dl?'Low '+Math.round(dl.temperature_2m_min[1])+'°'+(dl.precipitation_probability_max?' · '+dl.precipitation_probability_max[1]+'% rain':''):''}</div></div>`;
+  B.innerHTML=`<div class="ec-photo">${im?`<div class="ec-img" style="background-image:url('${String(im.url).replace(/'/g,'%27')}')"></div>`:''}<div class="ec-shade"></div>
+      <div class="ec-clock"><div class="ec-time" id="ecTime"></div><div class="ec-wx">${c?`${w} ${Math.round(c.temperature_2m)}°${hi!=null?` · H ${hi}° L ${lo}°`:''}`:''}</div></div>
+      ${im?`<div class="ec-cr">${esc(im.title||'')}</div>`:''}</div>
+    <div class="ec-grid">
+      <div class="ec-t ec-today"><div class="ec-k">Today</div>${T.length?T.map(e=>`<div class="ec-li"><small>${esc(e.w)}</small>${esc(e.t)}</div>`).join(''):'<div class="ec-li ec-dim">Nothing else on the calendar</div>'}</div>
+      <div class="ec-t ec-note">${n?`<div class="ec-k">Note</div><div class="ec-nt">${esc(n.t)}</div>`:`<div class="ec-k">Note</div><div class="ec-nt ec-dim2">Say "Nova, leave a note…"</div>`}</div>
+      <div class="ec-t ec-list"><div class="ec-k">List</div>${items.length?items.slice(0,3).map(x=>`<div class="ec-li">${esc(x)}</div>`).join('')+(items.length>3?`<div class="ec-li ec-dim">+${items.length-3} more</div>`:''):'<div class="ec-li ec-dim">Empty</div>'}</div>
+      ${small}
+      <div class="ec-t ec-game">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="ec-k">${esc(G.when)}</div><div class="ec-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div>${G.more?`<div class="ec-s">Next: ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)} · ${G.more.date.toLocaleDateString([],{weekday:'short'})} ${fmt(G.more.date)}</div>`:''}</div>`:`<div><div class="ec-k">Games</div><div class="ec-gt ec-dim">No games this week</div></div>`}</div>
+      <div class="ec-t ec-fm"><div class="ec-k">${playing?(FM&&FM.on?'Nova FM':'Now playing'):'Nova FM'}</div>${playing?`<div class="ec-art"${art?` style="background-image:url('${esc(art)}')"`:''}></div><div class="ec-st">${esc(s.title)}</div><div class="ec-s">${esc(s.artist||'')}</div>`:'<div class="ec-st ec-dim">Nothing playing</div>'}</div>
+    </div>`}
+  const d=new Date(),h=d.getHours()%12||12,tm=$('ecTime');if(tm)tm.textContent=h+':'+String(d.getMinutes()).padStart(2,'0');
+  clearTimeout(EC.tk);EC.tk=setTimeout(()=>{if(P.classList.contains('on'))renderEcho()},15000)}
+/* notes: "leave a note …", "note: …", "clear the note" */
+function noteCmd(t){let m=t.match(/^(?:(?:leave|add|write|put up|post)(?: a| the)? note(?: (?:that says|saying))?|note)\s*[:,-]?\s+(.{2,140})$/i);
+  if(m){NM.set('nvnote',{t:m[1].replace(/^./,x=>x.toUpperCase()),at:Date.now()});EC.sig='';try{renderEcho()}catch(e){}return 'Okay, the note is up.'}
+  if(/^(?:clear|delete|remove|take down|erase)(?: the)? note$/i.test(t)){NM.set('nvnote',null);EC.sig='';try{renderEcho()}catch(e){}return 'Note cleared.'}
+  if(/^what(?:'s| is) the note$|^read(?: me)? the note$/i.test(t)){const n=ecNote();return n?'The note says: '+n.t:'There is no note right now.'}
+  return null}
 function renderWall(fresh){const P=$('pWall');if(!P)return;
   const show=r=>{if(!r)return;WL.cur=r;const a=$('wlImg'),b=$('wlImg2'),top=a.classList.contains('on')?b:a,old=top===a?b:a;
     top.style.backgroundImage=`url("${r.url.replace(/"/g,'%22')}")`;top.classList.remove('kb');void top.offsetWidth;top.classList.add('kb','on');old.classList.remove('on');
@@ -7850,6 +7925,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
     if(have&&have.h)return say(have);reply('Let me look that up…');storyFetch(s).then(st=>{if(st&&st.h)say(st);else reply(`I don't know a story about ${s.title} I'm sure is true, so I'll skip it.`)});return}
   if($('lvTake')&&$('lvTake').classList.contains('on')&&/^(got it|ok|okay|thanks|thank you|on my way|leaving|i'm leaving|im leaving|heading out|dismiss|close)\b/.test(t)){LVT.dis.add(LVT.cur);$('lvTake').className='';return reply('Drive safe.')}
   if(!HLF.on&&$('pRecap')&&$('pRecap').classList.contains('on')&&/^(yes|yeah|yep|yup|sure|ok|okay|please|yes please|play (them|it|the highlights)|show (me|them))\b/.test(t)){if(hlfShow('leafs'))return;}
+  {const nr=noteCmd(t);if(nr)return reply(nr)}
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
   if(SS.on&&/^(?:exit|stop|close|done|back|go back|normal|dashboard|wake up|screen ?saver off|turn off (?:the )?screen ?saver|stop (?:the )?screen ?saver)$/.test(t)){ssOff();return reply('Back to the dashboard.')}
@@ -10935,7 +11011,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 340';
+document.getElementById('ver').textContent='build nova 341';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
