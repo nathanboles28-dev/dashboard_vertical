@@ -5807,10 +5807,16 @@ function ecLeave(){try{if(typeof calOn==='function'&&!calOn())return null;const 
 function ecGame(){const R=(typeof nextRows!=='undefined'&&nextRows)||[];if(!R.length)return null;
   const mine=R.find(r=>/leafs/i.test((r.me||'')+' '+r.L.label))||R[0],d=daysUntil(mine.date);
   return {r:mine,when:(d===0?(mine.date.getHours()>=17?'Tonight':'Today'):d===1?'Tomorrow':mine.date.toLocaleDateString([],{weekday:'long'}))+' '+fmt(mine.date),more:R.filter(x=>x!==mine).slice(0,1)[0]}}
+/* the Main page photo: its own wide, text-free photos (not the Wallpaper page's), a new one every 15 minutes */
+function ecPhoto(){if(EC.fetching)return;if(EC.img&&Date.now()-(EC.at||0)<15*60000)return;if(!CFG.relay||!SECRETS.calkey)return;EC.fetching=1;
+  const th=wlPick(['nature','nature','animals','winter','ocean','canada']),seen=(EC.seen||[]).slice(-40).join(',');
+  tfetch(relayBase()+`/wall?key=${encodeURIComponent(SECRETS.calkey)}&orient=wide&theme=${th}&seen=${encodeURIComponent(seen)}`,12000).then(r=>r.json()).then(j=>{
+    const p=j&&j.photo;if(!p||!(p.w>=p.h*1.2)){EC.fetching=0;EC.at=Date.now()-14*60000;return}
+    const im=new Image();im.onload=()=>{EC.fetching=0;if(im.naturalWidth<im.naturalHeight*1.2){EC.at=Date.now()-14*60000;return}
+      EC.seen=[...(EC.seen||[]),p.link].slice(-60);EC.img={url:p.url,title:String(p.title||'').replace(/^\w/,c=>c.toUpperCase())};EC.at=Date.now();EC.sig='';if($('pEcho')&&$('pEcho').classList.contains('on'))renderEcho()};
+    im.onerror=()=>{EC.fetching=0;EC.at=Date.now()-14*60000};im.src=p.url}).catch(()=>{EC.fetching=0;EC.at=Date.now()-14*60000})}
 function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
-  if(EC.img&&EC.wide&&EC.wide[EC.img.url]===false)EC.img=null;
-  if(!EC.img){EC.img=[WL.cur,WL.next].find(x=>x&&!(EC.wide&&EC.wide[x.url]===false))||null;if(!EC.img&&wlOn()&&!EC.fetching){EC.fetching=1;wlFetch().then(r=>{EC.fetching=0;if(r){EC.img=r;EC.sig='';renderEcho()}}).catch(()=>{EC.fetching=0})}}
-  if(EC.img&&!(EC.wide&&EC.img.url in EC.wide)){EC.wide=EC.wide||{};const u=EC.img.url,im=new Image();im.onload=()=>{EC.wide[u]=im.naturalWidth>=im.naturalHeight*1.15;if(!EC.wide[u]){EC.tries=(EC.tries||0)+1;if(EC.tries<8){EC.img=null;EC.sig='';renderEcho()}}};im.src=u}
+  ecPhoto();
   const c=WXD&&WXD.c,dl=WXD&&WXD.dl,w=c?(WX[c.weather_code]||['',''])[0]:'',hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
   const n=ecNote(),T=ecToday(),lv=ecLeave(),G=ecGame(),items=(TK.list||[]).filter(x=>!x.done).map(x=>x.t),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title;
   const art=playing?npvArt(s):'';
@@ -11303,7 +11309,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 350';
+document.getElementById('ver').textContent='build nova 351';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
