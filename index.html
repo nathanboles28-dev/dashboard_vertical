@@ -2996,6 +2996,110 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+
+/* Leafs / Knights hub in the Main-page look */
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB)>.jf-title,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .jf-title{display:none!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB){background:#0b0f1a!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body{top:calc(1.6*var(--u))!important;left:calc(2.8*var(--u))!important;right:calc(2.8*var(--u))!important;gap:calc(1.9*var(--u))!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-two>.jf-glass{border-radius:calc(2.5*var(--u))!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:calc(2.4*var(--u)) calc(2.6*var(--u))!important;background:linear-gradient(160deg,#1f2a44,#141b2d)!important;position:relative;overflow:hidden}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass::before,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass::after{display:none!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.hb2-hd{background:linear-gradient(160deg,#1d3f8a,#0f2350 78%)!important;padding:calc(4*var(--u)) calc(3.4*var(--u))!important;min-height:calc(26*var(--u))}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass:has(.hb2-ng){background:linear-gradient(160deg,#2f6f8f,#1e4a66)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass:has(.hb2-ld){background:linear-gradient(160deg,#5c8a4e,#3d6638)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass:has(.hb2-nw){background:linear-gradient(160deg,#3a4a6b,#252f47)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-two>.jf-glass:first-child{background:linear-gradient(160deg,#3a4a6b,#252f47)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-two>.hb2-race{background:linear-gradient(160deg,#c0582f,#8a3518)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass:has(.hb2-mv){background:linear-gradient(160deg,#3a4a6b,#252f47)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass>h2{all:unset;display:block!important;font-family:inherit!important;font-style:normal!important;font-size:calc(1.85*var(--u))!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#fff!important;opacity:.82;margin:0 0 calc(1.4*var(--u))!important;background:none!important;padding:0!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass>h2::before,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass>h2::after{content:none!important;display:none!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass>h2 em{float:right;opacity:.8;font-style:normal}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-ng>div,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-ld>div{background:rgba(255,255,255,.1)!important;border:0!important;border-radius:calc(1.6*var(--u))!important;box-shadow:none!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-ng>div.on{background:rgba(255,255,255,.2)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-ld b,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-race b:not(.r):not(.g){color:#fff!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-race .r{color:#ffd2c2!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-chip{background:rgba(255,255,255,.14)!important;border:0!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-rk em{background:rgba(255,255,255,.14)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-rk{border-color:rgba(255,255,255,.1)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-hd .nv-clk{top:calc(2.2*var(--u))}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass>h2{position:static!important;transform:none!important;left:auto!important;top:auto!important;width:auto!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) :is(.hb-body,.hb2-two)>.jf-glass>h2 em{all:unset;float:right;opacity:.8;letter-spacing:.07em}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-race span{color:rgba(255,255,255,.88)!important}
+body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb2-race b{color:#fff!important}
+/* Main-page look (pages with .nv) */
+body.pgNV #mini{opacity:0!important}
+.page.nvOn>*:not(.nv){visibility:hidden!important}
+.nv{position:absolute;inset:calc(1.6*var(--u)) calc(2.8*var(--u)) calc(6.8*var(--u));display:flex;flex-direction:column;gap:calc(1.9*var(--u));color:#fff;z-index:3;min-height:0}
+body.npBar .nv{bottom:calc(4.8*var(--u))}
+.page.nvOn{overflow:hidden;background:#0b0f1a}
+.nv-wait{margin:auto;font-size:calc(3*var(--u));opacity:.7}
+.nv-grow{flex:1 1 0;min-height:0}
+.nv-t{border-radius:calc(2.5*var(--u));padding:calc(2.4*var(--u)) calc(2.6*var(--u));overflow:hidden;min-width:0;min-height:0;position:relative}
+.nv-k{font-size:calc(1.85*var(--u));font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.82}
+.nv-v{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(6.2*var(--u));line-height:1;margin-top:calc(1.1*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-v.nv-vs{font-family:inherit;font-size:calc(3.3*var(--u));font-weight:700;line-height:1.15}
+.nv-s{font-size:calc(2*var(--u));opacity:.8;margin-top:calc(.6*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-li{font-size:calc(2.5*var(--u));font-weight:500;line-height:1.2;margin-top:calc(1.1*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-li small{display:block;font-size:calc(1.85*var(--u));opacity:.72;font-weight:500}
+.nv-dim{opacity:.6}
+.nv-nt{font-family:'Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:calc(3*var(--u));line-height:1.2;margin-top:calc(1*var(--u));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nv-teal{background:linear-gradient(160deg,#2f6f8f,#1e4a66)}.nv-note{background:#f6e7a6;color:#3a3220}.nv-note .nv-k{color:#6b5a1e;opacity:1}
+.nv-green{background:linear-gradient(160deg,#5c8a4e,#3d6638)}.nv-slate{background:linear-gradient(160deg,#3a4a6b,#252f47)}.nv-orange{background:linear-gradient(160deg,#c0582f,#8a3518)}
+.nv-navy{background:linear-gradient(160deg,#1f2a44,#141b2d);border:1px solid rgba(255,255,255,.08)}
+.nv-lit{background:linear-gradient(160deg,#f6c95f,#d9922a);color:#3a2608}
+.nv-g2{display:grid;grid-template-columns:1fr 1fr;gap:calc(1.9*var(--u));min-height:0}.nv-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(1.9*var(--u))}
+.nv-hero{position:relative;border-radius:calc(3*var(--u));overflow:hidden;padding:calc(4*var(--u));display:flex;flex-direction:column;justify-content:flex-end;flex:0 0 auto;min-height:calc(36*var(--u))}
+.nv-clk{position:absolute;top:calc(2.6*var(--u));right:calc(3.4*var(--u));font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(4.6*var(--u));line-height:1;text-shadow:0 .3vw 1.6vw rgba(0,0,0,.35);z-index:2}
+.nv-hero>.nv-k{position:absolute;top:calc(3.3*var(--u));left:calc(4*var(--u));z-index:2}
+.nv-title{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:calc(9.4*var(--u));line-height:.95;position:relative;z-index:2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nv-title.nv-t2{font-size:calc(6.4*var(--u));-webkit-line-clamp:3}
+.nv-sub{font-size:calc(2.9*var(--u));font-weight:600;margin-top:calc(1.2*var(--u));position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-sub2{font-size:calc(2.3*var(--u));opacity:.8;margin-top:calc(.6*var(--u))}
+.nv-hl{position:relative;z-index:2;min-width:0}
+.nv-ic svg,.nv-ic img{width:1.2em;height:1.2em;vertical-align:-.25em}
+.nv-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 40%,rgba(0,0,0,.78));z-index:1}
+.nv-bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:center/cover no-repeat}
+.nv-pill{display:inline-block;font-size:calc(1.7*var(--u));font-weight:700;letter-spacing:.09em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:calc(.5*var(--u)) calc(1.2*var(--u));border-radius:99px}
+/* forecast */
+.nv-wxh{background:linear-gradient(160deg,#4b6f96,#26385a 70%);flex-direction:row;align-items:flex-end;justify-content:space-between;min-height:calc(40*var(--u))}
+.nv-wxh .nv-hl>.nv-k{margin-bottom:calc(2.4*var(--u))}
+.nv-huge{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(19*var(--u));line-height:1;margin:calc(.6*var(--u)) 0 calc(.4*var(--u))}
+.nv-bigic{width:calc(22*var(--u));height:calc(22*var(--u));font-size:calc(18*var(--u));line-height:1;display:grid;place-items:center;flex:none}.nv-bigic svg,.nv-bigic img{width:100%;height:100%}
+.nv-hrs{display:flex;justify-content:space-between;margin-top:calc(1.4*var(--u));text-align:center}.nv-hrs>div{flex:1}
+.nv-hrs small{display:block;font-size:calc(1.9*var(--u));opacity:.78}.nv-hrs .nv-ic{display:block;font-size:calc(4.2*var(--u));margin:calc(.5*var(--u)) 0}.nv-hrs b{display:block;font-size:calc(3*var(--u))}.nv-hrs em{display:block;font-style:normal;font-size:calc(1.7*var(--u));color:#a9dcff}
+.nv-days{display:flex;flex-direction:column}.nv-d{flex:1;display:grid;grid-template-columns:calc(9*var(--u)) calc(6*var(--u)) 1fr calc(15*var(--u)) calc(10*var(--u));align-items:center;font-size:calc(2.7*var(--u));border-top:1px solid rgba(255,255,255,.07)}.nv-d:nth-child(2){border:0}
+.nv-d .nv-ic{font-size:calc(3.2*var(--u))}
+.nv-d i{height:calc(.9*var(--u));border-radius:9px;background:rgba(255,255,255,.12);position:relative;margin:0 calc(1.6*var(--u))}.nv-d i:after{content:'';position:absolute;left:var(--a);right:calc(100% - var(--b));top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#7fc4ff,#ffc86b)}
+.nv-d b{text-align:right;font-weight:700}.nv-d em{font-style:normal;opacity:.55;font-weight:500}.nv-d small{text-align:right;color:#a9dcff;font-size:calc(2*var(--u))}
+/* week */
+.nv-wkh{background:linear-gradient(160deg,#2d4a7a,#1a2744 75%);min-height:calc(30*var(--u))}
+.nv-wd .nv-dh{display:flex;justify-content:space-between;align-items:baseline;gap:calc(1*var(--u))}.nv-wd .nv-dh b{font-family:'NovaBC','Barlow Condensed',sans-serif;font-size:calc(4.2*var(--u));text-transform:uppercase}.nv-wd .nv-dh small{font-size:calc(2*var(--u));opacity:.78;white-space:nowrap}
+.nv-wd.nv-wide{flex:0 0 auto}
+.nv-g2.nv-grow{grid-auto-rows:1fr}
+/* town */
+.nv-ph{background:linear-gradient(160deg,#3a4a6b,#1b2238);min-height:calc(56*var(--u))}
+.nv-p{font-size:calc(2.3*var(--u));line-height:1.35;opacity:.88;margin-top:calc(1.2*var(--u));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nv-src{font-size:calc(2*var(--u));font-weight:600;color:#a9cfff;margin-top:calc(1*var(--u))}
+.nv-ph .nv-title{margin-top:calc(1.2*var(--u))}
+.nv-list{display:flex;flex-direction:column;gap:calc(1.6*var(--u));overflow:hidden}
+.nv-nr{display:grid;grid-template-columns:calc(17*var(--u)) 1fr;gap:calc(2.2*var(--u));align-items:center;padding:calc(1.8*var(--u));flex:none}
+.nv-th{height:calc(12.5*var(--u));border-radius:calc(1.8*var(--u));background:#2a3550 center/cover}.nv-thx{display:grid;place-items:center;font-family:'NovaBC','Barlow Condensed',sans-serif;font-size:calc(6*var(--u));opacity:.5}
+.nv-nr b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:'NovaBC','Barlow Condensed',sans-serif;text-transform:uppercase;font-size:calc(3.4*var(--u));line-height:1.05;margin:calc(.8*var(--u)) 0 calc(.6*var(--u))}
+.nv-nr small{font-size:calc(1.85*var(--u));color:#a9cfff;font-weight:600}
+/* home */
+.nv-hmh{background:linear-gradient(160deg,#3a5a4a,#1e3329 75%);min-height:calc(30*var(--u))}
+.nv-dg{display:grid;gap:calc(1.9*var(--u));grid-auto-rows:1fr}
+.nv-dv{display:flex;flex-direction:column;justify-content:flex-end}.nv-dic{font-size:calc(5*var(--u));line-height:1;margin-bottom:auto}.nv-dv b{font-size:calc(3*var(--u));margin-top:calc(1*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-dv small{font-size:calc(2*var(--u));opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* now playing */
+.nv-art{background:linear-gradient(160deg,#8a3470,#2a1430);min-height:calc(62*var(--u));padding:0}
+.nv-blur{filter:blur(calc(4*var(--u))) saturate(1.3);transform:scale(1.3);opacity:.85}
+.nv-tag{position:absolute;top:calc(3*var(--u));left:calc(4*var(--u));z-index:2;font-size:calc(2*var(--u));font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ffc2a3}
+.nv-npr{position:relative;z-index:2;padding:calc(4*var(--u));display:flex;flex-direction:column;gap:calc(3*var(--u));margin-top:auto}
+.nv-cov{width:calc(34*var(--u));height:calc(34*var(--u));border-radius:calc(2*var(--u));object-fit:cover;box-shadow:0 2vw 5vw rgba(0,0,0,.5)}.nv-cx{display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:calc(12*var(--u))}
+.nv-pb{height:calc(.9*var(--u));border-radius:9px;background:rgba(255,255,255,.25);margin-top:calc(2.6*var(--u))}.nv-pb i{display:block;height:100%;width:0;border-radius:9px;background:#fff}
+.nv-tm{display:flex;justify-content:space-between;font-size:calc(2*var(--u));opacity:.8;margin-top:calc(.9*var(--u))}
+.nv-jp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(1.9*var(--u));margin-top:calc(1.5*var(--u))}.nv-jc{aspect-ratio:1;border-radius:calc(1.6*var(--u));background:#2a3550 center/cover;margin-bottom:calc(1*var(--u))}
+.nv-jp b{display:block;font-size:calc(2.3*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-jp small{display:block;font-size:calc(1.9*var(--u));opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-say{white-space:normal;font-size:calc(2.3*var(--u))}
+
 body.pgJW #mini,body.pgJW #npMini{display:none!important}body.pgJW #pJW{bottom:0!important;height:auto!important}
 #pJW{background:#0b0d12;overflow:hidden}
 #pJW video{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
@@ -4331,6 +4435,7 @@ function nextPage(force,hold){
   document.body.classList.toggle('pgWall',p.type==='wall');if(p.type==='wall')renderWall();
   document.body.classList.toggle('pgEcho',p.type==='echo');if(p.type==='echo')renderEcho();
   document.body.classList.toggle('pgJW',p.type==='jw');if(p.type==='jw')jwRender();
+  try{nvShow(p.type)}catch(e){}
   if(p.type==='cost')renderCost();
   if(p.type==='recap'){if(!force)rcPick++;renderRecap()}
   if(p.type==='khub'){window._khubNews=(window._khubNews||0)+1;hubSigs.khub='';renderKHub();if(Date.now()-khAt>600000)loadKHub()}
@@ -5582,6 +5687,83 @@ function jwCmd(t){let m;
   if((m=t.match(/^(?:skip|go|jump|fast forward)?\s*(ahead|forward|back|backward|rewind)\s+(\d+|a|one|two|five|ten|thirty)\s*(seconds?|secs?|minutes?|mins?)$/))||(m=t.match(/^(rewind)\s+(\d+|a|one|two|five|ten|thirty)\s*(seconds?|minutes?)$/))){
     const N={a:1,one:1,two:2,five:5,ten:10,thirty:30}[m[2]]||+m[2],sec=N*(/^m/.test(m[3])?60:1);v.currentTime=Math.max(0,v.currentTime+(/back|rewind/.test(m[1])?-sec:sec));return 'Okay.'}
   return null}
+/* ================= Main-page look for more pages: a big card on top, colour tiles below ================= */
+const nvRun=(o,html)=>{if(o.dataset.h!==html){o.dataset.h=html;o.innerHTML=html}};
+const nvClk='<div class="nv-clk"></div>';
+const nvK=x=>`<div class="nv-k">${x}</div>`;
+function nvFc(o){if(!WXD||!WXD.hr){nvRun(o,'<div class="nv-wait">Loading the forecast…</div>');return}
+  const {c,dl,tx,hr}=WXD,t0=new Date();t0.setMinutes(0,0,0);let k=hr.time.findIndex(t=>new Date(t)>=t0);if(k<0)k=0;
+  const hrs=[0,2,4,6,8,10].map(n=>{const i=k+n;if(hr.time[i]===undefined)return '';const h=new Date(hr.time[i]).getHours(),pp=hr.precipitation_probability[i];
+    return `<div><small>${n?(h%12||12)+(h<12?' AM':' PM'):'Now'}</small><span class="nv-ic">${wx(hr.weather_code[i],hr.is_day[i]===0)[0]}</span><b>${Math.round(hr.temperature_2m[i])}°</b><em>${pp>=20?pp+'%':'&nbsp;'}</em></div>`}).join('');
+  const N=Math.min(7,dl.time.length),lo=Math.min(...dl.temperature_2m_min.slice(0,N)),hi=Math.max(...dl.temperature_2m_max.slice(0,N)),sp=Math.max(1,hi-lo);
+  const days=Array.from({length:N},(_,i)=>{const d=new Date(dl.time[i]+'T12:00'),pp=(dl.precipitation_probability_max||[])[i],sn=(dl.snowfall_sum||[])[i];
+    return `<div class="nv-d"><span>${i?d.toLocaleDateString([],{weekday:'short'}):'Today'}</span><span class="nv-ic">${wx(dl.weather_code[i])[0]}</span><i style="--a:${((dl.temperature_2m_min[i]-lo)/sp*100).toFixed(0)}%;--b:${((dl.temperature_2m_max[i]-lo)/sp*100).toFixed(0)}%"></i><b>${Math.round(dl.temperature_2m_max[i])}° <em>${Math.round(dl.temperature_2m_min[i])}°</em></b><small>${sn>=1?'❄️ '+Math.round(sn)+' cm':pp>=20?pp+'%':''}</small></div>`}).join('');
+  const sr=new Date(dl.sunrise[0]),ss=new Date(dl.sunset[1]&&Date.now()>new Date(dl.sunset[0])?dl.sunset[1]:dl.sunset[0]),after=Date.now()>new Date(dl.sunset[0]);
+  let heads='';for(let i=0;i<N&&!heads;i++){const sn=(dl.snowfall_sum||[])[i],pp=(dl.precipitation_probability_max||[])[i],nm=i===0?'today':i===1?'tomorrow':new Date(dl.time[i]+'T12:00').toLocaleDateString([],{weekday:'long'});
+    if(sn>=1)heads=`Snow ${nm}, about ${Math.round(sn)} cm`;else if(pp>=70)heads=`Rain likely ${nm}`;else if(dl.temperature_2m_min[i]<=-15)heads=`Bitter cold ${nm}, low ${Math.round(dl.temperature_2m_min[i])}°`}
+  const tm=`<div class="nv-t nv-green">${nvK('Tomorrow')}<div class="nv-v">${Math.round(dl.temperature_2m_max[1])}°</div><div class="nv-s">${wx(dl.weather_code[1])[1]}</div></div>`;
+  nvRun(o,`<div class="nv-hero nv-wxh">${nvClk}<div class="nv-hl">${nvK(esc(CFG.city||'Now'))}<div class="nv-huge">${Math.round(c.temperature_2m)}°</div><div class="nv-sub">${esc(tx)} · Feels like ${Math.round(c.apparent_temperature)}°</div><div class="nv-sub2">H ${Math.round(dl.temperature_2m_max[0])}° · L ${Math.round(dl.temperature_2m_min[0])}°</div></div><div class="nv-bigic">${wx(c.weather_code,c.is_day===0)[0]}</div></div>
+    <div class="nv-t nv-teal">${nvK('Next hours')}<div class="nv-hrs">${hrs}</div></div>
+    <div class="nv-t nv-slate nv-days nv-grow">${nvK(N+' days')}${days}</div>
+    <div class="nv-g3"><div class="nv-t nv-orange">${nvK(after?'Sunset tomorrow':'Sunset')}<div class="nv-v">${fmt(ss).replace(/\s?[AP]M/i,'')}</div><div class="nv-s">Sunrise ${fmt(sr)}</div></div>
+      ${heads?`<div class="nv-t nv-note">${nvK('Heads up')}<div class="nv-nt">${esc(heads)}</div></div>`:tm}
+      <div class="nv-t nv-navy">${nvK('UV today')}<div class="nv-v">${dl.uv_index_max?Math.round(dl.uv_index_max[0]):'—'}</div><div class="nv-s">${dl.uv_index_max&&dl.uv_index_max[0]>=6?'High':dl.uv_index_max&&dl.uv_index_max[0]>=3?'Moderate':'Low'}</div></div></div>`)}
+function nvWeekItems(){const days=weekDays(),end=new Date(days[6].getTime()+864e5),k=d=>d.toDateString(),items={};days.forEach(d=>items[k(d)]=[]);
+  calEvents.filter(e=>e.start>=days[0]&&e.start<end).forEach(e=>items[k(e.start)]&&items[k(e.start)].push({t:e.allDay?-1:e.start.getHours()*60+e.start.getMinutes(),w:e.allDay?'All day':fmt(e.start),x:e.title,g:0}));
+  Object.values(sched).forEach(T=>T.games.filter(g=>g.date>=days[0]&&g.date<end).forEach(g=>items[k(g.date)]&&items[k(g.date)].push({t:g.date.getHours()*60+g.date.getMinutes(),w:fmt(g.date),x:`${T.name} ${g.home?'vs':'at'} ${g.opp}`,g:1})));
+  const y=new Date().getFullYear();[...holidays(y),...holidays(y+1)].forEach(h=>{if(h.date>=days[0]&&h.date<end)items[k(h.date)].push({t:-2,w:'Holiday',x:h.emoji+' '+h.name,g:0})});
+  (CFG.countdowns||[]).forEach(c=>{const d=new Date(c.date+'T00:00');if(d>=days[0]&&d<end)items[k(d)].push({t:-2,w:'',x:(c.emoji||'⭐')+' '+c.name,g:0})});
+  return days.map(d=>({d,it:items[k(d)].sort((a,b)=>a.t-b.t)}))}
+function nvWeek(o){const W=nvWeekItems(),tot=W.reduce((a,x)=>a+x.it.length,0),games=W.reduce((a,x)=>a+x.it.filter(i=>i.g).length,0),tk=new Date().toDateString();
+  const busy=W.reduce((a,x)=>x.it.length>a.it.length?x:a,W[0]),wkend=W.filter(x=>[0,6].includes(x.d.getDay())),wkN=wkend.reduce((a,x)=>a+x.it.length,0);
+  const dn=d=>d.toDateString()===tk?'today':d.toLocaleDateString([],{weekday:'long'});
+  const line=!tot?'A wide-open week':busy.it.length>=2?`Busy ${dn(busy.d)}${wkend.length?wkN?', busy weekend':', quiet weekend':''}`:`An easy week${wkend.length&&!wkN?', quiet weekend':''}`;
+  const wxs=d=>{if(!WXD)return '';const dl=WXD.dl,p=n=>String(n).padStart(2,'0'),i=dl.time.indexOf(`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`);return i<0?'':`${wx(dl.weather_code[i])[0]} ${Math.round(dl.temperature_2m_max[i])}°`};
+  const card=(x,cls,max)=>{const today=x.d.toDateString()===tk;return `<div class="nv-t nv-wd ${cls}"><div class="nv-dh"><b>${today?'Today':x.d.toLocaleDateString([],{weekday:'short'})}</b><small>${x.d.toLocaleDateString([],{month:'short',day:'numeric'})} · <span class="nv-ic">${wxs(x.d)}</span></small></div>
+     ${x.it.length?x.it.slice(0,max).map(i=>`<div class="nv-li"><small>${esc(i.w)}</small>${esc(i.x)}</div>`).join('')+(x.it.length>max?`<div class="nv-li nv-dim">+${x.it.length-max} more</div>`:''):'<div class="nv-li nv-dim">Nothing planned</div>'}</div>`};
+  const col=x=>x.d.toDateString()===tk?'nv-teal':[0,6].includes(x.d.getDay())?'nv-green':x.it.length?'nv-slate':'nv-navy';
+  nvRun(o,`<div class="nv-hero nv-wkh">${nvClk}${nvK(`${W[0].d.toLocaleDateString([],{month:'short',day:'numeric'})} – ${W[6].d.toLocaleDateString([],{month:'short',day:'numeric'})}`)}<div class="nv-title">${esc(line)}</div><div class="nv-sub">${tot} thing${tot===1?'':'s'} on${games?` · ${games} game${games===1?'':'s'}`:''}</div></div>
+    ${card(W[0],col(W[0])+' nv-wide',4)}<div class="nv-g2 nv-grow">${W.slice(1).map(x=>card(x,col(x),3)).join('')}</div>`)}
+function nvTown(o){if(!TOWN.length){nvRun(o,'<div class="nv-wait">No local news right now</div>');return}
+  const hi=Math.max(0,TOWN.slice(0,4).findIndex(n=>n.img)),h=TOWN[hi],rest=TOWN.filter((_,i)=>i!==hi);
+  nvRun(o,`<div class="nv-hero nv-ph">${h.img?`<img class="nv-bgi" src="${esc(h.img)}" alt="" onerror="this.remove()">`:''}<div class="nv-shade"></div>${nvClk}<div class="nv-hl">${h.tag?`<span class="nv-pill">${esc(h.tag)}</span>`:''}<div class="nv-title nv-t2">${esc(h.t)}</div>${h.d?`<div class="nv-p">${esc(h.d)}</div>`:''}<div class="nv-src">${esc(h.src||'')} · ${ago(new Date(h.at))}</div></div></div>
+    <div class="nv-list nv-grow">${rest.slice(0,8).map(n=>`<div class="nv-t nv-navy nv-nr">${n.img?`<div class="nv-th" style="background-image:url('${esc(n.img).replace(/'/g,'%27')}')"></div>`:`<div class="nv-th nv-thx">${esc((n.tag||'•').slice(0,1))}</div>`}<div>${n.tag?`<span class="nv-pill">${esc(n.tag)}</span>`:''}<b>${esc(n.t)}</b><small>${esc(n.src||'')} · ${ago(new Date(n.at))}</small></div></div>`).join('')}</div>`);
+  /* drop rows that don't fit */
+  const L=o.querySelector('.nv-list');if(L)for(let n=0;n<8&&L.scrollHeight>L.clientHeight+2&&L.children.length>1;n++)L.lastElementChild.remove()}
+function nvHome(o){if(!HM.devs.length){nvRun(o,`<div class="nv-wait">${HM.err?esc(HM.err):'Loading your devices…'}</div>`);return}
+  const H=CFG.home||{},R=H.rooms||[],names=R.length?R.flatMap(r=>r.devices.map(n=>[n,r.name])):HM.devs.map(d=>[d.name,'']);
+  const ds=names.map(([n,rm])=>({d:hmFind(n),rm})).filter(x=>x.d),on=ds.filter(x=>x.d.on&&x.d.reach),nL=on.filter(x=>/light|plug/.test(hmKind(x.d))).length;
+  const hr=new Date().getHours(),greet=hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':hr<22?'Good evening':'Late night',rooms=[...new Set(on.map(x=>x.rm).filter(Boolean))];
+  const ico=d=>({tv:'📺',fan:'🌀',plug:'🔌',lock:'🔒',switch:'🔘'})[hmKind(d)]||'💡';
+  const tiles=ds.slice(0,12).map(({d,rm})=>{const lit=d.on&&d.reach;return `<div class="nv-t ${lit?'nv-lit':'nv-navy'} nv-dv"><div class="nv-dic">${ico(d)}</div><b>${esc(d.name)}</b><small>${!d.reach?'Not responding':lit?'On'+(d.bri!=null&&hmKind(d)==='light'?' · '+Math.round(d.bri)+'%':''):'Off'}${rm?' · '+esc(rm):''}</small></div>`}).join('');
+  const cols=ds.length>8?3:2;
+  nvRun(o,`<div class="nv-hero nv-hmh">${nvClk}${nvK(greet)}<div class="nv-title">${nL?nL+' light'+(nL===1?'':'s')+' on':'All the lights are off'}</div><div class="nv-sub">${rooms.length?rooms.map(esc).join(' · '):'Everything is quiet'}</div></div>
+    <div class="nv-dg nv-grow" style="grid-template-columns:repeat(${cols},1fr)">${tiles}</div>`)}
+function nvNP(o){const s=npState();if(!s){nvRun(o,'<div class="nv-wait">Nothing playing</div>');return}
+  const air=!!(typeof FM!=='undefined'&&FM.on&&FM.air),fm=typeof fmStudioOn==='function'&&fmStudioOn(s),yt=npYT(s),url=npvArt(s),sh=fm?fmShow():null;
+  const t=air?(sh&&sh.host||'Nova FM'):(s.title||(yt?'YouTube video':'Unknown song'));
+  const H=NM.get('fmhist',[]).filter(x=>!x.brk&&!(x.title===s.title&&x.artist===s.artist)).slice(0,3);
+  const c=WXD&&WXD.c;
+  nvRun(o,`<div class="nv-hero nv-art">${url?`<div class="nv-bgi nv-blur" style="background-image:url('${esc(url).replace(/'/g,'%27')}')"></div>`:''}<div class="nv-shade"></div>${nvClk}
+     <div class="nv-tag">${air?'● On air':fm?'● Nova FM':yt?'▶ YouTube':'♪ Now playing'}${s.state==='paused'&&!air?' · Paused':''}</div>
+     <div class="nv-npr">${url?`<img class="nv-cov" src="${esc(url)}" alt="">`:`<div class="nv-cov nv-cx">${yt?'▶':'♪'}</div>`}
+     <div class="nv-hl"><div class="nv-title${t.length>22?' nv-t2':''}">${esc(t)}</div><div class="nv-sub">${air?esc(sh?sh.name:'Nova FM'):esc([s.artist,!yt&&s.album].filter(Boolean).join(' · '))}</div>
+     ${s.dur&&!air?`<div class="nv-pb"><i class="np-fill"></i></div><div class="nv-tm"><span class="np-cur">0:00</span><span>${npT(s.dur)}</span></div>`:''}</div></div></div>
+    <div class="nv-g2"><div class="nv-t nv-orange">${nvK(fm?'Show':'Playing from')}<div class="nv-v nv-vs">${esc(fm&&sh?sh.name:yt?'YouTube':s.radio?'Radio':'Your library')}</div><div class="nv-s">${fm&&sh&&sh.host?'with '+esc(sh.host):'on '+esc(s.dev||'Macbook')}${s.shuf?' · 🔀 Shuffle':''}</div></div>
+      <div class="nv-t nv-teal">${nvK('Weather')}<div class="nv-v">${c?`<span class="nv-ic">${wx(c.weather_code,c.is_day===0)[0]}</span> ${Math.round(c.temperature_2m)}°`:'—'}</div><div class="nv-s">${WXD?esc(WXD.tx):''}</div></div></div>
+    ${H.length?`<div class="nv-t nv-slate nv-grow">${nvK('Just played')}<div class="nv-jp">${H.map(x=>{const a=npvArt(x);return `<div>${a?`<div class="nv-jc" style="background-image:url('${esc(a).replace(/'/g,'%27')}')"></div>`:'<div class="nv-jc nv-cx">♪</div>'}<b>${esc(x.title||'')}</b><small>${esc(x.artist||'')}</small></div>`}).join('')}</div></div>`:'<div class="nv-grow"></div>'}
+    <div class="nv-t nv-green">${nvK('Say')}<div class="nv-s nv-say">"Nova, skip" · "who sings this" · "play something chill"</div></div>`);
+  try{npTick()}catch(e){}}
+const NV={forecast:['pFc',nvFc],week:['pWeek',nvWeek],townnews:['pTown',nvTown],np:['pNP',nvNP]};
+const nvLookOn=()=>NM.get('nvLook',true)!==false;
+function nvShow(type){const on=nvLookOn();document.body.classList.toggle('nvLook',on);
+  if(!on){document.body.classList.remove('pgNV');document.querySelectorAll('.page.nvOn').forEach(P=>P.classList.remove('nvOn'));return}
+  document.body.classList.toggle('pgNV',!!NV[type]||type==='hub'||type==='khub');if(type==='hub'||type==='khub')setTimeout(nvTickClk,300);if(!NV[type])return;const P=$(NV[type][0]);if(!P)return;
+  let o=P.querySelector(':scope>.nv');if(!o){o=document.createElement('div');o.className='nv';P.appendChild(o)}P.classList.add('nvOn');
+  try{NV[type][1](o)}catch(e){console.warn('nv',type,e)}nvTickClk()}
+function nvTickClk(){const t=fmt(new Date()).replace(/\s?[AP]M/i,'');{const hd=nvLookOn()&&document.querySelector('.page.on .hb2-hd');if(hd&&!hd.querySelector('.nv-clk'))hd.insertAdjacentHTML('beforeend',nvClk)}document.querySelectorAll('.nv-clk').forEach(e=>{if(e.textContent!==t)e.textContent=t})}
+setInterval(nvTickClk,5000);
+setInterval(()=>{const t=window._curPage;if(NV[t]&&$(NV[t][0])&&$(NV[t][0]).classList.contains('on'))nvShow(t)},15000);
 /* ================= Main screen (Echo Show style): framed photo with the clock, then tiles ================= */
 const EC={tk:0,sig:'',img:null};
 function ecNote(){const n=NM.get('nvnote',null);return n&&n.t?n:null}
@@ -8004,6 +8186,8 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
   if($('lvTake')&&$('lvTake').classList.contains('on')&&/^(got it|ok|okay|thanks|thank you|on my way|leaving|i'm leaving|im leaving|heading out|dismiss|close)\b/.test(t)){LVT.dis.add(LVT.cur);$('lvTake').className='';return reply('Drive safe.')}
   if(!HLF.on&&$('pRecap')&&$('pRecap').classList.contains('on')&&/^(yes|yeah|yep|yup|sure|ok|okay|please|yes please|play (them|it|the highlights)|show (me|them))\b/.test(t)){if(hlfShow('leafs'))return;}
   {const nr=noteCmd(t);if(nr)return reply(nr)}
+  if(/^(?:use |switch to |go back to |bring back )?(?:the )?old (?:look|style|design)(?: back)?$/.test(t)){NM.set('nvLook',false);nvShow(window._curPage);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, back to the old look.')}
+  if(/^(?:use |switch to |bring back )?(?:the )?new (?:look|style|design)$/.test(t)){NM.set('nvLook',true);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, the new look is on.')}
   {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>{if(x)reply(x)});return}}
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
@@ -11090,7 +11274,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 345';
+document.getElementById('ver').textContent='build nova 346';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
