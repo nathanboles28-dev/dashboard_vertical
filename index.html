@@ -2996,6 +2996,26 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+body.pgJW #mini,body.pgJW #npMini{display:none!important}body.pgJW #pJW{bottom:0!important;height:auto!important}
+#pJW{background:#0b0d12;overflow:hidden}
+#pJW video{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
+#pJW .jw-tbar{position:absolute;left:0;right:0;top:calc(100vw*9/16 - 10.6*var(--u));height:calc(10.6*var(--u));background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));pointer-events:none;color:#fff;font-size:calc(2*var(--u))}
+#pJW .jw-tbar span{position:absolute;bottom:calc(3.8*var(--u))}#pJW #jwPos{left:calc(3.5*var(--u))}#pJW #jwLeft{right:calc(3.5*var(--u))}
+#pJW .jw-pb{position:absolute;left:calc(3.5*var(--u));right:calc(3.5*var(--u));bottom:calc(2.4*var(--u));height:calc(.6*var(--u));border-radius:9px;background:rgba(255,255,255,.25)}#pJW .jw-pb i{display:block;height:100%;width:0;border-radius:9px;background:#00a4dc}
+#pJW .jw-info{position:absolute;left:calc(4.4*var(--u));right:calc(4.4*var(--u));top:calc(100vw*9/16 + 3.6*var(--u));bottom:calc(6.8*var(--u));display:flex;flex-direction:column;gap:calc(1.9*var(--u));min-height:0}
+#pJW .jw-head{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(2*var(--u))}
+#pJW .jw-title{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:calc(7.4*var(--u));line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pJW .jw-sub{font-size:calc(3*var(--u));font-weight:600;margin-top:calc(.7*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pJW .jw-clk{text-align:right;flex:none}#pJW #jwClock{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(5.6*var(--u));line-height:1}#pJW .jw-clk small{font-size:calc(2.1*var(--u));opacity:.7}
+#pJW .jw-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:calc(2.1*var(--u));padding:calc(2.1*var(--u)) calc(2.6*var(--u));min-height:0}
+#pJW .jw-k{font-size:calc(1.9*var(--u));font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+#pJW .jw-card p{font-size:calc(2.35*var(--u));line-height:1.45;opacity:.85;margin:calc(1*var(--u)) 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#pJW .jw-cast{display:flex;justify-content:space-between;margin-top:calc(1.6*var(--u));gap:calc(1*var(--u))}
+#pJW .jw-c{display:flex;flex-direction:column;align-items:center;text-align:center;width:18%;min-width:0;gap:calc(.6*var(--u))}
+#pJW .jw-av{width:calc(8.4*var(--u));height:calc(8.4*var(--u));border-radius:50%;background:#3b4a63 center/cover;display:grid;place-items:center;font-weight:700;font-size:calc(2.6*var(--u))}
+#pJW .jw-c b{font-size:calc(1.9*var(--u));line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#pJW .jw-c span{font-size:calc(1.6*var(--u));opacity:.6;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pJW .jw-det{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(1.4*var(--u)) calc(2*var(--u));margin-top:calc(1.2*var(--u))}#pJW .jw-det div{font-size:calc(2.1*var(--u));font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pJW .jw-det small{display:block;font-size:calc(1.6*var(--u));opacity:.6;font-weight:500}
+#pJW .jw-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(1.9*var(--u));margin-top:auto}#pJW .jw-v{font-size:calc(2.6*var(--u));font-weight:700;margin-top:calc(.8*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pJW .jw-v small{display:block;font-size:calc(1.7*var(--u));opacity:.65;font-weight:500}
 body.pgEcho #mini{opacity:0!important;transition:opacity .4s}body.pgEcho #npMini{display:none!important}body.pgEcho #pEcho{bottom:0!important;height:auto!important}
 #pEcho{overflow:hidden}
 #pEcho .ec{position:absolute;inset:calc(1.6*var(--u)) calc(2.8*var(--u)) calc(6.8*var(--u));display:flex;flex-direction:column;gap:calc(1.9*var(--u))}
@@ -3461,6 +3481,7 @@ html.th-bc #rvBody .rv-r{transform:skewX(-10deg)}
 <section id="pCar" class="page"><div id="carBody"></div></section>
 <section id="pRecap" class="page"><div id="rcBody"></div></section>
 <section id="pCost" class="page"><div class="pwrap"><div class="ptitle">What Nova costs</div><div id="costBody"></div></div></section>
+<section id="pJW" class="page"><video id="jwVid" playsinline></video><div class="jw-tbar"><span id="jwPos"></span><span id="jwLeft"></span><div class="jw-pb"><i id="jwFill"></i></div></div><div class="jw-info" id="jwInfo"></div></section>
 <section id="pEcho" class="page"><div class="ec" id="ecBody"></div></section>
 <section id="pWall" class="page"><div id="wlImg" class="wl-img"></div><div id="wlImg2" class="wl-img"></div><div class="wl-shade"></div><div id="wlNp" class="wl-np"></div><div class="wl-clock"><div id="wlTime"></div><div id="wlSub"></div></div><div id="wlCr" class="wl-cr"></div></section>
 <section id="pReview" class="page"><div class="pwrap"><div class="ptitle">Week in review</div><div id="rvBody"></div></div></section>
@@ -4258,7 +4279,7 @@ function renderGames(){
 setInterval(()=>{if($('pGames').classList.contains('on'))renderGames()},5000);
 
 /* ---------- Page rotation ---------- */
-const PAGE_EL={echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',maps:'pRLoop',aqua:'pAqua',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
+const PAGE_EL={jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',maps:'pRLoop',aqua:'pAqua',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
 let paused=false;
 let pIdx=-1,pTimer;
 /* bottom page bar: the current page's segment fills left to right, then drains left to right as its time runs out */
@@ -4272,7 +4293,7 @@ function pgBar(fresh){try{const i=$('dots').querySelector('i.on');if(!i)return;l
 function pgFreeze(){window._pgEnd=Infinity;pgBar(false);try{if(paused)NM.set('pgPause',{p:window._curPage||'',at:Date.now()})}catch(e){}}
 /* a paused page stays paused through an update or reload (for up to 6 hours) */
 setTimeout(()=>{try{const z=NM.get('pgPause',null);if(z&&z.p&&Date.now()-z.at<6*3600e3&&!paused){nextPage(z.p,0);paused=true;clearTimeout(pTimer);pgFreeze();fmDiag('page pause kept through the reload: '+z.p)}}catch(e){}},6000);
-const canShow=p=>!!PAGE_EL[p.type]&&(p.type!=='wall'||wlOn())&&(p.type!=='obs'||obsOn())&&(p.type!=='radio'||radioOn())&&(p.type!=='nwrap'||nwShow())&&(p.type!=='trip'||tripPgOn())&&(p.type!=='world'||!!worldBig())&&(p.type!=='townnews'||!!(CFG.newsFeed&&CFG.newsFeed.local&&CFG.relay&&TOWN.length))&&(p.type!=='home'||(typeof hmOn==='function'&&hmOn()))&&(p.type!=='tx'||(typeof txOn==='function'&&txOn()))&&(p.type!=='xbox'||(typeof xbOn==='function'&&xbOn()))&&(p.type!=='np'||(typeof npOn==='function'&&npOn()&&NPC().page!==false))&&(p.type!=='photos'||photosOn())&&(p.type!=='jellyfin'||jfOn())&&(p.type!=='gameday'||gdToday())&&(p.type!=='kgameday'||kgdToday())&&(p.type!=='local'||locOn())&&(p.type!=='live'||liveOn())&&(p.type!=='hub'||hubOn())&&(p.type!=='ws'||wsShow())&&(p.type!=='recap'||recapOn())&&(p.type!=='khub'||khOn())&&(p.type!=='week'||weekOn())&&(p.type!=='review'||reviewOn())&&(p.type!=='radar'||rdOn())&&(p.type!=='sat'||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='rloop'||!(CFG.radarLoop&&CFG.radarLoop.on===false))&&(p.type!=='maps'||!(CFG.radarLoop&&CFG.radarLoop.on===false)||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='cams'||(CFG.cams&&CFG.cams.on!==false&&camsList().length>0))&&(p.type!=='watch'||wtOn())&&(p.type!=='tech'||tsOn())&&(p.type!=='wrapped'||(jfOn()&&!(CFG.wrapped&&CFG.wrapped.on===false)&&new Date().getDate()<=((CFG.wrapped&&CFG.wrapped.days)||7)));
+const canShow=p=>!!PAGE_EL[p.type]&&(p.type!=='jw'||JW.on)&&(p.type!=='wall'||wlOn())&&(p.type!=='obs'||obsOn())&&(p.type!=='radio'||radioOn())&&(p.type!=='nwrap'||nwShow())&&(p.type!=='trip'||tripPgOn())&&(p.type!=='world'||!!worldBig())&&(p.type!=='townnews'||!!(CFG.newsFeed&&CFG.newsFeed.local&&CFG.relay&&TOWN.length))&&(p.type!=='home'||(typeof hmOn==='function'&&hmOn()))&&(p.type!=='tx'||(typeof txOn==='function'&&txOn()))&&(p.type!=='xbox'||(typeof xbOn==='function'&&xbOn()))&&(p.type!=='np'||(typeof npOn==='function'&&npOn()&&NPC().page!==false))&&(p.type!=='photos'||photosOn())&&(p.type!=='jellyfin'||jfOn())&&(p.type!=='gameday'||gdToday())&&(p.type!=='kgameday'||kgdToday())&&(p.type!=='local'||locOn())&&(p.type!=='live'||liveOn())&&(p.type!=='hub'||hubOn())&&(p.type!=='ws'||wsShow())&&(p.type!=='recap'||recapOn())&&(p.type!=='khub'||khOn())&&(p.type!=='week'||weekOn())&&(p.type!=='review'||reviewOn())&&(p.type!=='radar'||rdOn())&&(p.type!=='sat'||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='rloop'||!(CFG.radarLoop&&CFG.radarLoop.on===false))&&(p.type!=='maps'||!(CFG.radarLoop&&CFG.radarLoop.on===false)||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='cams'||(CFG.cams&&CFG.cams.on!==false&&camsList().length>0))&&(p.type!=='watch'||wtOn())&&(p.type!=='tech'||tsOn())&&(p.type!=='wrapped'||(jfOn()&&!(CFG.wrapped&&CFG.wrapped.on===false)&&new Date().getDate()<=((CFG.wrapped&&CFG.wrapped.days)||7)));
 const goals={};const r_key=(L,g)=>L.label+g.id;
 function goalAlert(key,team,mine){
   const G=CFG.goalAlert||{};if(G.on===false)return;if(typeof focusOn==='function'&&focusOn()){focusHold('🚨 '+team+' goal');return}
@@ -4309,6 +4330,7 @@ function nextPage(force,hold){
   if(p.type==='review')renderReview();
   document.body.classList.toggle('pgWall',p.type==='wall');if(p.type==='wall')renderWall();
   document.body.classList.toggle('pgEcho',p.type==='echo');if(p.type==='echo')renderEcho();
+  document.body.classList.toggle('pgJW',p.type==='jw');if(p.type==='jw')jwRender();
   if(p.type==='cost')renderCost();
   if(p.type==='recap'){if(!force)rcPick++;renderRecap()}
   if(p.type==='khub'){window._khubNews=(window._khubNews||0)+1;hubSigs.khub='';renderKHub();if(Date.now()-khAt>600000)loadKHub()}
@@ -4842,7 +4864,7 @@ function monthHTML(){
     <div class="mgrid">${['S','M','T','W','T','F','S'].map(x=>`<div class="mh">${x}</div>`).join('')}${cells}</div></div>`;
 }
 let comSig='';
-const PG_NAMES={echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',aqua:'Aquarium',car:'Car',morn:'Morning'};
+const PG_NAMES={jw:'Watching',echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',aqua:'Aquarium',car:'Car',morn:'Morning'};
 function n2AlignClock(){const m=$('mini'),t=document.body.classList.contains('cooking')?document.querySelector('#cook.on .ck-title'):document.querySelector('.page.on :is(.jf-title,.ptitle),#pNP.on.npv .npv-logo');if(!m)return;if(!t||!t.offsetHeight){m.style.top='';return}
   const r=t.getBoundingClientRect(),mh=m.getBoundingClientRect().height;if(r.top<0||r.top>window.innerHeight*.3)return;m.style.top=Math.round(r.top+r.height/2-mh/2)+'px'}
 function n2FitTitles(){setTimeout(n2AlignClock,900);n2AlignClock();document.querySelectorAll('.page.on :is(.jf-title,.ptitle),#cook.on .ck-title').forEach(t=>{t.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(t).fontSize),n=0;
@@ -5505,6 +5527,56 @@ function wlTick(){const P=$('pWall');if(!P||!P.classList.contains('on')){clearIn
   const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');wlSet('wlTime',`${h}<span class="wl-col">:</span>${m}`);
   const c=WXD&&WXD.c,w=c?(WX[c.weather_code]||['',''])[0]:'';wlSet('wlSub',`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`);
   const np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`:'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
+/* ================= Watching (Jellyfin): video on top, the movie or episode's details below ================= */
+const JW={on:false,it:null,hls:null,tk:0,prog:0,last:0};
+const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${encodeURIComponent(SECRETS.calkey||'')}`;
+const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
+  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){return "I couldn't reach Jellyfin."}
+  if(!j||j.error||j.none||!j.url)return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin.";
+  jwStop(true);JW.it=j;JW.on=true;try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
+  const v=$('jwVid');v.volume=1;
+  const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
+  if(v.canPlayType('application/vnd.apple.mpegurl')==='probably'){v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
+  else{try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const h=new Hls({maxBufferLength:30});JW.hls=h;h.loadSource(j.url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
+    h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal){fmDiag('jellyfin: playback error '+d.type);if(d.type==='networkError')h.startLoad();else if(d.type==='mediaError')h.recoverMediaError()}})}catch(e){jwStop(true);return "The video player didn't load."}}
+  v.onended=()=>jwStop();jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
+  paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
+  return `Playing ${j.title}${j.ep?`, season ${j.season} episode ${j.episode}`:''}${j.resume>60?', from where you left off':''}.`}
+function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
+function jwStop(quiet){const v=$('jwVid');if(JW.on&&!quiet)jwProg('stop');else if(JW.on)jwProg('stop');clearInterval(JW.prog);clearTimeout(JW.tk);
+  try{if(JW.hls){JW.hls.destroy();JW.hls=null}}catch(e){}if(v){v.pause();v.removeAttribute('src');try{v.load()}catch(e){}}
+  const was=JW.on;JW.on=false;JW.it=null;if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
+function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clearTimeout(JW.tk);if(!j){I.innerHTML='';return}
+  const v=$('jwVid'),pos=v.currentTime||0,dur=j.dur||v.duration||0,left=Math.max(0,dur-pos),ends=new Date(Date.now()+left*1000/(v.playbackRate||1));
+  $('jwPos').textContent=jwT(pos);$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
+  const sig=j.id;if(I.dataset.sig!==sig){I.dataset.sig=sig;
+    const meta=j.ep?`S${j.season} E${j.episode} · ${esc(j.ep)}`:[j.year,j.dur?Math.round(j.dur/60)+' min':'',j.director?'Directed by '+esc(j.director):''].filter(Boolean).join(' · ');
+    const det=[j.ep&&j.writer?['Written by',j.writer]:(!j.ep&&j.writer?['Written by',j.writer]:null),j.ep&&j.director?['Directed by',j.director]:null,j.genres&&j.genres.length?['Genre',j.genres.join(', ')]:null,
+      j.rated?['Rated',j.rated]:null,j.studio?[j.ep?'Network':'Studio',j.studio]:null,j.rating?['Rating','★ '+j.rating]:null,j.year&&j.ep?['First aired',String(j.year)]:null].filter(Boolean).slice(0,6);
+    I.innerHTML=`<div class="jw-head"><div style="min-width:0"><div class="jw-title">${esc(j.title)}</div><div class="jw-sub">${meta}</div></div><div class="jw-clk"><div id="jwClock"></div><small id="jwEnds"></small></div></div>
+      <div class="jw-card"><div class="jw-k">${j.ep?'About this episode':'About'}</div><p>${esc(j.overview||j.showOverview||j.tagline||'')}</p></div>
+      ${j.cast&&j.cast.length?`<div class="jw-card"><div class="jw-k">Cast</div><div class="jw-cast">${j.cast.slice(0,5).map(c=>`<div class="jw-c"><div class="jw-av"${c.img?` style="background-image:url('${jwImg(c.img)}')"`:''}>${c.img?'':esc(c.n.split(' ').map(x=>x[0]).slice(0,2).join(''))}</div><b>${esc(c.n)}</b><span>${esc(c.r)}</span></div>`).join('')}</div></div>`:''}
+      ${det.length?`<div class="jw-card"><div class="jw-k">Details</div><div class="jw-det">${det.map(([a,b])=>`<div><small>${esc(a)}</small>${esc(b)}</div>`).join('')}</div></div>`:''}
+      <div class="jw-row" id="jwRow"></div>`}
+  const d=new Date();if($('jwClock'))$('jwClock').textContent=fmt(d).replace(/\s?[AP]M/i,'');if($('jwEnds'))$('jwEnds').textContent=dur?'ends '+fmt(ends):'';
+  if(Date.now()-JW.last>30000||!$('jwRow').innerHTML){JW.last=Date.now();const c=WXD&&WXD.c,G=ecGame(),T=ecToday(),lv=ecLeave();
+    const nx=lv?`Leave ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)}</small>`:T.length?`${esc(T[0].t)}<small>${esc(T[0].w)}</small>`:'Nothing else today<small>&nbsp;</small>';
+    $('jwRow').innerHTML=`<div class="jw-card"><div class="jw-k">Weather</div><div class="jw-v">${c?(WX[c.weather_code]||[''])[0]+' '+Math.round(c.temperature_2m)+'°':'—'}</div></div>
+      <div class="jw-card"><div class="jw-k">${G?esc(G.r.me||G.r.L.label):'Games'}</div><div class="jw-v">${G?esc(G.when):'None this week'}</div></div>
+      <div class="jw-card"><div class="jw-k">Next on calendar</div><div class="jw-v">${nx}</div></div>`}
+  JW.tk=setTimeout(()=>{if(P.classList.contains('on'))jwRender()},1000)}
+function jwCmd(t){let m;
+  if(/^(?:continue watching|resume (?:my|the) (?:show|movie)|keep watching|play (?:my|the) next episode|next episode)$/.test(t))return jwPlay('');
+  if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in)\s+jelly ?fin$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
+  if(!JW.on)return null;const v=$('jwVid');
+  if(/^(?:pause|hold on|wait)(?: the| it| that)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.pause();jwProg();return 'Paused.'}
+  if(/^(?:resume|play|unpause|keep going|continue)(?: the| it)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.play().catch(()=>{});return 'Okay.'}
+  if(/^(?:stop|close|end|turn off|quit)(?: the| watching| it)?(?: (?:movie|show|video|episode|tv|jellyfin))?$/.test(t)){jwStop();return 'Stopped. It will pick up from here next time.'}
+  if((m=t.match(/^(?:skip|go|jump|fast forward)?\s*(ahead|forward|back|backward|rewind)\s+(\d+|a|one|two|five|ten|thirty)\s*(seconds?|secs?|minutes?|mins?)$/))||(m=t.match(/^(rewind)\s+(\d+|a|one|two|five|ten|thirty)\s*(seconds?|minutes?)$/))){
+    const N={a:1,one:1,two:2,five:5,ten:10,thirty:30}[m[2]]||+m[2],sec=N*(/^m/.test(m[3])?60:1);v.currentTime=Math.max(0,v.currentTime+(/back|rewind/.test(m[1])?-sec:sec));return 'Okay.'}
+  return null}
 /* ================= Main screen (Echo Show style): framed photo with the clock, then tiles ================= */
 const EC={tk:0,sig:'',img:null};
 function ecNote(){const n=NM.get('nvnote',null);return n&&n.t?n:null}
@@ -6317,7 +6389,7 @@ const fmNumW=n=>n<20?FM_NUM[n]:FM_TENS[Math.floor(n/10)]+(n%10?'-'+FM_NUM[n%10]:
 function fmTimeSay(d){const h=fmNumW(d.getHours()%12||12),n=fmNumW((d.getHours()+1)%12||12),m=d.getMinutes();
   if(m===0)return `${h} o'clock`;if(m===15)return `quarter past ${h}`;if(m===30)return `half past ${h}`;if(m===45)return `quarter to ${n}`;
   return `${h} ${m<10?'oh '+fmNumW(m):fmNumW(m)}`}
-async function fmBreak(mode,song){const C=FMC(),T=SECRETS.topic;if(!T||FM.busy)return false;FM.prevLast0=FM.last;song=song||NP||{};FM.busy=true;
+async function fmBreak(mode,song){const C=FMC(),T=SECRETS.topic;if(!T||FM.busy||(typeof JW!=='undefined'&&JW.on))return false;FM.prevLast0=FM.last;song=song||NP||{};FM.busy=true;
   const h=new Date().getHours(),GUEST=mode==='preview'&&fmShow().k!=='drive'?FM_SHOWS.find(x=>x.k==='drive'):null,SHOW=GUEST||fmShow(),style=C.style==='auto'?'show':C.style;
   const tone=style==='show'?SHOW.tone:{casual:'relaxed and friendly',morning:'bright, upbeat morning-show energy',professional:'polished, classic radio host',humorous:'funny, with a light joke',sarcastic:'dry and a little sarcastic, never mean',latenight:'smooth, low-key late-night host'}[style]||'relaxed and friendly';
   const t=String(song.title||'this one').slice(0,60),a=String(song.artist||'').slice(0,40);
@@ -7788,6 +7860,7 @@ function updQuiet(){try{if(typeof FM!=='undefined'&&(FM.air||FM.queued||FM.pend|
   if(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())return false;if(typeof focusOn==='function'&&focusOn())return false;
   if((typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||(typeof COOK!=='undefined'&&COOK.on))return false;
   if(typeof AUD!=='undefined'&&AUD.kind)return false;   /* never cut off rain sounds, the radio or a podcast */
+  if(typeof JW!=='undefined'&&JW.on)return false;       /* or a movie */
   return true}catch(e){return true}}
 async function updCheck(){if(!/^https?:/.test(location.protocol)||!NV_BUILD)return;
   try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
@@ -7796,7 +7869,7 @@ async function updCheck(){if(!/^https?:/.test(location.protocol)||!NV_BUILD)retu
       if(!UPD.want){UPD.want=v;UPD.since=Date.now();vLog('update ready: build '+v)}}}catch(e){}}
 setInterval(()=>{if(!UPD.want)return;const waited=Date.now()-UPD.since;
   /* reload when it's quiet; after 45 minutes of waiting, any moment that isn't mid-break or mid-command will do */
-  const hard=(typeof AUD!=='undefined'&&AUD.kind)||(typeof SS!=='undefined'&&SS.on)||(typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||(typeof COOK!=='undefined'&&COOK.on)||($('kidTake')&&$('kidTake').classList.contains('on'))||(typeof focusOn==='function'&&focusOn());
+  const hard=(typeof JW!=='undefined'&&JW.on)||(typeof AUD!=='undefined'&&AUD.kind)||(typeof SS!=='undefined'&&SS.on)||(typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||(typeof COOK!=='undefined'&&COOK.on)||($('kidTake')&&$('kidTake').classList.contains('on'))||(typeof focusOn==='function'&&focusOn());
   if(updQuiet()||(waited>45*60000&&!hard&&!(typeof FM!=='undefined'&&FM.air)&&!(typeof VOICE!=='undefined'&&VOICE.armed))){try{let tr={};try{tr=JSON.parse(localStorage.getItem('nova-updtry')||'{}')}catch(e){}localStorage.setItem('nova-updtry',JSON.stringify({v:UPD.want,at:Date.now(),n:tr.v===UPD.want?(tr.n||0)+1:1}));localStorage.setItem('nova-updated',String(UPD.want))}catch(e){}
     /* a fresh address so neither Chrome nor GitHub hands back the old copy */
     const q=new URLSearchParams(location.search);q.set('v',UPD.want);location.replace(location.pathname+'?'+q.toString()+location.hash)}},5000);
@@ -7926,6 +7999,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
   if($('lvTake')&&$('lvTake').classList.contains('on')&&/^(got it|ok|okay|thanks|thank you|on my way|leaving|i'm leaving|im leaving|heading out|dismiss|close)\b/.test(t)){LVT.dis.add(LVT.cur);$('lvTake').className='';return reply('Drive safe.')}
   if(!HLF.on&&$('pRecap')&&$('pRecap').classList.contains('on')&&/^(yes|yeah|yep|yup|sure|ok|okay|please|yes please|play (them|it|the highlights)|show (me|them))\b/.test(t)){if(hlfShow('leafs'))return;}
   {const nr=noteCmd(t);if(nr)return reply(nr)}
+  {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>reply(x));return}}
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
   if(SS.on&&/^(?:exit|stop|close|done|back|go back|normal|dashboard|wake up|screen ?saver off|turn off (?:the )?screen ?saver|stop (?:the )?screen ?saver)$/.test(t)){ssOff();return reply('Back to the dashboard.')}
@@ -11011,7 +11085,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 341';
+document.getElementById('ver').textContent='build nova 342';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
