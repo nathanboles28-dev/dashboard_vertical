@@ -5692,7 +5692,7 @@ function jwCmd(t){let m;
   if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in|and|with|off|of)\s+(?:jelly ?(?:fin|finn|fins|fish|fan|fun|film|phone|feet)|jellyfin)$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
   if(JW.skip!==t&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
     const q=m[1];return tfetch(relayBase()+'/jfplay?exact=1&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(SECRETS.calkey||''),3500).then(r=>r.json()).catch(()=>null)
-      .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
+      .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);if(JW.on)return `I couldn't find ${q} on Jellyfin.`;JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
   if(!JW.on)return null;const v=$('jwVid');
   if(/^(?:pause|hold on|wait)(?: the| it| that)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.pause();jwProg();return 'Paused.'}
   if(/^(?:resume|play|unpause|keep going|continue)(?: the| it)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.play().catch(()=>{});return 'Okay.'}
@@ -6504,7 +6504,7 @@ const fmTarget=()=>{const e=FMC().every,a=+e[0]||3,b=+e[1]||a;return a+Math.floo
 function fmDiag(m){try{const T=SECRETS.topic;if(T)nbPub(`${T}-mcmd`,'log|dash '+new Date().toLocaleTimeString([],{hour12:false})+' '+String(m).replace(/[|\n]/g,' ').slice(0,200)).catch(()=>{})}catch(e){}}
 function fmWhy(){if(FM.fail&&Date.now()-FM.fail<15*60000)return 'couldn\'t write the last one ('+(FM.failWhy||'no answer')+'), trying next song';
   const g=FMC().minGap*60000-(Date.now()-FM.last);if(FM.last&&g>60000)return 'in about '+Math.ceil(g/60000)+' min';if(fmBusy())return 'when Nova\'s free';return 'after this song'}
-function fmQuiet(){if(typeof focusOn==='function'&&focusOn())return true;const q=FMC().quiet;if(!q||q.length<2)return false;if(Date.now()<+NM.get('fmwake',0))return false;const h=new Date().getHours();return q[0]>q[1]?(h>=q[0]||h<q[1]):(h>=q[0]&&h<q[1])}
+function fmQuiet(){if(typeof focusOn==='function'&&focusOn())return true;if(typeof JW!=='undefined'&&JW.on)return true;const q=FMC().quiet;if(!q||q.length<2)return false;if(Date.now()<+NM.get('fmwake',0))return false;const h=new Date().getHours();return q[0]>q[1]?(h>=q[0]||h<q[1]):(h>=q[0]&&h<q[1])}
 /* never talk over a conversation, a pop-up, the roundup, cooking, the game on the radio or a YouTube video */
 function fmBusy(j){j=j||NP||{};return !!((typeof VOICE!=='undefined'&&VOICE.armed)||(typeof orbLive==='function'&&orbLive())||(typeof REM_UP!=='undefined'&&REM_UP)||(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||(typeof COOK!=='undefined'&&COOK.on)||(typeof aiBusy!=='undefined'&&aiBusy)||j.src==='youtube'||j.radio||(typeof rgListening==='function'&&rgListening(j)))}
 /* a new song started on the Mac */
@@ -11287,7 +11287,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 347';
+document.getElementById('ver').textContent='build nova 348';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
