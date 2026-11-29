@@ -5503,8 +5503,10 @@ async function wlArt(){const q=wlPick(WL_ART),B=`https://collectionapi.metmuseum
     if(!o||!o.isPublicDomain||!o.primaryImage||WL_BAD.test(o.title+' '+(o.tags||[]).map(t=>t.term).join(' '))||(o.tags||[]).some(t=>/nude|religio|saint|christ|death|portrait|women|woman|girl|men\b|man\b|boy|child|lady|family/i.test(t.term))||/portrait|woman|girl|lady|madame|mrs\.?|miss |boy|child|man in|men in|self-portrait/i.test(o.title))continue;   /* landscapes, not people */
     return {url:o.primaryImage,title:o.title.slice(0,70),by:`${o.artistDisplayName||'Unknown artist'}${o.objectDate?', '+o.objectDate:''} · The Met`,desc:[o.title,o.artistDisplayName&&'by '+o.artistDisplayName,o.objectDate,o.medium].filter(Boolean).join(', '),key:'met'+id}}
   return null}
+/* side-by-side / before-and-after panels, labelled graphics and animations look broken full-screen (white date strips across the picture) */
+const WL_SPACE_BAD=/\b(compar\w*|side[- ]by[- ]side|before and after|returns? to|revisit\w*|two (?:images|views|panels|photos)|these (?:two |three )?(?:images|views|panels)|(?:left|right|top|bottom|upper|lower|middle) (?:image|panel|view|frame|inset)|annotated|labell?ed|labels?|illustration|artist'?s (?:concept|rendering|impression)|graphic|infographic|timeline|animation|animated|sequence|collage|montage|composite of|series of (?:images|photos))\b/i;
 async function wlSpace(){const q=wlPick(WL_SPACE),s=await tfetch(`https://images-api.nasa.gov/search?media_type=image&q=${encodeURIComponent(q)}`,9000).then(r=>r.json());
-  const it=((s.collection||{}).items||[]).filter(x=>x.links&&x.links[0]&&x.data&&x.data[0]&&!WL.seen.includes(x.data[0].nasa_id)&&!/\b(launch|astronaut|crew|logo|diagram|chart|graph|portrait|press|conference|meeting)\b/i.test(x.data[0].title));
+  const it=((s.collection||{}).items||[]).filter(x=>x.links&&x.links[0]&&x.data&&x.data[0]&&!WL.seen.includes(x.data[0].nasa_id)&&!/\b(launch|astronaut|crew|logo|diagram|chart|graph|portrait|press|conference|meeting)\b/i.test(x.data[0].title)&&!WL_SPACE_BAD.test(x.data[0].title+' '+(x.data[0].description||'')));
   if(!it.length)return null;const x=wlPick(it.slice(0,60)),d=x.data[0];
   return {url:x.links[0].href.replace(/~(thumb|small|medium)\.(jpg|png)$/i,'~large.$2'),fallback:x.links[0].href.replace(/~thumb\./,'~medium.'),title:(/^[a-z]{2,6}\d{3}[a-z]?\d+$/i.test(d.title)||/^[A-Z0-9_]+$/.test(d.title)?(wlClean(d.description).split(/[.!?] /)[0]||'From the space station'):wlClean(d.title)).slice(0,70),by:`${d.center?d.center+' · ':''}NASA`,desc:wlClean(d.description).slice(0,400),key:d.nasa_id}}
 /* Pexels / Pixabay through the relay, once their keys are set there (otherwise the free sources) */
@@ -11085,7 +11087,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 342';
+document.getElementById('ver').textContent='build nova 343';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
