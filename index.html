@@ -2997,6 +2997,19 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 </style>
 <style id="nvFeat">
 
+
+/* Main-page look for every other page: rounded colour tiles, plain labels */
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock){border-radius:calc(2.5*var(--u))!important;border:0!important;border-left:0!important;box-shadow:none!important;backdrop-filter:none!important;background:linear-gradient(160deg,#1f2a44,#141b2d)!important;outline:0!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock)::before,body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock)::after{display:none!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock):nth-child(5n+1){background:linear-gradient(160deg,#2f6f8f,#1e4a66)!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock):nth-child(5n+2){background:linear-gradient(160deg,#3a4a6b,#252f47)!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock):nth-child(5n+3){background:linear-gradient(160deg,#4f7d45,#355a31)!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock):nth-child(5n+4){background:linear-gradient(160deg,#1f2a44,#141b2d)!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock):nth-child(5n){background:linear-gradient(160deg,#b4532d,#7e3318)!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass) :is(.card,.gd-card,.jf-glass):not(#clock){background:rgba(255,255,255,.09)!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock)>h2{font-family:inherit!important;font-style:normal!important;font-size:calc(1.85*var(--u))!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#fff!important;opacity:.85;background:none!important;padding:0!important;box-shadow:none!important;border:0!important;position:static!important;transform:none!important;width:auto!important;clip-path:none!important;display:block!important;margin-bottom:calc(1.2*var(--u))!important;line-height:1.3!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock)>h2::before,body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock)>h2::after,body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.card,.gd-card,.jf-glass):not(#clock)>h2>:first-child::before{content:none!important;display:none!important}
+body.nvLook .page:not(#pEcho):not(#pJW):not(#pHub):not(#pKHub):not(#pWall):not(#pAqua):not(.nvOn) :is(.jf-title,.ptitle){font-style:normal!important}
 /* Leafs / Knights hub in the Main-page look */
 body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB)>.jf-title,body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .jf-title{display:none!important}
 body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB){background:#0b0f1a!important}
@@ -3103,8 +3116,8 @@ body.npBar .nv{bottom:calc(4.8*var(--u))}
 body.pgJW #mini,body.pgJW #npMini{display:none!important}body.pgJW #pJW{bottom:0!important;height:auto!important}
 #pJW{background:#0b0d12;overflow:hidden}
 #pJW video{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
-#pJW .jw-tbar{position:absolute;left:0;right:0;top:calc(100vw*9/16 - 10.6*var(--u));height:calc(10.6*var(--u));background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));pointer-events:none;color:#fff;font-size:calc(2*var(--u))}
-#pJW .jw-tbar span{position:absolute;bottom:calc(3.8*var(--u))}#pJW #jwPos{left:calc(3.5*var(--u))}#pJW #jwLeft{right:calc(3.5*var(--u))}
+#pJW .jw-tbar{transition:opacity .6s;position:absolute;left:0;right:0;top:calc(100vw*9/16 - 10.6*var(--u));height:calc(10.6*var(--u));background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));pointer-events:none;color:#fff;font-size:calc(2*var(--u))}
+#pJW.jwHide .jw-tbar{opacity:0}#pJW .jw-tbar span{position:absolute;bottom:calc(3.8*var(--u))}#pJW #jwPos{left:calc(3.5*var(--u))}#pJW #jwLeft{right:calc(3.5*var(--u))}
 #pJW .jw-pb{position:absolute;left:calc(3.5*var(--u));right:calc(3.5*var(--u));bottom:calc(2.4*var(--u));height:calc(.6*var(--u));border-radius:9px;background:rgba(255,255,255,.25)}#pJW .jw-pb i{display:block;height:100%;width:0;border-radius:9px;background:#00a4dc}
 #pJW .jw-info{position:absolute;left:calc(4.4*var(--u));right:calc(4.4*var(--u));top:calc(100vw*9/16 + 3.6*var(--u));bottom:calc(6.8*var(--u));display:flex;flex-direction:column;gap:calc(1.9*var(--u));min-height:0}
 #pJW .jw-head{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(2*var(--u))}
@@ -5648,7 +5661,7 @@ async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this scr
   else{try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const h=new Hls({maxBufferLength:30});JW.hls=h;h.loadSource(j.url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
     h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal){fmDiag('jellyfin: playback error '+d.type);if(d.type==='networkError')h.startLoad();else if(d.type==='mediaError')h.recoverMediaError()}})}catch(e){jwStop(true);return "The video player didn't load."}}
-  v.onended=()=>jwStop();jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
+  v.onended=()=>jwStop();JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
   paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
   return `Playing ${j.title}${j.ep?`, season ${j.season} episode ${j.episode}`:''}${j.resume>60?', from where you left off':''}.`}
 function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
@@ -5673,7 +5686,7 @@ function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clea
     $('jwRow').innerHTML=`<div class="jw-card"><div class="jw-k">Weather</div><div class="jw-v">${c?(WX[c.weather_code]||[''])[0]+' '+Math.round(c.temperature_2m)+'°':'—'}</div></div>
       <div class="jw-card"><div class="jw-k">${G?esc(G.r.me||G.r.L.label):'Games'}</div><div class="jw-v">${G?esc(G.when):'None this week'}</div></div>
       <div class="jw-card"><div class="jw-k">Next on calendar</div><div class="jw-v">${nx}</div></div>`}
-  JW.tk=setTimeout(()=>{if(P.classList.contains('on'))jwRender()},1000)}
+  P.classList.toggle('jwHide',!v.paused&&Date.now()>(JW.peek||0));JW.tk=setTimeout(()=>{if(P.classList.contains('on'))jwRender()},1000)}
 function jwCmd(t){let m;
   if(/^(?:continue watching|resume (?:my|the) (?:show|movie)|keep watching|play (?:my|the) next episode|next episode)$/.test(t))return jwPlay('');
   if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in|and|with|off|of)\s+(?:jelly ?(?:fin|finn|fins|fish|fan|fun|film|phone|feet)|jellyfin)$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
@@ -11274,7 +11287,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 346';
+document.getElementById('ver').textContent='build nova 347';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
