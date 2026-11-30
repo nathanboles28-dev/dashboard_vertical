@@ -2996,9 +2996,9 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
-#picOv{position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u))}
+#picOv{position:fixed;inset:0;z-index:8900;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u))}
 #picOv img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:calc(1.6*var(--u));box-shadow:0 2vw 6vw rgba(0,0,0,.6)}
-#picOv .pc{color:#fff;font-size:calc(3.2*var(--u));font-weight:700;text-align:center}#picOv .pc small{display:block;font-size:calc(1.8*var(--u));font-weight:500;opacity:.6;margin-top:calc(.6*var(--u))}
+body:has(#picOv) #vMic,body:has(#picOv) #vEdge,body:has(#picOv) .toast,body:has(#picOv) #toast{z-index:9700!important}#picOv .pc{color:#fff;font-size:calc(3.2*var(--u));font-weight:700;text-align:center}#picOv .pc small{display:block;font-size:calc(1.8*var(--u));font-weight:500;opacity:.6;margin-top:calc(.6*var(--u))}
 
 
 /* Main-page look for every other page: rounded colour tiles, plain labels */
@@ -5686,14 +5686,15 @@ function wlTick(){const P=$('pWall');if(!P||!P.classList.contains('on')){clearIn
   const np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`:'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
 /* ================= "Show me a picture of …": Wikipedia's picture for it (free, no key), full screen for a minute ================= */
 const PIC={tk:0};
-async function picFind(q){const W='https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&prop=pageimages&piprop=thumbnail|name&pithumbsize=1600&redirects=1';
-  const pick=j=>{const P=Object.values((j&&j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0));const h=P.find(p=>p.thumbnail&&p.thumbnail.source&&!/\.svg/i.test(p.pageimage||''))||P.find(p=>p.thumbnail);return h?{url:h.thumbnail.source,title:h.title}:null};
-  let r=pick(await (await tfetch(W+'&titles='+encodeURIComponent(q),8000)).json().catch(()=>null));
-  if(!r)r=pick(await (await tfetch(W+'&generator=search&gsrlimit=5&gsrsearch='+encodeURIComponent(q),8000)).json().catch(()=>null));
-  if(!r){const C='https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=1600&gsrsearch='+encodeURIComponent(q);
-    const j=await (await tfetch(C,8000)).json().catch(()=>null),P=Object.values((j&&j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).find(p=>p.imageinfo&&/jpeg|png/.test(p.imageinfo[0].mime));
-    if(P)r={url:P.imageinfo[0].thumburl||P.imageinfo[0].url,title:P.title.replace(/^File:|\.\w+$/g,'')}}
-  return r}
+async function picFind(q){const W='https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&prop=pageimages|description&piprop=thumbnail|name&pithumbsize=1600&redirects=1';
+  const qq=q.toLowerCase().replace(/^(?:a|an|the)\s+/,''),MEDIA=/television|tv series|series|film|character|cartoon|animated|animation|video game|franchise|book|novel|band|singer|show/i;
+  const J=async u=>Object.values(((await (await tfetch(u,8000)).json().catch(()=>null))||{}).query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+  /* candidates: the article with that exact name plus the top search hits; never "List of …" pages */
+  const exact=await J(W+'&titles='+encodeURIComponent(q)).catch(()=>[]),hits=await J(W+'&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)).catch(()=>[]);
+  const all=[...exact,...hits].filter(p=>p.thumbnail&&p.thumbnail.source&&!/^list of|disambiguation/i.test(p.title+' '+(p.description||'')));
+  const named=all.filter(p=>p.title.toLowerCase().startsWith(qq));
+  const h=named.find(p=>MEDIA.test(p.description||'')||/\((?:\d{4} )?(?:tv series|series|character|film)\)/i.test(p.title))||named[0]||all.find(p=>p.title.toLowerCase().includes(qq));
+  return h?{url:h.thumbnail.source,title:h.title.replace(/\s*\((?:\d{4} )?(?:tv series|series|character)\)$/i,'')}:null}
 function picClose(){clearTimeout(PIC.tk);const o=$('picOv');if(o)o.remove()}
 async function picShow(q){let r=null;try{r=await picFind(q)}catch(e){}if(!r){fmDiag('picture: nothing for '+q);return `I couldn't find a picture of ${q}.`}
   picClose();const o=document.createElement('div');o.id='picOv';o.innerHTML=`<img src="${esc(r.url)}" alt=""><div class="pc">${esc(r.title)}<small>Wikipedia · say "close" when you're done</small></div>`;document.body.appendChild(o);
@@ -8291,6 +8292,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
     if(window._curPage==='echo'){EC.at=0;EC.img=null;EC.sig='';try{ecPhoto()}catch(e){}renderEcho()}else{try{if(typeof wlFetch==='function')wlFetch().then(r=>{if(r){WL.cur=r;try{wlShow&&wlShow()}catch(e){}}}).catch(()=>{})}catch(e){}}
     fmDiag('photo: skipped by voice on '+window._curPage);return reply('New picture coming up.')}
   {let m;if((m=t.match(/^(?:show|find|get|pull up|bring up)(?: me| us)? (?:a |an |some )?(?:photo|picture|pic|image|pictures|photos|images) of (?:a |an |the )?(.{2,60})$/))||(m=t.match(/^what (?:does|do) (?:a |an |the )?(.{2,50}) look like$/))){picShow(m[1]).then(x=>reply(x));return}
+   if(document.getElementById('picOv')&&!/^(?:close|close it|close (?:the |that )?(?:photo|picture)|done|that'?s (?:it|enough)|thanks|thank you|go back|okay|ok|hide (?:it|the (?:photo|picture)))$/.test(t))picClose();
    if(document.getElementById('picOv')&&/^(?:close|close it|close (?:the |that )?(?:photo|picture)|done|that'?s (?:it|enough)|thanks|thank you|go back|okay|ok|hide (?:it|the (?:photo|picture)))$/.test(t)){picClose();return reply('Okay.')}}
   {const sr=sxmCmd(t);if(sr)return reply(sr)}
   {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>{if(x)reply(x)});return}}
@@ -11387,7 +11389,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 372';
+document.getElementById('ver').textContent='build nova 373';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
