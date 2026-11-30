@@ -7507,7 +7507,7 @@ function fmT10Due(j){const d=new Date();if(d.getDay()!==0||d.getHours()<18||d.ge
   return S}
 function fmT10Card(S){const n=S.list.length;return `<div class="fo-t10">${S.list.slice().reverse().map(x=>{const aired=x.r>S.i+1,now=x.r===S.i+1,hid=!aired&&!now&&x.r<=3;
   return `<div class="${now?'now':aired?'done':''}"><b>${x.r}</b><span>${hid?'?':esc(x.t)}<small>${hid?'':esc(x.a)}</small></span><em class="${/▲/.test(x.mv)?'up':/▼/.test(x.mv)?'dn':''}">${hid?'':esc(x.mv)}</em></div>`}).join('')}</div>`}
-function fmT10Aired(){const S=fmT10State();if(!S.list||S.i<0)return;const x=S.list[S.i];
+function fmT10Aired(){if(NM.get('fmt10off',true))return;const S=fmT10State();if(!S.list||S.i<0)return;const x=S.list[S.i];
   try{if(SECRETS.topic)nbPub(`${SECRETS.topic}-mcmd`,'song|'+x.t+' '+x.a).catch(()=>{})}catch(e){}
   S.cur=x.t.toLowerCase();S.curOn=0;S.sentAt=Date.now();S.i--;
   if(S.i<0){S.done=1;const P={};S.list.forEach(y=>P[y.k]=y.r);NM.set('fmt10prev',P)}NM.set('fmt10',S)}
@@ -11346,7 +11346,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 361';
+document.getElementById('ver').textContent='build nova 362';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
