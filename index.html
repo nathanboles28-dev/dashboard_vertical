@@ -5702,8 +5702,8 @@ function sxmCmd(t){let m;const XM='(?:sirius ?x ?m|serious ?x ?m|sirius|serious|
 const JW={on:false,it:null,hls:null,tk:0,prog:0,last:0};
 const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${encodeURIComponent(SECRETS.calkey||'')}`;
 const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
-  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
+async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
+  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
   jwStop(true);JW.it=j;JW.on=true;try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;
@@ -5712,7 +5712,7 @@ async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this scr
   else{try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const h=new Hls({maxBufferLength:30});JW.hls=h;h.loadSource(j.url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
     h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal){fmDiag('jellyfin: playback error '+d.type);if(d.type==='networkError')h.startLoad();else if(d.type==='mediaError')h.recoverMediaError()}})}catch(e){jwStop(true);return "The video player didn't load."}}
-  NM.set('jwNow',{t:j.title,at:Date.now()});v.onended=()=>jwStop();JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
+  NM.set('jwNow',{t:j.title,at:Date.now()});v.onended=()=>{if(JW.it&&JW.it.ep){const id=JW.it.id;jwPlay('',id).then(x=>{fmDiag('jellyfin: episode ended -> '+x);if(!JW.on)jwStop()})}else jwStop()};JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
   paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
   return `Playing ${j.title}${j.ep?`, season ${j.season} episode ${j.episode}`:''}${j.resume>60?', from where you left off':''}.`}
 function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
@@ -5739,7 +5739,7 @@ function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clea
       <div class="jw-card"><div class="jw-k">Next on calendar</div><div class="jw-v">${nx}</div></div>`}
   P.classList.toggle('jwHide',!v.paused&&Date.now()>(JW.peek||0));JW.tk=setTimeout(()=>{if(P.classList.contains('on'))jwRender()},1000)}
 function jwCmd(t){let m;
-  if(/^(?:play (?:my|the) next episode|next episode)$/.test(t)&&JW.on&&JW.it&&JW.it.ep){const q=JW.it.title,v=$('jwVid');try{v.currentTime=Math.max(v.currentTime,(JW.it.dur||v.duration||0)-5)}catch(e){}jwProg('stop');return new Promise(r=>setTimeout(r,1500)).then(()=>jwPlay(q))}
+  if(/^(?:play (?:my|the) next episode|next episode)$/.test(t)&&JW.on&&JW.it&&JW.it.ep){const id=JW.it.id;return jwPlay('',id)}
   if(/^(?:continue watching|resume (?:my|the) (?:show|movie)|keep watching|play (?:my|the) next episode|next episode)$/.test(t))return jwPlay('');
   if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in|and|with|off|of)\s+(?:jelly ?(?:fin|finn|fins|fish|fan|fun|film|phone|feet)|jellyfin)$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
   if(JW.skip!==t&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
@@ -11362,7 +11362,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 367';
+document.getElementById('ver').textContent='build nova 368';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
