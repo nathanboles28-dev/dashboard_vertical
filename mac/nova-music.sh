@@ -276,6 +276,44 @@ on run argv
 end run
 APPLESCRIPT
 }
+sxm_js(){ osascript - "$1" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  set js to item 1 of argv
+  set out to ""
+  if application "Brave Browser" is not running then return ""
+  tell application "Brave Browser"
+    repeat with w in windows
+      repeat with t in tabs of w
+        if (URL of t) contains "siriusxm.com/player" then
+          try
+            set out to (execute t javascript js)
+          end try
+          return out
+        end if
+      end repeat
+    end repeat
+  end tell
+  return out
+end run
+APPLESCRIPT
+}
+# SiriusXM in Brave (signed in once): "sxm|56" plays channel 56, "sxm|stop" stops it
+SXM_ALL="https://www.siriusxm.com/player/curated-grouping/all-channels/403ab6a5-d3c9-4c2a-a722-a94a6a5fd056/3JoBfOCIwo6FmTpzM1S2H7/all"
+sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
+  case "$n" in stop) sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; echo "ok stopped"; return;; esac
+  case "$n" in ''|*[!0-9]*) echo "notfound"; return;; esac
+  [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
+  osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
+  brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null
+  h=$(sxm_js "location.href")
+  if [ -z "$h" ]; then open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; sleep 4
+  else case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
+  r=""; for i in $(seq 1 120); do
+    r=$(sxm_js "(()=>{if(/welcome|login|sign-?in/.test(location.href))return 'L';const L=[...document.querySelectorAll('[data-qa=browse-set-list-item]')];if(!L.length)return 'W';for(const li of L){const l=li.querySelector('[data-qa=epg-item-label]'),b=li.querySelector('[data-qa=epg-item-play]');if(l&&b&&l.textContent.trim()==='$n'){b.click();return 'P|'+b.textContent.trim()}}const s=document.scrollingElement;if(s.scrollTop+s.clientHeight>=s.scrollHeight-4)return 'N';const nums=L.map(li=>+(li.querySelector('[data-qa=epg-item-label]')||{}).textContent).filter(x=>x>0);const mx=Math.max(...nums,0);s.scrollTop+=(nums.length&&mx>$n&&Math.min(...nums)>$n)?-600:600;return 'S'})()")
+    case "$r" in P\|*|L|N) break;; esac; sleep 0.25; done
+  echo "---- $(date) | siriusxm: channel $n -> ${r:-no answer from Brave}" >> "$LOG"
+  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel $n";; esac
+}
 yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
   [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
   id=$(curl -sf -m 10 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36" -H "Accept-Language: en-CA,en" -G "https://www.youtube.com/results" --data-urlencode "search_query=$q official audio" | grep -o '"videoId":"[A-Za-z0-9_-]\{11\}"' | head -1 | cut -d'"' -f4)
@@ -378,7 +416,8 @@ APPLESCRIPT
         case "$r" in ok*|notfound*|notplayed*|needaccess*|opened*|deferred) ;; *) r="error $(printf '%s' "$r" | tr -d '|' | tr '\n' ' ' | cut -c1-120)";; esac
       fi;;
     yt)       r=$(yt_play "$v"); k=song;;
-    pause)    osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null;;
+    sxm)      r=$(sxm_play "$v"); k=sxm;;
+    pause)    osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null;;
     play)     osascript -e 'tell application "Music" to play' >/dev/null 2>&1;;
     next)     osascript -e 'tell application "Music" to next track' >/dev/null 2>&1;;
     previous) osascript -e 'tell application "Music" to previous track' >/dev/null 2>&1;;
