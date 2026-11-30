@@ -5655,6 +5655,23 @@ function wlTick(){const P=$('pWall');if(!P||!P.classList.contains('on')){clearIn
   const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');wlSet('wlTime',`${h}<span class="wl-col">:</span>${m}`);
   const c=WXD&&WXD.c,w=c?(WX[c.weather_code]||['',''])[0]:'';wlSet('wlSub',`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`);
   const np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`:'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
+/* ================= SiriusXM: plays in Brave on the Nova FM Mac (signed in once) ================= */
+const SXM_CH={"2": "SiriusXM Hits 1", "3": "Unwell Music", "4": "Life with John Mayer", "5": "The Pulse", "6": "PopRocks", "7": "70s on 7", "8": "80s on 8", "9": "90s on 9", "10": "Pop2K", "11": "The 10s Spot", "12": "The Kelly Clarkson Connection", "13": "Pitbull's Globalization", "15": "Yacht Rock Radio", "16": "The Blend", "17": "The Coffee House", "18": "The Beatles Channel", "19": "Bob Marley's Tuff Gong", "20": "E Street Radio", "21": "Underground Garage", "22": "Pearl Jam Radio", "23": "Grateful Dead", "24": "Radio Margaritaville", "25": "Classic Rewind", "26": "Classic Vinyl", "27": "Alt2K", "28": "The Spectrum", "29": "Phish Radio", "30": "Dave Matthews Band Radio", "31": "Tom Petty Radio", "32": "U2 X-Radio", "33": "1st Wave", "34": "Lithium", "35": "SiriusXMU", "36": "Alt Nation", "37": "Octane", "38": "Ozzy's Boneyard", "39": "Hair Nation", "40": "Liquid Metal", "41": "SiriusXM Turbo", "42": "Maximum Metallica", "43": "Rock The Bells Radio", "44": "Hip-Hop Nation", "45": "Shade 45", "46": "The Heat", "47": "Heart & Soul", "48": "The Flow", "49": "Flex2K", "50": "SiriusXM FLY", "51": "The Groove", "52": "BPM", "53": "Diplo's Revolution", "54": "Studio 54 Radio", "55": "SiriusXM Chill", "56": "The Highway", "57": "Y2Kountry", "58": "Prime Country", "59": "No Shoes Radio", "60": "Carrie's Country", "61": "Willie's Roadhouse", "62": "Outlaw Country", "63": "Chris Stapleton Radio", "64": "Morgan Wallen Radio", "65": "Bluegrass Junction", "66": "Symphony Hall", "67": "Real Jazz", "68": "Watercolors", "69": "On Broadway", "70": "Siriusly Sinatra", "71": "Holiday Traditions", "72": "50s Gold", "73": "60s Gold", "74": "Smokey's Soul Town", "75": "BB King's Bluesville", "76": "Elvis Radio", "80": "ESPN Radio", "81": "ESPN Xtra", "82": "Mad Dog Sports Radio", "85": "NBC Sports Radio", "86": "SiriusXM NBA Radio", "88": "SiriusXM NFL Radio", "89": "MLB Network Radio", "90": "SiriusXM NASCAR Radio", "91": "NHL Network Radio", "92": "SiriusXM PGA Tour Radio", "93": "WWE Radio", "100": "Howard 100", "101": "Radio Andy", "103": "Kevin Hart's LOL Radio", "104": "Conan O'Brien Radio", "105": "Netflix Is A Joke Radio", "107": "Comedy Central Radio", "108": "Comedy Greats", "109": "Pure Comedy", "112": "CNBC", "116": "CNN", "120": "BBC World Service", "121": "Bloomberg Radio", "122": "NPR Now", "133": "Disney Hits", "134": "Kids Place", "135": "KIDZ BOP Radio", "136": "CoComelon & Friends", "140": "Radio Classics", "145": "The Bridge", "146": "Escape", "153": "Mixtape: North", "154": "The Verge", "155": "Top of the Country Radio", "160": "Canada Talks", "161": "CBC Radio One", "300": "Hallmark Radio", "301": "Road Trip Radio", "308": "Deep Tracks", "312": "Bon Jovi Radio", "314": "Green Day's Idiot Nation", "315": "Red Hot Chili Peppers", "553": "Classic Rock Top 1000", "558": "Country Top 1000", "606": "Country Christmas", "608": "Jolly Christmas", "610": "Christmas Spirit", "621": "Trans-Siberian Orchestra Radio", "622": "Holiday Pops", "702": "Disney Jr. Radio", "713": "RockBar", "715": "Classic Rock Party", "754": "Rolling Stone Canada", "757": "The Tragically Hip Radio", "758": "Iceberg", "868": "Toronto Blue Jays", "907": "Toronto Raptors", "946": "Toronto Maple Leafs"};
+const SXM={on:false,ch:0};
+const sxmNorm=x=>String(x||'').toLowerCase().replace(/&/g,' and ').replace(/\b(the|radio|channel|siriusxm|sirius xm|on)\b/g,' ').replace(/[^a-z0-9]+/g,'');
+function sxmFind(q){q=String(q||'').trim();const n=q.match(/^(?:channel\s*)?(\d{1,3})$/);if(n)return +n[1];const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};if(W[q])return W[q];
+  const z=sxmNorm(q);if(!z)return 0;const E=Object.entries(SXM_CH);let h=E.find(([k,v])=>sxmNorm(v)===z)||E.find(([k,v])=>sxmNorm(v).startsWith(z))||E.find(([k,v])=>z.length>=4&&sxmNorm(v).includes(z));return h?+h[0]:0}
+function sxmCmd(t){let m;const XM='(?:sirius ?x ?m|serious ?x ?m|sirius|serious|x ?m radio|satellite radio)';
+  if((m=t.match(new RegExp(`^(?:play|put on|turn on|listen to|switch to|go to)\\s+(?:channel\\s+)?(.+?)(?:\\s+(?:on|from|in))?\\s+${XM}$`)))||(m=t.match(new RegExp(`^(?:play|put on|turn on|listen to)?\\s*${XM}\\s+(?:channel\\s+)?(.+)$`)))||(m=t.match(new RegExp(`^(?:play|put on|turn on|listen to)\\s+${XM}$`)))){
+    const q=(m[1]||'').trim(),n=q?sxmFind(q):(SXM.ch||NM.get('sxmLast',0));if(!n)return `I couldn't find ${q||'that'} on SiriusXM. Try the channel number.`;
+    if(typeof JW!=='undefined'&&JW.on)jwStop(true);try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
+    SXM.on=true;SXM.at=Date.now();SXM.ch=n;NM.set('sxmLast',n);nbPub(`${SECRETS.topic}-mcmd`,'sxm|'+n).catch(()=>{});fmDiag('siriusxm: channel '+n);
+    return `Playing ${SXM_CH[n]?SXM_CH[n]+', ':''}channel ${n} on SiriusXM.`}
+  if(!SXM.on)return null;
+  if(/^(?:stop|pause|turn (?:it|that) off|off|stop (?:the )?(?:radio|music|sirius ?xm|sirius|satellite radio|xm)|turn off (?:the )?(?:radio|sirius ?xm|sirius|xm)|pause (?:the )?(?:radio|music|sirius ?xm|sirius))(?: please)?$/.test(t)){
+    SXM.on=false;nbPub(`${SECRETS.topic}-mcmd`,'sxm|stop').catch(()=>{});return 'Okay, SiriusXM is off.'}
+  if(/^(?:what(?:'s| is) (?:this|playing|on)|what channel is this)$/.test(t))return `SiriusXM channel ${SXM.ch}${SXM_CH[SXM.ch]?', '+SXM_CH[SXM.ch]:''}.`;
+  return null}
 /* ================= Watching (Jellyfin): video on top, the movie or episode's details below ================= */
 const JW={on:false,it:null,hls:null,tk:0,prog:0,last:0};
 const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${encodeURIComponent(SECRETS.calkey||'')}`;
@@ -6527,7 +6544,7 @@ const fmTarget=()=>{const e=FMC().every,a=+e[0]||3,b=+e[1]||a;return a+Math.floo
 function fmDiag(m){try{const T=SECRETS.topic;if(T)nbPub(`${T}-mcmd`,'log|dash '+new Date().toLocaleTimeString([],{hour12:false})+' '+String(m).replace(/[|\n]/g,' ').slice(0,200)).catch(()=>{})}catch(e){}}
 function fmWhy(){if(FM.fail&&Date.now()-FM.fail<15*60000)return 'couldn\'t write the last one ('+(FM.failWhy||'no answer')+'), trying next song';
   const g=FMC().minGap*60000-(Date.now()-FM.last);if(FM.last&&g>60000)return 'in about '+Math.ceil(g/60000)+' min';if(fmBusy())return 'when Nova\'s free';return 'after this song'}
-function fmQuiet(){if(typeof focusOn==='function'&&focusOn())return true;if(typeof JW!=='undefined'&&JW.on)return true;const q=FMC().quiet;if(!q||q.length<2)return false;if(Date.now()<+NM.get('fmwake',0))return false;const h=new Date().getHours();return q[0]>q[1]?(h>=q[0]||h<q[1]):(h>=q[0]&&h<q[1])}
+function fmQuiet(){if(typeof focusOn==='function'&&focusOn())return true;if(typeof JW!=='undefined'&&JW.on)return true;if(typeof SXM!=='undefined'&&SXM.on){const n=typeof npState==='function'&&npState();if(n&&n.state==='playing'&&Date.now()-(SXM.at||0)>60000)SXM.on=false;else return true}const q=FMC().quiet;if(!q||q.length<2)return false;if(Date.now()<+NM.get('fmwake',0))return false;const h=new Date().getHours();return q[0]>q[1]?(h>=q[0]||h<q[1]):(h>=q[0]&&h<q[1])}
 /* never talk over a conversation, a pop-up, the roundup, cooking, the game on the radio or a YouTube video */
 function fmBusy(j){j=j||NP||{};return !!((typeof VOICE!=='undefined'&&VOICE.armed)||(typeof orbLive==='function'&&orbLive())||(typeof REM_UP!=='undefined'&&REM_UP)||(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||(typeof COOK!=='undefined'&&COOK.on)||(typeof aiBusy!=='undefined'&&aiBusy)||j.src==='youtube'||j.radio||(typeof rgListening==='function'&&rgListening(j)))}
 /* a new song started on the Mac */
@@ -8224,6 +8241,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
   {const nr=noteCmd(t);if(nr)return reply(nr)}
   if(/^(?:use |switch to |go back to |bring back )?(?:the )?old (?:look|style|design)(?: back)?$/.test(t)){NM.set('nvLook',false);nvShow(window._curPage);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, back to the old look.')}
   if(/^(?:use |switch to |bring back )?(?:the )?new (?:look|style|design)$/.test(t)){NM.set('nvLook',true);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, the new look is on.')}
+  {const sr=sxmCmd(t);if(sr)return reply(sr)}
   {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>{if(x)reply(x)});return}}
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
@@ -8283,6 +8301,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
      if(/\b(turn|crank) (it |the music )?up\b|\blouder\b/.test(t)&&mc('up|'))return reply('Turning it up.');
      if(/\b(turn) (it |the music )?down\b|\bquieter\b/.test(t)&&mc('down|'))return reply('Turning it down.');}}
   {const mr=raw&&String(raw).match(/^musicresult (ok|notfound|notplayed|needaccess|opened|needsignin|nojs|error)\s*([^|]*)\|?([^|]*)\|?(.*)$/i);if(mr){window._musAsk=null;try{fmDiag(`music: ${mr[1]} ${String(mr[2]).replace(/[\[\]"`]/g,'').slice(0,60)} for [${String(mr[3]).replace(/[\[\]"`]/g,'').slice(0,50)}]`)}catch(e){}const kind=(mr[4]||'playlist').trim().toLowerCase(),lab=mr[2].trim(),q=(mr[3]||lab).trim();
+    if(kind==='sxm'){if(mr[1]==='ok'){if(q!=='stop')toast('📻 <b>SiriusXM</b> '+esc(lab.replace(/ on SiriusXM$/,'')));return}SXM.on=false;if(mr[1]==='needaccess')return reply('SiriusXM needs you to sign in again in Brave on the MacBook, at siriusxm dot com slash player.');if(mr[1]==='notfound')return reply(`Channel ${q} isn't in your SiriusXM lineup.`);return reply("SiriusXM didn't start. Check Brave on the MacBook.")}
     if(mr[1]==='ok'){if(kind==='playlist'||Date.now()-(window._musQuiet||0)<60000){window._musQuiet=0;toast('🎵 <b>Playing</b>'+esc(lab));try{VOICE.followNext=0}catch(e){}return}return reply(`Playing ${lab}.`)}
     if(mr[1]==='notfound')return reply(kind==='playlist'?`I couldn't find a playlist called ${q} on the MacBook.`:`I couldn't find ${q} on Apple Music.`);
     if(mr[1]==='notplayed')return reply(`I opened ${q} in Music on the MacBook, but couldn't start it playing. Hit play there.`);
@@ -11310,7 +11329,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 353';
+document.getElementById('ver').textContent='build nova 354';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
