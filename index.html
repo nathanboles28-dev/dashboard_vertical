@@ -4544,8 +4544,8 @@ function hmViewLoad(){if(hmViewSub||!SECRETS.topic)return;hmViewSub=true;
 async function hmLoad(){const H=CFG.home;if(!H||!H.on)return;if(NOVA_VIEW){hmViewLoad();return}try{const r=await fetch(H.helper+'/devices',{cache:'no-store'});const j=await r.json();if(j.error)throw new Error(j.error);HM.devs=j.devices||[];HM.err='';HM.at=Date.now()}
   catch(e){HM.err=HM.devs.length?'':'Home helper not running on this Mac';}
   if($('pHome')&&$('pHome').classList.contains('on'))renderHome();hmBadge();hmReply()}
-async function hmSet(name,v){if(NOVA_VIEW)return;const d=hmFind(name);if(!d)return;Object.assign(d,v.color?{}:v);if(v.ct)d.mode='ct';if(v.hue!=null)d.mode='hs';renderHome();hmBadge();
-  try{await fetch(CFG.home.helper+'/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,...v})})}catch(e){}setTimeout(hmLoad,1500)}
+async function hmSet(name,v){if(NOVA_VIEW)return;const d=hmFind(name);if(!d){fmDiag(`home: no device called ${name} (have: ${HM.devs.map(x=>x.name).join(', ').slice(0,120)||'none loaded'}${HM.err?' · '+HM.err:''})`);return}Object.assign(d,v.color?{}:v);if(v.ct)d.mode='ct';if(v.hue!=null)d.mode='hs';renderHome();hmBadge();
+  try{const r=await fetch(CFG.home.helper+'/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,...v})});const tx=await r.text().catch(()=>'');fmDiag(`home: ${d.name} ${JSON.stringify(v).replace(/["{}]/g,'')} -> ${r.status} ${tx.replace(/["`\\]/g,'').slice(0,80)}`)}catch(e){fmDiag(`home: ${d.name} -> couldn't reach the home helper on this Mac (${String(e.message||e).slice(0,40)})`)}setTimeout(hmLoad,1500)}
 function hmScene(i){const sc=(CFG.home.scenes||[])[i];if(!sc)return;HM.scene=sc.name;for(const [n,v] of Object.entries(sc.set))hmSet(n,v)}
 function hmTile(n){const d=hmFind(n);if(!d)return `<div class="jf-glass hm-t gone"><div class="ic">${hmSvg('switch')}</div><div><b>${esc(n)}</b><small>Not found</small></div></div>`;
   const st=!d.reach?(hmKind(d)==='light'||hmKind(d)==='plug'?'Off · no power':'Not responding'):!d.on?'Off':d.type==='light'&&d.bri!=null?`On · ${d.bri}%`:d.type==='fan'&&d.speed?`On · ${d.speed}%`:'On';
@@ -11343,7 +11343,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 358';
+document.getElementById('ver').textContent='build nova 359';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
