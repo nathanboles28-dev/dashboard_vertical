@@ -7498,7 +7498,7 @@ function fmT10Build(){const D=NM.get('fmplays7',{}),C={},now=Date.now();
   return Object.entries(C).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n],i)=>{const [t,a]=k.split(' — '),r=i+1,p=prev[k];
     return {k,t,a:a||'',n,r,mv:p==null?'NEW':p>r?'▲ '+(p-r):p<r?'▼ '+(r-p):'='}})}
 function fmT10State(){return NM.get('fmt10',{})}
-function fmT10Due(j){const d=new Date();if(d.getDay()!==0||d.getHours()<18||d.getHours()>=23||(FMC().top10===false)||NM.get('fmt10off',false))return null;
+function fmT10Due(j){const d=new Date();if(d.getDay()!==0||d.getHours()<18||d.getHours()>=23||(FMC().top10===false)||NM.get('fmt10off',true))return null;
   let S=fmT10State();if(S.wk!==fmWeek()){const L=fmT10Build();if(L.length<5)return null;S={wk:fmWeek(),list:L,i:L.length-1};NM.set('fmt10',S)}
   if(S.done||S.i<0)return null;
   /* the countdown song we just put on is playing: let it play */
@@ -11346,7 +11346,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 360';
+document.getElementById('ver').textContent='build nova 361';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
