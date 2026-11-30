@@ -3046,6 +3046,19 @@ body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.hb2-hd{flex-directio
 body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass>h2{margin-bottom:auto!important}
 body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.jf-glass>h2~:last-child{margin-bottom:auto!important}
 body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB) .hb-body>.hb2-two>.jf-glass{display:flex!important;flex-direction:column}
+
+/* Week in review, new look: calmer type like the Main page */
+body.nvLook #pReview .rv-dt{transform:none!important;font-style:normal!important;border-radius:99px;font-family:inherit!important;font-size:1.8vw!important;letter-spacing:.08em!important;padding:.6vw 1.6vw!important}
+body.nvLook #pReview .rv-hl{font-family:'NovaBC','Barlow Condensed',sans-serif!important;font-style:normal!important;font-size:5.2vw!important;line-height:1!important;margin-top:1.6vw!important}
+body.nvLook #pReview .rv-r{transform:none!important;border-radius:.8vw;font-family:inherit!important;font-size:1.8vw!important;font-weight:700!important;min-width:4.6vw!important;padding:.4vw .8vw!important}
+body.nvLook #pReview .rv-g b,body.nvLook #pReview .rv-g em{font-family:inherit!important;font-size:2.7vw!important;font-weight:600!important;text-transform:none!important}
+body.nvLook #pReview .rv-g em{font-weight:700!important;color:#fff!important;opacity:.85}
+body.nvLook #pReview .rv-g{padding:1.2vw 0!important;border-bottom-color:rgba(255,255,255,.1)!important}
+body.nvLook #pReview :is(.rv-w,.rv-s) small{font-family:inherit!important;font-weight:700!important;text-transform:uppercase;font-size:1.85vw!important;letter-spacing:.07em!important;color:#fff!important;opacity:.82}
+body.nvLook #pReview .rv-s b{font-family:'NovaBC','Barlow Condensed',sans-serif!important;font-size:5.2vw!important;margin-top:.6vw}
+body.nvLook #pReview .rv-s.tx b{font-family:inherit!important;font-size:3vw!important;font-weight:700!important;text-transform:none!important;line-height:1.15!important}
+body.nvLook #pReview .rv-w b{font-family:inherit!important;font-size:2.8vw!important;font-weight:700!important;text-transform:none!important;line-height:1.25!important}
+body.nvLook #pReview :is(.rv-w,.rv-s) span{font-size:2vw!important;color:#fff!important;opacity:.78}
 /* Main-page look (pages with .nv) */
 body.pgNV #mini{opacity:0!important}
 .page.nvOn>*:not(.nv){visibility:hidden!important}
@@ -7814,7 +7827,7 @@ renderReview.p=function(){const el=$('rvBody'),D=reviewData(),dd=t=>new Date(t).
   if(fri.length)nxt.push(...fri);if(D.next.length)nxt.push(`${D.next.length} ${esc(team)} game${D.next.length>1?'s':''}`);if(D.snowN)nxt.push(`snow ${D.snowN===1?'1 day':D.snowN+' days'}`);
   el.innerHTML=`<div class="rv-top"><span class="rv-dt">${dd(D.t0)} – ${dd(D.t1-864e5)}</span><div class="rv-hl">${esc(reviewHead(D))}</div></div>
    ${D.S?`<div class="card rv-gm"><h2>${esc(team)} · ${rec}</h2>${rows||'<div class="rv-none">No games this week</div>'}</div>`:''}
-   <div class="rv-3">${st('Nova FM',D.n?Math.round(D.secs/3600)+' h':'—',D.n?D.n+' songs':'no music this week')}${st('Top artist',D.topA?esc(D.topA[0]):'—',D.topA?D.topA[1]+' plays':'',1)}${st('Calendar',D.ev.length,D.ev.length===1?'event':'events')}</div>
+   <div class="rv-3">${st('Nova FM',D.n?(D.secs>=3600?Math.floor(D.secs/3600)+' hr'+(Math.round(D.secs%3600/60)?' '+Math.round(D.secs%3600/60)+' min':''):Math.round(D.secs/60)+' min'):'—',D.n?D.n+' songs':'no music this week')}${st('Top artist',D.topA?esc(D.topA[0]):'—',D.topA?D.topA[1]+' plays':'',1)}${st('Calendar',D.ev.length,D.ev.length===1?'event':'events')}</div>
    <div class="rv-2">${st('Warmest',D.hi?deg(D.hi.v):'—',D.hi?new Date(D.hi.d).toLocaleDateString([],{weekday:'long'}):'')}${st('Coldest',D.lo?deg(D.lo.v):'—',D.lo?new Date(D.lo.d).toLocaleDateString([],{weekday:'long'}):'')}</div>
    ${D.topS?`<div class="card rv-w"><small>SONG OF THE WEEK</small><b>${esc(D.topS[0].split(' — ')[0])}</b><span>${esc(D.topS[0].split(' — ')[1]||'')} · ${D.topS[1]} plays</span></div>`:''}
    <div class="card rv-w"><small>NEXT WEEK</small><b>${nxt.length?nxt.join(' · '):'Nothing on the calendar yet'}</b></div>`};
@@ -11330,7 +11343,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 356';
+document.getElementById('ver').textContent='build nova 357';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
