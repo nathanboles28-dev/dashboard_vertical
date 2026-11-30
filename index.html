@@ -3134,7 +3134,11 @@ body.npBar .nv{bottom:calc(4.8*var(--u))}
 .nv-jp b{display:block;font-size:calc(2.3*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-jp small{display:block;font-size:calc(1.9*var(--u));opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nv-say{white-space:normal;font-size:calc(2.3*var(--u))}
 
-body.pgJW #mini,body.pgJW #npMini{display:none!important}body.pgJW #pJW{bottom:0!important;height:auto!important}
+body.pgJW #mini,body.pgJW #npMini{display:none!important}
+body.jwFull.pgJW #pJW{position:fixed!important;inset:0!important;z-index:8000!important;background:#000!important;height:auto!important}
+body.jwFull #pJW video{top:50%!important;transform:translateY(-50%)}
+body.jwFull #pJW .jw-info{display:none!important}
+body.jwFull #pJW .jw-tbar{top:calc(50% + 100vw*9/32 - 10.6*var(--u))!important}body.pgJW #pJW{bottom:0!important;height:auto!important}
 #pJW{background:#0b0d12;overflow:hidden}
 #pJW video{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
 #pJW .jw-tbar{transition:opacity .6s;position:absolute;left:0;right:0;top:calc(100vw*9/16 - 10.6*var(--u));height:calc(10.6*var(--u));background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));pointer-events:none;color:#fff;font-size:calc(2*var(--u))}
@@ -5379,6 +5383,13 @@ function nclkLine(n){const p=[n.toLocaleDateString([],{weekday:'short'}).toUpper
         if(what){w=(t<=now+30*60000?what+' NOW':what+' AFTER '+(hr.getHours()%12||12)+(hr.getHours()<12?' AM':' PM'));break}}}
     if(!w&&WXD&&WXD.dl){const lo=Math.round(WXD.dl.temperature_2m_min[n.getHours()>=12?1:0]);w='LOW '+lo+'°'}if(w)p.push(w)}catch(e){}
   return p.join(' · ')}
+/* lights out: stop the movie, SiriusXM, music, radio or a podcast (rain and other sleep sounds keep going) */
+function nightStop(){const was=[];
+  if(typeof JW!=='undefined'&&JW.on){jwStop();was.push('the movie')}
+  if(typeof SXM!=='undefined'&&SXM.on){SXM.on=false;nbPub(`${SECRETS.topic}-mcmd`,'sxm|stop').catch(()=>{});was.push('SiriusXM')}
+  try{const n=npState();if(n&&n.state==='playing'){nbPub(`${SECRETS.topic}-mcmd`,'pause').catch(()=>{});was.push('the music')}}catch(e){}
+  try{if(typeof AUD!=='undefined'&&AUD.kind&&AUD.kind!=='sleep'){audStop(true);was.push(AUD.kind==='pod'?'the podcast':'the radio')}}catch(e){}
+  if(was.length)fmDiag('night: lights out, stopped '+was.join(', '))}
 function nclkTick(){setTimeout(()=>{const c=$('nclk');document.body.classList.toggle('emberOn',!!(c&&c.classList.contains('on')&&c.classList.contains('em')))},0);const C=CFG.nightClock||{};let el=$('nclk');if(C.on===false){if(el)el.classList.remove('on');return}
   if(!el){el=document.createElement('div');el.id='nclk';document.body.appendChild(el)}
   const n=new Date(),h=n.getHours(),from=C.from==null?23:C.from,off=C.offAt==null?0:C.offAt,wake=C.wakeAt==null?7:C.wakeAt;
@@ -5387,6 +5398,8 @@ function nclkTick(){setTimeout(()=>{const c=$('nclk');document.body.classList.to
     NM.set('nlate',0);const inR=(x,a,b)=>a===b?false:a<b?(x>=a&&x<b):(x>=a||x<b);
     if(C.allNight===false&&!nclkSlept&&inR(h,off,wake)){nclkSet(true);el.classList.remove('on');goodnight();return}}}
   const emNow=Date.now()<+NM.get('emnow',0),emSkip=Date.now()<+NM.get('emskip',0),all=C.allNight!==false,inClock=all?(!nclkSlept&&!emSkip&&(emNow||(from<wake?(h>=from&&h<wake):(h>=from||h<wake)))):off===0?h>=from:(h>=from&&h<off),busy=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy());
+  if(inClock&&!window._nclkWas&&Date.now()>nclkSnooze&&!busy){try{nightStop()}catch(e){}}
+  window._nclkWas=inClock&&Date.now()>nclkSnooze&&!busy;
   if(inClock&&Date.now()>nclkSnooze&&!busy){
     if(all){el.className='on em';document.body.classList.add('emberOn');el.innerHTML=`<div class="em-w"><div class="t">${n.getHours()%12||12}:${String(n.getMinutes()).padStart(2,'0')}</div><div class="d">${esc(nclkLine(n))}</div></div>`;
       /* a little dimmer after midnight; brightens over the half hour before wake-up */
@@ -5705,7 +5718,7 @@ async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this scr
 function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
 function jwStop(quiet){const v=$('jwVid');if(JW.on&&!quiet)jwProg('stop');else if(JW.on)jwProg('stop');clearInterval(JW.prog);clearTimeout(JW.tk);
   try{if(JW.hls){JW.hls.destroy();JW.hls=null}}catch(e){}if(v){v.pause();v.removeAttribute('src');try{v.load()}catch(e){}}
-  const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
+  document.body.classList.remove('jwFull');const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
 function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clearTimeout(JW.tk);if(!j){I.innerHTML='';return}
   const v=$('jwVid'),pos=v.currentTime||0,dur=j.dur||v.duration||0,left=Math.max(0,dur-pos),ends=new Date(Date.now()+left*1000/(v.playbackRate||1));
   $('jwPos').textContent=jwT(pos);$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
@@ -5732,6 +5745,8 @@ function jwCmd(t){let m;
   if(JW.skip!==t&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
     const q=m[1];return tfetch(relayBase()+'/jfplay?exact=1&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(SECRETS.calkey||''),3500).then(r=>r.json()).catch(()=>null)
       .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);if(JW.on)return `I couldn't find ${q} on Jellyfin.`;JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
+  if(JW.on&&/^(?:go |make (?:it |the (?:video|movie|show) )?|put (?:it )?(?:in )?)?full ?screen(?: mode)?$|^(?:fill|cover) the screen$/.test(t)){document.body.classList.add('jwFull');if(window._curPage!=='jw')nextPage('jw',0);return 'Full screen.'}
+  if(JW.on&&/^(?:exit|leave|close|stop|turn off|no more|end) full ?screen$|^(?:small|smaller|normal|regular) (?:screen|size|view)$|^show (?:the )?(?:info|details)$/.test(t)){document.body.classList.remove('jwFull');return 'Okay.'}
   if(!JW.on){if(/^(?:stop|close|end|turn off|quit|pause|resume)(?: the| watching| it)?(?: (?:movie|show|video|episode|tv|jellyfin))$/.test(t)){if(window._curPage==='jw'){paused=false;NM.set('pgPause',null);nextPage()}return 'Nothing is playing on Jellyfin right now.'}return null}const v=$('jwVid');
   if(/^(?:pause|hold on|wait)(?: the| it| that)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.pause();jwProg();return 'Paused.'}
   if(/^(?:resume|play|unpause|keep going|continue)(?: the| it)?(?: (?:movie|show|video|episode|tv))?$/.test(t)){v.play().catch(()=>{});return 'Okay.'}
@@ -11347,7 +11362,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 365';
+document.getElementById('ver').textContent='build nova 366';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
