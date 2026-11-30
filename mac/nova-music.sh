@@ -417,6 +417,17 @@ APPLESCRIPT
       fi;;
     yt)       r=$(yt_play "$v"); k=song;;
     sxm)      r=$(sxm_play "$v"); k=sxm;;
+    hush)     # "hush|on" while you talk to Nova: music, YouTube and SiriusXM drop to a third; "hush|off" puts them back
+              HF="$DIR/.hush-vol"
+              if [ "$v" = on ]; then
+                if [ ! -f "$DIR/.dj-lock" ] && [ ! -f "$HF" ]; then hv=$(osascript -e 'tell application "Music" to get sound volume' 2>/dev/null); [ -n "$hv" ] && echo "$hv" > "$HF" && osascript -e "tell application \"Music\" to set sound volume to $(( hv * 30 / 100 ))" >/dev/null 2>&1; fi
+                brave_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}})" >/dev/null
+                sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}});'ok'" >/dev/null
+              else
+                if [ -f "$HF" ]; then hv=$(cat "$HF"); rm -f "$HF"; [ -n "$hv" ] && osascript -e "tell application \"Music\" to set sound volume to $hv" >/dev/null 2>&1; fi
+                brave_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}})" >/dev/null
+                sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
+              fi;;
     pause)    osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null;;
     play)     osascript -e 'tell application "Music" to play' >/dev/null 2>&1;;
     next)     osascript -e 'tell application "Music" to next track' >/dev/null 2>&1;;
