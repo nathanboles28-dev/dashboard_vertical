@@ -3126,11 +3126,11 @@ body.npBar .nv{bottom:calc(4.8*var(--u))}
 .nv-art{background:linear-gradient(160deg,#8a3470,#2a1430);min-height:calc(62*var(--u));padding:0;flex:1 1 auto!important}
 .nv-blur{filter:blur(calc(4*var(--u))) saturate(1.3);transform:scale(1.3);opacity:.85}
 .nv-tag{position:absolute;top:calc(3*var(--u));left:calc(4*var(--u));z-index:2;font-size:calc(2*var(--u));font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ffc2a3}
-.nv-npr{position:relative;z-index:2;padding:calc(8*var(--u)) calc(4*var(--u)) calc(4*var(--u));display:flex;flex-direction:column;gap:calc(3*var(--u));height:100%;box-sizing:border-box}.nv-covw{flex:1 1 0;min-height:0;display:flex;align-items:flex-end}
+.nv-npr{position:relative;z-index:2;padding:calc(8*var(--u)) calc(4*var(--u)) calc(4*var(--u));display:flex;flex-direction:column;gap:calc(3*var(--u));height:100%;box-sizing:border-box}.nv-covw{flex:1 1 0;min-height:0;display:flex;align-items:center}
 .nv-cov{height:100%;max-height:calc(60*var(--u));width:auto;aspect-ratio:1;max-width:100%;border-radius:calc(2*var(--u));object-fit:cover;box-shadow:0 2vw 5vw rgba(0,0,0,.5)}.nv-cx{display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:calc(12*var(--u))}.nv-jp .nv-cx{font-size:calc(6*var(--u))}
 .nv-pb{height:calc(.9*var(--u));border-radius:9px;background:rgba(255,255,255,.25);margin-top:calc(2.6*var(--u))}.nv-pb i{display:block;height:100%;width:0;border-radius:9px;background:#fff}
 .nv-tm{display:flex;justify-content:space-between;font-size:calc(2*var(--u));opacity:.8;margin-top:calc(.9*var(--u))}
-.nv-jp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:calc(1.9*var(--u));margin-top:calc(1.5*var(--u))}.nv-jc{width:100%;aspect-ratio:1;background-size:cover!important;border-radius:calc(1.6*var(--u));background:#2a3550 center/cover;margin-bottom:calc(1*var(--u))}
+.nv-jp>div{display:grid;grid-template-columns:calc(9*var(--u)) 1fr;column-gap:calc(1.4*var(--u));align-items:center}.nv-jp>div>.nv-jc{grid-row:span 2;margin:0!important}.nv-jp>div>b{align-self:end}.nv-jp>div>small{align-self:start}.nv-jp .nv-cx{font-size:calc(3.4*var(--u))!important}.nv-jp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:calc(1.9*var(--u));margin-top:calc(1.5*var(--u))}.nv-jc{width:100%;aspect-ratio:1;background-size:cover!important;border-radius:calc(1.6*var(--u));background:#2a3550 center/cover;margin-bottom:calc(1*var(--u))}
 .nv-jp b{display:block;font-size:calc(2.3*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-jp small{display:block;font-size:calc(1.9*var(--u));opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nv-say{white-space:normal;font-size:calc(2.3*var(--u))}
 
@@ -11343,7 +11343,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 357';
+document.getElementById('ver').textContent='build nova 358';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
