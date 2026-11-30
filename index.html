@@ -8270,6 +8270,9 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
   if(/^(?:use |switch to |go back to |bring back )?(?:the )?old (?:look|style|design)(?: back)?$/.test(t)){NM.set('nvLook',false);nvShow(window._curPage);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, back to the old look.')}
   if(/^(?:use |switch to |bring back )?(?:the )?new (?:look|style|design)$/.test(t)){NM.set('nvLook',true);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, the new look is on.')}
   if(/^(?:turn off|stop|cancel|no more|skip|end|turn on|start|bring back)(?: the)? (?:sunday )?(?:top (?:10|ten)|countdown)(?: countdown)?$/.test(t)){const on=/^(?:turn on|start|bring back)/.test(t);NM.set('fmt10off',!on);if(!on){const S=NM.get('fmt10',{});S.done=1;NM.set('fmt10',S)}return reply(on?'Okay, the Sunday countdown is back on.':'Okay, no more countdown. Your music plays as you picked it.')}
+  if(/^(?:next|new|different|another|change|skip|swap)(?: the| this)? (?:photo|picture|pic|wallpaper|background|image)(?: please)?$|^(?:get rid of|lose|ditch) (?:this|that|the) (?:photo|picture|pic|wallpaper)$/.test(t)){
+    if(window._curPage==='echo'){EC.at=0;EC.img=null;EC.sig='';try{ecPhoto()}catch(e){}renderEcho()}else{try{if(typeof wlFetch==='function')wlFetch().then(r=>{if(r){WL.cur=r;try{wlShow&&wlShow()}catch(e){}}}).catch(()=>{})}catch(e){}}
+    fmDiag('photo: skipped by voice on '+window._curPage);return reply('New picture coming up.')}
   {const sr=sxmCmd(t);if(sr)return reply(sr)}
   {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>{if(x)reply(x)});return}}
   /* screensaver */
@@ -11365,7 +11368,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 370';
+document.getElementById('ver').textContent='build nova 371';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
