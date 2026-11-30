@@ -5703,7 +5703,7 @@ const JW={on:false,it:null,hls:null,tk:0,prog:0,last:0};
 const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${encodeURIComponent(SECRETS.calkey||'')}`;
 const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
-  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
+  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):(()=>{const L=NM.get('jwLast',null);return L&&L.id&&Date.now()-L.at<3*864e5?'id='+L.id:'resume=1'})())+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
   jwStop(true);JW.it=j;JW.on=true;try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;
@@ -5712,7 +5712,7 @@ async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on th
   else{try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const h=new Hls({maxBufferLength:30});JW.hls=h;h.loadSource(j.url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
     h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal){fmDiag('jellyfin: playback error '+d.type);if(d.type==='networkError')h.startLoad();else if(d.type==='mediaError')h.recoverMediaError()}})}catch(e){jwStop(true);return "The video player didn't load."}}
-  NM.set('jwNow',{t:j.title,at:Date.now()});v.onended=()=>{if(JW.it&&JW.it.ep){const id=JW.it.id;jwPlay('',id).then(x=>{fmDiag('jellyfin: episode ended -> '+x);if(!JW.on)jwStop()})}else jwStop()};JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
+  NM.set('jwNow',{t:j.title,at:Date.now()});NM.set('jwLast',{id:j.id,t:j.title,at:Date.now()});v.onended=()=>{if(JW.it&&JW.it.ep){const id=JW.it.id;jwPlay('',id).then(x=>{fmDiag('jellyfin: episode ended -> '+x);if(!JW.on)jwStop()})}else jwStop()};JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
   paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
   return `Playing ${j.title}${j.ep?`, season ${j.season} episode ${j.episode}`:''}${j.resume>60?', from where you left off':''}.`}
 function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
@@ -8393,7 +8393,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
   if(has(/\bred alert\b/)&&roundupGo({egg:'red'}))return;
   if(has(/\bself[- ]?destruct\b/)&&roundupGo({egg:'boom'}))return;
   {const er=((CFG.roundup||{}).people||[]).find(p=>new RegExp(`\\b(it'?s|this is|for) ${p}\\b|\\b${p} here\\b`,'i').test(t));
-   if((er||has(/\b(hello,? nova|hey,? nova|hi,? nova|round ?up|catch me up)\b/))&&roundupGo({who:er||'',quick:/\bquick\b/.test(t)}))return;}
+   if((er||has(/\b(hello,? nova|hey,? nova|hi,? nova|round ?up|catch me up)\b/))&&roundupGo({who:er||'',quick:/\bquick\b/.test(t),asked:/\b(round ?up|catch me up)\b/.test(t)}))return;}
   if(/\b(try|use|switch to|change to)( the)? (ai|kokoro|new|natural) voice\b/.test(t)){mvCheck(true).then(()=>{if(!MV.hasKo)return reply("The AI voice isn't set up on this Mac yet. Run the Kokoro setup on the dashboard Mac and ask me again.");NM.set('voice','');NM.set('kospd',0);NM.set('koalways',/\balways\b/.test(t));mvCheck(true).then(()=>reply(/\balways\b/.test(t)?"OK, the AI voice from now on, even when it's slow on this Mac.":"This is the AI voice. If it's too slow on this Mac I'll switch back to Zoe for answers on my own. Say always use the AI voice to keep it."))});return}
   if(/\b(use|switch to|switch back to|go back to|back to|change to)( the)? zoe\b|\b(old|normal|regular) voice\b/.test(t)){NM.set('voice','Zoe (Premium)');mvCheck(true).then(()=>reply("Back to Zoe. Say use the AI voice to switch again."));return}
   if(/\b(which|what) voice\b|\bvoices list\b/.test(t)){mvCheck(true).then(()=>reply(MV.ok?`I'm using ${/^kokoro:/.test(MV.voice.name)?'the Kokoro AI voice, '+MV.voice.name.split('_').pop().replace(/^./,c=>c.toUpperCase()):MV.voice.name}, through the Mac.`:`I'm using ${novaVoice?novaVoice.name:'the default voice'}. Mac voice problem: ${MV.err||'unknown'}.`));return}
@@ -9338,7 +9338,7 @@ function presence(who,home){const was=!!(PRES[who]&&PRES[who].home);PRES[who]={h
   }}
 /* the alarm was turned off (not snoozed): morning roundup */
 function alarmOff(who){const h=new Date().getHours();if(h<4||h>=12)return;wakeScreen();setTimeout(()=>roundupGo({who:capN(who)}),1500)}
-function roundupGo(o){try{const al=document.getElementById('nvxAlias');if(al&&al.sheet)al.sheet.disabled=true;setTimeout(nvxSync,400)}catch(e){}if(typeof VOICE!=='undefined'&&VOICE.rec&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);try{VOICE.rec.abort()}catch(e){}}const R=CFG.roundup||{};if(R.on===false||typeof NovaRoundup==='undefined')return false;if(NovaRoundup.busy())return true;o=o||{};
+function roundupGo(o){try{const al=document.getElementById('nvxAlias');if(al&&al.sheet)al.sheet.disabled=true;setTimeout(nvxSync,400)}catch(e){}if(typeof VOICE!=='undefined'&&VOICE.rec&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);try{VOICE.rec.abort()}catch(e){}}const R=CFG.roundup||{};if(R.on===false||typeof NovaRoundup==='undefined')return false;if(NovaRoundup.busy())return true;o=o||{};if(typeof JW!=='undefined'&&JW.on&&!o.asked){fmDiag('roundup: not during a movie');return false}
   wakeScreen();if(SECRETS.topic)nbPub(`${SECRETS.topic}-reply`,o.egg?'Watch the dashboard 👀':'Starting your roundup on the dashboard.').catch(()=>{});
   try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
   const base={voice:novaVoice,volume:R.volume==null?.8:R.volume,ver:(($('ver')&&$('ver').textContent)||'').replace(/\D/g,'')};
@@ -10409,7 +10409,7 @@ function voiceRun(cmd){try{const L=window._lastSpoke,c=String(cmd||'').toLowerCa
     /* Nova's own commands (FM, reminders, memory, styles, modes) still work mid-conversation */
     const own=/^(?:(?:can|could|would|will) you |please )?(?:(?:nova )?f\.? ?m\b|go live|go on air|on air|dj break|remind me|set a reminder|remember\b|forget\b|what are my reminders|(?:cancel|delete|clear) (?:the |my |all )?reminders?|what did i (?:ask|say)|what do you remember|take me back|(?:the )?(?:new|old|og|original|classic) (?:style|look)|done$|snooze|\w+ mode$|what(?:'?s| is) (?:that|this) (?:plane|jet|aircraft|flight|airplane)|what plane|what'?s flying|which plane|whose plane|(?:when(?:'?s| is) )?(?:the )?(?:space station|iss\b)|(?:are there |any )?(?:northern lights|aurora))/i.test(cmd);
     return (own||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
-  if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd){voiceFlash();roundupGo({who:'',quick:false})}return}
+  if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd&&!(typeof JW!=='undefined'&&JW.on)){voiceFlash();roundupGo({who:'',quick:false})}return}
   VOICE.lastVoiceAt=Date.now();wakeScreen&&wakeScreen();toast('🎙️ <b>Heard</b>'+esc(cmd));voiceFlash();handleCommand('nova '+cmd)}
 function voiceFlash(){const E=$('vEdge');if(!E)return;E.classList.add('go');clearTimeout(E._t);E._t=setTimeout(()=>E.classList.remove('go'),1400)}
 const vFill=c=>!c||/^(hey|hi|hello|yo|um+|uh+|so|okay|ok|yeah|yes|nova|hey nova|please|and)([\s,.]+(hey|hi|um+|uh+|so|okay|ok|yeah|nova|please))*[\s,.!?]*$/i.test(c.trim());
@@ -11362,7 +11362,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 368';
+document.getElementById('ver').textContent='build nova 369';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
