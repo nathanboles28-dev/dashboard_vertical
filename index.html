@@ -8336,6 +8336,9 @@ function handleCommand(raw){if(!NOVA_MAIN)return;
       const L=HM.devs.filter(d=>d.on&&/light|plug/.test(hmKind(d)));L.forEach(d=>hmSet(d.name,{on:false}));return reply(L.length?`Turned off ${L.length===1?L[0].name:L.length+' things'}.`:'Everything was already off.')}
     {const b=t2.match(/^(?:dim|set|turn|put|bring)(?: the)? (.+?) (?:to|at|down to|up to) (\d{1,3})(?: ?%| percent)?$/)||t2.match(/^(?:dim|brighten)(?: the)? (.+)$/);
      if(b){const d=dev(b[1]);if(d){const v=b[2]!=null?Math.max(1,Math.min(100,+b[2])):/^brighten/.test(t2)?100:30;hmSet(d.name,{on:true,bri:v});return reply(`${d.name} at ${v} percent.`)}}}
+    {const CL={red:'#ff3b30',orange:'#ff8a1f',yellow:'#ffd21f',green:'#3ddc84',blue:'#2f8cff',purple:'#6c4dff',pink:'#ff4d9a',teal:'#19c3c3',cyan:'#19c3c3',white:'ct:250','warm white':'ct:400',warm:'ct:400','cool white':'ct:170',cool:'ct:170','daylight':'ct:170'};
+     const c=t2.match(/^(?:turn|make|set|change|switch)(?: the)? (.+?) (?:to |light )?(red|orange|yellow|green|blue|purple|pink|teal|cyan|warm white|cool white|white|warm|cool|daylight)(?: light| colou?r)?$/)||t2.match(/^(?:make it|turn it|change it to|set it to) (red|orange|yellow|green|blue|purple|pink|teal|cyan|warm white|cool white|white|warm|cool|daylight)$/);
+     if(c){const nm=c[2]?c[1]:'office light',cl=c[2]||c[1],d=dev(nm.replace(/ to$/,''));if(d){const v=CL[cl];hmSet(d.name,/^ct:/.test(v)?{on:true,ct:+v.slice(3)}:{on:true,color:v});return reply(`${d.name} is ${cl} now.`)}}}
     const m=t2.match(/^(?:turn |switch |shut )?(on|off) (?:the )?(.+)$/)||t2.match(/^(?:turn |switch |shut )?(?:the )?(.+?) (on|off)$/);
     if(m){const st=m[1]==='on'||m[1]==='off'?m[1]:m[2],nm=(m[1]===st?m[2]:m[1]).replace(/^the /,'');
       const d=HM.devs.find(x=>x.name.toLowerCase()===nm)||HM.devs.find(x=>x.name.toLowerCase().includes(nm)||nm.includes(x.name.toLowerCase()));
@@ -11343,7 +11346,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 359';
+document.getElementById('ver').textContent='build nova 360';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
