@@ -5703,7 +5703,7 @@ const JW={on:false,it:null,hls:null,tk:0,prog:0,last:0};
 const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${encodeURIComponent(SECRETS.calkey||'')}`;
 const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 async function jwPlay(q){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
-  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){return "I couldn't reach Jellyfin."}
+  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(q?'q='+encodeURIComponent(q):'resume=1')+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
   jwStop(true);JW.it=j;JW.on=true;try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;
@@ -11362,7 +11362,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 366';
+document.getElementById('ver').textContent='build nova 367';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
