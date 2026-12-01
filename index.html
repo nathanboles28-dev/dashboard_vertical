@@ -4031,7 +4031,7 @@ function jsonpObj(url,ms=10000){return new Promise((res,rej)=>{
   sc.referrerPolicy='no-referrer';sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.head.appendChild(sc)})}
 const jsonpText=async u=>JSON.stringify(await jsonpObj(u));
 const tfetch=(u,ms=8000)=>{let t;return Promise.race([fetch(u),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
-const WX={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Overcast'],45:['🌫️','Fog'],48:['🌫️','Fog'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌧️','Heavy drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],71:['🌨️','Light snow'],73:['❄️','Snow'],75:['❄️','Heavy snow'],77:['🌨️','Snow grains'],80:['🌦️','Showers'],81:['🌧️','Showers'],82:['⛈️','Heavy showers'],85:['🌨️','Snow showers'],86:['❄️','Snow showers'],95:['⛈️','Thunderstorm'],96:['⛈️','Thunderstorm'],99:['⛈️','Thunderstorm']};
+const WX={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Overcast'],45:['☁️','Fog'],48:['☁️','Fog'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌧️','Heavy drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],71:['🌨️','Light snow'],73:['❄️','Snow'],75:['❄️','Heavy snow'],77:['🌨️','Snow grains'],80:['🌦️','Showers'],81:['🌧️','Showers'],82:['⛈️','Heavy showers'],85:['🌨️','Snow showers'],86:['❄️','Snow showers'],95:['⛈️','Thunderstorm'],96:['⛈️','Thunderstorm'],99:['⛈️','Thunderstorm']};
 let moonIcon='🌙';
 const SVG=b=>`<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:-.12em;overflow:visible">${b}</svg>`;
 const SUN='<g stroke="#ffc83d" stroke-width="4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="32" y1="6" x2="32" y2="13" transform="rotate(${a} 32 32)"/>`).join('')+'</g><circle cx="32" cy="32" r="12" fill="#ffc83d"/>';
@@ -5959,7 +5959,7 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
   const sig=JSON.stringify([EC.img&&EC.img.url,c&&c.temperature_2m,c&&c.weather_code,n,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],items,playing&&[s.title,s.artist,art]]);
   if(sig!==EC.sig){EC.sig=sig;const im=EC.img;
   const small=lv?`<div class="ec-t ec-leave"><div class="ec-k">Leave by</div><div class="ec-big">${fmt(new Date(lv.at)).replace(/\s?[AP]M/i,'')}</div><div class="ec-s">for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</div></div>`
-    :`<div class="ec-t ec-tom"><div class="ec-k">Tomorrow</div><div class="ec-big">${dl?(WX[dl.weather_code&&dl.weather_code[1]]||['☁️'])[0]+' '+Math.round(dl.temperature_2m_max[1])+'°':'—'}</div><div class="ec-s">${dl?'Low '+Math.round(dl.temperature_2m_min[1])+'°'+(dl.precipitation_probability_max?' · '+dl.precipitation_probability_max[1]+'% rain':''):''}</div></div>`;
+    :`<div class="ec-t ec-tom"><div class="ec-k">Tomorrow</div><div class="ec-big">${dl?(WX[dl.weather_code&&dl.weather_code[1]]||['☁️'])[0]+' '+Math.round(dl.temperature_2m_max[1])+'°':'—'}</div><div class="ec-s">${dl?((WX[dl.weather_code&&dl.weather_code[1]]||[,''])[1]+' · Low '+Math.round(dl.temperature_2m_min[1])+'°'+(dl.precipitation_probability_max&&dl.precipitation_probability_max[1]>=20?' · '+dl.precipitation_probability_max[1]+'% '+((dl.snowfall_sum||[])[1]>0?'snow':'rain'):'')).replace(/^ · /,''):''}</div></div>`;
   B.innerHTML=`<div class="ec-photo">${im?`<div class="ec-img" style="background-image:url('${String(im.url).replace(/'/g,'%27')}')"></div>`:''}<div class="ec-shade"></div>
       <div class="ec-clock"><div class="ec-time" id="ecTime"></div><div class="ec-wx">${c?`${w} ${Math.round(c.temperature_2m)}°${hi!=null?` · H ${hi}° L ${lo}°`:''}`:''}</div></div>
       ${im?`<div class="ec-cr">${esc(im.title||'')}</div>`:''}</div>
@@ -8280,7 +8280,9 @@ async function kidChat(q,story){const nm=KIDC().name;
     kidShow(`<div class="k-title">📖 ${esc(tt)}</div><div class="k-story">${esc(body).replace(/\n+/g,'<br><br>')}</div><div class="k-row">${kidStar(150,'mini')}</div>`,'story',tt+'. '+body);KID.talkUntil=Date.now()+body.split(/\s+/).length*420;KID.sceneAt=Date.now()+60000}
   else{KID.hist.push({q:String(q).slice(0,120),a:a.slice(0,200),at:Date.now()});kidShow(`${kidSaid(q)}<div class="k-hero">${kidStar(380,'')}</div>${kidBubble(esc(a))}`,'chat',a)}}
 /* everything she says comes through here */
-const KID_BYE=/\b(go home|goodbye|good bye|bye|bye-bye|bye bye|stop|stop it|all done|i'?m done|we'?re done|exit|close (it|this|that)|back to normal|that'?s enough|turn (it |rubble )?off|rubble off|kid mode off|rosemary mode off|go away|never mind|nevermind|see you|see ya|later|shh+|sh+|quiet|be quiet|hush|enough|shut up|shut it|stfu|zip it|no more|okay stop|ok stop)\b/i;
+/* Dec 1: "home", "close", "take me home", "go back home", "home page"... all got Rubble's "sleepy star brain" and he stayed. Any way of
+   saying home / close / dashboard ends her mode now. */
+const KID_BYE=/\b(go home|home|(?:go |take (?:me|us) |going )?back home|take (?:me|us) home|home (?:page|screen)|main (?:page|screen)|(?:the )?dashboard|close|close (?:rubble|it all|everything|the screen|this page)|leave|get out|exit (?:rubble|kid mode)|goodbye|good bye|bye|bye-bye|bye bye|stop|stop it|all done|i'?m done|we'?re done|exit|close (it|this|that)|back to normal|that'?s enough|turn (it |rubble )?off|rubble off|kid mode off|rosemary mode off|go away|never mind|nevermind|see you|see ya|later|shh+|sh+|quiet|be quiet|hush|enough|shut up|shut it|stfu|zip it|no more|okay stop|ok stop)\b/i;
 function kidBye(who){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';KID.lock=Date.now()+30000;kidEnd();try{VOICE.followNext=0}catch(e){}
   fmDiag('rubble: bye ('+(who||'')+')');try{nextPage('echo',30)}catch(e){}return reply(`Bye bye ${KIDC().name}! See you soon!`)}
 /* Esc on the dashboard Mac's keyboard: Rubble stops, his screen closes, her mode ends */
@@ -8302,7 +8304,7 @@ function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
   if(/\b(tell me a joke|a joke|another joke|make me laugh|^joke$)\b/.test(t))return kidJoke(q);
   {const m=t.match(/count(?: to)? (\d+|ten|five|twenty)|count with me|^count$/);if(m){const w={ten:10,five:5,twenty:20}[m[1]]||+m[1]||10;return kidCount(q,w)}}
   if(/\b(what (should|do) i wear|do i need (my |a )?(boots|coat|jacket|hat|mitts|mittens|umbrella)|is it (cold|hot|warm|snowing|raining) outside|what'?s the weather)\b/.test(t))return kidWear(q);
-  if(/^(hi|hello|hey|hiya|good morning|good night|it'?s (me|rosemary)|i'?m rosemary|this is rosemary|rosemary'?s here|what can (i|we) do|menu|home|let'?s play|play)( nova)?$/.test(t)||!t){const h=new Date().getHours();return kidMenu(q,/good night/.test(t)?`Good night ${esc(KIDC().name)}! Sweet dreams! 🌙`:h<11?`Good morning ${esc(KIDC().name)}! ☀️`:'')}
+  if(/^(hi|hello|hey|hiya|good morning|good night|it'?s (me|rosemary)|i'?m rosemary|this is rosemary|rosemary'?s here|what can (i|we) do|menu|let'?s play|play)( nova)?$/.test(t)||!t){const h=new Date().getHours();return kidMenu(q,/good night/.test(t)?`Good night ${esc(KIDC().name)}! Sweet dreams! 🌙`:h<11?`Good morning ${esc(KIDC().name)}! ☀️`:'')}
   return kidChat(q,false)}
 /* voice hooks: judge the voice when Nova lights up, and again for the whole command */
 (()=>{try{const _a=voiceArm;voiceArm=function(follow){try{kidJudge('arm')}catch(e){}try{if(/(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/i.test(String(VOICE.live||''))&&KIDC().on!==false&&kidHrs()){KID.lock=0;kidStart('said')}}catch(e){}const r=_a.apply(this,arguments);if(follow&&kidOn()){clearTimeout(VOICE.armT);VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),12000)}return r};const _r=voiceRun;voiceRun=function(c){try{kidJudge('run',c)}catch(e){}KID.fromVoice=Date.now();
@@ -11650,7 +11652,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 388';
+document.getElementById('ver').textContent='build nova 389';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
