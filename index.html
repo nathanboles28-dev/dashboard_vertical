@@ -2996,6 +2996,12 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Dec 1: Trades page in the new look: "LEAFS & BLUE JAYSLAST 30 DAYS" ran together; long trades cut at 2 lines */
+#txBody .tx-c h2,body.nvLook #txBody .tx-c h2,html.nv2 #txBody .tx-c h2{display:flex!important;justify-content:space-between;align-items:baseline;gap:calc(1.5*var(--u))}
+#txBody .tx-c h2 small{white-space:nowrap;flex:none;margin-left:auto}
+/* the new look makes every card title a plain block, so a small label after it ("last 30 days") butted right up against it */
+body.nvLook .page :is(.card,.gd-card,.jf-glass,.sk-card)>h2>small{margin-left:calc(1.4*var(--u))!important;display:inline-block}
+#txBody .tx-s b{-webkit-line-clamp:3}
 /* ---- hallway camera (Sentinel): gaming mode, hallway view, motion pop-up ---- */
 #hall{position:fixed;inset:0;z-index:8950;background:#0b0d10;color:#e9edf1;opacity:0;pointer-events:none;transition:opacity .5s;overflow:hidden;cursor:none;font-family:'Inter',Manrope,sans-serif;font-variant-numeric:tabular-nums}
 #hall.on{opacity:1;pointer-events:auto}
@@ -4557,7 +4563,7 @@ function nextPage(force,hold){
   if(p.type==='home'){renderHome();hmLoad()}
   if(typeof hmBadge==='function')setTimeout(hmBadge,50);
   if(p.type==='xbox'){renderXb();if(Date.now()-xbAt>60000)loadXb()}
-  if(p.type==='tx'){renderTx();if(Date.now()-txAt>1800e3)loadTx()}
+  if(p.type==='tx'){txSig='';renderTx();if(Date.now()-txAt>1800e3)loadTx()}
   window._curPage=p.type;
   if(p.type==='tech'){tsVisit++;renderTech();if(Date.now()-tsAt>60000)loadTech()}
   if(p.type==='watch'){wtVisit++;renderWatch();if(Date.now()-wtAt>1800000)loadWatch()}
@@ -4597,18 +4603,26 @@ function hmColor(d){d={...d,type:hmKind(d)};if(d.type==='fan')return '#7fd3ff';i
   if(d.mode==='ct'&&d.ct)return hmCt(d.ct);if(d.sat!=null&&d.sat>8&&d.hue!=null)return hmHsl(d.hue,Math.max(55,d.sat),58);return d.ct?hmCt(d.ct):'#ffcf7a'}
 function hmTone(d){if(d.type!=='light')return '';if(d.mode!=='ct'&&d.sat>8){const h=d.hue;return h<15||h>=345?'Red':h<45?'Orange':h<70?'Yellow':h<160?'Green':h<200?'Teal':h<255?'Blue':h<290?'Purple':'Pink'}
   const k=d.ct?1e6/d.ct:2700;return k<3000?'Warm white':k<4500?'Soft white':'Bright white'}
-const hmFind=n=>HM.devs.find(d=>d.name.toLowerCase()===String(n).toLowerCase());
+const hmFind=n=>{const k=String(n).toLowerCase();return HM.devs.find(d=>d.name.toLowerCase()===k)||HM.devs.find(d=>d.hbName&&d.hbName.toLowerCase()===k)};
+/* Dec 1: Nova's settings call it "Hallway Light" but Homebridge still names it "Office Light", so the Home page said
+   "Not found". A device Homebridge knows by an old name shows (and answers to) its Nova name; commands still go to
+   Homebridge by its real name. More: home.rename {"Homebridge name":"Nova name"} in the settings. */
+function hmNames(list){const R={'office light':'Hallway Light'};
+  try{for(const [k,v] of Object.entries((CFG.home&&CFG.home.rename)||{}))R[String(k).toLowerCase()]=v}catch(e){}
+  const have=new Set((list||[]).map(d=>String(d.name||'').toLowerCase()));
+  for(const d of list||[]){const to=R[String(d.name||'').toLowerCase()];if(to&&!have.has(String(to).toLowerCase())){d.hbName=d.name;d.name=to}}
+  return list||[]}
 /* view mode (phone): the helper only answers on the kitchen Mac, so read the state the kitchen dashboard broadcasts to the remotes */
 let hmViewSub=false;
 function hmViewLoad(){if(hmViewSub||!SECRETS.topic)return;hmViewSub=true;
   nbSub(`${SECRETS.topic}-home`,'latest',d=>{if(d.event&&d.event!=='message')return;try{const j=JSON.parse(d.message);
-    HM.devs=(j.devices||[]).map(x=>({name:x.n,type:x.t,on:!!x.on,bri:x.b,reach:x.r!==false,_c:x.c}));HM.err='';HM.at=j.at||Date.now();
+    HM.devs=hmNames((j.devices||[]).map(x=>({name:x.n,type:x.t,on:!!x.on,bri:x.b,reach:x.r!==false,_c:x.c})));HM.err='';HM.at=j.at||Date.now();
     if($('pHome')&&$('pHome').classList.contains('on'))renderHome();hmBadge()}catch(e){}})}
-async function hmLoad(){const H=CFG.home;if(!H||!H.on)return;if(NOVA_VIEW){hmViewLoad();return}try{const r=await fetch(H.helper+'/devices',{cache:'no-store'});const j=await r.json();if(j.error)throw new Error(j.error);HM.devs=j.devices||[];HM.err='';HM.at=Date.now()}
+async function hmLoad(){const H=CFG.home;if(!H||!H.on)return;if(NOVA_VIEW){hmViewLoad();return}try{const r=await fetch(H.helper+'/devices',{cache:'no-store'});const j=await r.json();if(j.error)throw new Error(j.error);HM.devs=hmNames(j.devices||[]);HM.err='';HM.at=Date.now()}
   catch(e){HM.err=HM.devs.length?'':'Home helper not running on this Mac';}
   if($('pHome')&&$('pHome').classList.contains('on'))renderHome();hmBadge();hmReply()}
 async function hmSet(name,v){if(NOVA_VIEW)return;const d=hmFind(name);if(!d){fmDiag(`home: no device called ${name} (have: ${HM.devs.map(x=>x.name).join(', ').slice(0,120)||'none loaded'}${HM.err?' · '+HM.err:''})`);return}Object.assign(d,v.color?{}:v);if(v.ct)d.mode='ct';if(v.hue!=null)d.mode='hs';renderHome();hmBadge();
-  try{const r=await fetch(CFG.home.helper+'/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,name:d.name,...v})});const tx=await r.text().catch(()=>'');fmDiag(`home: ${d.name} ${JSON.stringify(v).replace(/["{}]/g,'')} -> ${r.status} ${tx.replace(/["`\\]/g,'').slice(0,80)}`)}catch(e){fmDiag(`home: ${d.name} -> couldn't reach the home helper on this Mac (${String(e.message||e).slice(0,40)})`)}setTimeout(hmLoad,1500)}
+  try{const r=await fetch(CFG.home.helper+'/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,name:d.hbName||d.name,...v})});const tx=await r.text().catch(()=>'');fmDiag(`home: ${d.name} ${JSON.stringify(v).replace(/["{}]/g,'')} -> ${r.status} ${tx.replace(/["`\\]/g,'').slice(0,80)}`)}catch(e){fmDiag(`home: ${d.name} -> couldn't reach the home helper on this Mac (${String(e.message||e).slice(0,40)})`)}setTimeout(hmLoad,1500)}
 function hmScene(i){const sc=(CFG.home.scenes||[])[i];if(!sc)return;HM.scene=sc.name;for(const [n,v] of Object.entries(sc.set))hmSet(n,v)}
 function hmTile(n){const d=hmFind(n);if(!d)return `<div class="jf-glass hm-t gone"><div class="ic">${hmSvg('switch')}</div><div><b>${esc(n)}</b><small>Not found</small></div></div>`;
   const st=!d.reach?(hmKind(d)==='light'||hmKind(d)==='plug'?'Off · no power':'Not responding'):!d.on?'Off':d.type==='light'&&d.bri!=null?`On · ${d.bri}%`:d.type==='fan'&&d.speed?`On · ${d.speed}%`:'On';
@@ -4843,6 +4857,8 @@ const nFillHtml=(t,src)=>{const T0=String(t||'NEWS').toUpperCase(),T=T0==='TOR'?
   const k=/LEAFS|MAPLE|NHL/.test(T)?'leafs':/KNIGHTS|OHL/.test(T)?'knights':/LONDON/.test(T)?'london':/WOODSTOCK|OXFORD|INGERSOLL|TILLSONBURG|LOCAL|TOWN/.test(T)?'local':/WORLD|BREAKING|US\b|USA/.test(T)?'world':'canada';
   const L=NF_PH[k],h=[...String(src||T)].reduce((a,c)=>a+c.charCodeAt(0),0),u=L[h%L.length].replace(/^W/,'https://thumb.wikimedia.org/wikipedia/commons/thumb/');
   return `<div class="nf" style="background-image:url('${u}')"><em>${esc(String(src||T).replace(/^www\./,'').slice(0,26))}</em></div>`};
+/* just the filler photo's address (the new look draws its own tiles) */
+const nFillUrl=(t,src)=>{const m=nFillHtml(t,src).match(/url\('([^']+)'\)/);return m?m[1]:''};
 window.nImgErr=el=>{const p=el.parentNode;el.remove();if(p&&!p.querySelector('.nf'))p.insertAdjacentHTML('beforeend',nFillHtml(p.dataset.t,p.dataset.s))};
 const nImgOk="if(this.naturalWidth<260||this.naturalHeight<150)nImgErr(this)";
 const nTile=(t,img,src)=>`<div class="n3i ph" data-t="${esc(t)}" data-s="${esc(src||'')}">${img?`<img src="${esc(img)}" alt="" loading="lazy" onload="${nImgOk}" onerror="nImgErr(this)">`:nFillHtml(t,src)}</div>`;
@@ -5867,8 +5883,8 @@ function nvWeek(o){const W=nvWeekItems(),tot=W.reduce((a,x)=>a+x.it.length,0),ga
     ${card(W[0],col(W[0])+' nv-wide',4)}<div class="nv-g2 nv-grow">${W.slice(1).map(x=>card(x,col(x),3)).join('')}</div>`)}
 function nvTown(o){if(!TOWN.length){nvRun(o,'<div class="nv-wait">No local news right now</div>');return}
   const hi=Math.max(0,TOWN.slice(0,4).findIndex(n=>n.img)),h=TOWN[hi],rest=TOWN.filter((_,i)=>i!==hi);
-  nvRun(o,`<div class="nv-hero nv-ph">${h.img?`<img class="nv-bgi" src="${esc(h.img)}" alt="" onerror="this.remove()">`:''}<div class="nv-shade"></div>${nvClk}<div class="nv-hl">${h.tag?`<span class="nv-pill">${esc(h.tag)}</span>`:''}<div class="nv-title nv-t2">${esc(h.t)}</div>${h.d?`<div class="nv-p">${esc(h.d)}</div>`:''}<div class="nv-src">${esc(h.src||'')} · ${ago(new Date(h.at))}</div></div></div>
-    <div class="nv-list nv-grow">${rest.slice(0,8).map(n=>`<div class="nv-t nv-navy nv-nr">${n.img?`<div class="nv-th" style="background-image:url('${esc(n.img).replace(/'/g,'%27')}')"></div>`:`<div class="nv-th nv-thx">${esc((n.tag||'•').slice(0,1))}</div>`}<div>${n.tag?`<span class="nv-pill">${esc(n.tag)}</span>`:''}<b>${esc(n.t)}</b><small>${esc(n.src||'')} · ${ago(new Date(n.at))}</small></div></div>`).join('')}</div>`);
+  nvRun(o,`<div class="nv-hero nv-ph"><img class="nv-bgi" src="${esc(h.img||nFillUrl(h.tag,h.src))}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${nFillUrl(h.tag,h.src)}'}else this.remove()"><div class="nv-shade"></div>${nvClk}<div class="nv-hl">${h.tag?`<span class="nv-pill">${esc(h.tag)}</span>`:''}<div class="nv-title nv-t2">${esc(h.t)}</div>${h.d?`<div class="nv-p">${esc(h.d)}</div>`:''}<div class="nv-src">${esc(h.src||'')} · ${ago(new Date(h.at))}</div></div></div>
+    <div class="nv-list nv-grow">${rest.slice(0,8).map(n=>`<div class="nv-t nv-navy nv-nr">${n.img?`<div class="nv-th" style="background-image:url('${esc(n.img).replace(/'/g,'%27')}')"></div>`:`<div class="nv-th" style="background-image:url('${nFillUrl(n.tag,n.src)}')"></div>`/* Dec 1: was the area's first letter ("O") instead of a filler photo */}<div>${n.tag?`<span class="nv-pill">${esc(n.tag)}</span>`:''}<b>${esc(n.t)}</b><small>${esc(n.src||'')} · ${ago(new Date(n.at))}</small></div></div>`).join('')}</div>`);
   /* drop rows that don't fit */
   const L=o.querySelector('.nv-list');if(L)for(let n=0;n<8&&L.scrollHeight>L.clientHeight+2&&L.children.length>1;n++)L.lastElementChild.remove()}
 function nvHome(o){if(!HM.devs.length){nvRun(o,`<div class="nv-wait">${HM.err?esc(HM.err):'Loading your devices…'}</div>`);return}
@@ -8538,14 +8554,14 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
     const t2=t.replace(/^((can|could|would|will) you|please|hey|yo)\s+/,'').replace(/^((can|could|would|will) you|please)\s+/,'').replace(/\s+(please|for me|thanks|thank you)$/,'').trim();
     const dev=nm=>{nm=nm.replace(/^(the|my) /,'').replace(/\s+(lights?|lamp)$/,m=>HM.devs.some(x=>x.name.toLowerCase()===nm)?m:m).trim();
       const W=n=>n.toLowerCase().replace(/\b(the|my)\b/g,' ').split(/\s+/).filter(Boolean),q=W(nm),all=(x,y)=>x.every(w=>y.includes(w));
-      return HM.devs.find(x=>x.name.toLowerCase()===nm)||HM.devs.find(x=>all(q,W(x.name)))||HM.devs.find(x=>all(W(x.name),q))};
+      return HM.devs.find(x=>x.name.toLowerCase()===nm)||HM.devs.find(x=>x.hbName&&x.hbName.toLowerCase()===nm)||HM.devs.find(x=>all(q,W(x.name)))||HM.devs.find(x=>all(W(x.name),q))||HM.devs.find(x=>x.hbName&&all(q,W(x.hbName)))};/* hbName: "office light" still works for the Hallway Light */
     if(/^(turn|switch|shut) (off )?(all|everything|all the lights|every light)( off)?$|^(all|everything) off$|^lights off everywhere$/.test(t2)){
       const L=HM.devs.filter(d=>d.on&&/light|plug/.test(hmKind(d)));L.forEach(d=>hmSet(d.name,{on:false}));return reply(L.length?`Turned off ${L.length===1?L[0].name:L.length+' things'}.`:'Everything was already off.')}
     {const b=t2.match(/^(?:dim|set|turn|put|bring)(?: the)? (.+?) (?:to|at|down to|up to) (\d{1,3})(?: ?%| percent)?$/)||t2.match(/^(?:dim|brighten)(?: the)? (.+)$/);
      if(b){const d=dev(b[1]);if(d){const v=b[2]!=null?Math.max(1,Math.min(100,+b[2])):/^brighten/.test(t2)?100:30;hmSet(d.name,{on:true,bri:v});return reply(`${d.name} at ${v} percent.`)}}}
     {const CL={red:'#ff3b30',orange:'#ff8a1f',yellow:'#ffd21f',green:'#3ddc84',blue:'#2f8cff',purple:'#6c4dff',pink:'#ff4d9a',teal:'#19c3c3',cyan:'#19c3c3',white:'ct:250','warm white':'ct:400',warm:'ct:400','cool white':'ct:170',cool:'ct:170','daylight':'ct:170'};
      const c=t2.match(/^(?:(?:turn|make|set|change|switch|put) )?(?:the )?(.+?) (?:to |light )?(red|orange|yellow|green|blue|purple|pink|teal|cyan|warm white|cool white|white|warm|cool|daylight)(?: light| colou?r)?$/)||t2.match(/^(?:make it|turn it|change it to|set it to) (red|orange|yellow|green|blue|purple|pink|teal|cyan|warm white|cool white|white|warm|cool|daylight)$/);
-     if(c){const nm=c[2]?c[1]:String((CFG.home&&CFG.home.hero)||'hallway light').toLowerCase(),cl=c[2]||c[1],d=dev(nm.replace(/ to$/,''));if(d&&hmKind(d)!=='light')return reply(`${d.name} can't change colour.`);if(!d&&/light|lamp/.test(nm))return reply(`I can't see ${nm.replace(/^the /,'')} in Homebridge right now.`);if(d){const v=CL[cl];hmSet(d.name,/^ct:/.test(v)?{on:true,ct:+v.slice(3)}:{on:true,color:v});return reply(`${d.name} is ${cl} now.`)}}}
+     if(c){const nm=c[2]?c[1]:String((CFG.home&&CFG.home.hero)||'hallway light').toLowerCase(),cl=c[2]||c[1],nn=nm.replace(/ to$/,''),devL=x=>{const keep=HM.devs;HM.devs=keep.filter(y=>hmKind(y)==='light');try{return dev(x)}finally{HM.devs=keep}},d=devL(nn)||dev(nn);/* colours: lights first ("office light purple" found the Office Roku) */if(d&&hmKind(d)!=='light')return reply(`${d.name} can't change colour.`);if(!d&&/light|lamp/.test(nm))return reply(`I can't see ${nm.replace(/^the /,'')} in Homebridge right now.`);if(d){const v=CL[cl];hmSet(d.name,/^ct:/.test(v)?{on:true,ct:+v.slice(3)}:{on:true,color:v});return reply(`${d.name} is ${cl} now.`)}}}
     const m=t2.match(/^(?:turn |switch |shut )?(on|off) (?:the )?(.+)$/)||t2.match(/^(?:turn |switch |shut )?(?:the )?(.+?) (on|off)$/);
     if(m){const st=m[1]==='on'||m[1]==='off'?m[1]:m[2],nm=(m[1]===st?m[2]:m[1]).replace(/^the /,'');
       const d=dev(nm);
@@ -10266,8 +10282,14 @@ function renderTx(){const b=$('txBody'),C=TXC();
     ${card('','🏒 NHL trades',TX.nhl.slice(0,8),'No NHL trades lately')}
     ${card('','⚾ MLB hot stove',TX.mlb.slice(0,10),'Quiet on the MLB wire')}`;
   if(html===txSig)return;txSig=html;b.innerHTML=html;
-  /* too much to fit: drop the oldest rows, biggest list first, never cutting a row in half */
-  requestAnimationFrame(()=>{let n=0;while(b.scrollHeight>b.clientHeight+2&&n++<40){const cards=[...b.querySelectorAll('.tx-c')].map(c=>[c,c.querySelectorAll('.tx-t,.tx-r')]).filter(x=>x[1].length>1).sort((x,y)=>y[1].length-x[1].length);if(!cards.length)break;cards[0][1][cards[0][1].length-1].remove()}})}
+  /* too much to fit: drop the oldest rows, biggest list first, never cutting a row in half. Dec 1: measured against the
+     page bar at the bottom (the last card ran into it), and only while the page is showing (it used to "fit" while hidden,
+     measure nothing, and then appear overloaded); checked again once logos and fonts have loaded */
+  const fit=()=>{if(!b.offsetHeight)return;const d=$('dots'),lim=Math.min(b.getBoundingClientRect().bottom,d&&d.offsetHeight?d.getBoundingClientRect().top-calcU(1.2):1e9);
+    const over=()=>Math.max(b.scrollHeight-b.clientHeight,...[...b.querySelectorAll('.tx-c')].map(c=>c.getBoundingClientRect().bottom-lim))>1;
+    let n=0;while(over()&&n++<60){const cards=[...b.querySelectorAll('.tx-c')].map(c=>[c,c.querySelectorAll('.tx-t,.tx-r')]).filter(x=>x[1].length>1).sort((x,y)=>y[1].length-x[1].length);if(!cards.length)break;cards[0][1][cards[0][1].length-1].remove()}};
+  requestAnimationFrame(fit);setTimeout(fit,1200);setTimeout(fit,4000)}
+const calcU=k=>{const v=String(getComputedStyle(document.documentElement).getPropertyValue('--u')||'').trim(),n=parseFloat(v);return k*(!n?10.8:/vw$/.test(v)?n*innerWidth/100:/vh$/.test(v)?n*innerHeight/100:n)};
 setInterval(()=>{if(TXC().on!==false&&Date.now()-txAt>1800e3)loadTx()},600000);
 /* ---------- Recycling day: a six-weekday rotation that skips stat holidays ---------- */
 const rcYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -11617,7 +11639,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 386';
+document.getElementById('ver').textContent='build nova 387';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
