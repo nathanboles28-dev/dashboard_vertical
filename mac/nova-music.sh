@@ -87,7 +87,7 @@ $1
 EOF2
 # Dec 1: SiriusXM in Brave shows as Now Playing too (song, artist and cover from the page) while Apple Music isn't playing
 art=""
-case "$st" in *kPSP*|*kPSF*|*kPSR*|playing) ;; *) if [ -f "$DIR/.sxm-on" ] && [ "$src" != youtube ]; then
+case "$st" in *kPSP*|*kPSF*|*kPSR*|playing) ;; *) if [ "$src" != youtube ] && pgrep -xq "Brave Browser"; then   # started by Nova or by hand
   sx=$(sxm_js "(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata,a=[...document.querySelectorAll('audio,video')],on=a.some(x=>!x.paused&&!x.muted);let t=(m&&m.title)||'',ar=(m&&m.artist)||'',al=(m&&m.album)||'',w=m&&m.artwork&&m.artwork.length?m.artwork[m.artwork.length-1].src:'';if(!t)t=document.title.replace(/\\s*[|\\-–]\\s*SiriusXM.*$/i,'').trim();return [a.length?(on?'playing':'paused'):'stopped',t,ar,al,w].join(String.fromCharCode(31))})()")
   if [ -n "$sx" ]; then IFS=$'\037' read -r xs xt xa xl xw <<EOF3
 $sx
