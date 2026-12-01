@@ -6047,7 +6047,7 @@ function reply(text){
   if(!T)return;
   nbPub(`${T}-reply`,text).catch(()=>{});
 }
-function showFor(type){if(COOK.on)cookClose();const X=(CFG.extras||{})[type],h=X&&X.holdMins?X.holdMins*60:X&&X.holdSecs?X.holdSecs:null;nextPage(type,paused?0:(h||(CFG.remote&&CFG.remote.holdSecs)||60))}
+function showFor(type){if(window._inCmd)hideOverlays();else if(COOK.on)cookClose();const X=(CFG.extras||{})[type],h=X&&X.holdMins?X.holdMins*60:X&&X.holdSecs?X.holdSecs:null;nextPage(type,paused?0:(h||(CFG.remote&&CFG.remote.holdSecs)||60))}
 const num=x=>Math.round(x);
 function wxSay(tomorrow){
   if(!WXD)return 'Sorry, I don\'t have the weather yet.';
@@ -7031,6 +7031,9 @@ function ssOff(){const el=$('ss');SS.on=false;clearInterval(SS.t);if(el){el.clas
    the camera is on screen. Nathan turned off the automatic motion pop-up (Nov 30: the MacBook already pops up the feed);
    CFG.sentinel.popup=true brings it back (not during a show, the screensaver, ambient, sleep sounds, cooking, focus or the
    night clock; it goes away 10 s after the hall is clear, or on "dismiss"). ---------- */
+/* what people say to put the camera away, including what Chrome hears instead ("clothes", "closed") */
+const HL_CLOSE=/^(?:(?:okay |ok |please |nova )?(?:close|clothes|closed|close it|close that|close this|close (?:the )?(?:camera|hallway|hall|feed|view)|dismiss|hide(?: it| that| the (?:camera|hallway|feed))?|exit|done|back|go back|go away|normal|dashboard|that'?s enough|turn (?:it|that|the camera) off)(?: please| thanks| thank you)?)$/;
+const HL_CLOSE_GAME=/^(?:exit|close|clothes|closed|done|back|go back|normal|dashboard)$/;
 const HALL={quiet:false,mode:null,st:null,hist:[],histAt:0,t:null,pt:null,fail:0,clearAt:0};
 const hlBase=()=>CFG.home&&CFG.home.helper&&!(CFG.sentinel&&CFG.sentinel.on===false)?CFG.home.helper+'/sentinel':'';
 function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AMB!=='undefined'&&AMB.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||(typeof COOK!=='undefined'&&COOK.on)||($('night')&&$('night').classList.contains('on'))||(typeof focusOn==='function'&&focusOn())||!!document.getElementById('picOv')}catch(e){return false}}
@@ -8368,7 +8371,9 @@ function pwrMiniPaint(){const el=$('pwrMini');if(!el)return;if(CFG.power&&CFG.po
   el.innerHTML=`<i>💡</i>Nova today <b>$${today.toFixed(2)}</b> · about <b>$${mo.toFixed(2)}</b> a month`}
 setInterval(()=>{try{pwrMiniPaint()}catch(e){}},30000);setTimeout(()=>{try{pwrMiniPaint()}catch(e){}},4000);
 
-function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
+/* _inCmd: true while a spoken/remote command runs, so page changes it makes also clear what's covering the page */
+function handleCommand(raw){window._inCmd=(window._inCmd||0)+1;try{return handleCommand0(raw)}finally{window._inCmd--}}
+function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* "one more hour" said to one screen reaches every dashboard (the kitchen screen and the MacBook each keep their own clock) */
   {const m=String(raw||'').match(/^nlate (\d+)(?: (\d+))?$/);if(m){const a=+m[1],b=+(m[2]||0);
     if(a>+NM.get('nlate',0)){NM.set('nlate',a);if($('night').classList.contains('on')||nclkSlept){nclkSet(false);wakeScreen()}try{nclkTick()}catch(e){}fmDiag('screen stays on till '+new Date(a).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}
@@ -8382,7 +8387,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
   /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
-  if(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?/^(?:exit|close|done|back|go back|normal|dashboard)$/:/^(?:close|close it|dismiss|hide(?: it| the (?:camera|hallway))?|exit|done|back|go back|normal|dashboard)$/).test(t)){const m=HALL.mode;if(m==='motion')HALL.quiet=true;hallOff();return reply(m==='game'?'Gaming mode off.':'Okay.')}
+  if(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?HL_CLOSE_GAME:HL_CLOSE).test(t)){const m=HALL.mode;if(m==='motion')HALL.quiet=true;hallOff();return reply(m==='game'?'Gaming mode off.':'Okay.')}
   /* just "hey nova" / "hello nova" on its own = the roundup */
   if(/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/.test(t0)&&KIDC().on!==false&&Date.now()-(KID.fromVoice||0)<4000&&!kidHrs()){const H=KIDC().hours||[10,16],f=x=>x===12?'12':x>12?x-12:x;return reply(`${KIDC().buddy} is asleep right now. He plays from ${f(H[0])} to ${f(H[1])}.`)}
   if(/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/.test(t0)&&KIDC().on!==false&&Date.now()-(KID.fromVoice||0)<4000){KID.lock=0;kidStart('said');const rest=t0.replace(/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b[,\s]*/,'').trim();KID.fromVoice=Date.now();return rest?kidHandle(rest,rest):kidMenu('')}
@@ -8553,7 +8558,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
    if(/^(?:show|bring back|unhide)(?: me)?(?: the)?(?: special)?(?: weather)? (?:alert|alerts|warning|statement|banner)(?: again)?$/.test(t)&&wxAlerts.length){NM.set('wxdis',[]);drawAlert();return reply('Okay, the weather alert is back.')}}
   if(has(/\b(unpause|resume|continue|carry on|keep going|start rotating)\b/)){paused=false;NM.set('pgPause',null);nextPage();return reply('Okay, back to rotating.')}
   if(has(/\b(pause|stop|stay|hold|freeze|don'?t move)\b/)){paused=true;clearTimeout(pTimer);pgFreeze();return reply('Okay, I\'ll stay on this page.')}
-  if(/^(close|hide|dismiss|done|ok|okay|never ?mind|thanks|thank you)( it| that| this| status| the status)?$/.test(t)){hideOverlays();return reply('Okay.')}
+  if(/^(close|hide|dismiss|done|ok|okay|never ?mind|thanks|thank you)( it| that| this| status| the status)?$/.test(t)){hideOverlays(!/^(ok|okay|never ?mind|thanks|thank you)\b/.test(t));return reply('Okay.')}
   if(has(/\b(status|health|what'?s broken|diagnos\w*)\b/)){if($('hpanel').classList.contains('on')){hideOverlays();return reply('Status closed.')}showHealth(20);return reply(healthSay())}
   const xOn=t=>((CFG.extras||{})[t]||{}).on!==false;
   if(xOn('aqua')&&has(/\b(aquarium|fish ?tank|fish)\b/)){showFor('aqua');return reply('Here\'s the aquarium. Say next or press Resume to go back.')}
@@ -8639,7 +8644,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
     const ev=calEvents.filter(e=>e.start>=a&&e.start<b);
     return reply(ev.length?`${tom?'Tomorrow':'Today'} you have ${ev.length} thing${ev.length>1?'s':''}: `+ev.map(e=>{const r=e.loc?rtGet(e.loc):null;return `${e.title}${e.allDay?'':' at '+fmt(e.start)}${r?`, about ${driveTxt(r.min)} away`:''}`}).join(', ')+'.':`Nothing on your calendar ${tom?'tomorrow':'today'}.`)}
   if(has(/\b(home|dashboard|main)\b/)){showFor('echo');return reply('Okay.')}
-  if(has(/\b(back|previous|go back)\b/)){nextPage(0,paused?0:(CFG.remote&&CFG.remote.holdSecs)||60);return}
+  if(has(/\b(back|previous|go back)\b/)){hideOverlays();nextPage(0,paused?0:(CFG.remote&&CFG.remote.holdSecs)||60);return}
   if(has(/\b(next|skip)\b/)){hideOverlays();nextPage(undefined,paused?0:undefined);return}
   if(has(/\btime\b/))return reply(`It's ${fmt(new Date())}.`);
   if(has(/\b(thanks|thank you)\b/))return reply('You\'re welcome!');
@@ -10597,8 +10602,12 @@ function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(
   if(fol){if(!cmd||/^(no|nope|nah|that'?s (it|all|good)|never ?mind|thanks|thank you|cheers|goodbye|bye|stop|cancel|all good|i'?m good)\b/i.test(cmd)){VOICE.convo=null;if(cmd)voiceChime(false);return}
     VOICE.lastVoiceAt=Date.now();wakeScreen&&wakeScreen();toast('🎙️ <b>Heard</b>'+esc(cmd));voiceFlash();
     /* Nova's own commands (FM, reminders, memory, styles, modes) still work mid-conversation */
-    const own=/^(?:(?:can|could|would|will) you |please )?(?:(?:nova )?f\.? ?m\b|go live|go on air|on air|dj break|remind me|set a reminder|remember\b|forget\b|what are my reminders|(?:cancel|delete|clear) (?:the |my |all )?reminders?|what did i (?:ask|say)|what do you remember|take me back|(?:the )?(?:new|old|og|original|classic) (?:style|look)|done$|snooze|\w+ mode$|what(?:'?s| is) (?:that|this) (?:plane|jet|aircraft|flight|airplane)|what plane|what'?s flying|which plane|whose plane|(?:when(?:'?s| is) )?(?:the )?(?:space station|iss\b)|(?:are there |any )?(?:northern lights|aurora))/i.test(cmd);
-    return (own||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
+    const own=/^(?:(?:can|could|would|will) you |please )?(?:(?:nova )?f\.? ?m\b|go live|go on air|on air|dj break|remind me|set a reminder|remember\b|forget\b|what are my reminders|(?:cancel|delete|clear) (?:the |my |all )?reminders?|what did i (?:ask|say)|what do you remember|take me back|(?:the )?(?:new|old|og|original|classic) (?:style|look)|done$|snooze|\w+ mode$|what(?:'?s| is) (?:that|this) (?:plane|jet|aircraft|flight|airplane)|what plane|what'?s flying|which plane|whose plane|(?:when(?:'?s| is) )?(?:the )?(?:space station|iss\b)|(?:are there |any )?(?:northern lights|aurora)|(?:show|open|pull up|bring up|show me)(?: me)?(?: the)? hall(?:way)?\b|(?:\w+ )*(?:camera|hallway|motion) (?:alerts?|pop ?ups?)\b|(?:gaming|game) mode)/i.test(cmd);
+    /* something on screen that listens for a short word (the hallway camera: "close") */
+    const cl=cmd.toLowerCase().replace(/[?.!,]/g,'').trim();
+    const scr=(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?HL_CLOSE_GAME:HL_CLOSE).test(cl))||
+      /^(?:(?:please |okay |ok )?(?:go (?:back )?home|home(?: page| screen)?|go back|back|previous(?: page)?|next(?: page)?|close(?: it| that| this| the \w+)?|clothes|exit|dismiss|hide(?: it| that| this)?|go to (?:the )?[\w ]+|take me (?:home|back|to (?:the )?[\w ]+))(?: please)?)$/.test(cl);
+    return (own||scr||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
   /* while something plays, a chunk of someone else's sentence ("where they just don't believe but…") isn't a request */
   if(cmd&&nvMediaOn()&&cmd.split(/\s+/).length>=5&&/^(?:where|and|but|so|that|because|cause|which|who|then|or|if|like|just|they|he|she|we|you know|it's|its|there's|i mean|literally|actually|basically|well)\b/i.test(cmd)&&!/\b(nova|play|pause|stop|skip|turn|show|set|what'?s the|weather|time)\b/i.test(cmd)){fmDiag(`voice: ignored, sounds like the ${nvMediaOn()} [${cmd.slice(0,50)}]`);return}
   if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd&&!nvMediaOn()){voiceFlash();roundupGo({who:'',quick:false})}return}
@@ -10756,7 +10765,18 @@ function countUp(root){if(CFG.motion===false)return;
       if(node._cu)cancelAnimationFrame(node._cu);
       const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=pre+fmtN(target*e)+post;if(k<1)node._cu=requestAnimationFrame(step);else{node.nodeValue=pre+m[2]+post;node._cu=0}};
       node._cu=requestAnimationFrame(step);break}})}
-function hideOverlays(){if(COOK.on)cookClose();const p=$('hpanel');clearTimeout(p._t);p.classList.remove('on');const a=$('answer');if(a)a.classList.remove('on')}
+function hideOverlays(all){if(COOK.on)cookClose();const p=$('hpanel');clearTimeout(p._t);p.classList.remove('on');const a=$('answer');if(a)a.classList.remove('on');
+  if(all===false)return;
+  /* Dec 1: "go home" on the hallway view said okay and stayed. Anything covering the page goes when you go home,
+     change pages or say close (not focus, kid mode or a show: those have their own way out) */
+  try{if(typeof HALL!=='undefined'&&HALL.mode){if(HALL.mode==='motion')HALL.quiet=true;hallOff()}}catch(e){}
+  try{if(SS.on)ssOff()}catch(e){}
+  try{if(typeof AMB!=='undefined'&&AMB.on)ambOff()}catch(e){}
+  try{if($('picOv'))picClose()}catch(e){}
+  try{if(typeof HLF!=='undefined'&&HLF.on)hlfClose(true)}catch(e){}
+  try{const L=$('lvTake');if(L&&L.classList.contains('on')){LVT.dis.add(LVT.cur);L.className=''}}catch(e){}
+  try{if(REM_UP)remClose()}catch(e){}
+  try{const T=$('tkAlert');if(T&&T.classList.contains('on'))tkDismiss()}catch(e){}}
 function showHealth(secs=20){healthPanel();const p=$('hpanel');p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('on'),secs*1000)}
 function healthSay(){const bad=healthList().filter(x=>!x.ok);return bad.length?`${bad.length} thing${bad.length===1?'':'s'} need${bad.length===1?'s':''} attention: ${bad.map(x=>x.name+', '+(x.why||'problem')).join('; ')}.`:'Everything is working.'}
 
@@ -11567,7 +11587,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 382';
+document.getElementById('ver').textContent='build nova 384';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
