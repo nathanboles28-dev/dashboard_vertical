@@ -5922,9 +5922,13 @@ function nvHome(o){if(!HM.devs.length){nvRun(o,`<div class="nv-wait">${HM.err?es
   const cols=ds.length>8?3:2;
   nvRun(o,`<div class="nv-hero nv-hmh">${nvClk}${nvK(greet)}<div class="nv-title">${nL?nL+' light'+(nL===1?'':'s')+' on':'All the lights are off'}</div><div class="nv-sub">${rooms.length?rooms.map(esc).join(' · '):'Everything is quiet'}</div></div>
     <div class="nv-dg nv-grow" style="grid-template-columns:repeat(${cols},1fr)">${tiles}</div>`)}
+/* Dec 1: SiriusXM's page names the channel as the title ("Holly · Holly"). Show "144 Holly": the channel number and name */
+function sxmTitle(s){let nm=String(s.title||'').split(/\s*[·|]\s*/)[0].trim()||s.album||'SiriusXM';
+  let ch=(typeof SXM!=='undefined'&&SXM.on&&SXM.ch)||0;if(!ch){const z=nm.toLowerCase();const h=Object.entries(SXM_CH).find(([k,v])=>v.toLowerCase()===z);if(h)ch=+h[0]}
+  if(ch&&SXM_CH[ch]&&SXM_CH[ch].toLowerCase()!==nm.toLowerCase()&&!s.album)nm=SXM_CH[ch];return (ch?ch+' ':'')+nm}
 function nvNP(o){const s=npState();if(!s){nvRun(o,'<div class="nv-wait">Nothing playing</div>');return}
   const sx=s.src==='siriusxm',air=!sx&&!!(typeof FM!=='undefined'&&FM.on&&FM.air),fm=!sx&&typeof fmStudioOn==='function'&&fmStudioOn(s),yt=npYT(s),url=npvArt(s),sh=fm?fmShow():null;
-  const t=air?(sh&&sh.host||'Nova FM'):(s.title||(yt?'YouTube video':'Unknown song'));
+  const t=air?(sh&&sh.host||'Nova FM'):sx?sxmTitle(s):(s.title||(yt?'YouTube video':'Unknown song'));
   const H=[];NM.get('fmhist',[]).forEach(x=>{if(x.brk||!x.title||(x.title===s.title&&x.artist===s.artist)||H.some(y=>y.title===x.title&&y.artist===x.artist))return;H.push(x)});H.length=Math.min(H.length,3);
   H.forEach(x=>{if(npArtCache[npKey(x)]===undefined)npArt(x).then(()=>{o.dataset.h='';nvNP(o)}).catch(()=>{})});
   const c=WXD&&WXD.c;
@@ -11688,7 +11692,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 394';
+document.getElementById('ver').textContent='build nova 395';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
