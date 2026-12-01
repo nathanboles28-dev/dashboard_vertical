@@ -312,13 +312,18 @@ SXM_MINI="${SXM_MINI:-460x320}"
 # screen size without asking Finder (that needs a permission prompt, and the prompt froze everything)
 sxm_scr(){ osascript -l JavaScript -e 'ObjC.import("AppKit");var f=$.NSScreen.mainScreen.visibleFrame;Math.round(f.size.width)+" "+Math.round($.NSScreen.mainScreen.frame.size.height)' 2>/dev/null || echo "1512 982"; }
 sxm_win(){ if [ "$1" = own ]; then r=$(sxm_win_as own); [ "$r" = new ] && open -na "Brave Browser" --args --new-window "$SXM_ALL" >/dev/null 2>&1; echo "$r"; return; fi; sxm_win_as "$1"; }
-sxm_win_as(){ read -r SW SH <<< "$(sxm_scr)"; osascript - "$1" "$SXM_ALL" "$SXM_MINI" "${SW:-1512}" "${SH:-982}" 2>/dev/null <<'APPLESCRIPT'
+# the window sizes are worked out here in bash; Brave only gets four numbers (the text maths inside Brave's AppleScript failed silently)
+sxm_win_as(){ read -r SW SH <<< "$(sxm_scr)"; SW=$(num "${SW:-1512}"); SH=$(num "${SH:-982}"); [ "$SW" -gt 0 ] || SW=1512; [ "$SH" -gt 0 ] || SH=982
+  m="$1"; [ "$SXM_MINI" = off ] && [ "$m" = mini ] && m=big
+  MW=$(num "${SXM_MINI%x*}"); MH=$(num "${SXM_MINI#*x}"); [ "$MW" -gt 0 ] || MW=460; [ "$MH" -gt 0 ] || MH=320
+  if [ "$m" = mini ]; then B="$((SW-MW-16)) $((SH-MH-16)) $((SW-16)) $((SH-16))"; else B="80 60 1280 $((SH-60))"; fi
+  osascript - "$m" $B 2>/dev/null <<'APPLESCRIPT'
 on run argv
   set mode to item 1 of argv
-  set u to item 2 of argv
-  set sz to item 3 of argv
-  set sw to (item 4 of argv) as integer
-  set sh to (item 5 of argv) as integer
+  set b1 to (item 2 of argv) as integer
+  set b2 to (item 3 of argv) as integer
+  set b3 to (item 4 of argv) as integer
+  set b4 to (item 5 of argv) as integer
   tell application "Brave Browser"
     set w0 to missing value
     repeat with w in windows
@@ -344,15 +349,8 @@ on run argv
       return "new"
     end if
     if w0 is missing value then return ""
-    if mode is "big" or sz is "off" then
-      set bounds of w0 to {80, 60, 1280, (sh - 60)}
-    else
-      set AppleScript's text item delimiters to "x"
-      set mw to (text item 1 of sz) as integer
-      set mh to (text item 2 of sz) as integer
-      set AppleScript's text item delimiters to ""
-      set bounds of w0 to {(sw - mw - 16), (sh - mh - 16), (sw - 16), (sh - 16)}
-    end if
+    set wid to id of w0
+    set bounds of (window id wid) to {b1, b2, b3, b4}
     return "ok"
   end tell
 end run
