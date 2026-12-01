@@ -7031,6 +7031,17 @@ function ssOff(){const el=$('ss');SS.on=false;clearInterval(SS.t);if(el){el.clas
 const HALL={quiet:false,mode:null,st:null,hist:[],histAt:0,t:null,pt:null,fail:0,clearAt:0};
 const hlBase=()=>CFG.home&&CFG.home.helper&&!(CFG.sentinel&&CFG.sentinel.on===false)?CFG.home.helper+'/sentinel':'';
 function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AMB!=='undefined'&&AMB.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||(typeof COOK!=='undefined'&&COOK.on)||($('night')&&$('night').classList.contains('on'))||(typeof focusOn==='function'&&focusOn())||!!document.getElementById('picOv')}catch(e){return false}}
+/* "hide camera alerts for 2 hours": no pop-up and no red alert until then (kept through a reload) */
+function hlMuted(){const u=+NM.get('hlMute',0);if(u&&u<=Date.now()){NM.set('hlMute',0);fmDiag('hallway: camera alerts back on');return false}return u>Date.now()}
+function hlMuteCmd(t){
+  const off=t.match(/^(?:hide|pause|mute|stop|turn off|silence|snooze|disable|no(?: more)?)(?: the| all)? (?:camera|hallway|hall|motion)(?: camera)? (?:alerts?|pop ?ups?|notifications?)(?: (.+))?$/);
+  if(off){const w=(off[1]||'').trim();let until,say;
+    if(/\b(?:morning|tonight|the night|tomorrow)\b/.test(w)){const d=new Date();d.setHours(7,0,0,0);if(d<=new Date())d.setDate(d.getDate()+1);until=+d;say='until 7 in the morning'}
+    else{const ms=tkDur(w);if(ms>0){until=Date.now()+Math.min(ms,7*864e5);say='for '+tkSay(ms)}else{until=9e15;say='until you turn them back on'}}
+    NM.set('hlMute',until);if(HALL.mode==='motion')hallOff();if(HALL.mode)hlDraw();fmDiag('hallway: camera alerts off '+say);return `Okay, no camera alerts ${say}.`}
+  if(/^(?:show|resume|unmute|turn on|bring back|start|enable|unpause|turn back on)(?: the)? (?:camera|hallway|hall|motion)(?: camera)? (?:alerts?|pop ?ups?|notifications?)(?: (?:again|back on|on))?$|^(?:camera|hallway|motion) (?:alerts?|pop ?ups?) (?:back )?on$/.test(t)){
+    const was=hlMuted();NM.set('hlMute',0);if(HALL.mode)hlDraw();return was?'Camera alerts are back on.':'Camera alerts are already on.'}
+  return null}
 function hlAgo(s,short){s=Math.max(0,s);if(short)return s<60?'<1 MIN':s<3600?Math.floor(s/60)+' MIN':Math.floor(s/3600)+' HR';return s<45?'just now':s<3600?Math.max(1,Math.round(s/60))+' min ago':Math.round(s/3600)+' hr ago'}
 function hlMsg(t){const m=document.querySelector('#hall .hl-msg');if(m)m.textContent=t||''}
 function hallOn(mode){const B=hlBase();if(!B)return "The hallway camera isn't set up on this screen yet.";
@@ -7062,16 +7073,17 @@ async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN
   HALL.pt=setTimeout(hlPoll,next)}
 function hlMotion(j){const act=!!j.active,S=CFG.sentinel||{};
   if(!act)HALL.quiet=false;
-  if(act){HALL.clearAt=0;if(!HALL.mode&&!HALL.quiet&&S.popup!==false&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
+  if(act){HALL.clearAt=0;if(!HALL.mode&&!HALL.quiet&&S.popup!==false&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
   else if(!HALL.clearAt)HALL.clearAt=Date.now();
-  if(HALL.mode==='motion'&&(hlBusy()||(!act&&HALL.clearAt&&Date.now()-HALL.clearAt>(S.holdSecs||10)*1000))){hallOff();return}
+  if(HALL.mode==='motion'&&(hlBusy()||hlMuted()||(!act&&HALL.clearAt&&Date.now()-HALL.clearAt>(S.holdSecs||10)*1000))){hallOff();return}
   if(HALL.mode)hlDraw()}
-function hlDraw(){const el=$('hall');if(!el||!HALL.mode)return;const j=HALL.st,act=!!(j&&j.active);
+function hlDraw(){const el=$('hall');if(!el||!HALL.mode)return;const j=HALL.st,muted=hlMuted(),act=!!(j&&j.active)&&!muted;
   el.classList.toggle('mo',act);
   const p=el.querySelector('.hl-pill');
   if(!j){p.className='hl-pill off';p.textContent='OFFLINE'}
   else if(j.camera&&!j.camera.connected){p.className='hl-pill off';p.textContent='NO SIGNAL'}
   else if(act){p.className='hl-pill mo';p.textContent='MOTION'}
+  else if(muted){const u=+NM.get('hlMute',0);p.className='hl-pill off';p.textContent='ALERTS OFF'+(u<9e15?' · TILL '+new Date(u).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).toUpperCase():'')}
   else{p.className='hl-pill ok';p.textContent='CLEAR'+(j.last_motion_ts?' · '+hlAgo(Date.now()/1000-j.last_motion_ts,true):'')}
   const bx=el.querySelector('.hl-box'),bs=(j&&Array.isArray(j.boxes))?j.boxes:[];
   const have=[...bx.children].reduce((m,d)=>(m[d.dataset.id]=d,m),{}),keep=new Set();
@@ -8437,7 +8449,8 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
    if(document.getElementById('picOv')&&/^(?:close|close it|close (?:the |that )?(?:photo|picture)|done|that'?s (?:it|enough)|thanks|thank you|go back|okay|ok|hide (?:it|the (?:photo|picture)))$/.test(t)){picClose();return reply('Okay.')}}
   {const sr=sxmCmd(t);if(sr)return reply(sr)}
   {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>{if(x)reply(x)});return}}
-  /* hallway camera: gaming mode, the hallway view, and closing the motion pop-up */
+  /* hallway camera: alerts on/off, gaming mode, the hallway view */
+  {const r=hlMuteCmd(t);if(r)return reply(r)}
   if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
   if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode off|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
   if(/^(?:show|open|pull up|bring up|let me see|check|show me)(?: me| us)?(?: the)? (?:hallway|hall)(?: (?:camera|cam|feed|view))?$|^(?:who'?s|what'?s|is (?:anyone|someone|somebody)) in the hall(?:way)?$/.test(t))return reply(hallOn('view'));
@@ -11544,7 +11557,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 376';
+document.getElementById('ver').textContent='build nova 377';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
