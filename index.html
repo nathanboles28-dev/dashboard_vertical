@@ -8139,8 +8139,12 @@ async function kpStart(){if(KP.an||KP.try>3||KIDC().on===false)return;KP.try++;
     KP.ctx=A;KP.an=an;KP.sr=A.sampleRate;KP.buf=new Float32Array(an.fftSize);setInterval(kpTick,70);sttRing(A,src);vLog('voice meter on')}catch(e){vLog('voice meter: '+e.message)}}
 function kpTick(){const an=KP.an;if(!an)return;if(KP.ctx.state==='suspended'){try{KP.ctx.resume()}catch(e){}return}
   if(typeof VOICE!=='undefined'&&VOICE.paused)return;if(window._macSpeaking||(window.speechSynthesis&&speechSynthesis.speaking))return;
-  const b=KP.buf;an.getFloatTimeDomainData(b);let e=0;for(let i=0;i<b.length;i++)e+=b[i]*b[i];const rms=Math.sqrt(e/b.length);if(rms<.012)return;
-  const N=1024,sr=KP.sr,lo=Math.floor(sr/650),hi=Math.min(b.length-N-1,Math.ceil(sr/75));let e0=0;for(let i=0;i<N;i++)e0+=b[i]*b[i];
+  const b0=KP.buf;an.getFloatTimeDomainData(b0);let e=0;for(let i=0;i<b0.length;i++)e+=b0[i]*b0[i];const rms=Math.sqrt(e/b0.length);if(rms<.012)return;
+  /* Dec 1 (pages stuttering while people talk): the pitch search ran on every sample, ~17M sums a second on the screen's thread.
+     Averaged down to ~12 kHz first it's about 16x less work, same answer for voices (they're all under 650 Hz) */
+  const D=Math.max(1,Math.round(KP.sr/12000));if(!KP.bd||KP.bd.length!==Math.floor(b0.length/D))KP.bd=new Float32Array(Math.floor(b0.length/D));
+  const b=KP.bd;for(let i=0;i<b.length;i++){let a=0;for(let k=0;k<D;k++)a+=b0[i*D+k];b[i]=a/D}
+  const N=Math.floor(1024/D),sr=KP.sr/D,lo=Math.floor(sr/650),hi=Math.min(b.length-N-1,Math.ceil(sr/75));let e0=0;for(let i=0;i<N;i++)e0+=b[i]*b[i];
   const R=new Float32Array(hi+2);let mx=0;
   for(let L=lo;L<=hi;L++){let s=0,eL=0;for(let i=0;i<N;i++){s+=b[i]*b[i+L];eL+=b[i+L]*b[i+L]}const r=s/Math.sqrt(e0*eL+1e-9);R[L]=r;if(r>mx)mx=r}
   if(mx<.6)return;
@@ -10804,8 +10808,11 @@ function vDeafCheck(music){
   const now=Date.now(),fr=KP.fr.filter(f=>now-f.t<4000);if(fr.length<10)return;
   const st=fr[0].t;if(now-st<2500)return;
   if((VOICE.at||0)>=st-300)return;                    /* Chrome said something since they started: it's working */
-  if(now-(VOICE.started||0)<3000||now-(VOICE.kick||0)<6000)return;
-  VOICE.kick=now;VOICE.kicks=(VOICE.kicks||0)+1;VOICE.deafs=(VOICE.deafs||0)+1;
+  if(now-(VOICE.started||0)<3000||now-(VOICE.kick||0)<(VOICE.deafGap||6000))return;
+  /* Dec 1: it fired 22 times in 10 minutes on the kids and the TV and rescued nothing, and every restart costs the screen a
+     stutter. Each miss doubles the wait (6 s up to 5 min); Chrome hearing words again or a rescue resets it */
+  if((VOICE.at||0)>(VOICE.kick||0))VOICE.deafGap=6000;
+  VOICE.kick=now;VOICE.deafGap=Math.min(300000,(VOICE.deafGap||6000)*2);VOICE.kicks=(VOICE.kicks||0)+1;VOICE.deafs=(VOICE.deafs||0)+1;
   let clip=null;try{clip=sttClip()}catch(e){}
   vLog('went deaf, restarting');voiceStart();
   fmDiag('voice: talking heard but Chrome gave no words, restarted the listener'+(clip?', asking Whisper':''));
@@ -10815,7 +10822,7 @@ function vDeafCheck(music){
     const t=txt.trim();let m=null;
     if(typeof nvMediaOn==='function'&&nvMediaOn())m=t.match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);else m=t.match(WAKE);
     if(!m||VOICE.armed||VOICE.paused)return;
-    const rest=String(m[1]||'').replace(/[.!?]+$/,'').trim();VOICE.rescued=(VOICE.rescued||0)+1;
+    const rest=String(m[1]||'').replace(/[.!?]+$/,'').trim();VOICE.rescued=(VOICE.rescued||0)+1;VOICE.deafGap=6000;
     voiceHush(true);if(rest&&!vFill(rest)){voiceChime(true);voiceRun(rest)}else voiceArm()})
   .finally(()=>{VOICE.rescuing=0})}
 /* fresh start every night at 4 AM: picks up new uploads and clears anything that built up (settings and keys are kept) */
@@ -11653,7 +11660,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 390';
+document.getElementById('ver').textContent='build nova 391';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
