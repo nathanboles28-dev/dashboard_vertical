@@ -4046,6 +4046,8 @@ const wx=(c,n)=>{const t=WXT[c]||'Mixed';
   if(n&&(c===0||c===1))return [moonIcon,t];
   if(n&&c===2)return [ICON.cloud,t];
   return [ICON[kind(c)],t]};
+/* the emoji for right now: a moon instead of a sun after dark */
+const wxE=c=>{const e=(WX[c.weather_code]||[''])[0];if(c.is_day===0){if(c.weather_code<=1)return '🌙';if(c.weather_code===2)return '☁️'}return e};
 const fmt=d=>{const h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return CFG.clock24?String(h).padStart(2,'0')+':'+m:(h%12||12)+':'+m+' '+(h<12?'AM':'PM')};
 
 function tick(){
@@ -5737,7 +5739,7 @@ async function wlFetch(){const th=wlTheme(),k=th==='mix'?wlPick(WL.pro?['art','n
 async function wlPrep(){if(WL.busy||WL.next)return;WL.busy=true;try{WL.next=await wlFetch()}finally{WL.busy=false}}
 function wlTick(){const P=$('pWall');if(!P||!P.classList.contains('on')){clearInterval(WL.tk);WL.tk=0;return}
   const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');wlSet('wlTime',`${h}<span class="wl-col">:</span>${m}`);
-  const c=WXD&&WXD.c,w=c?(WX[c.weather_code]||['',''])[0]:'';wlSet('wlSub',`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`);
+  const c=WXD&&WXD.c,w=c?wxE(c):'';wlSet('wlSub',`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`);
   const np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`:'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
 /* ================= "Show me a picture of …": Wikipedia's picture for it (free, no key), full screen for a minute ================= */
 const PIC={tk:0};
@@ -5807,7 +5809,7 @@ function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clea
   const d=new Date();if($('jwClock'))$('jwClock').textContent=fmt(d).replace(/\s?[AP]M/i,'');if($('jwEnds'))$('jwEnds').textContent=dur?'ends '+fmt(ends):'';
   if(Date.now()-JW.last>30000||!$('jwRow').innerHTML){JW.last=Date.now();const c=WXD&&WXD.c,G=ecGame(),T=ecToday(),lv=ecLeave();
     const nx=lv?`Leave ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)}</small>`:T.length?`${esc(T[0].t)}<small>${esc(T[0].w)}</small>`:'Nothing else today<small>&nbsp;</small>';
-    $('jwRow').innerHTML=`<div class="jw-card"><div class="jw-k">Weather</div><div class="jw-v">${c?(WX[c.weather_code]||[''])[0]+' '+Math.round(c.temperature_2m)+'°':'—'}</div></div>
+    $('jwRow').innerHTML=`<div class="jw-card"><div class="jw-k">Weather</div><div class="jw-v">${c?wxE(c)+' '+Math.round(c.temperature_2m)+'°':'—'}</div></div>
       <div class="jw-card"><div class="jw-k">${G?esc(G.r.me||G.r.L.label):'Games'}</div><div class="jw-v">${G?esc(G.when):'None this week'}</div></div>
       <div class="jw-card"><div class="jw-k">Next on calendar</div><div class="jw-v">${nx}</div></div>`}
   P.classList.toggle('jwHide',!v.paused&&Date.now()>(JW.peek||0));JW.tk=setTimeout(()=>{if(P.classList.contains('on'))jwRender()},1000)}
@@ -5936,7 +5938,7 @@ function ecPhoto(){if(EC.fetching)return;if(EC.img&&Date.now()-(EC.at||0)<15*600
     im.onerror=()=>{EC.fetching=0;EC.at=Date.now()-14*60000};im.src=p.url}).catch(()=>{EC.fetching=0;EC.at=Date.now()-14*60000})}
 function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
   ecPhoto();
-  const c=WXD&&WXD.c,dl=WXD&&WXD.dl,w=c?(WX[c.weather_code]||['',''])[0]:'',hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
+  const c=WXD&&WXD.c,dl=WXD&&WXD.dl,w=c?wxE(c):'',hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
   const n=ecNote(),T=ecToday(),lv=ecLeave(),G=ecGame(),items=(TK.list||[]).filter(x=>!x.done).map(x=>x.t),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title;
   const art=playing?npvArt(s):'';
   const sig=JSON.stringify([EC.img&&EC.img.url,c&&c.temperature_2m,c&&c.weather_code,n,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],items,playing&&[s.title,s.artist,art]]);
@@ -7018,7 +7020,7 @@ function ssTick(){const el=$('ss');if(!SS.on||!el)return;
   const ck=el.querySelector('.ss-ck');
   if(Date.now()-SS.mv>150000&&!SS.hop){SS.hop=1;ck.classList.add('fade');setTimeout(()=>{SS.spot=ssNextSpot(SS.spot);SS.mv=Date.now();ck.className='ss-ck '+SS.spot+' fade';el.querySelector('.ss-shade').className='ss-shade '+SS.spot;requestAnimationFrame(()=>requestAnimationFrame(()=>{ck.classList.remove('fade');SS.hop=0}))},2200)}
   else if(!SS.hop){ck.className='ss-ck '+SS.spot;el.querySelector('.ss-shade').className='ss-shade '+SS.spot}
-  const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0'),c=WXD&&WXD.c,w=c?(WX[c.weather_code]||['',''])[0]:'';
+  const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0'),c=WXD&&WXD.c,w=c?wxE(c):'';
   ck.querySelector('.ss-t').innerHTML=`${h}<span class="wl-col">:</span>${m}`;
   ck.querySelector('.ss-s').innerHTML=`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`;
   ck.querySelector('.ss-cr').innerHTML=SS.img?esc(SS.img.title||''):''}
@@ -7105,7 +7107,7 @@ function hlTick(){const el=$('hall');if(!el||!HALL.mode)return;
 function hlInfoHtml(){const rows=[];
   try{liveGames().slice(0,2).forEach(({L,g})=>{const homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
     rows.push([esc(String(L.label||'').toUpperCase())+' · LIVE',`${esc(a)} ${esc(sa)} – ${esc(sb)} ${esc(b)}`,esc(g.det||'')])})}catch(e){}
-  try{if(WXD&&WXD.c){const c=WXD.c,w=WX[c.weather_code]||['',''];rows.push([esc(String(CFG.city||'Weather').toUpperCase()),`${Math.round(c.temperature_2m)}° · ${esc(w[1])}`,c.apparent_temperature!=null?`Feels ${Math.round(c.apparent_temperature)}°`:''])}}catch(e){}
+  try{if(WXD&&WXD.c){const c=WXD.c,w=[wxE(c),(WX[c.weather_code]||['',''])[1]];rows.push([esc(String(CFG.city||'Weather').toUpperCase()),`${Math.round(c.temperature_2m)}° · ${esc(w[1])}`,c.apparent_temperature!=null?`Feels ${Math.round(c.apparent_temperature)}°`:''])}}catch(e){}
   try{if(NP&&NP.state==='playing'&&NP.title)rows.push(['NOVA FM',esc(NP.title),esc(NP.artist||'')])}catch(e){}
   try{(TK.timers||[]).filter(x=>x.end>Date.now()).sort((x,y)=>x.end-y.end).slice(0,2).forEach(x=>rows.push(['TIMER'+(x.name?' · '+esc(x.name.toUpperCase()):''),`<span class="hl-am">${tkClock(x.end-Date.now())}</span>`,'Ready '+new Date(x.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})]))}catch(e){}
   if(!rows.length)return '<div class="hl-none">Nothing else going on right now.</div>';
@@ -11565,7 +11567,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 381';
+document.getElementById('ver').textContent='build nova 382';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
