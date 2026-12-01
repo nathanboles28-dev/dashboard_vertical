@@ -311,7 +311,12 @@ APPLESCRIPT
 SXM_MINI="${SXM_MINI:-460x320}"
 # screen size without asking Finder (that needs a permission prompt, and the prompt froze everything)
 sxm_scr(){ osascript -l JavaScript -e 'ObjC.import("AppKit");var f=$.NSScreen.mainScreen.visibleFrame;Math.round(f.size.width)+" "+Math.round($.NSScreen.mainScreen.frame.size.height)' 2>/dev/null || echo "1512 982"; }
-sxm_win(){ if [ "$1" = own ]; then r=$(sxm_win_as own); [ "$r" = new ] && open -na "Brave Browser" --args --new-window "$SXM_ALL" >/dev/null 2>&1; echo "$r"; return; fi; sxm_win_as "$1"; }
+# a window of its own: Brave makes an empty window (that part works), then the same `open` that works by hand puts SiriusXM in
+# it (it lands in the front window), then the empty tab is closed
+sxm_win(){ if [ "$1" = own ]; then local o; o=$(sxm_win_as own)
+    if [ "$o" = new ]; then open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; sleep 2
+      osascript -e 'tell application "Brave Browser"' -e 'repeat with w in windows' -e 'repeat with t in (tabs of w)' -e 'if (URL of t) contains "newtab" then close t' -e 'end repeat' -e 'end repeat' -e 'end tell' >/dev/null 2>&1; fi
+    echo "$o"; return; fi; sxm_win_as "$1"; }
 # the window sizes are worked out here in bash; Brave only gets four numbers (the text maths inside Brave's AppleScript failed silently)
 sxm_win_as(){ read -r SW SH <<< "$(sxm_scr)"; SW=$(num "${SW:-1512}"); SH=$(num "${SH:-982}"); [ "$SW" -gt 0 ] || SW=1512; [ "$SH" -gt 0 ] || SH=982
   m="$1"; [ "$SXM_MINI" = off ] && [ "$m" = mini ] && m=big
@@ -346,6 +351,7 @@ on run argv
           end if
         end repeat
       end if
+      if (count of windows) > 0 then make new window
       return "new"
     end if
     if w0 is missing value then return ""
@@ -365,7 +371,7 @@ sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
   osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
   brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null
   h=$(sxm_js "location.href")
-  if [ -z "$h" ]; then if pgrep -xq "Brave Browser"; then sxm_win own >/dev/null; else open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; fi; sleep 6
+  if [ -z "$h" ]; then if pgrep -xq "Brave Browser"; then sxm_win own >/dev/null; else open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; fi; sleep 5
   else w=$(sxm_win own); [ "$w" = new ] && sleep 4; sxm_win big >/dev/null; h=$(sxm_js "location.href")
     case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
   nn="$n"; [ -n "$nm" ] && nn=0
