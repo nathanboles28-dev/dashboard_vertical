@@ -3758,7 +3758,6 @@ const CFG={
     {type:'review',    secs:45},   // Sunday evening + Monday morning only
     {type:'local',     secs:40},
     {type:'maps',      secs:60},
-    {type:'obs',       secs:45},   // Nova Observatory: the live Earth, people, planet events (turn off: observatory:{on:false} below, or say "observatory off")   // weather maps: rain radar loop, then the satellite loop (half the time each)
     {type:'cams',      secs:40},
     {type:'news',      secs:40},   // team news: a featured story to read + more headlines
     {type:'townnews',  secs:30},   // Around here: local headlines
@@ -7302,7 +7301,7 @@ async function obsLoad(force){if(!CFG.relay||!SECRETS.calkey)return;if(!force&&D
     const bad=['quakes','gdacs','gvp','space','tsunami','temp','people','launches','countries'].filter(k=>!j[k]||j[k].error);
     if(bad.length)try{nbPub(`${SECRETS.topic}-mcmd`,'log|dash '+new Date().toLocaleTimeString()+' observatory: no '+bad.map(k=>k+(j[k]&&j[k].error?' ('+j[k].error+')':'')).join(', ')).catch(()=>{})}catch(e){}
     obsFocusNew();if($('pObs')&&$('pObs').classList.contains('on'))renderObs()}catch(e){OBS.err=String(e.message||e).slice(0,80)}}
-setTimeout(()=>obsLoad(true),20000);setInterval(()=>obsLoad(),10*60000);
+/* (the Observatory page is gone: no more fetching its data) */
 /* a new significant event: turn the globe to it (once) */
 function obsFocusNew(){const S=OBS.seen||(OBS.seen=new Set(NM.get('obseen',[])));const first=!NM.get('obseen',null);
   for(const e of obEvents()){if(!e.lat&&e.lat!==0)continue;if(S.has(e.id))continue;S.add(e.id);if(!first&&(e.red||e.rank>=60)&&!OBG.focus)OBG.focus={lat:e.lat,lon:e.lon,until:Date.now()+22000}}
@@ -7547,7 +7546,7 @@ function obsFmFact(){try{const C=obCalc(),V=obVital(),on=+NM.get('fmonAt',0),F=[
 /* the ISS right now, from the TLE the sky page keeps (satellite.js) */
 let OB_ISSREC=null;function issPos(){const S=window.satellite;if(!S||!SKY.tle)return null;try{if(!OB_ISSREC||OB_ISSREC.k!==SKY.tle[0])OB_ISSREC={k:SKY.tle[0],r:S.twoline2satrec(SKY.tle[0],SKY.tle[1])};
   const d=new Date(),pv=S.propagate(OB_ISSREC.r,d);if(!pv||!pv.position)return null;const g=S.eciToGeodetic(pv.position,S.gstime(d));return {lat:S.degreesLat(g.latitude),lon:S.degreesLong(g.longitude)}}catch(e){return null}}
-const obsOn=()=>!(CFG.observatory&&CFG.observatory.on===false)&&!NM.get('obsoff',false);
+const obsOn=()=>false;/* Dec 1: Nathan took the Observatory page out (it wasn't useful any more) */
 
 
 /* ================= "Nova, show me the Leafs highlights": the goal clips, full screen, with sound =================
@@ -8566,8 +8565,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(weather maps?|maps)\b/)){showFor('maps');return reply(rlSay())}
   if(has(/\b(radar loop|rain (radar|loop|map)|snow (radar|map)|precip\w*|is it (going to )?(rain|snow)\w* nearby)\b/)){showFor('rloop');return reply(rlSay())}
   if(has(/\bwhat('?s| is) (that|this) (plane|jet|aircraft|flight|airplane)\b|\bwhat plane is (that|this)\b|\bwhat'?s flying (over|overhead|above)\b|\bwhich plane is (that|this|overhead)\b|\bwhose plane\b/)){whatPlane();return}
-  if(/\bobservatory\b/.test(t)){if(/\b(off|hide|stop|remove)\b/.test(t)){NM.set('obsoff',true);return reply('The Observatory is out of the rotation. Say "observatory on" to bring it back.')}
-    if(/\b(on|back|add)\b/.test(t))NM.set('obsoff',false);obsLoad();showFor('obs');return reply('Here\'s the Observatory.')}
+  if(/\bobservatory\b/.test(t))return reply('The Observatory page has been taken out of Nova.');
   if(has(/\b(space station|iss)\b/)){if(!SKY.tle)skyLoad();return reply(skyNext(36)?skyPassSay(skyNext(36)):"There's no visible space station pass in the next day or so.")}
   if(has(/\b(northern lights|aurora)\b/)){return reply(SKY.aur?`Northern lights are possible ${skyWhen(SKY.aur.t)} after ${tripT(SKY.aur.t)}. It's a ${skyStorm(SKY.aur.kp)} geomagnetic storm, so look north, away from town lights.`:"No real chance of northern lights around here in the next day.")}
   if(has(/\b(the sky|sky tonight|anything in the sky|stargazing)\b/)){return reply(skySay())}
@@ -8647,6 +8645,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(back|previous|go back)\b/)){hideOverlays();nextPage(0,paused?0:(CFG.remote&&CFG.remote.holdSecs)||60);return}
   if(has(/\b(next|skip)\b/)){hideOverlays();nextPage(undefined,paused?0:undefined);return}
   if(has(/\btime\b/))return reply(`It's ${fmt(new Date())}.`);
+  if(has(/\b(?:the date|today'?s date|what date|which date)\b/))return reply(`It's ${new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}.`);
   if(has(/\b(thanks|thank you)\b/))return reply('You\'re welcome!');
   if(aiOn())return askNova(t);
   reply('Sorry, I didn\'t catch that. Try weather, scores, news, standings, calendar, Jellyfin, traffic or game day.');
@@ -10599,7 +10598,7 @@ function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(
   /* a follow-up in a conversation: silence or "thanks" just ends it */
   if(fol&&COOK.on&&(/^(never ?mind|cancel|stop|forget it|bye|goodbye|close|exit|done cooking)\b/i.test(cmd)||(COOK.stage!=='steps'&&!COOK.offer&&/^(no|nope|nah|that'?s (it|all)|i'?m good|all good|no thanks)\b/i.test(cmd)))){cookClose();VOICE.convo=null;voiceChime(false);return}
   if(fol&&COOK.offer&&/^(no|nope|nah)\b/i.test(cmd)){COOK.offer=null;if(COOK.on){cookSay("No problem. Say start cooking when you're ready.",false);return}}
-  if(fol){if(!cmd||/^(no|nope|nah|that'?s (it|all|good)|never ?mind|thanks|thank you|cheers|goodbye|bye|stop|cancel|all good|i'?m good)\b/i.test(cmd)){VOICE.convo=null;if(cmd)voiceChime(false);return}
+  if(fol){if(!cmd||/^(?:no|nope|nah|that'?s (?:it|all|good)|never ?mind|thanks|thank you|cheers|goodbye|bye|stop|cancel|all good|i'?m good|no thanks)(?:[,.!\s]+(?:thanks|thank you|nova|that'?s all|that'?s it|bye))*[.!\s]*$/i.test(cmd)){/* Dec 1: only the bare word ends the chat; "cancel the timer" is a command */VOICE.convo=null;if(cmd)voiceChime(false);return}
     VOICE.lastVoiceAt=Date.now();wakeScreen&&wakeScreen();toast('🎙️ <b>Heard</b>'+esc(cmd));voiceFlash();
     /* Nova's own commands (FM, reminders, memory, styles, modes) still work mid-conversation */
     const own=/^(?:(?:can|could|would|will) you |please )?(?:(?:nova )?f\.? ?m\b|go live|go on air|on air|dj break|remind me|set a reminder|remember\b|forget\b|what are my reminders|(?:cancel|delete|clear) (?:the |my |all )?reminders?|what did i (?:ask|say)|what do you remember|take me back|(?:the )?(?:new|old|og|original|classic) (?:style|look)|done$|snooze|\w+ mode$|what(?:'?s| is) (?:that|this) (?:plane|jet|aircraft|flight|airplane)|what plane|what'?s flying|which plane|whose plane|(?:when(?:'?s| is) )?(?:the )?(?:space station|iss\b)|(?:are there |any )?(?:northern lights|aurora)|(?:show|open|pull up|bring up|show me)(?: me)?(?: the)? hall(?:way)?\b|(?:\w+ )*(?:camera|hallway|motion) (?:alerts?|pop ?ups?)\b|(?:gaming|game) mode)/i.test(cmd);
@@ -10607,7 +10606,9 @@ function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(
     const cl=cmd.toLowerCase().replace(/[?.!,]/g,'').trim();
     const scr=(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?HL_CLOSE_GAME:HL_CLOSE).test(cl))||
       /^(?:(?:please |okay |ok )?(?:go (?:back )?home|home(?: page| screen)?|go back|back|previous(?: page)?|next(?: page)?|close(?: it| that| this| the \w+)?|clothes|exit|dismiss|hide(?: it| that| this)?|go to (?:the )?[\w ]+|take me (?:home|back|to (?:the )?[\w ]+))(?: please)?)$/.test(cl);
-    return (own||scr||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
+    /* Dec 1: "cancel the timer" after an AI answer went to the AI, which can only talk. Not a question = a command */
+    const question=/^(?:what|why|how|who|whom|whose|when|where|which|is|are|was|were|do|does|did|can|could|would|will|should|shall|tell me|and|so|but|or|also|really|okay so|ok so|then|because|if|maybe|i think|i mean|yeah|yes|no|nah|nope|sure|right|exactly|wait)\b/i.test(cl);
+    return (own||scr||!question||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
   /* while something plays, a chunk of someone else's sentence ("where they just don't believe but…") isn't a request */
   if(cmd&&nvMediaOn()&&cmd.split(/\s+/).length>=5&&/^(?:where|and|but|so|that|because|cause|which|who|then|or|if|like|just|they|he|she|we|you know|it's|its|there's|i mean|literally|actually|basically|well)\b/i.test(cmd)&&!/\b(nova|play|pause|stop|skip|turn|show|set|what'?s the|weather|time)\b/i.test(cmd)){fmDiag(`voice: ignored, sounds like the ${nvMediaOn()} [${cmd.slice(0,50)}]`);return}
   if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd&&!nvMediaOn()){voiceFlash();roundupGo({who:'',quick:false})}return}
@@ -10715,7 +10716,7 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
       if(fin){VOICE.pre=0;if(!vF(c))voiceRun(c)}continue}
     let m=null;
     /* during a show only a clear "hey Nova" / "okay Nova" at the very start counts, so the TV can't set it off */
-    if(typeof nvMediaOn==='function'&&nvMediaOn()){m=(R[0].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
+    if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
     else for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(WAKE);
     if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
     if(!m)continue;
@@ -10740,8 +10741,10 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
   const awake=(typeof AMB!=='undefined'&&AMB.on)||(typeof SS!=='undefined'&&SS.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||Date.now()-(window._lastCmd||0)<1800e3;
   const dark=(CFG.voice||{}).sleepWithScreen!==false&&!awake&&(($('night')&&$('night').classList.contains('on'))||emb);
   const ru=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||aiBusy||spk||dark,R=VOICE.rec;if(VOICE.test)voiceTestUI();if(!R)return;
+  if(ru&&typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())VOICE.pauseRu=1;
   if(ru&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);voiceUI();try{R.abort()}catch(e){}}
-  else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();if(Date.now()-VOICE.pz>(VOICE.followNext?250:2000)){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else if(VOICE.followNext)setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,(VOICE.followNext?250:2000)-(Date.now()-VOICE.pz)+10))}
+  else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();const pzWait=VOICE.followNext?250:VOICE.pauseRu?2000:300;/* Dec 1: was 2 s after every reply; the 2 s is only needed after the long roundup */
+    if(Date.now()-VOICE.pz>pzWait){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;VOICE.pauseRu=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,pzWait-(Date.now()-VOICE.pz)+10))}
   if(ru)VOICE.pz=0;
   if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;voiceArm(true)}
   if(VOICE.paused){if(!dark){VOICE.ps=VOICE.ps||Date.now();if(Date.now()-VOICE.ps>180000){vLog('paused too long, forcing the mic back on');VOICE.paused=0;VOICE.ps=0;aiBusy=false;voiceStart()}}}
@@ -10749,11 +10752,36 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
     /* Chrome's speech recognition can stay "on" but go deaf. If the mic meter hears someone talking and no words have come back for 15 s, start it fresh */
     const music=(typeof NP!=='undefined'&&NP&&NP.state==='playing')||(typeof AUD!=='undefined'&&AUD.kind);
     const talk=!music&&typeof KP!=='undefined'&&KP.an&&KP.fr.filter(f=>Date.now()-f.t<8000).length>=12;
-    if(!VOICE.armed&&talk&&Date.now()-Math.max(VOICE.at||0,VOICE.started||0)>15000&&Date.now()-(VOICE.kick||0)>45000){VOICE.kick=Date.now();VOICE.kicks=(VOICE.kicks||0)+1;vLog('went deaf, restarting');fmDiag('voice: talking heard but no words for 15s, restarted the listener');voiceStart()}
-    /* and a fresh start every 10 quiet minutes anyway */
-    else if(!VOICE.armed&&!talk&&Date.now()-Math.max(VOICE.at||0,VOICE.kick||0,VOICE.started||0)>600000){VOICE.kick=Date.now();voiceStart()}}
+    try{vDeafCheck(music)}catch(e){}
+    /* (the old "no words for 15 s" restart is gone: it compared against the last words EVER heard, so after a quiet
+       spell it restarted the listener the moment someone started talking and threw away their "hey Nova". vDeafCheck
+       only counts words since they started talking.) A fresh start every 10 quiet minutes anyway: */
+    if(!VOICE.armed&&!talk&&Date.now()-Math.max(VOICE.at||0,VOICE.kick||0,VOICE.started||0)>600000){VOICE.kick=Date.now();voiceStart()}}
   else{VOICE.off=VOICE.off||Date.now();if(Date.now()-VOICE.off>8000&&(CFG.voice||{}).on!==false){VOICE.off=0;vLog('mic went quiet, restarting it');voiceStart()}}}
 setInterval(voiceTick,300);
+/* Dec 1: "hey Nova" over and over and nothing. Chrome's recognition goes deaf (still "on", no words) dozens of times a day,
+   and the check above waits 15 s and never twice in 45 s. This one: when the voice meter hears someone talk for about
+   0.7 s and Chrome hasn't returned a single word 2.5 s after they started, restart it right away AND send that clip to
+   Whisper (free, on the relay), so the "hey Nova ..." just said still counts instead of being lost. */
+function vDeafCheck(music){
+  if(typeof KP==='undefined'||!KP.an||VOICE.armed||VOICE.paused||music||VOICE.rescuing)return;
+  const now=Date.now(),fr=KP.fr.filter(f=>now-f.t<4000);if(fr.length<10)return;
+  const st=fr[0].t;if(now-st<2500)return;
+  if((VOICE.at||0)>=st-300)return;                    /* Chrome said something since they started: it's working */
+  if(now-(VOICE.started||0)<3000||now-(VOICE.kick||0)<6000)return;
+  VOICE.kick=now;VOICE.kicks=(VOICE.kicks||0)+1;VOICE.deafs=(VOICE.deafs||0)+1;
+  let clip=null;try{clip=sttClip()}catch(e){}
+  vLog('went deaf, restarting');voiceStart();
+  fmDiag('voice: talking heard but Chrome gave no words, restarted the listener'+(clip?', asking Whisper':''));
+  if(!clip||(CFG.voice||{}).rescue===false)return;
+  VOICE.rescuing=1;
+  sttHearClip(clip).then(txt=>{if(!txt)return;fmDiag(`voice: Whisper heard [${txt.replace(/["`\\[\]]/g,'').slice(0,60)}]`);
+    const t=txt.trim();let m=null;
+    if(typeof nvMediaOn==='function'&&nvMediaOn())m=t.match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);else m=t.match(WAKE);
+    if(!m||VOICE.armed||VOICE.paused)return;
+    const rest=String(m[1]||'').replace(/[.!?]+$/,'').trim();VOICE.rescued=(VOICE.rescued||0)+1;
+    voiceHush(true);if(rest&&!vFill(rest)){voiceChime(true);voiceRun(rest)}else voiceArm()})
+  .finally(()=>{VOICE.rescuing=0})}
 /* fresh start every night at 4 AM: picks up new uploads and clears anything that built up (settings and keys are kept) */
 const bootAt=Date.now();setInterval(()=>{const n=new Date();if(n.getHours()===4&&n.getMinutes()<10&&Date.now()-bootAt>3600e3&&!(typeof JW!=='undefined'&&JW.on))location.reload()},60000);
 function healthPanel(){const L=healthList();$('hpanel').innerHTML=`<h3>🩺 Status</h3>${L.map(x=>`<div class="${x.ok?'ok':'bad'}"><i></i><b>${esc(x.name)}</b><span>${x.ok?'OK':esc(x.why||'problem')}</span></div>`).join('')}<small>${esc(HC.relay.v||'')} · ${esc($('ver')?$('ver').textContent:'')}</small>`}
@@ -11589,7 +11617,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 385';
+document.getElementById('ver').textContent='build nova 386';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
@@ -11610,7 +11638,7 @@ window.addEventListener('unhandledrejection',e=>{const m=String(e.reason&&e.reas
 /* a status line in the Nova log: 30 s after starting, then every 10 minutes */
 function nvReport(){try{const pl=typeof PL!=='undefined'&&PL&&PL.planes?PL.planes.length:null;
   if(!NOVA_MAIN)fmDiag('WARNING: this copy is NOT the main one: another copy of the dashboard is open in this browser and has the remote. Close it.');
-  fmDiag(`status ${$('ver').textContent.replace('build ','')} main=${NOVA_MAIN} remote=${typeof remoteUp!=='undefined'?remoteUp:'?'} stt=${typeof STT!=='undefined'?(STT.ok===null?'?':STT.ok?'on':'off'):'?'} voice=${typeof KP!=='undefined'?(KP.an?'meter '+(KP.ctx&&KP.ctx.state)+' '+KP.fr.length+'f':'meter off'):'?'}/${typeof VOICE!=='undefined'?VOICE.st+(VOICE.err?' '+VOICE.err:'')+` heard=${(VOICE.res||[]).filter(t=>Date.now()-t<600000).length}/10m last=${VOICE.at?Math.round((Date.now()-VOICE.at)/1000)+'s':'never'} ends=${VOICE.ends.length}/2m kicks=${VOICE.kicks||0}${VOICE.paused?' PAUSED':''}`:''} tts=${typeof MV!=='undefined'?(MV.voice?MV.voice.name:'none')+(MV.hasKo===false?' (helper has no Kokoro)':'')+' last='+(MV.last||'-')+' ko='+NM.get('kospd',0)+'ms':'?'} lastcmd=${window._lastCmd?Math.round((Date.now()-window._lastCmd)/1000)+'s ago':'none'} planes=${pl!=null?pl:(typeof plErr!=='undefined'&&plErr)||'none yet'} radar=${typeof RD!=='undefined'&&RD.planes?Object.keys(RD.planes).length:'?'}${typeof rdOn==='function'&&!rdOn()?' (radar off: no planes setting/relay/key)':''} errors=${NV_ERR.length?NV_ERR.slice(-3).join(' | '):'none'} ${navigator.userAgent.match(/(Mac OS X [\d_]+|Android [\d.]+|iPhone|iPad|CrKey|Linux)/)?.[0]||''}`)}catch(e){}}
+  fmDiag(`status ${$('ver').textContent.replace('build ','')} main=${NOVA_MAIN} remote=${typeof remoteUp!=='undefined'?remoteUp:'?'} stt=${typeof STT!=='undefined'?(STT.ok===null?'?':STT.ok?'on':'off'):'?'} voice=${typeof KP!=='undefined'?(KP.an?'meter '+(KP.ctx&&KP.ctx.state)+' '+KP.fr.length+'f':'meter off'):'?'}/${typeof VOICE!=='undefined'?VOICE.st+(VOICE.err?' '+VOICE.err:'')+` heard=${(VOICE.res||[]).filter(t=>Date.now()-t<600000).length}/10m last=${VOICE.at?Math.round((Date.now()-VOICE.at)/1000)+'s':'never'} ends=${VOICE.ends.length}/2m kicks=${VOICE.kicks||0} deaf=${VOICE.deafs||0} rescued=${VOICE.rescued||0}${VOICE.paused?' PAUSED':''}`:''} tts=${typeof MV!=='undefined'?(MV.voice?MV.voice.name:'none')+(MV.hasKo===false?' (helper has no Kokoro)':'')+' last='+(MV.last||'-')+' ko='+NM.get('kospd',0)+'ms':'?'} lastcmd=${window._lastCmd?Math.round((Date.now()-window._lastCmd)/1000)+'s ago':'none'} planes=${pl!=null?pl:(typeof plErr!=='undefined'&&plErr)||'none yet'} radar=${typeof RD!=='undefined'&&RD.planes?Object.keys(RD.planes).length:'?'}${typeof rdOn==='function'&&!rdOn()?' (radar off: no planes setting/relay/key)':''} errors=${NV_ERR.length?NV_ERR.slice(-3).join(' | '):'none'} ${navigator.userAgent.match(/(Mac OS X [\d_]+|Android [\d.]+|iPhone|iPad|CrKey|Linux)/)?.[0]||''}`)}catch(e){}}
 setTimeout(nvReport,30000);setInterval(nvReport,600000);
 /* start everything; one part failing (bad saved data, a site down) can't stop the rest, and the log says which */
 nvStart('moon',()=>moon());nvStart('weather',()=>weather());nvStart('sportsLoop',()=>sportsLoop());nvStart('npListen',()=>setTimeout(npListen,3000));nvStart('loadTx',()=>setTimeout(loadTx,12000));nvStart('loadXb',()=>setTimeout(loadXb,9000));nvStart('radar',()=>radar());nvStart('loadPhotos',()=>loadPhotos());nvStart('nextPage',()=>nextPage());nvStart('alerts',()=>alerts());nvStart('loadNews',()=>loadNews());nvStart('loadCalendar',()=>loadCalendar());nvStart('dimmer',()=>dimmer());nvStart('remote',()=>remote());nvStart('loadJelly',()=>loadJelly());nvStart('loadGameday',()=>loadGameday());nvStart('loadLocal',()=>loadLocal());nvStart('loadDrives',()=>setTimeout(loadDrives,6000));nvStart('loadHub',()=>loadHub());nvStart('ntInit',()=>setTimeout(ntInit,9000));nvStart('loadTech',()=>setTimeout(loadTech,8000));nvStart('loadWatch',()=>setTimeout(loadWatch,7000));nvStart('loadKHub',()=>setTimeout(loadKHub,4000));nvStart('loadSpotlight',()=>loadSpotlight().then(()=>{if($('shift').classList.contains('on'))renderSpot()}));nvStart('loadSchedules',()=>setTimeout(loadSchedules,5000));nvStart('loadWrapped',()=>loadWrapped());nvStart('fxInit',()=>fxInit());nvStart('loadWS',()=>loadWS());nvStart('holInit',()=>holInit());nvStart('loadRecaps',()=>setTimeout(loadRecaps,8000));nvStart('pingRelay',()=>pingRelay());nvStart('satGrab',()=>satGrab());nvStart('loadRLoop',()=>setTimeout(loadRLoop,5000));nvStart('healthDot',()=>setTimeout(healthDot,15000));
