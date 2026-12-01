@@ -297,6 +297,63 @@ on run argv
 end run
 APPLESCRIPT
 }
+# Dec 1: SiriusXM gets its own Brave window, full size while it finds the channel, then shrinks to a small player in the
+# bottom-right corner. SXM_MINI="460x320" sets the size (SXM_MINI=off keeps it full size). Other Brave tabs aren't touched.
+SXM_MINI="${SXM_MINI:-460x320}"
+sxm_win(){ osascript - "$1" "$SXM_ALL" "$SXM_MINI" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  set mode to item 1 of argv
+  set u to item 2 of argv
+  set sz to item 3 of argv
+  try
+    tell application "Finder" to set db to bounds of window of desktop
+  on error
+    set db to {0, 0, 1512, 982}
+  end try
+  set sw to item 3 of db
+  set sh to item 4 of db
+  tell application "Brave Browser"
+    set w0 to missing value
+    repeat with w in windows
+      repeat with t in tabs of w
+        if (URL of t) contains "siriusxm.com/player" then
+          set w0 to w
+          exit repeat
+        end if
+      end repeat
+      if w0 is not missing value then exit repeat
+    end repeat
+    if mode is "own" then
+      -- SiriusXM shares a window with other tabs (or isn't open): give it a window of its own
+      if w0 is not missing value then
+        if (count of tabs of w0) is 1 then return "ok"
+        repeat with t in tabs of w0
+          if (URL of t) contains "siriusxm.com/player" then
+            close t
+            exit repeat
+          end if
+        end repeat
+      end if
+      set nw to make new window
+      set URL of active tab of nw to u
+      set bounds of nw to {80, 60, 1280, (sh - 60)}
+      return "new"
+    end if
+    if w0 is missing value then return ""
+    if mode is "big" or sz is "off" then
+      set bounds of w0 to {80, 60, 1280, (sh - 60)}
+    else
+      set AppleScript's text item delimiters to "x"
+      set mw to (text item 1 of sz) as integer
+      set mh to (text item 2 of sz) as integer
+      set AppleScript's text item delimiters to ""
+      set bounds of w0 to {(sw - mw - 16), (sh - mh - 16), (sw - 16), (sh - 16)}
+    end if
+    return "ok"
+  end tell
+end run
+APPLESCRIPT
+}
 # SiriusXM in Brave (signed in once): "sxm|56" plays channel 56, "sxm|stop" stops it
 SXM_ALL="https://www.siriusxm.com/player/curated-grouping/all-channels/403ab6a5-d3c9-4c2a-a722-a94a6a5fd056/3JoBfOCIwo6FmTpzM1S2H7/all"
 sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
@@ -306,13 +363,14 @@ sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
   osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
   brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null
   h=$(sxm_js "location.href")
-  if [ -z "$h" ]; then open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; sleep 4
-  else case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
+  if [ -z "$h" ]; then pgrep -xq "Brave Browser" || { open -a "Brave Browser" >/dev/null 2>&1; sleep 3; }; sxm_win own >/dev/null; sleep 4
+  else w=$(sxm_win own); [ "$w" = new ] && sleep 4; sxm_win big >/dev/null; h=$(sxm_js "location.href")
+    case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
   r=""; for i in $(seq 1 120); do
     r=$(sxm_js "(()=>{if(/welcome|login|sign-?in/.test(location.href))return 'L';const L=[...document.querySelectorAll('[data-qa=browse-set-list-item]')];if(!L.length)return 'W';for(const li of L){const l=li.querySelector('[data-qa=epg-item-label]'),b=li.querySelector('[data-qa=epg-item-play]');if(l&&b&&l.textContent.trim()==='$n'){b.click();return 'P|'+b.textContent.trim()}}const s=document.scrollingElement;if(s.scrollTop+s.clientHeight>=s.scrollHeight-4)return 'N';const nums=L.map(li=>+(li.querySelector('[data-qa=epg-item-label]')||{}).textContent).filter(x=>x>0);const mx=Math.max(...nums,0);s.scrollTop+=(nums.length&&mx>$n&&Math.min(...nums)>$n)?-600:600;return 'S'})()")
     case "$r" in P\|*|L|N) break;; esac; sleep 0.25; done
   echo "---- $(date) | siriusxm: channel $n -> ${r:-no answer from Brave}" >> "$LOG"
-  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel $n";; esac
+  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; sxm_win mini >/dev/null; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel $n";; esac
 }
 yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
   [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
