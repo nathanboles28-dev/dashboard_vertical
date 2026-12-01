@@ -15,8 +15,29 @@ last_key=""; last_pos=0; last_t=0; sent_day=""; sent=0; last_cmd_t=""; last_poll
 DEV="${NOVA_DEVICE:-Macbook}"; CAP="${DAILY_CAP:-2000}"; [ "$CAP" -lt 2000 ] 2>/dev/null && CAP=2000
 esc(){ printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr -d '\000-\037'; }
 num(){ case "$1" in ''|*[!0-9-]*) echo 0;; *) echo "$1";; esac; }
+sxm_js(){ osascript - "$1" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  set js to item 1 of argv
+  set out to ""
+  if application "Brave Browser" is not running then return ""
+  tell application "Brave Browser"
+    repeat with w in windows
+      repeat with t in tabs of w
+        if (URL of t) contains "siriusxm.com/player" then
+          try
+            set out to (execute t javascript js)
+          end try
+          return out
+        end if
+      end repeat
+    end repeat
+  end tell
+  return out
+end run
+APPLESCRIPT
+}
 # what Apple Music is playing from, shuffle, and (when not shuffling) the next 3 songs in that playlist/album
-up_next(){ [ "$src" = youtube ] && return; osascript <<'APPLESCRIPT' 2>>"$DIR/music-debug.log"
+up_next(){ [ "$src" = youtube ] || [ "$src" = siriusxm ] && return; osascript <<'APPLESCRIPT' 2>>"$DIR/music-debug.log"
 tell application "Music"
   set out to ""
   try
@@ -64,6 +85,15 @@ now=$(date +%s)
 IFS=$'\037' read -r st nm ar al yr du ps pid src vid <<EOF2
 $1
 EOF2
+# Dec 1: SiriusXM in Brave shows as Now Playing too (song, artist and cover from the page) while Apple Music isn't playing
+art=""
+case "$st" in *kPSP*|*kPSF*|*kPSR*|playing) ;; *) if [ -f "$DIR/.sxm-on" ] && [ "$src" != youtube ]; then
+  sx=$(sxm_js "(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata,a=[...document.querySelectorAll('audio,video')],on=a.some(x=>!x.paused&&!x.muted);let t=(m&&m.title)||'',ar=(m&&m.artist)||'',al=(m&&m.album)||'',w=m&&m.artwork&&m.artwork.length?m.artwork[m.artwork.length-1].src:'';if(!t)t=document.title.replace(/\\s*[|\\-–]\\s*SiriusXM.*$/i,'').trim();return [a.length?(on?'playing':'paused'):'stopped',t,ar,al,w].join(String.fromCharCode(31))})()")
+  if [ -n "$sx" ]; then IFS=$'\037' read -r xs xt xa xl xw <<EOF3
+$sx
+EOF3
+    if [ "$xs" = playing ] || [ "$xs" = paused ]; then st="$xs"; nm="$xt"; ar="$xa"; al="${xl:-$(cat "$DIR/.sxm-on" 2>/dev/null)}"; yr=0; du=0; ps=0; src=siriusxm; vid=""; pid="sxm|$xt|$xa"; art="$xw"; fi
+  fi; fi;; esac
 if [ "$st" = error ]; then printf '%s  %s\n' "$(date)" "$nm" > "$DIR/nova-music-error.txt"; fi
 # older macOS can hand back the raw code instead of the word
 case "$st" in *kPSP*|*kPSF*|*kPSR*) st=playing;; *kPSp*) st=paused;; esac
@@ -77,14 +107,14 @@ if [ "$src" = youtube ]; then
   case "$vid" in *[!A-Za-z0-9_-]*) vid="";; esac
 fi
 prev_key="$last_key"; key="$st|$pid|$nm|$ar"; jump=0
-if [ "$st" = playing ] && [ "$key" = "$last_key" ]; then
+if [ "$st" = playing ] && [ "$key" = "$last_key" ] && [ "$src" != siriusxm ]; then
   diff=$((ps - (last_pos + now - last_t))); [ "${diff#-}" -gt 6 ] && jump=1
 fi
 if [ "$key" != "$last_key" ] || [ "$jump" = 1 ]; then
   # genre for Nova FM's daily stats (only asked once per song)
   gn=""; if [ "$st" != stopped ] && [ -z "$src" ]; then gn=$(osascript -e 'tell application "Music" to get genre of current track' 2>/dev/null | head -1); fi
   if [ "$st" = stopped ]; then body="{\"state\":\"stopped\",\"at\":$now,\"dev\":\"$(esc "$DEV")\"}"
-  else body="{\"state\":\"$st\",\"title\":\"$(esc "$nm")\",\"artist\":\"$(esc "$ar")\",\"album\":\"$(esc "$al")\",\"year\":$yr,\"genre\":\"$(esc "$gn")\",\"dur\":$du,\"pos\":$ps,\"at\":$now,\"dev\":\"$(esc "$DEV")\"${src:+,\"src\":\"$(esc "$src")\",\"vid\":\"$(esc "$vid")\"}$( [ "$st" = playing ] && up_json )}"; fi
+  else body="{\"state\":\"$st\",\"title\":\"$(esc "$nm")\",\"artist\":\"$(esc "$ar")\",\"album\":\"$(esc "$al")\",\"year\":$yr,\"genre\":\"$(esc "$gn")\",\"dur\":$du,\"pos\":$ps,\"at\":$now,\"dev\":\"$(esc "$DEV")\"${src:+,\"src\":\"$(esc "$src")\",\"vid\":\"$(esc "$vid")\"}${art:+,\"art\":\"$(esc "$art")\"}$( [ "$st" = playing ] && up_json )}"; fi
   d=$(date +%Y-%m-%d); [ "$d" != "$sent_day" ] && { sent_day=$d; sent=0; }
   # nothing to announce when it starts up with nothing playing; daily safety limit for the free channel
   if { [ -n "$last_key" ] || [ "$st" != stopped ]; } && [ "$sent" -lt "$CAP" ]; then
@@ -276,27 +306,6 @@ on run argv
 end run
 APPLESCRIPT
 }
-sxm_js(){ osascript - "$1" 2>/dev/null <<'APPLESCRIPT'
-on run argv
-  set js to item 1 of argv
-  set out to ""
-  if application "Brave Browser" is not running then return ""
-  tell application "Brave Browser"
-    repeat with w in windows
-      repeat with t in tabs of w
-        if (URL of t) contains "siriusxm.com/player" then
-          try
-            set out to (execute t javascript js)
-          end try
-          return out
-        end if
-      end repeat
-    end repeat
-  end tell
-  return out
-end run
-APPLESCRIPT
-}
 # Dec 1: SiriusXM gets its own Brave window, full size while it finds the channel, then shrinks to a small player in the
 # bottom-right corner. SXM_MINI="460x320" sets the size (SXM_MINI=off keeps it full size). Other Brave tabs aren't touched.
 SXM_MINI="${SXM_MINI:-460x320}"
@@ -357,7 +366,7 @@ APPLESCRIPT
 # SiriusXM in Brave (signed in once): "sxm|56" plays channel 56, "sxm|stop" stops it
 SXM_ALL="https://www.siriusxm.com/player/curated-grouping/all-channels/403ab6a5-d3c9-4c2a-a722-a94a6a5fd056/3JoBfOCIwo6FmTpzM1S2H7/all"
 sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
-  case "$n" in stop) sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; echo "ok stopped"; return;; esac
+  case "$n" in stop) sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; rm -f "$DIR/.sxm-on"; echo "ok stopped"; return;; esac
   case "$n" in ''|*[!0-9]*) echo "notfound"; return;; esac
   [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
   osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
@@ -370,7 +379,7 @@ sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
     r=$(sxm_js "(()=>{if(/welcome|login|sign-?in/.test(location.href))return 'L';const L=[...document.querySelectorAll('[data-qa=browse-set-list-item]')];if(!L.length)return 'W';for(const li of L){const l=li.querySelector('[data-qa=epg-item-label]'),b=li.querySelector('[data-qa=epg-item-play]');if(l&&b&&l.textContent.trim()==='$n'){b.click();return 'P|'+b.textContent.trim()}}const s=document.scrollingElement;if(s.scrollTop+s.clientHeight>=s.scrollHeight-4)return 'N';const nums=L.map(li=>+(li.querySelector('[data-qa=epg-item-label]')||{}).textContent).filter(x=>x>0);const mx=Math.max(...nums,0);s.scrollTop+=(nums.length&&mx>$n&&Math.min(...nums)>$n)?-600:600;return 'S'})()")
     case "$r" in P\|*|L|N) break;; esac; sleep 0.25; done
   echo "---- $(date) | siriusxm: channel $n -> ${r:-no answer from Brave}" >> "$LOG"
-  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; sxm_win mini >/dev/null; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel $n";; esac
+  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; sxm_win mini >/dev/null; printf '%s' "${r#P|}" > "$DIR/.sxm-on"; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel $n";; esac
 }
 yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
   [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
