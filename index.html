@@ -5382,7 +5382,7 @@ async function macSay(text,rate){text=sayNorm(text);if(!NOVA_MAIN)return true;if
       if(!macSay.lg||Date.now()-macSay.lg>3600e3){macSay.lg=Date.now();try{fmDiag(`kokoro speed: ${Math.round(ms)} ms a word this time, average ${nv} (normal talking is about 380; the roundup uses Zoe above 480)`)}catch(e){}}}
     MV.last=(j.engine||'?')+(vName!==MV.voice.name?' (long answer, Zoe)':'');if(isKo&&j.engine&&j.engine!=='kokoro'&&(!macSay.miss||Date.now()-macSay.miss>6e5)){macSay.miss=Date.now();try{fmDiag(`voice: asked the helper for Kokoro, it used ${j.engine}${j.err?' ('+String(j.err).slice(0,80)+')':''}`)}catch(e){}}
     if(typeof vLog==='function')vLog(`said ${((Date.now()-t0)/1000).toFixed(1)}s ${j.engine||''}${j.code!=null&&j.code!==0?' code '+j.code:''}${j.err?' err '+j.err:''}: "${String(text).slice(0,28)}…"`);return !!j.ok}
-  catch(e){if(typeof vLog==='function')vLog('Mac voice failed: '+e.message);MV.at=0;return false}finally{window._macSpeaking=0;if(orbMine&&ORB.st==='speak')ORB.until=Date.now()+1200}}
+  catch(e){if(typeof vLog==='function')vLog('Mac voice failed: '+e.message);MV.at=0;return false}finally{window._macSpeaking=0;if(orbMine&&ORB.st==='speak')ORB.until=Date.now()+1200;setTimeout(()=>{try{voiceTick()}catch(e){}},10)}}
 function macHush(){try{if(MV.ok)fetch(CFG.home.helper+'/hush',{method:'POST',headers:{'Content-Type':'text/plain'},body:'{}'})}catch(e){}}
 window.novaMacSay=macSay;window.novaMacSayOK=()=>MV.ok===true;window.novaMacHush=macHush;
 setTimeout(()=>mvCheck(true),3000);setInterval(()=>mvCheck(true),300000);
@@ -10730,7 +10730,8 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
    The first copy takes the lock; any other copy waits quietly until that one closes. */
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request){vLog('waiting for the mic…');navigator.locks.request('nova-voice',()=>{vLog('this window has the mic');voiceStart();return new Promise(()=>{})})}else voiceStart()},4000);
 /* the mic switches off while the roundup plays (so it can't hear itself) and back on 2 seconds after */
-setInterval(()=>{let spk=!!(window.speechSynthesis&&speechSynthesis.speaking)||!!window._macSpeaking;
+/* the mic loop: runs 3 times a second, and right away when Nova stops talking (Dec 1: the next question had to wait 3-4 s) */
+function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking)||!!window._macSpeaking;
   /* Chrome's speech queue can get stuck "speaking" forever: after 45 s, clear it so the mic comes back */
   if(spk){VOICE.spk=VOICE.spk||Date.now();if(Date.now()-VOICE.spk>45000&&!(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())){try{speechSynthesis.cancel()}catch(e){}vLog('cleared stuck speech');spk=false;VOICE.spk=0}}else VOICE.spk=0;
   /* screen off for the night = mic off too (a TV in the background can't wake her up) */
@@ -10740,9 +10741,9 @@ setInterval(()=>{let spk=!!(window.speechSynthesis&&speechSynthesis.speaking)||!
   const dark=(CFG.voice||{}).sleepWithScreen!==false&&!awake&&(($('night')&&$('night').classList.contains('on'))||emb);
   const ru=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||aiBusy||spk||dark,R=VOICE.rec;if(VOICE.test)voiceTestUI();if(!R)return;
   if(ru&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);voiceUI();try{R.abort()}catch(e){}}
-  else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();if(Date.now()-VOICE.pz>(VOICE.followNext?900:2000)){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;setTimeout(()=>{if(!VOICE.paused&&!VOICE.armed)voiceArm(true)},500)}}}
+  else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();if(Date.now()-VOICE.pz>(VOICE.followNext?250:2000)){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else if(VOICE.followNext)setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,(VOICE.followNext?250:2000)-(Date.now()-VOICE.pz)+10))}
   if(ru)VOICE.pz=0;
-  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;setTimeout(()=>{if(!VOICE.paused&&!VOICE.armed)voiceArm(true)},600)}
+  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;voiceArm(true)}
   if(VOICE.paused){if(!dark){VOICE.ps=VOICE.ps||Date.now();if(Date.now()-VOICE.ps>180000){vLog('paused too long, forcing the mic back on');VOICE.paused=0;VOICE.ps=0;aiBusy=false;voiceStart()}}}
   else if(VOICE.st==='on'){VOICE.off=0;
     /* Chrome's speech recognition can stay "on" but go deaf. If the mic meter hears someone talking and no words have come back for 15 s, start it fresh */
@@ -10751,7 +10752,8 @@ setInterval(()=>{let spk=!!(window.speechSynthesis&&speechSynthesis.speaking)||!
     if(!VOICE.armed&&talk&&Date.now()-Math.max(VOICE.at||0,VOICE.started||0)>15000&&Date.now()-(VOICE.kick||0)>45000){VOICE.kick=Date.now();VOICE.kicks=(VOICE.kicks||0)+1;vLog('went deaf, restarting');fmDiag('voice: talking heard but no words for 15s, restarted the listener');voiceStart()}
     /* and a fresh start every 10 quiet minutes anyway */
     else if(!VOICE.armed&&!talk&&Date.now()-Math.max(VOICE.at||0,VOICE.kick||0,VOICE.started||0)>600000){VOICE.kick=Date.now();voiceStart()}}
-  else{VOICE.off=VOICE.off||Date.now();if(Date.now()-VOICE.off>8000&&(CFG.voice||{}).on!==false){VOICE.off=0;vLog('mic went quiet, restarting it');voiceStart()}}},300);
+  else{VOICE.off=VOICE.off||Date.now();if(Date.now()-VOICE.off>8000&&(CFG.voice||{}).on!==false){VOICE.off=0;vLog('mic went quiet, restarting it');voiceStart()}}}
+setInterval(voiceTick,300);
 /* fresh start every night at 4 AM: picks up new uploads and clears anything that built up (settings and keys are kept) */
 const bootAt=Date.now();setInterval(()=>{const n=new Date();if(n.getHours()===4&&n.getMinutes()<10&&Date.now()-bootAt>3600e3&&!(typeof JW!=='undefined'&&JW.on))location.reload()},60000);
 function healthPanel(){const L=healthList();$('hpanel').innerHTML=`<h3>🩺 Status</h3>${L.map(x=>`<div class="${x.ok?'ok':'bad'}"><i></i><b>${esc(x.name)}</b><span>${x.ok?'OK':esc(x.why||'problem')}</span></div>`).join('')}<small>${esc(HC.relay.v||'')} · ${esc($('ver')?$('ver').textContent:'')}</small>`}
@@ -11587,7 +11589,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 384';
+document.getElementById('ver').textContent='build nova 385';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
