@@ -9523,7 +9523,10 @@ function presence(who,home){const was=!!(PRES[who]&&PRES[who].home);PRES[who]={h
   }}
 /* the alarm was turned off (not snoozed): morning roundup */
 function alarmOff(who){const h=new Date().getHours();if(h<4||h>=12)return;wakeScreen();setTimeout(()=>roundupGo({who:capN(who)}),1500)}
-function roundupGo(o){try{const al=document.getElementById('nvxAlias');if(al&&al.sheet)al.sheet.disabled=true;setTimeout(nvxSync,400)}catch(e){}if(typeof VOICE!=='undefined'&&VOICE.rec&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);try{VOICE.rec.abort()}catch(e){}}const R=CFG.roundup||{};if(R.on===false||typeof NovaRoundup==='undefined')return false;if(NovaRoundup.busy())return true;o=o||{};if(typeof JW!=='undefined'&&JW.on&&!o.asked){fmDiag('roundup: not during a movie');return false}
+/* is anything playing? (a show, YouTube, music, SiriusXM, radio) — a bare "hey Nova" then never starts the roundup */
+function nvMediaOn(){try{if(typeof JW!=='undefined'&&JW.on)return 'a show';if(typeof SXM!=='undefined'&&SXM.on)return 'SiriusXM';if(typeof AUD!=='undefined'&&AUD.kind&&AUD.kind!=='sleep')return AUD.kind;
+  const n=typeof npState==='function'&&npState();if(n&&n.state==='playing')return npYT(n)?'YouTube':'music'}catch(e){}return ''}
+function roundupGo(o){try{const al=document.getElementById('nvxAlias');if(al&&al.sheet)al.sheet.disabled=true;setTimeout(nvxSync,400)}catch(e){}if(typeof VOICE!=='undefined'&&VOICE.rec&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);try{VOICE.rec.abort()}catch(e){}}const R=CFG.roundup||{};if(R.on===false||typeof NovaRoundup==='undefined')return false;if(NovaRoundup.busy())return true;o=o||{};if(!o.asked&&!o.egg&&!o.welcome&&nvMediaOn()){fmDiag('roundup: not while something is playing ('+nvMediaOn()+')');return false}
   wakeScreen();if(SECRETS.topic)nbPub(`${SECRETS.topic}-reply`,o.egg?'Watch the dashboard 👀':'Starting your roundup on the dashboard.').catch(()=>{});
   try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}
   const base={voice:novaVoice,volume:R.volume==null?.8:R.volume,ver:(($('ver')&&$('ver').textContent)||'').replace(/\D/g,'')};
@@ -10594,7 +10597,7 @@ function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(
     /* Nova's own commands (FM, reminders, memory, styles, modes) still work mid-conversation */
     const own=/^(?:(?:can|could|would|will) you |please )?(?:(?:nova )?f\.? ?m\b|go live|go on air|on air|dj break|remind me|set a reminder|remember\b|forget\b|what are my reminders|(?:cancel|delete|clear) (?:the |my |all )?reminders?|what did i (?:ask|say)|what do you remember|take me back|(?:the )?(?:new|old|og|original|classic) (?:style|look)|done$|snooze|\w+ mode$|what(?:'?s| is) (?:that|this) (?:plane|jet|aircraft|flight|airplane)|what plane|what'?s flying|which plane|whose plane|(?:when(?:'?s| is) )?(?:the )?(?:space station|iss\b)|(?:are there |any )?(?:northern lights|aurora))/i.test(cmd);
     return (own||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
-  if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd&&!(typeof JW!=='undefined'&&JW.on)){voiceFlash();roundupGo({who:'',quick:false})}return}
+  if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd&&!nvMediaOn()){voiceFlash();roundupGo({who:'',quick:false})}return}
   VOICE.lastVoiceAt=Date.now();wakeScreen&&wakeScreen();toast('🎙️ <b>Heard</b>'+esc(cmd));voiceFlash();handleCommand('nova '+cmd)}
 function voiceFlash(){const E=$('vEdge');if(!E)return;E.classList.add('go');clearTimeout(E._t);E._t=setTimeout(()=>E.classList.remove('go'),1400)}
 const vFill=c=>!c||/^(hey|hi|hello|yo|um+|uh+|so|okay|ok|yeah|yes|nova|hey nova|please|and)([\s,.]+(hey|hi|um+|uh+|so|okay|ok|yeah|nova|please))*[\s,.!?]*$/i.test(c.trim());
@@ -11560,7 +11563,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 379';
+document.getElementById('ver').textContent='build nova 380';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
