@@ -5777,9 +5777,19 @@ const SXM={on:false,ch:0};
 const sxmNorm=x=>String(x||'').toLowerCase().replace(/&/g,' and ').replace(/\b(the|radio|channel|siriusxm|sirius xm|on)\b/g,' ').replace(/[^a-z0-9]+/g,'');
 function sxmFind(q){q=String(q||'').trim();const n=q.match(/^(?:channel\s*)?(\d{1,3})$/);if(n)return +n[1];const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};if(W[q])return W[q];
   const z=sxmNorm(q);if(!z)return 0;const E=Object.entries(SXM_CH);let h=E.find(([k,v])=>sxmNorm(v)===z)||E.find(([k,v])=>sxmNorm(v).startsWith(z))||E.find(([k,v])=>z.length>=4&&sxmNorm(v).includes(z));return h?+h[0]:0}
+/* Dec 1: say just the channel: "play the pulse", "play channel 144", "put on holly". Exact channel names and "channel N" go to
+   SiriusXM without saying it; a name that isn't in Nova's list is looked up on SiriusXM's own page by the Mac */
+const SXM_EXTRA=['holly','holly channel','siriusxm holly'];
+function sxmGo(n,label){if(typeof JW!=='undefined'&&JW.on)jwStop(true);try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
+  SXM.on=true;SXM.at=Date.now();if(typeof n==='number'){SXM.ch=n;NM.set('sxmLast',n)}nbPub(`${SECRETS.topic}-mcmd`,'sxm|'+(typeof n==='number'?n:'@'+n)).catch(()=>{});fmDiag('siriusxm: '+(typeof n==='number'?'channel '+n:'name '+n));
+  return typeof n==='number'?`Playing ${SXM_CH[n]?SXM_CH[n]+', ':''}channel ${n} on SiriusXM.`:`Putting on ${label||n} on SiriusXM.`}
 function sxmCmd(t){let m;const XM='(?:sirius ?x ?m|serious ?x ?m|sirius|serious|x ?m radio|satellite radio)';
+  {const m2=t.match(/^(?:play|put on|turn on|listen to|switch to|go to|change to)\s+(?:the\s+)?(?:channel|station)\s+(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)$/);if(m2){const n=sxmFind(m2[1]);if(n)return sxmGo(n)}}
+  {const m2=t.match(/^(?:play|put on|turn on|listen to|switch to|go to|change to)\s+(?:the\s+)?(.{3,40}?)(?:\s+(?:channel|station))?$/);
+   if(m2){const st=x=>String(x||'').toLowerCase().replace(/&/g,'and').replace(/^the /,'').replace(/[^a-z0-9]/g,''),z=st(m2[1]),h=Object.entries(SXM_CH).find(([k,v])=>st(v)===z||st(v.replace(/^siriusxm /i,''))===z);
+     if(h)return sxmGo(+h[0]);if(SXM_EXTRA.includes(String(m2[1]).toLowerCase().trim()))return sxmGo(String(m2[1]).replace(/ channel$/i,'').replace(/^siriusxm /i,'').replace(/\b\w/g,c=>c.toUpperCase()))}}
   if((m=t.match(new RegExp(`^(?:play|put on|turn on|listen to|switch to|go to)\\s+(?:channel\\s+)?(.+?)(?:\\s+(?:on|from|in))?\\s+${XM}$`)))||(m=t.match(new RegExp(`^(?:play|put on|turn on|listen to)?\\s*${XM}\\s+(?:channel\\s+)?(.+)$`)))||(m=t.match(new RegExp(`^(?:play|put on|turn on|listen to)\\s+${XM}$`)))){
-    const q=(m[1]||'').trim(),n=q?sxmFind(q):(SXM.ch||NM.get('sxmLast',0));if(!n)return `I couldn't find ${q||'that'} on SiriusXM. Try the channel number.`;
+    const q=(m[1]||'').trim(),n=q?sxmFind(q):(SXM.ch||NM.get('sxmLast',0));if(!n&&q)return sxmGo(q.replace(/\b\w/g,c=>c.toUpperCase()));if(!n)return `I couldn't find that on SiriusXM. Try the channel number.`;
     if(typeof JW!=='undefined'&&JW.on)jwStop(true);try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
     SXM.on=true;SXM.at=Date.now();SXM.ch=n;NM.set('sxmLast',n);nbPub(`${SECRETS.topic}-mcmd`,'sxm|'+n).catch(()=>{});fmDiag('siriusxm: channel '+n);
     return `Playing ${SXM_CH[n]?SXM_CH[n]+', ':''}channel ${n} on SiriusXM.`}
@@ -8130,7 +8140,7 @@ function kvEcho(t){const a=kvWords(t);if(a.length<3)return false;const said=kvWo
 async function sttHearClip(clip){if(!clip)return null;
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);
     const r=await fetch(`${relayBase()}/stt?key=${encodeURIComponent(SECRETS.calkey)}&who=${encodeURIComponent(KIDC().name)}`,{method:'POST',headers:{'Content-Type':'audio/wav'},body:clip,signal:ac.signal});clearTimeout(tm);
-    const j=await r.json().catch(()=>({}));if(j.error){fmDiag('stt: '+String(j.error).replace(/["`\\]/g,''));return null}return String(j.text||'').trim()}catch(e){fmDiag('stt: '+(e.name==='AbortError'?'too slow':String(e.message).replace(/["`\\]/g,'')));return null}}
+    const j=await r.json().catch(()=>({}));if(j.error){if(/daily limit/i.test(j.error)){const d=new Date();d.setHours(24,0,5,0);STT.capUntil=+d}fmDiag('stt: '+String(j.error).replace(/["`\\]/g,''));return null}return String(j.text||'').trim()}catch(e){fmDiag('stt: '+(e.name==='AbortError'?'too slow':String(e.message).replace(/["`\\]/g,'')));return null}}
 /* --- the pitch meter: a second ear on the mic that only measures how high the voice is --- */
 const KP={an:null,buf:null,fr:[],sr:48000,ctx:null,try:0};
 async function kpStart(){if(KP.an||KP.try>3||KIDC().on===false)return;KP.try++;
@@ -10805,6 +10815,7 @@ setInterval(voiceTick,300);
    Whisper (free, on the relay), so the "hey Nova ..." just said still counts instead of being lost. */
 function vDeafCheck(music){
   if(typeof KP==='undefined'||!KP.an||VOICE.armed||VOICE.paused||music||VOICE.rescuing)return;
+  if((STT.capUntil||0)>Date.now())return;   /* Whisper's used up for today: restarting the mic would only cost the screen a stutter */
   const now=Date.now(),fr=KP.fr.filter(f=>now-f.t<4000);if(fr.length<10)return;
   const st=fr[0].t;if(now-st<2500)return;
   if((VOICE.at||0)>=st-300)return;                    /* Chrome said something since they started: it's working */
@@ -11660,7 +11671,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 391';
+document.getElementById('ver').textContent='build nova 392';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
