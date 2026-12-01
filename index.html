@@ -4633,7 +4633,7 @@ function renderHome(){const b=$('hmBody');if(!b)return;const H=CFG.home||{};
     return `<div class="hm-room"><h3>${esc(r.name)}<span>${on?on+' on':'All off'}</span></h3><div class="hm-grid" style="grid-template-columns:repeat(${Math.min(4,Math.max(2,r.devices.length))},1fr)">${r.devices.map(hmTile).join('')}</div></div>`}).join('');
   const ago=Math.max(1,Math.round((Date.now()-HM.at)/1000)),ft=`<div class="hm-ft">Updated ${ago<60?ago+'s':Math.round(ago/60)+' min'} ago</div>`;
   b.innerHTML=`<div class="hm-side">${hero}</div><div class="hm-rooms">${rooms}${ft}</div>`}
-/* small badge in the corner of every page while the office light is on */
+/* small badge in the corner of every page while the main light (home.hero) is on */
 function hmBadge(){const el=$('hmBadge');if(!el)return;const H=CFG.home,h=H&&H.badge&&hmFind(H.hero);
   if(!h||!h.on||!h.reach||($('pHome')&&$('pHome').classList.contains('on'))){el.style.display='none';return}
   el.style.display='flex';el.style.setProperty('--lc',hmColor(h));el.innerHTML=`<i></i>${esc(h.name)}${h.bri!=null?' · '+h.bri+'%':''}`}
@@ -8528,7 +8528,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
     if(has(/\b(smart home|my devices|devices|my lights|the lights)\b/)&&!/\b(on|off)\b/.test(t)){showFor('home');return reply(hmSay())}
     const sc=(CFG.home.scenes||[]).findIndex(s=>new RegExp('\\b'+s.name.toLowerCase()+'\\b').test(t));
     if(sc>=0&&has(/\b(scene|mode|lights|time)\b|^\w+( \w+)?$/)){hmScene(sc);return reply(`${CFG.home.scenes[sc].name} scene on.`)}
-    /* polite versions too: "can you turn off the office light please" */
+    /* polite versions too: "can you turn off the hallway light please" */
     const t2=t.replace(/^((can|could|would|will) you|please|hey|yo)\s+/,'').replace(/^((can|could|would|will) you|please)\s+/,'').replace(/\s+(please|for me|thanks|thank you)$/,'').trim();
     const dev=nm=>{nm=nm.replace(/^(the|my) /,'').replace(/\s+(lights?|lamp)$/,m=>HM.devs.some(x=>x.name.toLowerCase()===nm)?m:m).trim();
       const W=n=>n.toLowerCase().replace(/\b(the|my)\b/g,' ').split(/\s+/).filter(Boolean),q=W(nm),all=(x,y)=>x.every(w=>y.includes(w));
@@ -8539,7 +8539,7 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
      if(b){const d=dev(b[1]);if(d){const v=b[2]!=null?Math.max(1,Math.min(100,+b[2])):/^brighten/.test(t2)?100:30;hmSet(d.name,{on:true,bri:v});return reply(`${d.name} at ${v} percent.`)}}}
     {const CL={red:'#ff3b30',orange:'#ff8a1f',yellow:'#ffd21f',green:'#3ddc84',blue:'#2f8cff',purple:'#6c4dff',pink:'#ff4d9a',teal:'#19c3c3',cyan:'#19c3c3',white:'ct:250','warm white':'ct:400',warm:'ct:400','cool white':'ct:170',cool:'ct:170','daylight':'ct:170'};
      const c=t2.match(/^(?:(?:turn|make|set|change|switch|put) )?(?:the )?(.+?) (?:to |light )?(red|orange|yellow|green|blue|purple|pink|teal|cyan|warm white|cool white|white|warm|cool|daylight)(?: light| colou?r)?$/)||t2.match(/^(?:make it|turn it|change it to|set it to) (red|orange|yellow|green|blue|purple|pink|teal|cyan|warm white|cool white|white|warm|cool|daylight)$/);
-     if(c){const nm=c[2]?c[1]:'office light',cl=c[2]||c[1],d=dev(nm.replace(/ to$/,''));if(d&&hmKind(d)!=='light')return reply(`${d.name} can't change colour.`);if(!d&&/light|lamp/.test(nm))return reply(`I can't see ${nm.replace(/^the /,'')} in Homebridge right now.`);if(d){const v=CL[cl];hmSet(d.name,/^ct:/.test(v)?{on:true,ct:+v.slice(3)}:{on:true,color:v});return reply(`${d.name} is ${cl} now.`)}}}
+     if(c){const nm=c[2]?c[1]:String((CFG.home&&CFG.home.hero)||'hallway light').toLowerCase(),cl=c[2]||c[1],d=dev(nm.replace(/ to$/,''));if(d&&hmKind(d)!=='light')return reply(`${d.name} can't change colour.`);if(!d&&/light|lamp/.test(nm))return reply(`I can't see ${nm.replace(/^the /,'')} in Homebridge right now.`);if(d){const v=CL[cl];hmSet(d.name,/^ct:/.test(v)?{on:true,ct:+v.slice(3)}:{on:true,color:v});return reply(`${d.name} is ${cl} now.`)}}}
     const m=t2.match(/^(?:turn |switch |shut )?(on|off) (?:the )?(.+)$/)||t2.match(/^(?:turn |switch |shut )?(?:the )?(.+?) (on|off)$/);
     if(m){const st=m[1]==='on'||m[1]==='off'?m[1]:m[2],nm=(m[1]===st?m[2]:m[1]).replace(/^the /,'');
       const d=dev(nm);
@@ -11560,7 +11560,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 378';
+document.getElementById('ver').textContent='build nova 379';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
