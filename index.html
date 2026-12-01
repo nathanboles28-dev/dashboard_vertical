@@ -10597,6 +10597,8 @@ function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(
     /* Nova's own commands (FM, reminders, memory, styles, modes) still work mid-conversation */
     const own=/^(?:(?:can|could|would|will) you |please )?(?:(?:nova )?f\.? ?m\b|go live|go on air|on air|dj break|remind me|set a reminder|remember\b|forget\b|what are my reminders|(?:cancel|delete|clear) (?:the |my |all )?reminders?|what did i (?:ask|say)|what do you remember|take me back|(?:the )?(?:new|old|og|original|classic) (?:style|look)|done$|snooze|\w+ mode$|what(?:'?s| is) (?:that|this) (?:plane|jet|aircraft|flight|airplane)|what plane|what'?s flying|which plane|whose plane|(?:when(?:'?s| is) )?(?:the )?(?:space station|iss\b)|(?:are there |any )?(?:northern lights|aurora))/i.test(cmd);
     return (own||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
+  /* while something plays, a chunk of someone else's sentence ("where they just don't believe but…") isn't a request */
+  if(cmd&&nvMediaOn()&&cmd.split(/\s+/).length>=5&&/^(?:where|and|but|so|that|because|cause|which|who|then|or|if|like|just|they|he|she|we|you know|it's|its|there's|i mean|literally|actually|basically|well)\b/i.test(cmd)&&!/\b(nova|play|pause|stop|skip|turn|show|set|what'?s the|weather|time)\b/i.test(cmd)){fmDiag(`voice: ignored, sounds like the ${nvMediaOn()} [${cmd.slice(0,50)}]`);return}
   if(!cmd||/^(nothing|never ?mind|cancel)$/i.test(cmd)){if(!cmd&&!nvMediaOn()){voiceFlash();roundupGo({who:'',quick:false})}return}
   VOICE.lastVoiceAt=Date.now();wakeScreen&&wakeScreen();toast('🎙️ <b>Heard</b>'+esc(cmd));voiceFlash();handleCommand('nova '+cmd)}
 function voiceFlash(){const E=$('vEdge');if(!E)return;E.classList.add('go');clearTimeout(E._t);E._t=setTimeout(()=>E.classList.remove('go'),1400)}
@@ -10702,7 +10704,7 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
       if(fin){VOICE.pre=0;if(!vF(c))voiceRun(c)}continue}
     let m=null;
     /* during a show only a clear "hey Nova" / "okay Nova" at the very start counts, so the TV can't set it off */
-    if(typeof JW!=='undefined'&&JW.on){m=(R[0].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored during the show [${txt.slice(0,50)}]`)}
+    if(typeof nvMediaOn==='function'&&nvMediaOn()){m=(R[0].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
     else for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(WAKE);
     if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
     if(!m)continue;
@@ -11563,7 +11565,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 380';
+document.getElementById('ver').textContent='build nova 381';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
