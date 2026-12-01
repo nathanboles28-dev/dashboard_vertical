@@ -3714,11 +3714,16 @@ html.th-bc #rvBody .rv-r{transform:skewX(-10deg)}
    added up by where it came from, and the status line in the Nova log shows the worst ones every 10 minutes. */
 (()=>{const P=window.PERF={busy:0,long:0,worst:0,by:{},lag:0,lagN:0,since:Date.now()};const now=()=>performance.now();
   const tag=f=>{try{const s=String(f).replace(/\s+/g,' ');return (f.name||'')+':'+s.slice(0,48)}catch(e){return '?'}};
-  const rec=(f,ms)=>{P.busy+=ms;if(ms<40)return;P.long++;if(ms>P.worst)P.worst=ms;const k=tag(f),o=P.by[k]||(P.by[k]={n:0,ms:0,max:0});o.n++;o.ms+=ms;if(ms>o.max)o.max=ms};
+  const rec=(f,ms)=>{P.busy+=ms;if(ms<40)return;P.long++;if(ms>P.worst)P.worst=ms;const k=(f&&f.name&&/^(ev-|mic-)/.test(f.name))?f.name:tag(f),o=P.by[k]||(P.by[k]={n:0,ms:0,max:0});o.n++;o.ms+=ms;if(ms>o.max)o.max=ms};
   const wrap=f=>typeof f!=='function'?f:function(){const t=now();try{return f.apply(this,arguments)}finally{rec(f,now()-t)}};
   const si=window.setInterval,st=window.setTimeout,raf=window.requestAnimationFrame;
   window.setInterval=function(f,...a){return si.call(window,wrap(f),...a)};window.setTimeout=function(f,...a){return st.call(window,wrap(f),...a)};
   window.requestAnimationFrame=function(f){return raf.call(window,typeof f==='function'?function(ts){const t=now();try{return f(ts)}finally{rec(f,now()-t)}}:f)};
+  /* event handlers too (speech results, messages, the mic's audio callback), tagged by event name */
+  try{const ael=EventTarget.prototype.addEventListener,rel=EventTarget.prototype.removeEventListener,M=new WeakMap();
+    EventTarget.prototype.addEventListener=function(type,f,o){if(typeof f!=='function')return ael.call(this,type,f,o);let w=M.get(f);if(!w){w=function(){const t=now();try{return f.apply(this,arguments)}finally{rec({name:'ev-'+type,toString:()=>String(f)},now()-t)}};M.set(f,w)}return ael.call(this,type,w,o)};
+    EventTarget.prototype.removeEventListener=function(type,f,o){return rel.call(this,type,(typeof f==='function'&&M.get(f))||f,o)}}catch(e){}
+  P.wrapEv=(name,f)=>function(){const t=now();try{return f.apply(this,arguments)}finally{rec({name,toString:()=>String(f)},now()-t)}};
   let exp=now();si.call(window,()=>{const t=now(),d=t-exp-1000;exp=t;if(d>0){P.lag+=d;P.lagN++}},1000);
   try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>=50){P.lt=(P.lt||0)+e.duration;P.ltn=(P.ltn||0)+1}}).observe({entryTypes:['longtask']})}catch(e){}
   window.perfLine=()=>{const m=performance.memory,mins=Math.max(1,(Date.now()-P.since)/60000),top=Object.entries(P.by).sort((a,b)=>b[1].ms-a[1].ms).slice(0,3).map(([k,o])=>`${k.replace(/[|"`]/g,"'")} ${Math.round(o.ms)}ms/${o.n}x max${Math.round(o.max)}`).join(' ; ');
@@ -8100,9 +8105,9 @@ const kidOn=()=>KIDC().on!==false&&KID.until>Date.now()&&kidHrs();
    that clip goes to the relay for OpenAI's transcription instead of Chrome's guess. Falls back to Chrome if it's slow or not set up. ===== */
 const STT={ok:null,checked:0,ring:null,sr:16000,w:0,filled:0,act:[],busy:0,last:''};
 function sttRing(A,src){try{const N=STT.sr*14;STT.ring=new Int16Array(N);const sp=A.createScriptProcessor(4096,1,1),z=A.createGain();z.gain.value=0;src.connect(sp);sp.connect(z);z.connect(A.destination);
-  const ratio=A.sampleRate/STT.sr;sp.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),R=STT.ring;let e2=0;
+  const ratio=A.sampleRate/STT.sr;sp.onaudioprocess=(window.PERF&&PERF.wrapEv||((n,f)=>f))('mic-audio',e=>{const x=e.inputBuffer.getChannelData(0),R=STT.ring;let e2=0;
     for(let i=0;i<x.length;i+=ratio){const v=x[Math.floor(i)];e2+=v*v;R[STT.w]=Math.max(-1,Math.min(1,v))*32767;STT.w=(STT.w+1)%N;if(STT.filled<N)STT.filled++}
-    const rms=Math.sqrt(e2/(x.length/ratio));if(rms>.015&&!window._macSpeaking&&!(window.speechSynthesis&&speechSynthesis.speaking))STT.act.push(Date.now());const cut=Date.now()-15000;while(STT.act.length&&STT.act[0]<cut)STT.act.shift()}}catch(e){vLog('stt ring: '+e.message)}}
+    const rms=Math.sqrt(e2/(x.length/ratio));if(rms>.015&&!window._macSpeaking&&!(window.speechSynthesis&&speechSynthesis.speaking))STT.act.push(Date.now());const cut=Date.now()-15000;while(STT.act.length&&STT.act[0]<cut)STT.act.shift()})}catch(e){vLog('stt ring: '+e.message)}}
 /* the stretch of speech that just ended: back from now while the gaps stay under 1.3 s, max 10 s */
 function sttClip(){if(!STT.ring||!STT.act.length)return null;const now=Date.now(),A=STT.act;let end=A[A.length-1];if(now-end>6000)return null;let st=end;
   for(let i=A.length-1;i>0;i--){if(A[i]-A[i-1]>1300)break;st=A[i-1];if(end-st>10000)break}
@@ -11692,7 +11697,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 395';
+document.getElementById('ver').textContent='build nova 396';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
