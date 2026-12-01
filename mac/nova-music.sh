@@ -309,18 +309,15 @@ APPLESCRIPT
 # Dec 1: SiriusXM gets its own Brave window, full size while it finds the channel, then shrinks to a small player in the
 # bottom-right corner. SXM_MINI="460x320" sets the size (SXM_MINI=off keeps it full size). Other Brave tabs aren't touched.
 SXM_MINI="${SXM_MINI:-460x320}"
-sxm_win(){ osascript - "$1" "$SXM_ALL" "$SXM_MINI" 2>/dev/null <<'APPLESCRIPT'
+# screen size without asking Finder (that needs a permission prompt, and the prompt froze everything)
+sxm_scr(){ osascript -l JavaScript -e 'ObjC.import("AppKit");var f=$.NSScreen.mainScreen.visibleFrame;Math.round(f.size.width)+" "+Math.round($.NSScreen.mainScreen.frame.size.height)' 2>/dev/null || echo "1512 982"; }
+sxm_win(){ read -r SW SH <<< "$(sxm_scr)"; osascript - "$1" "$SXM_ALL" "$SXM_MINI" "${SW:-1512}" "${SH:-982}" 2>/dev/null <<'APPLESCRIPT'
 on run argv
   set mode to item 1 of argv
   set u to item 2 of argv
   set sz to item 3 of argv
-  try
-    tell application "Finder" to set db to bounds of window of desktop
-  on error
-    set db to {0, 0, 1512, 982}
-  end try
-  set sw to item 3 of db
-  set sh to item 4 of db
+  set sw to (item 4 of argv) as integer
+  set sh to (item 5 of argv) as integer
   tell application "Brave Browser"
     set w0 to missing value
     repeat with w in windows
@@ -344,8 +341,11 @@ on run argv
         end repeat
       end if
       set nw to make new window
-      set URL of active tab of nw to u
-      set bounds of nw to {80, 60, 1280, (sh - 60)}
+      delay 0.5
+      tell nw to set URL of active tab to u
+      try
+        set bounds of nw to {80, 60, 1280, (sh - 60)}
+      end try
       return "new"
     end if
     if w0 is missing value then return ""
