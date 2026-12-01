@@ -371,7 +371,10 @@ sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
   osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
   brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null
   h=$(sxm_js "location.href")
-  if [ -z "$h" ]; then if pgrep -xq "Brave Browser"; then sxm_win own >/dev/null; else open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; fi; sleep 5
+  if [ -z "$h" ]; then   # not open: the same plain `open` YouTube uses (that one always works), then wait for the tab
+    open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1
+    for i in $(seq 1 30); do sleep 0.5; h=$(sxm_js "location.href"); [ -n "$h" ] && break; done
+    echo "---- $(date) | siriusxm: opened in Brave -> ${h:-no SiriusXM tab yet} | Brave tabs: $(osascript -e 'tell application "Brave Browser" to get URL of tabs of windows' 2>&1 | cut -c1-200)" >> "$LOG"; sleep 3
   else w=$(sxm_win own); [ "$w" = new ] && sleep 4; sxm_win big >/dev/null; h=$(sxm_js "location.href")
     case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
   nn="$n"; [ -n "$nm" ] && nn=0
