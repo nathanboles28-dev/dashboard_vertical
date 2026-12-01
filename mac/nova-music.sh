@@ -311,7 +311,8 @@ APPLESCRIPT
 SXM_MINI="${SXM_MINI:-460x320}"
 # screen size without asking Finder (that needs a permission prompt, and the prompt froze everything)
 sxm_scr(){ osascript -l JavaScript -e 'ObjC.import("AppKit");var f=$.NSScreen.mainScreen.visibleFrame;Math.round(f.size.width)+" "+Math.round($.NSScreen.mainScreen.frame.size.height)' 2>/dev/null || echo "1512 982"; }
-sxm_win(){ read -r SW SH <<< "$(sxm_scr)"; osascript - "$1" "$SXM_ALL" "$SXM_MINI" "${SW:-1512}" "${SH:-982}" 2>/dev/null <<'APPLESCRIPT'
+sxm_win(){ if [ "$1" = own ]; then r=$(sxm_win_as own); [ "$r" = new ] && open -na "Brave Browser" --args --new-window "$SXM_ALL" >/dev/null 2>&1; echo "$r"; return; fi; sxm_win_as "$1"; }
+sxm_win_as(){ read -r SW SH <<< "$(sxm_scr)"; osascript - "$1" "$SXM_ALL" "$SXM_MINI" "${SW:-1512}" "${SH:-982}" 2>/dev/null <<'APPLESCRIPT'
 on run argv
   set mode to item 1 of argv
   set u to item 2 of argv
@@ -340,12 +341,6 @@ on run argv
           end if
         end repeat
       end if
-      set nw to make new window
-      delay 0.5
-      tell nw to set URL of active tab to u
-      try
-        set bounds of nw to {80, 60, 1280, (sh - 60)}
-      end try
       return "new"
     end if
     if w0 is missing value then return ""
@@ -372,7 +367,7 @@ sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
   osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
   brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null
   h=$(sxm_js "location.href")
-  if [ -z "$h" ]; then pgrep -xq "Brave Browser" || { open -a "Brave Browser" >/dev/null 2>&1; sleep 3; }; sxm_win own >/dev/null; sleep 4
+  if [ -z "$h" ]; then if pgrep -xq "Brave Browser"; then sxm_win own >/dev/null; else open -a "Brave Browser" "$SXM_ALL" >/dev/null 2>&1; fi; sleep 6
   else w=$(sxm_win own); [ "$w" = new ] && sleep 4; sxm_win big >/dev/null; h=$(sxm_js "location.href")
     case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
   nn="$n"; [ -n "$nm" ] && nn=0
