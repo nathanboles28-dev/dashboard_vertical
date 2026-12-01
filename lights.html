@@ -52,7 +52,7 @@ const $=id=>document.getElementById(id);
 const T=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)),v=h.get('topic');if(v){localStorage.setItem('nova-topic',v.trim())}
   const b=h.get('bus');if(b)localStorage.setItem('nova-bus',b);/* keep #topic in the address: a home-screen icon saves the address, not this storage */return v||localStorage.getItem('nova-topic')||''}catch(e){return ''}})();
 const BUS=(()=>{try{return (new URLSearchParams(location.hash.slice(1)).get('bus')||localStorage.getItem('nova-bus')||'https://nova-bus.nathanboles28.workers.dev').replace(/\/$/,'')}catch(e){return 'https://nova-bus.nathanboles28.workers.dev'}})();
-const HIDE=/^office light$/i;               /* the only thing she doesn't get */
+const HIDE=/^$/;                            /* everything (the old office light is the hallway light now) */
 const isLight=d=>d.t==='light'||/\b(light|lights|lamp|bulb|bulbs|strip|pendant|sconce|chandelier)\b/i.test(d.n);
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NB={ok:null};
