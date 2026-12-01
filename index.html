@@ -9112,9 +9112,12 @@ function wzTick(){if(!wzOn())return;wzBuild();
   if(on&&slots.length){if(!WZ.shownAt)WZ.shownAt=now}else WZ.shownAt=0;
   const show=WZ.shownAt&&now-WZ.shownAt>650;   /* wait for the page's fade-in */
   WZ.boxes.forEach((b,i)=>{const s=slots[i];
-    if(show&&s){const r=s.getBoundingClientRect();Object.assign(b.d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});b.d.classList.add('on');
+    if(show&&s){if(b.off){b.off=0;b.load()}const r=s.getBoundingClientRect();Object.assign(b.d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});b.d.classList.add('on');
       if(!b.ok&&now-b.at>25000)b.load()}   /* never finished loading: try again */
-    else{if(b.d.classList.contains('on')){b.d.classList.remove('on');b.d.style.left='-5000px'}if(now-b.at>R)b.load()}})}
+    else{if(b.d.classList.contains('on')){b.d.classList.remove('on');b.d.style.left='-5000px';b.hid=now}
+      /* Dec 1: three live Waze maps were kept running off-screen all day (the dashboard Mac was stalled most of the time).
+         A minute after the traffic page goes, they're unloaded; they load again when it comes back */
+      if(!b.off&&now-(b.hid||0)>60000){const f=b.d.querySelector('iframe');if(f)f.src='about:blank';b.off=1;b.ok=false}}})}
 setInterval(wzTick,300);
 /* ================= Around page: Google map (dark, live traffic, 511 pins). Loaded once, then reused; capped per day ================= */
 const GMC=()=>Object.assign({on:true,zoom:13,dailyCap:250,refreshMin:5},CFG.googleMap||{});
@@ -11706,7 +11709,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 398';
+document.getElementById('ver').textContent='build nova 399';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
