@@ -7025,9 +7025,10 @@ function ssTick(){const el=$('ss');if(!SS.on||!el)return;
 function ssOff(){const el=$('ss');SS.on=false;clearInterval(SS.t);if(el){el.className='';setTimeout(()=>{if(!SS.on)el.innerHTML=''},800)}}
 /* ---------- hallway camera (Sentinel on the iMac). The video and motion come through the home helper, which keeps
    Sentinel's token on this Mac. "gaming mode": the big hallway feed with live score, weather, Nova FM and timers, until
-   "gaming mode off". "show the hallway": the feed with the last 6 hours of motion. Motion in the hall brings the
-   gaming-mode view up by itself (not during a show, the screensaver, ambient, sleep sounds, cooking, focus or the night
-   clock) and it goes away 10 s after the hall is clear, or on "dismiss". ---------- */
+   "gaming mode off". "show the hallway": the feed with the last 6 hours of motion. Motion shows as a red border while
+   the camera is on screen. Nathan turned off the automatic motion pop-up (Nov 30: the MacBook already pops up the feed);
+   CFG.sentinel.popup=true brings it back (not during a show, the screensaver, ambient, sleep sounds, cooking, focus or the
+   night clock; it goes away 10 s after the hall is clear, or on "dismiss"). ---------- */
 const HALL={quiet:false,mode:null,st:null,hist:[],histAt:0,t:null,pt:null,fail:0,clearAt:0};
 const hlBase=()=>CFG.home&&CFG.home.helper&&!(CFG.sentinel&&CFG.sentinel.on===false)?CFG.home.helper+'/sentinel':'';
 function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AMB!=='undefined'&&AMB.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||(typeof COOK!=='undefined'&&COOK.on)||($('night')&&$('night').classList.contains('on'))||(typeof focusOn==='function'&&focusOn())||!!document.getElementById('picOv')}catch(e){return false}}
@@ -7065,6 +7066,8 @@ function hlFit(){const el=$('hall');if(!el)return;const f=el.querySelector('.hl-
   const W=f.clientWidth,H=f.clientHeight,iw=im.naturalWidth||16,ih=im.naturalHeight||9,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
   bx.style.cssText=`left:${((W-w)/2).toFixed(1)}px;top:${((H-h)/2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`}
 async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN){HALL.pt=setTimeout(hlPoll,60000);return}
+  /* the camera only gets asked while it's on screen (or if the motion pop-up is turned on in settings) */
+  if(!HALL.mode&&!(CFG.sentinel&&CFG.sentinel.popup===true)){HALL.pt=setTimeout(hlPoll,30000);return}
   let next=HALL.mode?500:1500;
   try{const j=await (await tfetch(B+'/status',3000)).json();if(!j||j.error||!j.camera)throw new Error(j&&j.error||'no answer');
     if(HALL.fail>=3)fmDiag('hallway: camera reachable again');HALL.st=j;HALL.fail=0;hlMotion(j)}
@@ -7073,7 +7076,7 @@ async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN
   HALL.pt=setTimeout(hlPoll,next)}
 function hlMotion(j){const act=!!j.active,S=CFG.sentinel||{};
   if(!act)HALL.quiet=false;
-  if(act){HALL.clearAt=0;if(!HALL.mode&&!HALL.quiet&&S.popup!==false&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
+  if(act){HALL.clearAt=0;if(!HALL.mode&&!HALL.quiet&&S.popup===true&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
   else if(!HALL.clearAt)HALL.clearAt=Date.now();
   if(HALL.mode==='motion'&&(hlBusy()||hlMuted()||(!act&&HALL.clearAt&&Date.now()-HALL.clearAt>(S.holdSecs||10)*1000))){hallOff();return}
   if(HALL.mode)hlDraw()}
@@ -11557,7 +11560,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 377';
+document.getElementById('ver').textContent='build nova 378';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
