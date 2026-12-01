@@ -3710,6 +3710,22 @@ html.th-bc #rvBody .rv-r{transform:skewX(-10deg)}
 <div id="alertBar"></div><div id="goalFx"></div><div id="mini"></div><div id="dots"></div><div id="toast"></div><div id="tkMini"></div><div id="tkAlert"><div class="tk-ai"><div class="tk-ring"></div><span></span></div><div class="tk-at"></div><div class="tk-as"></div></div><div id="answer"></div><div id="ticker"><div id="tkScore"></div><div id="tkPlay"></div></div><div id="nticker"><div class="nt-track" id="ntTrack"></div></div><div id="dimmer"></div><div id="hdot" title=""></div><div id="hpanel"></div><div id="intro"></div><div id="celeb"></div><div id="bday"></div><div id="night"></div><div id="morning"></div><div id="lwf"><div class="p">🌺</div><b>Lest we forget</b><span>Two minutes of silence · Remembrance Day</span></div>
 <div id="ver" style="position:fixed;right:1vw;bottom:calc(.5*var(--u));z-index:3;font-size:calc(1.2*var(--u));color:#fff;opacity:.4"></div>
 <script>
+/* Dec 1 ("still super slow"): a freeze meter. Times every timer, animation frame and event handler; anything over 40 ms is
+   added up by where it came from, and the status line in the Nova log shows the worst ones every 10 minutes. */
+(()=>{const P=window.PERF={busy:0,long:0,worst:0,by:{},lag:0,lagN:0,since:Date.now()};const now=()=>performance.now();
+  const tag=f=>{try{const s=String(f).replace(/\s+/g,' ');return (f.name||'')+':'+s.slice(0,48)}catch(e){return '?'}};
+  const rec=(f,ms)=>{P.busy+=ms;if(ms<40)return;P.long++;if(ms>P.worst)P.worst=ms;const k=tag(f),o=P.by[k]||(P.by[k]={n:0,ms:0,max:0});o.n++;o.ms+=ms;if(ms>o.max)o.max=ms};
+  const wrap=f=>typeof f!=='function'?f:function(){const t=now();try{return f.apply(this,arguments)}finally{rec(f,now()-t)}};
+  const si=window.setInterval,st=window.setTimeout,raf=window.requestAnimationFrame;
+  window.setInterval=function(f,...a){return si.call(window,wrap(f),...a)};window.setTimeout=function(f,...a){return st.call(window,wrap(f),...a)};
+  window.requestAnimationFrame=function(f){return raf.call(window,typeof f==='function'?function(ts){const t=now();try{return f(ts)}finally{rec(f,now()-t)}}:f)};
+  let exp=now();si.call(window,()=>{const t=now(),d=t-exp-1000;exp=t;if(d>0){P.lag+=d;P.lagN++}},1000);
+  try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>=50){P.lt=(P.lt||0)+e.duration;P.ltn=(P.ltn||0)+1}}).observe({entryTypes:['longtask']})}catch(e){}
+  window.perfLine=()=>{const m=performance.memory,mins=Math.max(1,(Date.now()-P.since)/60000),top=Object.entries(P.by).sort((a,b)=>b[1].ms-a[1].ms).slice(0,3).map(([k,o])=>`${k.replace(/[|"`]/g,"'")} ${Math.round(o.ms)}ms/${o.n}x max${Math.round(o.max)}`).join(' ; ');
+    const out=`perf ${Math.round(mins)}m: scripts busy ${Math.round(P.busy/mins/600)}% · freezes ${P.ltn||0} (${Math.round((P.lt||0)/1000)}s) · late ticks ${Math.round(P.lag/1000)}s · worst ${Math.round(P.worst)}ms · heap ${m?Math.round(m.usedJSHeapSize/1048576)+'/'+Math.round(m.jsHeapSizeLimit/1048576)+'MB':'?'}${top?' · top: '+top:''}`;
+    P.busy=0;P.long=0;P.worst=0;P.by={};P.lag=0;P.lagN=0;P.lt=0;P.ltn=0;P.since=Date.now();return out}})();
+</script>
+<script>
 /* ===== View-only mode (your phone): the same dashboard, but it only looks. No mic, no voice, no DJ breaks, no AI calls,
    no phone alerts, and it never runs remote commands, so it can't double up with the kitchen screen. ===== */
 const NOVA_VIEW=(()=>{try{if(/(^|[#&])view=1(&|$)/.test(location.hash))localStorage.setItem('nova-view','1');return localStorage.getItem('nova-view')==='1'}catch(e){return /view=1/.test(location.hash)}})();
@@ -11671,7 +11687,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 392';
+document.getElementById('ver').textContent='build nova 393';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
@@ -11690,7 +11706,7 @@ function nvErr(where,e){const m=String(e&&e.message||e).slice(0,140);console.err
 window.addEventListener('error',e=>nvErr('page',(e.error&&e.error.stack)?String(e.message)+' @'+String(e.error.stack).split('\n')[1]:e.message));
 window.addEventListener('unhandledrejection',e=>{const m=String(e.reason&&e.reason.message||e.reason||'');if(!/abort|fetch|network|load failed/i.test(m))nvErr('async',m)});
 /* a status line in the Nova log: 30 s after starting, then every 10 minutes */
-function nvReport(){try{const pl=typeof PL!=='undefined'&&PL&&PL.planes?PL.planes.length:null;
+function nvReport(){try{try{fmDiag(perfLine())}catch(e){}const pl=typeof PL!=='undefined'&&PL&&PL.planes?PL.planes.length:null;
   if(!NOVA_MAIN)fmDiag('WARNING: this copy is NOT the main one: another copy of the dashboard is open in this browser and has the remote. Close it.');
   fmDiag(`status ${$('ver').textContent.replace('build ','')} main=${NOVA_MAIN} remote=${typeof remoteUp!=='undefined'?remoteUp:'?'} stt=${typeof STT!=='undefined'?(STT.ok===null?'?':STT.ok?'on':'off'):'?'} voice=${typeof KP!=='undefined'?(KP.an?'meter '+(KP.ctx&&KP.ctx.state)+' '+KP.fr.length+'f':'meter off'):'?'}/${typeof VOICE!=='undefined'?VOICE.st+(VOICE.err?' '+VOICE.err:'')+` heard=${(VOICE.res||[]).filter(t=>Date.now()-t<600000).length}/10m last=${VOICE.at?Math.round((Date.now()-VOICE.at)/1000)+'s':'never'} ends=${VOICE.ends.length}/2m kicks=${VOICE.kicks||0} deaf=${VOICE.deafs||0} rescued=${VOICE.rescued||0}${VOICE.paused?' PAUSED':''}`:''} tts=${typeof MV!=='undefined'?(MV.voice?MV.voice.name:'none')+(MV.hasKo===false?' (helper has no Kokoro)':'')+' last='+(MV.last||'-')+' ko='+NM.get('kospd',0)+'ms':'?'} lastcmd=${window._lastCmd?Math.round((Date.now()-window._lastCmd)/1000)+'s ago':'none'} planes=${pl!=null?pl:(typeof plErr!=='undefined'&&plErr)||'none yet'} radar=${typeof RD!=='undefined'&&RD.planes?Object.keys(RD.planes).length:'?'}${typeof rdOn==='function'&&!rdOn()?' (radar off: no planes setting/relay/key)':''} errors=${NV_ERR.length?NV_ERR.slice(-3).join(' | '):'none'} ${navigator.userAgent.match(/(Mac OS X [\d_]+|Android [\d.]+|iPhone|iPad|CrKey|Linux)/)?.[0]||''}`)}catch(e){}}
 setTimeout(nvReport,30000);setInterval(nvReport,600000);
