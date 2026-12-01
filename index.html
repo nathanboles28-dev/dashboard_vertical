@@ -3810,7 +3810,7 @@ const CFG={
   // Photos come from your Google Drive folder through the relay (Worker secrets DRIVE_KEY + DRIVE_FOLDER), so no key lives in this file
   observatory:{on:true},   // Nova Observatory page in the rotation
   leave:{on:true, buffer:5},
-  seasonal:{on:true, snow:true},   // Christmas snowfall + stripe, Halloween / New Year / Canada Day stripes, countdown in the ticker   // "Time to leave": calendar events with an address take over the screen 30 min before you need to go (buffer = minutes early)
+  seasonal:{on:true, snow:false},   // Christmas snowfall + stripe, Halloween / New Year / Canada Day stripes, countdown in the ticker   // "Time to leave": calendar events with an address take over the screen 30 min before you need to go (buffer = minutes early)
   photos:{on:true},
   // Nicer names on the Tonight page (full team name → what to show)
   nicknames:{'Maple Leafs':'Leafs','Blue Jays':'Jays'},
@@ -7722,7 +7722,8 @@ function seasonNow(d){d=d||new Date();const m=d.getMonth()+1,day=d.getDate(),y=d
   return null}
 function seasonTick(){const S=CFG.seasonal||{},on=S.on!==false,z=on?seasonNow():null;
   ['xmas','ny','hw','cd'].forEach(k=>document.body.classList.toggle('season-'+k,!!z&&z.k===k));
-  let fx=$('seasonFx');if(z&&z.snow&&S.snow!==false){if(!fx){fx=document.createElement('div');fx.id='seasonFx';let h='';
+  let fx=$('seasonFx');/* Dec 1: the 46 falling flakes froze the screen ~75% of the time on the dashboard Mac. Off unless seasonal.snow:true */
+  if(z&&z.snow&&S.snow===true){if(!fx){fx=document.createElement('div');fx.id='seasonFx';let h='';
       for(let i=0;i<46;i++){const s=[2,2,3,3,4][i%5],l=(i*37)%100,d=(9+((i*13)%10)).toFixed(1),dl=((i*7)%18).toFixed(1),o=(.35+((i*11)%40)/100).toFixed(2);
         h+=`<i style="left:${l}vw;width:${s/5.4}vw;height:${s/5.4}vw;opacity:${o};animation-duration:${d}s;animation-delay:-${dl}s"></i>`}
       fx.innerHTML=h;document.body.appendChild(fx)}}
@@ -11687,7 +11688,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 393';
+document.getElementById('ver').textContent='build nova 394';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
