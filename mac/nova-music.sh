@@ -23,7 +23,7 @@ on run argv
   tell application "Brave Browser"
     repeat with w in windows
       repeat with t in tabs of w
-        if (URL of t) contains "siriusxm.com/player" then
+        if (URL of t) contains "siriusxm.com" then
           try
             set out to (execute t javascript js)
           end try
@@ -325,7 +325,7 @@ on run argv
     set w0 to missing value
     repeat with w in windows
       repeat with t in tabs of w
-        if (URL of t) contains "siriusxm.com/player" then
+        if (URL of t) contains "siriusxm.com" then
           set w0 to w
           exit repeat
         end if
@@ -337,7 +337,7 @@ on run argv
       if w0 is not missing value then
         if (count of tabs of w0) is 1 then return "ok"
         repeat with t in tabs of w0
-          if (URL of t) contains "siriusxm.com/player" then
+          if (URL of t) contains "siriusxm.com" then
             close t
             exit repeat
           end if
@@ -367,7 +367,7 @@ APPLESCRIPT
 SXM_ALL="https://www.siriusxm.com/player/curated-grouping/all-channels/403ab6a5-d3c9-4c2a-a722-a94a6a5fd056/3JoBfOCIwo6FmTpzM1S2H7/all"
 sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
   case "$n" in stop) sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; rm -f "$DIR/.sxm-on"; echo "ok stopped"; return;; esac
-  case "$n" in ''|*[!0-9]*) echo "notfound"; return;; esac
+  nm=""; case "$n" in @*) nm=$(printf '%s' "${n#@}" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9 &-');; ''|*[!0-9]*) echo "notfound"; return;; esac
   [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
   osascript -e 'tell application "Music" to pause' >/dev/null 2>&1
   brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null
@@ -375,11 +375,13 @@ sxm_play(){ n="$1"; LOG="$DIR/music-debug.log"
   if [ -z "$h" ]; then pgrep -xq "Brave Browser" || { open -a "Brave Browser" >/dev/null 2>&1; sleep 3; }; sxm_win own >/dev/null; sleep 4
   else w=$(sxm_win own); [ "$w" = new ] && sleep 4; sxm_win big >/dev/null; h=$(sxm_js "location.href")
     case "$h" in *all-channels*) ;; *) sxm_js "location.href='$SXM_ALL';'ok'" >/dev/null; sleep 4;; esac; fi
+  nn="$n"; [ -n "$nm" ] && nn=0
   r=""; for i in $(seq 1 120); do
-    r=$(sxm_js "(()=>{if(/welcome|login|sign-?in/.test(location.href))return 'L';const L=[...document.querySelectorAll('[data-qa=browse-set-list-item]')];if(!L.length)return 'W';for(const li of L){const l=li.querySelector('[data-qa=epg-item-label]'),b=li.querySelector('[data-qa=epg-item-play]');if(l&&b&&l.textContent.trim()==='$n'){b.click();return 'P|'+b.textContent.trim()}}const s=document.scrollingElement;if(s.scrollTop+s.clientHeight>=s.scrollHeight-4)return 'N';const nums=L.map(li=>+(li.querySelector('[data-qa=epg-item-label]')||{}).textContent).filter(x=>x>0);const mx=Math.max(...nums,0);s.scrollTop+=(nums.length&&mx>$n&&Math.min(...nums)>$n)?-600:600;return 'S'})()")
+    r=$(sxm_js "(()=>{if(/welcome|login|sign-?in/.test(location.href))return 'L';const L=[...document.querySelectorAll('[data-qa=browse-set-list-item]')];if(!L.length)return 'W';const NM='$nm';if(NM){const z=x=>String(x||'').toLowerCase().replace(/[^a-z0-9& '-]/g,'').replace(/\\s+/g,' ').trim();for(const li of L){const b=li.querySelector('[data-qa=epg-item-play]'),tx=z(li.textContent+' '+[...li.querySelectorAll('img[alt]')].map(i=>i.alt).join(' '));if(b&&tx.includes(NM)){b.click();return 'P|'+(b.textContent.trim()||NM)}}const s=document.scrollingElement;if(s.scrollTop+s.clientHeight>=s.scrollHeight-4)return 'N';s.scrollTop+=600;return 'S'}for(const li of L){const l=li.querySelector('[data-qa=epg-item-label]'),b=li.querySelector('[data-qa=epg-item-play]');if(l&&b&&l.textContent.trim()==='$nn'){b.click();return 'P|'+b.textContent.trim()}}const s=document.scrollingElement;if(s.scrollTop+s.clientHeight>=s.scrollHeight-4)return 'N';const nums=L.map(li=>+(li.querySelector('[data-qa=epg-item-label]')||{}).textContent).filter(x=>x>0);const mx=Math.max(...nums,0);s.scrollTop+=(nums.length&&mx>$nn&&Math.min(...nums)>$nn)?-600:600;return 'S'})()")
     case "$r" in P\|*|L|N) break;; esac; sleep 0.25; done
   echo "---- $(date) | siriusxm: channel $n -> ${r:-no answer from Brave}" >> "$LOG"
-  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; sxm_win mini >/dev/null; printf '%s' "${r#P|}" > "$DIR/.sxm-on"; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel $n";; esac
+  [ -z "$r" ] && { h=$(sxm_js "location.href"); case "$h" in *siriusxm.com*player*) ;; *siriusxm.com*) r=L;; esac; }
+  case "$r" in P\|*) sleep 3; sxm_js "document.querySelectorAll('audio,video').forEach(m=>{m.muted=false;if(m.paused)m.play()});'ok'" >/dev/null; sxm_win mini >/dev/null; printf '%s' "${r#P|}" > "$DIR/.sxm-on"; echo "ok ${r#P|} on SiriusXM";; L) echo "needaccess SiriusXM";; *) echo "notfound channel ${n#@}";; esac
 }
 yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
   [ -d "/Applications/Brave Browser.app" ] || [ -d "$HOME/Applications/Brave Browser.app" ] || { echo "notfound"; return; }
