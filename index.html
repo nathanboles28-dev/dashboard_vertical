@@ -2996,6 +2996,58 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* ---- hallway camera (Sentinel): gaming mode, hallway view, motion pop-up ---- */
+#hall{position:fixed;inset:0;z-index:8950;background:#0b0d10;color:#e9edf1;opacity:0;pointer-events:none;transition:opacity .5s;overflow:hidden;cursor:none;font-family:'Inter',Manrope,sans-serif;font-variant-numeric:tabular-nums}
+#hall.on{opacity:1;pointer-events:auto}
+#hall .hl-feed{position:absolute;left:0;top:0;width:100vw;height:103.7vw;overflow:hidden;background:#000}
+#hall.view .hl-feed{height:79.6vw}
+#hall .hl-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.08) contrast(1.05)}
+#hall .hl-box{position:absolute;left:0;top:0;width:100%;height:100%}
+#hall .hl-box div{position:absolute;border:.37vw solid #ff3b30;border-radius:.4vw;transition:left .45s linear,top .45s linear,width .45s linear,height .45s linear}
+#hall .hl-box span{position:absolute;left:-.37vw;top:-3.5vw;background:#ff3b30;color:#fff;font:800 1.85vw 'Inter',sans-serif;letter-spacing:.2vw;padding:.55vw .9vw;border-radius:.4vw .4vw .4vw 0;white-space:nowrap}
+#hall .hl-shade{position:absolute;inset:0;background:linear-gradient(#0b0d10 0,rgba(11,13,16,.9) 18.5vw,rgba(11,13,16,0) 38.9vw,rgba(11,13,16,0) calc(100% - 24vw),#0b0d10 100%)}
+#hall.mo .hl-feed::after{content:'';position:absolute;inset:0;border:.55vw solid #ff3b30;animation:hlPulse 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes hlPulse{50%{opacity:.35}}
+#hall .hl-tag{position:absolute;left:6.67vw;bottom:6.3vw;font:600 2.04vw 'Inter',sans-serif;letter-spacing:.28vw;color:#fff;text-shadow:0 .1vw .3vw #000}
+#hall .hl-tag i{display:inline-block;width:1.2vw;height:1.2vw;border-radius:50%;background:#ff3b30;margin-right:.9vw;vertical-align:.1vw}
+#hall .hl-pill{position:absolute;right:6.67vw;bottom:5.2vw;display:flex;align-items:center;gap:.9vw;padding:.93vw 1.67vw;border-radius:3vw;font:700 1.95vw 'Inter',sans-serif;letter-spacing:.28vw}
+#hall .hl-pill:empty{display:none}
+#hall .hl-pill::before{content:'';width:1.2vw;height:1.2vw;border-radius:50%;background:currentColor}
+#hall .hl-pill.ok{background:rgba(10,30,18,.78);color:#5fd38d;border:1px solid #1f5a37}
+#hall .hl-pill.mo{background:#e5372c;color:#fff}#hall .hl-pill.mo::before{background:#fff}
+#hall .hl-pill.off{background:rgba(40,30,10,.8);color:#e8a45c;border:1px solid #5a4520}
+#hall .hl-msg{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:2.6vw;color:#8a949e}
+#hall .hl-ck{position:absolute;left:6.67vw;top:6.5vw}
+#hall .hl-t{font-family:'Inter',sans-serif;font-weight:300;font-size:13.9vw;line-height:1;letter-spacing:-.37vw}
+#hall .hl-t small{font-size:5.4vw;letter-spacing:0;margin-left:.9vw;color:#8a949e;font-weight:400}
+#hall .hl-d{font-size:3.15vw;color:#8a949e;margin-top:1.3vw}
+#hall .hl-mode{position:absolute;top:8.5vw;right:6.67vw;display:flex;align-items:center;gap:1.1vw;padding:1.3vw 2vw;border-radius:4vw;background:rgba(22,25,30,.85);border:1px solid #262b32;font:600 2.04vw 'Inter',sans-serif;letter-spacing:.28vw;color:#e8a45c}
+#hall .hl-mode i{width:1.3vw;height:1.3vw;border-radius:50%;background:#e8a45c}
+#hall .hl-body{position:absolute;left:6.67vw;right:6.67vw;top:109.3vw}
+#hall.view .hl-body{top:84.3vw}
+#hall .hl-row{display:flex;align-items:center;justify-content:space-between;gap:3vw;padding:2.8vw 0;border-bottom:1px solid #1e232a}
+#hall .hl-row>div:first-child{min-width:0}
+#hall .hl-lab{font:600 1.95vw 'Inter',sans-serif;letter-spacing:.37vw;color:#7d8791;margin-bottom:.75vw}
+#hall .hl-val{font:500 4.07vw 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .hl-side{font-size:2.78vw;line-height:1.3;color:#98a2ac;text-align:right;flex:none;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .hl-box div.in span{top:0;left:0;border-radius:0 0 .4vw 0}
+#hall .hl-am{color:#e8a45c}
+#hall .hl-none{font-size:2.8vw;color:#59636d;padding:3vw 0}
+#hall .hl-hint{position:absolute;left:0;right:0;bottom:5.6vw;text-align:center;font-size:2.4vw;color:#59636d}
+#hall .hl-hint b{color:#9aa4ae;font-weight:500}
+#hall .hl-hd{display:flex;justify-content:space-between;align-items:baseline;font-size:2.6vw;color:#98a2ac}
+#hall .hl-hd .hl-lab{margin:0}#hall .hl-hd b{color:#e9edf1;font-weight:600}
+#hall .hl-tl{position:relative;height:6.5vw;margin-top:2.4vw;background:#14171c;border:1px solid #22272e;border-radius:1.5vw}
+#hall .hl-tl>div{position:absolute;left:1.7vw;right:1.7vw;top:0;bottom:0}
+#hall .hl-tl i{position:absolute;top:1.3vw;width:.93vw;height:3.7vw;border-radius:.5vw;background:#e8a45c;margin-left:-.46vw}
+#hall .hl-tl b{position:absolute;right:0;top:-.6vw;bottom:-.6vw;width:2px;background:#e9edf1}
+#hall .hl-tlx{display:flex;justify-content:space-between;font-size:2vw;color:#59636d;margin-top:.9vw}
+#hall .hl-evs{margin-top:3.5vw}
+#hall .hl-ev{display:flex;justify-content:space-between;align-items:center;padding:2.2vw 0;border-bottom:1px solid #1e232a;font-size:2.8vw;color:#98a2ac}
+#hall .hl-ev>span:first-child{display:flex;align-items:center;gap:2vw;font:500 3.7vw 'Inter',sans-serif;color:#e9edf1}
+#hall .hl-ev i{width:1.1vw;height:1.1vw;border-radius:50%;background:#3a424b}
+#hall .hl-ev.new i{background:#e8a45c}
+#hall .hl-ev em{font:normal 600 1.85vw 'Inter',sans-serif;letter-spacing:.28vw;color:#e8a45c}
 #picOv{position:fixed;inset:0;z-index:8900;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u))}
 #picOv img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:calc(1.6*var(--u));box-shadow:0 2vw 6vw rgba(0,0,0,.6)}
 body:has(#picOv) #vMic,body:has(#picOv) #vEdge,body:has(#picOv) .toast,body:has(#picOv) #toast{z-index:9700!important}#picOv .pc{color:#fff;font-size:calc(3.2*var(--u));font-weight:700;text-align:center}#picOv .pc small{display:block;font-size:calc(1.8*var(--u));font-weight:500;opacity:.6;margin-top:calc(.6*var(--u))}
@@ -6971,6 +7023,90 @@ function ssTick(){const el=$('ss');if(!SS.on||!el)return;
   ck.querySelector('.ss-s').innerHTML=`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`;
   ck.querySelector('.ss-cr').innerHTML=SS.img?esc(SS.img.title||''):''}
 function ssOff(){const el=$('ss');SS.on=false;clearInterval(SS.t);if(el){el.className='';setTimeout(()=>{if(!SS.on)el.innerHTML=''},800)}}
+/* ---------- hallway camera (Sentinel on the iMac). The video and motion come through the home helper, which keeps
+   Sentinel's token on this Mac. "gaming mode": the big hallway feed with live score, weather, Nova FM and timers, until
+   "gaming mode off". "show the hallway": the feed with the last 6 hours of motion. Motion in the hall brings the
+   gaming-mode view up by itself (not during a show, the screensaver, ambient, sleep sounds, cooking, focus or the night
+   clock) and it goes away 10 s after the hall is clear, or on "dismiss". ---------- */
+const HALL={quiet:false,mode:null,st:null,hist:[],histAt:0,t:null,pt:null,fail:0,clearAt:0};
+const hlBase=()=>CFG.home&&CFG.home.helper&&!(CFG.sentinel&&CFG.sentinel.on===false)?CFG.home.helper+'/sentinel':'';
+function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AMB!=='undefined'&&AMB.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||(typeof COOK!=='undefined'&&COOK.on)||($('night')&&$('night').classList.contains('on'))||(typeof focusOn==='function'&&focusOn())||!!document.getElementById('picOv')}catch(e){return false}}
+function hlAgo(s,short){s=Math.max(0,s);if(short)return s<60?'<1 MIN':s<3600?Math.floor(s/60)+' MIN':Math.floor(s/3600)+' HR';return s<45?'just now':s<3600?Math.max(1,Math.round(s/60))+' min ago':Math.round(s/3600)+' hr ago'}
+function hlMsg(t){const m=document.querySelector('#hall .hl-msg');if(m)m.textContent=t||''}
+function hallOn(mode){const B=hlBase();if(!B)return "The hallway camera isn't set up on this screen yet.";
+  let el=$('hall');if(!el){el=document.createElement('div');el.id='hall';el.addEventListener('click',()=>{if(HALL.mode==='motion')HALL.quiet=true;hallOff()});document.body.appendChild(el)}
+  try{if(SS.on)ssOff()}catch(e){}try{if(typeof AMB!=='undefined'&&AMB.on)ambOff()}catch(e){}
+  if(!HALL.mode){
+    el.innerHTML='<div class="hl-feed"><img class="hl-img" alt=""><div class="hl-shade"></div><div class="hl-box"></div><div class="hl-msg">Connecting to the hallway camera…</div><div class="hl-tag"><i></i>HALLWAY · LIVE</div><div class="hl-pill"></div></div><div class="hl-ck"><div class="hl-t"></div><div class="hl-d"></div></div><div class="hl-mode"><i></i><span></span></div><div class="hl-body"></div><div class="hl-hint"></div>';
+    const im=el.querySelector('.hl-img');
+    im.onload=()=>{hlMsg('');hlFit()};
+    im.onerror=()=>{hlMsg('The hallway camera isn’t answering. Trying again…');setTimeout(()=>{if(HALL.mode&&im.isConnected)im.src=B+'/stream?fps=10&t='+Date.now()},5000)};
+    im.src=B+'/stream?fps=10&t='+Date.now()}
+  HALL.mode=mode;el.className='on '+mode;HALL.clearAt=0;
+  if(mode==='view')hlHist();
+  hlTick();clearInterval(HALL.t);HALL.t=setInterval(hlTick,1000);hlPoll();
+  try{wakeScreen()}catch(e){}
+  return mode==='game'?'Gaming mode on.':mode==='view'?'Here’s the hallway.':''}
+function hallOff(){const el=$('hall');HALL.mode=null;clearInterval(HALL.t);
+  if(el){el.className='';const im=el.querySelector('.hl-img');if(im){im.onerror=null;im.onload=null;im.removeAttribute('src')}setTimeout(()=>{if(!HALL.mode)el.innerHTML=''},700)}}
+/* keep the motion boxes on the part of the picture that's actually showing (the feed is cropped to fill the space) */
+function hlFit(){const el=$('hall');if(!el)return;const f=el.querySelector('.hl-feed'),im=el.querySelector('.hl-img'),bx=el.querySelector('.hl-box');if(!f||!im||!bx)return;
+  const W=f.clientWidth,H=f.clientHeight,iw=im.naturalWidth||16,ih=im.naturalHeight||9,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
+  bx.style.cssText=`left:${((W-w)/2).toFixed(1)}px;top:${((H-h)/2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`}
+async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN){HALL.pt=setTimeout(hlPoll,60000);return}
+  let next=HALL.mode?500:1500;
+  try{const j=await (await tfetch(B+'/status',3000)).json();if(!j||j.error||!j.camera)throw new Error(j&&j.error||'no answer');
+    if(HALL.fail>=3)fmDiag('hallway: camera reachable again');HALL.st=j;HALL.fail=0;hlMotion(j)}
+  catch(e){HALL.fail++;HALL.st=null;if(HALL.fail===3)fmDiag('hallway: camera unreachable ('+e.message+')');next=HALL.fail>3?30000:3000;
+    if(HALL.mode==='motion')hallOff();else if(HALL.mode)hlDraw()}
+  HALL.pt=setTimeout(hlPoll,next)}
+function hlMotion(j){const act=!!j.active,S=CFG.sentinel||{};
+  if(!act)HALL.quiet=false;
+  if(act){HALL.clearAt=0;if(!HALL.mode&&!HALL.quiet&&S.popup!==false&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
+  else if(!HALL.clearAt)HALL.clearAt=Date.now();
+  if(HALL.mode==='motion'&&(hlBusy()||(!act&&HALL.clearAt&&Date.now()-HALL.clearAt>(S.holdSecs||10)*1000))){hallOff();return}
+  if(HALL.mode)hlDraw()}
+function hlDraw(){const el=$('hall');if(!el||!HALL.mode)return;const j=HALL.st,act=!!(j&&j.active);
+  el.classList.toggle('mo',act);
+  const p=el.querySelector('.hl-pill');
+  if(!j){p.className='hl-pill off';p.textContent='OFFLINE'}
+  else if(j.camera&&!j.camera.connected){p.className='hl-pill off';p.textContent='NO SIGNAL'}
+  else if(act){p.className='hl-pill mo';p.textContent='MOTION'}
+  else{p.className='hl-pill ok';p.textContent='CLEAR'+(j.last_motion_ts?' · '+hlAgo(Date.now()/1000-j.last_motion_ts,true):'')}
+  const bx=el.querySelector('.hl-box'),bs=(j&&Array.isArray(j.boxes))?j.boxes:[];
+  const have=[...bx.children].reduce((m,d)=>(m[d.dataset.id]=d,m),{}),keep=new Set();
+  bs.slice(0,8).forEach(b=>{const id=String(b.id);keep.add(id);let d=have[id];if(!d){d=document.createElement('div');d.dataset.id=id;d.innerHTML='<span>MOTION</span>';bx.appendChild(d)}
+    d.classList.toggle('in',b.y<.06);d.style.left=(b.x*100).toFixed(2)+'%';d.style.top=(b.y*100).toFixed(2)+'%';d.style.width=(b.w*100).toFixed(2)+'%';d.style.height=(b.h*100).toFixed(2)+'%'});
+  Object.keys(have).forEach(id=>{if(!keep.has(id))have[id].remove()})}
+function hlTick(){const el=$('hall');if(!el||!HALL.mode)return;
+  const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');
+  el.querySelector('.hl-t').innerHTML=`${h}:${m}<small>${d.getHours()<12?'AM':'PM'}</small>`;
+  el.querySelector('.hl-d').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+  el.querySelector('.hl-mode span').textContent=HALL.mode==='game'?'GAMING MODE':'HALLWAY';
+  el.querySelector('.hl-hint').innerHTML=HALL.mode==='game'?'Say <b>“hey Nova, gaming mode off”</b> to exit':HALL.mode==='view'?'Say <b>“close”</b> to go back':'Goes away when the hall is clear · say <b>“dismiss”</b> to hide it now';
+  if(HALL.mode==='view'&&Date.now()-HALL.histAt>30000)hlHist();
+  el.querySelector('.hl-body').innerHTML=HALL.mode==='view'?hlHistHtml():hlInfoHtml();
+  hlFit();hlDraw()}
+function hlInfoHtml(){const rows=[];
+  try{liveGames().slice(0,2).forEach(({L,g})=>{const homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
+    rows.push([esc(String(L.label||'').toUpperCase())+' · LIVE',`${esc(a)} ${esc(sa)} – ${esc(sb)} ${esc(b)}`,esc(g.det||'')])})}catch(e){}
+  try{if(WXD&&WXD.c){const c=WXD.c,w=WX[c.weather_code]||['',''];rows.push([esc(String(CFG.city||'Weather').toUpperCase()),`${Math.round(c.temperature_2m)}° · ${esc(w[1])}`,c.apparent_temperature!=null?`Feels ${Math.round(c.apparent_temperature)}°`:''])}}catch(e){}
+  try{if(NP&&NP.state==='playing'&&NP.title)rows.push(['NOVA FM',esc(NP.title),esc(NP.artist||'')])}catch(e){}
+  try{(TK.timers||[]).filter(x=>x.end>Date.now()).sort((x,y)=>x.end-y.end).slice(0,2).forEach(x=>rows.push(['TIMER'+(x.name?' · '+esc(x.name.toUpperCase()):''),`<span class="hl-am">${tkClock(x.end-Date.now())}</span>`,'Ready '+new Date(x.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})]))}catch(e){}
+  if(!rows.length)return '<div class="hl-none">Nothing else going on right now.</div>';
+  return rows.map(([l,v,s])=>`<div class="hl-row"><div><div class="hl-lab">${l}</div><div class="hl-val">${v}</div></div><div class="hl-side">${s}</div></div>`).join('')}
+async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
+  try{const j=await (await tfetch(B+'/history',4000)).json();if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
+function hlHistHtml(){const H=HALL.hist;if(H===null)return '<div class="hl-none">Couldn’t load the motion history.</div>';
+  const now=Date.now()/1000,span=6*3600,from=now-span,ev=(H||[]).filter(e=>e&&e.start>=from).sort((a,b)=>b.start-a.start),last=HALL.st&&HALL.st.last_motion_ts;
+  const ticks=ev.map(e=>`<i style="left:${((e.start-from)/span*100).toFixed(2)}%"></i>`).join('');
+  const labs=[6,4,2,0].map(k=>k?new Date((now-k*3600)*1000).toLocaleTimeString([],{hour:'numeric'}):'Now');
+  const dur=e=>{if(e.end==null)return 'happening now';const s=Math.max(1,Math.round(e.duration_s||0));return s<60?s+' s':Math.floor(s/60)+' m '+String(s%60).padStart(2,'0')+' s'};
+  const list=ev.slice(0,7).map((e,i)=>`<div class="hl-ev${i===0?' new':''}"><span><i></i>${new Date(e.start*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}${i===0?'<em>LATEST</em>':''}</span><span>${dur(e)}</span></div>`).join('');
+  const head=ev.length?`<b>${ev.length}</b> time${ev.length>1?'s':''}${last?' · last <b>'+hlAgo(now-last)+'</b>':''}`:'Nothing in the last 6 hours';
+  return `<div class="hl-hd"><span class="hl-lab">LAST 6 HOURS</span><span>${head}</span></div><div class="hl-tl"><div>${ticks}</div><b></b></div><div class="hl-tlx">${labs.map(x=>`<span>${x}</span>`).join('')}</div><div class="hl-evs">${list}</div>`}
+window.addEventListener('resize',()=>{try{hlFit()}catch(e){}});
+setTimeout(hlPoll,8000);
 /* ================= Nova Observatory: the globe =================
    One WebGL2 quad, no libraries: each pixel works out where its ray hits the Earth, then lights it from the real Sun
    position (day side from NASA Blue Marble, night side from NASA Black Marble city lights, a soft atmosphere at the rim).
@@ -8228,6 +8364,8 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
+  if(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?/^(?:exit|close|done|back|go back|normal|dashboard)$/:/^(?:close|close it|dismiss|hide(?: it| the (?:camera|hallway))?|exit|done|back|go back|normal|dashboard)$/).test(t)){const m=HALL.mode;if(m==='motion')HALL.quiet=true;hallOff();return reply(m==='game'?'Gaming mode off.':'Okay.')}
   /* just "hey nova" / "hello nova" on its own = the roundup */
   if(/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/.test(t0)&&KIDC().on!==false&&Date.now()-(KID.fromVoice||0)<4000&&!kidHrs()){const H=KIDC().hours||[10,16],f=x=>x===12?'12':x>12?x-12:x;return reply(`${KIDC().buddy} is asleep right now. He plays from ${f(H[0])} to ${f(H[1])}.`)}
   if(/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/.test(t0)&&KIDC().on!==false&&Date.now()-(KID.fromVoice||0)<4000){KID.lock=0;kidStart('said');const rest=t0.replace(/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b[,\s]*/,'').trim();KID.fromVoice=Date.now();return rest?kidHandle(rest,rest):kidMenu('')}
@@ -8299,6 +8437,10 @@ function handleCommand(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
    if(document.getElementById('picOv')&&/^(?:close|close it|close (?:the |that )?(?:photo|picture)|done|that'?s (?:it|enough)|thanks|thank you|go back|okay|ok|hide (?:it|the (?:photo|picture)))$/.test(t)){picClose();return reply('Okay.')}}
   {const sr=sxmCmd(t);if(sr)return reply(sr)}
   {const jr=jwCmd(t);if(jr){if(typeof jr==='string')return reply(jr);jr.then(x=>{if(x)reply(x)});return}}
+  /* hallway camera: gaming mode, the hallway view, and closing the motion pop-up */
+  if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
+  if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode off|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
+  if(/^(?:show|open|pull up|bring up|let me see|check|show me)(?: me| us)?(?: the)? (?:hallway|hall)(?: (?:camera|cam|feed|view))?$|^(?:who'?s|what'?s|is (?:anyone|someone|somebody)) in the hall(?:way)?$/.test(t))return reply(hallOn('view'));
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
   if(SS.on&&/^(?:exit|stop|close|done|back|go back|normal|dashboard|wake up|screen ?saver off|turn off (?:the )?screen ?saver|stop (?:the )?screen ?saver)$/.test(t)){ssOff();return reply('Back to the dashboard.')}
@@ -11402,7 +11544,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 375';
+document.getElementById('ver').textContent='build nova 376';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
