@@ -904,7 +904,6 @@ body[data-hol="canada"] .chip-hol,body[data-hol="remembrance"] .chip-hol{backgro
 body[data-hol="halloween"] #clock,body[data-hol="halloween"] .jf-title{text-shadow:0 0 calc(3*var(--u)) rgba(255,122,26,.55)}
 body[data-hol="christmas"] #clock{text-shadow:0 0 calc(3*var(--u)) rgba(255,80,80,.45)}
 .xlights{position:fixed;left:0;right:0;top:-6px;height:44px;z-index:4;pointer-events:none;display:none;justify-content:space-around}
-body[data-hol="christmas"] .xlights{display:flex}
 .xlights::before{content:"";position:absolute;left:0;right:0;top:10px;height:14px;border-bottom:2px solid rgba(40,60,40,.9);border-radius:0 0 50% 50%/0 0 100% 100%}
 .xlights i{position:relative;top:16px;width:10px;height:16px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:xl 1.6s ease-in-out infinite alternate}
 .xlights i:nth-child(4n+1){background:#ff4d5e;box-shadow:0 4px 14px #ff4d5e;animation-delay:.2s}.xlights i:nth-child(4n+2){background:#ffd84a;box-shadow:0 4px 14px #ffd84a;animation-delay:.6s}
@@ -7766,8 +7765,15 @@ function seasonTick(){const S=CFG.seasonal||{},on=S.on!==false,z=on?seasonNow():
         h+=`<i style="left:${l}vw;width:${s/5.4}vw;height:${s/5.4}vw;opacity:${o};animation-duration:${d}s;animation-delay:-${dl}s"></i>`}
       fx.innerHTML=h;document.body.appendChild(fx)}}
   else if(fx)fx.remove();
-  let st=$('seasonStripe');if(z){if(!st){st=document.createElement('div');st.id='seasonStripe';document.body.appendChild(st)}}else if(st)st.remove()}
+  let st=$('seasonStripe');if(z&&z.k!=='xmas'/* Dec 1: no Christmas stripe either */){if(!st){st=document.createElement('div');st.id='seasonStripe';document.body.appendChild(st)}}else if(st)st.remove()}
 setInterval(seasonTick,30*60000);setTimeout(seasonTick,2000);
+/* Dec 1: what this screen is really doing, in the Nova log: whether the overlays run on workers, the graphics chip Chrome is using,
+   and the real frame rate (a 4 s sample at start and every 10 minutes), so slowness can be read off the kiosk instead of guessed */
+function fpsLine(tag){try{let n=0;const t0=performance.now();const f=t=>{n++;if(t-t0<4000)requestAnimationFrame(f);else{try{fmDiag(`fps ${Math.round(n/((t-t0)/1000))} (4 s sample${tag?', '+tag:''}) · page ${window._curPage||'?'} · hidden ${document.hidden}`)}catch(e){}}};requestAnimationFrame(f)}catch(e){}}
+setTimeout(()=>{try{const gl=document.createElement('canvas').getContext('webgl'),ex=gl&&gl.getExtension('WEBGL_debug_renderer_info'),gpu=ex?gl.getParameter(ex.UNMASKED_RENDERER_WEBGL):(gl?'webgl, no name':'no webgl');
+  fmDiag(`env: holiday overlay ${hfx.w?'worker':'main thread'} · weather overlay ${fx.w?'worker':'main thread'} (weather ${fx.mode||'clear'}) · graphics ${String(gpu).replace(/[|]/g,'/')} · ${innerWidth}x${innerHeight} @${devicePixelRatio} · ${navigator.hardwareConcurrency} cores`)}catch(e){}
+  fpsLine('start')},25000);
+setInterval(()=>fpsLine(''),600000);
 
 /* ================= Nova FM: The Nova Top 10 (Sundays from 6 PM) =================
    Your ten most-played songs of the last 7 days, counted down from 10 to 1: the host introduces each one
@@ -10622,7 +10628,7 @@ function holidayNow(){
   return H.find(h=>t>=dayStart(h.from)&&t<=dayStart(h.to||h.day))||null;
 }
 const hfx={c:null,x:null,parts:[],k:'',last:0};
-const HOL_FX={halloween:{e:['🦇'],n:12,mode:'fly',size:[24,48],extra:{e:['👻','🎃'],n:4,mode:'rise',size:[26,44]}},christmas:{e:['❄'],n:60,mode:'fall',size:[8,18],color:'#fff'},newyear:{e:['✦','✧'],n:40,mode:'rise',size:[8,16],color:'#ffd84a'},
+const HOL_FX={halloween:{e:['🦇'],n:12,mode:'fly',size:[24,48],extra:{e:['👻','🎃'],n:4,mode:'rise',size:[26,44]}},/* Dec 1: Nathan doesn't want the Christmas snow (the screen was freezing) */newyear:{e:['✦','✧'],n:40,mode:'rise',size:[8,16],color:'#ffd84a'},
   valentines:{e:['💗','💕'],n:18,mode:'rise',size:[14,26]},stpat:{e:['☘️'],n:16,mode:'fall',size:[16,28]},easter:{e:['🌸','🌷'],n:16,mode:'fall',size:[14,24]},
   canada:{e:['🍁'],n:20,mode:'fall',size:[16,30]},thanksgiving:{e:['🍂','🍁'],n:18,mode:'fall',size:[16,28]},remembrance:null};
 function holSpawn(cfg,init){const W=hfx.c.width,H=hfx.c.height,d=devicePixelRatio,s=(cfg.size[0]+Math.random()*(cfg.size[1]-cfg.size[0]))*d;
@@ -11652,7 +11658,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 404';
+document.getElementById('ver').textContent='build nova 405';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
