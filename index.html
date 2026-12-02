@@ -10199,7 +10199,7 @@ function renderNP(){const s=npState(),b=$('npBody');if(!s){b.innerHTML='';$('npV
 function renderNPMini(){if(window._mnXb&&xbPl()){xbMini();return}const s=npState();if(!s)return;
   const yt=npYT(s);$('npMini').className=(s.state==='paused'?'paused':'')+(yt?' yt':'');
   const nvb=typeof fmStudioOn==='function'&&fmStudioOn(s);$('npMini').classList.toggle('nvfm',nvb);
-  $('npMini').innerHTML=`${nvb?'<span class="mn-nv">N</span>':''}<div class="mn-oa">${esc(typeof fmAirHost==='function'?fmAirHost():'Nova')}'s on the mic<span>● ON AIR</span></div><div class="mn-a"></div><div class="mn-x"><b>${esc(s.title||'')}</b><small>${yt?'▶️ ':''}${esc(s.artist||(yt?'YouTube':''))}${s.state==='paused'?' · paused':' · on '+esc(s.dev||'Macbook')}</small></div>${npEq}${s.dur?'<i class="np-fill"></i>':''}`;
+  $('npMini').innerHTML=`${nvb?'<span class="mn-nv">N</span>':''}<div class="mn-oa">${esc(typeof fmAirHost==='function'?fmAirHost():'Nova')}'s on the mic<span>● ON AIR</span></div><div class="mn-a"></div><div class="mn-x"><b>${esc(s.src==='siriusxm'?sxmTitle(s).replace(/^(\d+) /,'Ch $1 - '):(s.title||''))}</b><small>${yt?'▶️ ':''}${esc(s.artist||(yt?'YouTube':''))}${s.state==='paused'?' · paused':' · on '+esc(s.dev||'Macbook')}</small></div>${npEq}${s.dur?'<i class="np-fill"></i>':''}`;
   $('npCard').className='card'+(s.state==='paused'?' paused':'');
   $('npCard').innerHTML=`<div class="k">${yt?'▶️':'🎵'} ${s.state==='paused'?'PAUSED':yt?'NOW WATCHING':'NOW PLAYING'}</div><div class="row"><div class="ca${yt?' yt':''}"></div><div style="min-width:0"><b>${esc(s.title||'')}</b><small>${esc(s.artist||(yt?'YouTube':''))}</small></div></div>
     ${s.dur?`<div class="np-bar"><i class="np-fill"></i></div><div class="np-tm"><span class="np-cur">0:00</span><span>on ${esc(s.dev||'Macbook')}</span><span>${npT(s.dur)}</span></div>`:`<div class="np-tm"><span>on ${esc(s.dev||'Macbook')}${yt?' · YouTube':s.radio?' · radio':''}</span></div>`}`;
@@ -11683,7 +11683,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 407';
+document.getElementById('ver').textContent='build nova 408';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
