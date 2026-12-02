@@ -29,7 +29,7 @@ cat > "$TMP" <<'ROUTES'
       if (!S || Date.now() - S.at > 60000) { try { S = JSON.parse(require('fs').readFileSync(__SN_FILE__, 'utf8')); S.at = Date.now(); global.NOVA_SN = S; } catch (e) { S = null; } }
       if (!S || !S.url || !S.token) return send(503, { error: 'Sentinel is not set up on this Mac' });
       const what = u.pathname.slice('/sentinel/'.length);
-      const map = { status: '/api/status', motion: '/api/motion', history: '/api/history', snapshot: '/snapshot.jpg', stream: '/stream.mjpg' };
+      const map = { status: '/api/status', motion: '/api/motion', history: '/api/history', snapshot: '/snapshot.jpg', stream: '/stream.mjpg', arm: '/api/arm', camera: '/api/camera/switch' };
       if (!map[what]) return send(404, { error: 'unknown Sentinel route' });
       const target = new URL(map[what], S.url + '/');
       if (what === 'stream') target.searchParams.set('fps', String(Math.min(15, Math.max(1, parseInt(u.searchParams.get('fps'), 10) || 10))));
@@ -45,6 +45,15 @@ cat > "$TMP" <<'ROUTES'
           up.on('error', e => { if (!__RES__.headersSent) { try { send(502, { error: 'camera unreachable: ' + e.message }); } catch (x) {} } else { try { __RES__.end(); } catch (x) {} } done(true); });
           __RES__.on('close', () => { up.destroy(); done(true); });
         });
+      }
+      /* arm / disarm ("?on=1&minutes=120") and switching cameras ("?kind=desk"): sent on as a POST */
+      if (what === 'arm' || what === 'camera') {
+        const q = u.searchParams, body = what === 'arm' ? { armed: q.get('on') !== '0', minutes: Math.max(0, Math.min(10080, parseInt(q.get('minutes'), 10) || 0)) } : { kind: q.get('kind') === 'desk' ? 'desk' : 'hallway' };
+        try {
+          const r = await fetch(target, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+          const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+          return send(r.ok ? 200 : r.status, j);
+        } catch (e) { return send(502, { error: 'camera unreachable: ' + e.message }); }
       }
       try {
         const r = await fetch(target, { headers: auth, signal: AbortSignal.timeout(4000) });
