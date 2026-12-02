@@ -7107,8 +7107,31 @@ function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AM
 function hlMuted(){const u=+NM.get('hlMute',0);if(u&&u<=Date.now()){NM.set('hlMute',0);fmDiag('hallway: camera alerts back on');return false}return u>Date.now()}
 /* Dec 1: arm Sentinel for when you're out (motion -> a notification on your phone), and switch between the hallway camera
    and the iMac's own (desk) camera. One camera at a time; each keeps its own zones. Goes through the home helper. */
+/* Build 407: the home helper now wants a login for every camera call. The secret is handed over once by the helper itself (right after the
+   installer runs) and kept only in this screen's browser; it never goes in an address. Until it is paired (or with an older helper) the
+   calls are exactly what they were before. Arm / switch are POST with a JSON body; the stream gets a one-time ticket. */
+const hlKey=()=>{try{return localStorage.getItem('nova-hlkey')||''}catch(e){return ''}};
+const HLP={at:0,busy:false};
+async function hlPair(){const B=hlBase();if(!B||hlKey()||HLP.busy||Date.now()-HLP.at<60000)return;HLP.busy=true;HLP.at=Date.now();
+  try{const r2=await Promise.race([fetch(B+'/pair',{method:'POST',cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),6000))]).catch(()=>null);
+    const j=r2&&r2.ok?await r2.json().catch(()=>null):null;
+    if(j&&j.sk){try{localStorage.setItem('nova-hlkey',j.sk);fmDiag('sentinel: paired with the home helper')}catch(e){}}}catch(e){}
+  HLP.busy=false}
+function hlLost(r){if(r&&r.status===401){try{localStorage.removeItem('nova-hlkey')}catch(e){}HLP.at=0}}
+async function hlFetch(path,o){o=o||{};const B=hlBase(),k=hlKey(),ms=o.ms||8000;
+  const run=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+  if(!k){const q=o.q?'?'+new URLSearchParams(o.q):'';return (await run(fetch(B+'/'+path+q))).json()}
+  const init={method:o.method||'GET',headers:{'X-Nova-Sk':k},cache:'no-store'};
+  if(init.method==='POST'){init.headers['Content-Type']='application/json';init.body=JSON.stringify(o.body||{})}
+  const r=await run(fetch(B+'/'+path,init));hlLost(r);return r.json()}
 function hlSend(what,q){const B=hlBase();if(!B)return Promise.resolve({error:'not set up'});
-  return tfetch(B+'/'+what+'?'+new URLSearchParams(q),8000).then(r=>r.json()).catch(e=>({error:e.message}))}
+  if(!hlKey())return tfetch(B+'/'+what+'?'+new URLSearchParams(q),8000).then(r=>r.json()).catch(e=>({error:e.message}));
+  const body=what==='arm'?{armed:String(q&&q.on)!=='0',minutes:+(q&&q.minutes)||0}:{kind:q&&q.kind};
+  return hlFetch(what,{method:'POST',body,ms:8000}).catch(e=>({error:e.message}))}
+async function hlStreamSrc(B){const k=hlKey();
+  if(k){try{const r=await Promise.race([fetch(B+'/ticket',{method:'POST',headers:{'X-Nova-Sk':k},cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),6000))]);
+    if(r.ok){const j=await r.json();if(j&&j.tk)return B+'/stream?fps=10&tk='+encodeURIComponent(j.tk)}else hlLost(r)}catch(e){}}
+  return B+'/stream?fps=10&t='+Date.now()}
 function hlArmCmd(t){if(!hlBase())return null;
   const CAM='(?:the )?(?:camera|cameras|hallway camera|hall camera|sentinel|security|alarm|motion alerts?)';
   let m=t.match(new RegExp(`^(?:arm|set|turn on|switch on|enable)(?: the)? ${CAM.replace('(?:the )?','')}(?: (?:for )?(.+))?$|^arm(?: it)?(?: for (.+))?$|^(?:i'?m (?:heading|going) out|we'?re (?:heading|going) out)[, ]+(?:arm|set)(?: the)? ${CAM.replace('(?:the )?','')}$`));
@@ -7144,8 +7167,8 @@ function hallOn(mode){const B=hlBase();if(!B)return "The hallway camera isn't se
     el.innerHTML='<div class="hl-feed"><img class="hl-img" alt=""><div class="hl-shade"></div><div class="hl-box"></div><div class="hl-msg">Connecting to the hallway camera…</div><div class="hl-tag"><i></i>HALLWAY · LIVE</div><div class="hl-pill"></div></div><div class="hl-ck"><div class="hl-t"></div><div class="hl-d"></div></div><div class="hl-mode"><i></i><span></span></div><div class="hl-body"></div><div class="hl-hint"></div>';
     const im=el.querySelector('.hl-img');
     im.onload=()=>{hlMsg('');hlFit()};
-    im.onerror=()=>{hlMsg('The hallway camera isn’t answering. Trying again…');setTimeout(()=>{if(HALL.mode&&im.isConnected)im.src=B+'/stream?fps=10&t='+Date.now()},5000)};
-    im.src=B+'/stream?fps=10&t='+Date.now()}
+    im.onerror=()=>{hlMsg('The hallway camera isn’t answering. Trying again…');setTimeout(()=>{if(HALL.mode&&im.isConnected)hlStreamSrc(B).then(u=>{if(HALL.mode&&im.isConnected)im.src=u})},5000)};
+    hlStreamSrc(B).then(u=>{if(HALL.mode&&im.isConnected)im.src=u})}
   HALL.mode=mode;el.className='on '+mode;HALL.clearAt=0;
   if(mode==='view')hlHist();
   hlTick();clearInterval(HALL.t);HALL.t=setInterval(hlTick,1000);hlPoll();
@@ -7158,10 +7181,11 @@ function hlFit(){const el=$('hall');if(!el)return;const f=el.querySelector('.hl-
   const W=f.clientWidth,H=f.clientHeight,iw=im.naturalWidth||16,ih=im.naturalHeight||9,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
   bx.style.cssText=`left:${((W-w)/2).toFixed(1)}px;top:${((H-h)/2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`}
 async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN){HALL.pt=setTimeout(hlPoll,60000);return}
+  hlPair();
   /* the camera only gets asked while it's on screen (or if the motion pop-up is turned on in settings) */
   if(!HALL.mode&&!(CFG.sentinel&&CFG.sentinel.popup===true)){HALL.pt=setTimeout(hlPoll,30000);return}
   let next=HALL.mode?500:1500;
-  try{const j=await (await tfetch(B+'/status',3000)).json();if(!j||j.error||!j.camera)throw new Error(j&&j.error||'no answer');
+  try{const j=await hlFetch('status',{ms:3000});if(!j||j.error||!j.camera)throw new Error(j&&j.error||'no answer');
     if(HALL.fail>=3)fmDiag('hallway: camera reachable again');HALL.st=j;HALL.fail=0;hlMotion(j)}
   catch(e){HALL.fail++;HALL.st=null;if(HALL.fail===3)fmDiag('hallway: camera unreachable ('+e.message+')');next=HALL.fail>3?30000:3000;
     if(HALL.mode==='motion')hallOff();else if(HALL.mode)hlDraw()}
@@ -7203,7 +7227,7 @@ function hlInfoHtml(){const rows=[];
   if(!rows.length)return '<div class="hl-none">Nothing else going on right now.</div>';
   return rows.map(([l,v,s])=>`<div class="hl-row"><div><div class="hl-lab">${l}</div><div class="hl-val">${v}</div></div><div class="hl-side">${s}</div></div>`).join('')}
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
-  try{const j=await (await tfetch(B+'/history',4000)).json();if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
+  try{const j=await hlFetch('history',{ms:4000});if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
 function hlHistHtml(){const H=HALL.hist;if(H===null)return '<div class="hl-none">Couldn’t load the motion history.</div>';
   const now=Date.now()/1000,span=6*3600,from=now-span,ev=(H||[]).filter(e=>e&&e.start>=from).sort((a,b)=>b.start-a.start),last=HALL.st&&HALL.st.last_motion_ts;
   const ticks=ev.map(e=>`<i style="left:${((e.start-from)/span*100).toFixed(2)}%"></i>`).join('');
@@ -11659,7 +11683,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 406';
+document.getElementById('ver').textContent='build nova 407';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
