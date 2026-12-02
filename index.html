@@ -4609,6 +4609,7 @@ function nextPage(force,hold){
 /* Dec 1: a page change that takes over a quarter of a second says so in the Nova log, with the page and how long it spent
    drawing before the page appeared (the log showed one 7.8 s change that couldn't be pinned on a page) */
 {const _np=nextPage;nextPage=function(force,hold){const t0=performance.now();window._npShowAt=0;try{return _np.apply(this,arguments)}finally{const ms=performance.now()-t0;
+  try{const pg=window._curPage||'?',T0=performance.now();let last=T0,worst=0,bad=0,n=0;const f=t=>{n++;const g=t-last;last=t;if(g>worst)worst=g;if(g>50)bad++;if(t-T0<3000)requestAnimationFrame(f);else if(bad||worst>80){try{fmDiag(`frames after change to ${pg}: ${n} in 3s (${Math.round(n/3)} fps) · worst gap ${Math.round(worst)} ms · ${bad} gaps over 50 ms`)}catch(e){}}};requestAnimationFrame(f)}catch(e){}
   if(ms>250){try{fmDiag(`slow page change: ${window._curPage||'?'} took ${Math.round(ms)} ms (${window._npShowAt?Math.round(window._npShowAt-t0):'?'} ms of it before the page showed)`)}catch(e){}}}}}
 
 /* ================= New features ================= */
@@ -11658,7 +11659,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 405';
+document.getElementById('ver').textContent='build nova 406';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
