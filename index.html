@@ -4596,6 +4596,7 @@ function nextPage(force,hold){
   if(p.type==='tech'){tsVisit++;renderTech();if(Date.now()-tsAt>60000)loadTech()}
   if(p.type==='watch'){wtVisit++;renderWatch();if(Date.now()-wtAt>1800000)loadWatch()}
   pauseVideos();
+  window._npShowAt=performance.now();
   {const tid=PAGE_EL[p.type];new Set(Object.values(PAGE_EL)).forEach(id=>$(id).classList.toggle('on',id===tid))}
   {const pe=$(PAGE_EL[p.type]);if(pe&&!stay){pe.classList.add('enter');clearTimeout(pe._et);pe._et=setTimeout(()=>pe.classList.remove('enter'),1900);
     const ac=getComputedStyle(pe).getPropertyValue('--acc').trim();if(ac)$('pglow').style.setProperty('--pacc',ac);setTimeout(()=>countUp(pe),120)}}
@@ -4612,6 +4613,10 @@ function nextPage(force,hold){
   clearTimeout(pTimer);window._pgEnd=(!paused||hold)?Date.now()+(hold||pageSecs(p))*1000:Infinity;if(!paused||hold)pTimer=setTimeout(()=>{if(paused)return;nextPage()},(hold||pageSecs(p))*1000);pgBar(true);
 }
 
+/* Dec 1: a page change that takes over a quarter of a second says so in the Nova log, with the page and how long it spent
+   drawing before the page appeared (the log showed one 7.8 s change that couldn't be pinned on a page) */
+{const _np=nextPage;nextPage=function(force,hold){const t0=performance.now();window._npShowAt=0;try{return _np.apply(this,arguments)}finally{const ms=performance.now()-t0;
+  if(ms>250){try{fmDiag(`slow page change: ${window._curPage||'?'} took ${Math.round(ms)} ms (${window._npShowAt?Math.round(window._npShowAt-t0):'?'} ms of it before the page showed)`)}catch(e){}}}}}
 
 /* ================= New features ================= */
 let stMet=[],stView=0,WXD=null,stNHL=[],stOHL=[],newsItems=[],calEvents=[],calAt=0,calErr='',wxAlerts=[];
@@ -9822,7 +9827,13 @@ const lvReplayCard=()=>`<div class="jf-glass gd-card lv-replay"><h2>🎬 Replay<
 const fx={c:null,x:null,parts:[],mode:'',flash:0,next:0};
 function fxMode(){if(!WXD||!(CFG.weatherFx&&CFG.weatherFx.on!==false))return '';const c=WXD.c.weather_code;
   if(c>=95)return 'storm';if((c>=71&&c<=77)||c===85||c===86)return 'snow';if((c>=51&&c<=67)||(c>=80&&c<=82))return 'rain';return ''}
-function fxInit(){fx.c=$('wxfx');fx.x=fx.c.getContext('2d');const rs=()=>{fx.c.width=innerWidth*devicePixelRatio;fx.c.height=innerHeight*devicePixelRatio};rs();addEventListener('resize',rs);requestAnimationFrame(fxLoop)}
+function fxInit(){fx.c=$('wxfx');
+  if(FXW){let w=null;try{w=fxMakeWorker(FX_W);const oc=fx.c.transferControlToOffscreen();w.postMessage({c:oc,d:devicePixelRatio,w:innerWidth*devicePixelRatio,h:innerHeight*devicePixelRatio},[oc]);fx.w=w}catch(e){fx.w=null;try{w&&w.terminate()}catch(_){}}}
+  if(fx.w){const sync=()=>{const m=fxMode(),a=(CFG.weatherFx&&CFG.weatherFx.amount)||1;
+      if(m!==fx.mode||a!==fx.amt){fx.amt=a;if(m!==fx.mode){fx.mode=m;fx.c.style.opacity=m?1:0}fx.w.postMessage({mode:m,amt:a})}
+      const run=!fxCovered();if(run!==fx.run){fx.run=run;fx.w.postMessage({run})}};
+    sync();setInterval(sync,1000);addEventListener('resize',()=>fx.w.postMessage({d:devicePixelRatio,w:innerWidth*devicePixelRatio,h:innerHeight*devicePixelRatio}));return}
+  fx.x=fx.c.getContext('2d');const rs=()=>{fx.c.width=innerWidth*devicePixelRatio;fx.c.height=innerHeight*devicePixelRatio};rs();addEventListener('resize',rs);requestAnimationFrame(fxLoop)}
 function fxSpawn(m){const W=fx.c.width,H=fx.c.height,d=devicePixelRatio;
   return m==='snow'?{x:Math.random()*W,y:Math.random()*-H,r:(1+Math.random()*2.6)*d,vy:(.4+Math.random()*.9)*d,vx:(Math.random()-.5)*.4*d,ph:Math.random()*6.28}
     :{x:Math.random()*W*1.2,y:Math.random()*-H,len:(12+Math.random()*16)*d,vy:(9+Math.random()*6)*d,vx:-2.2*d}}
@@ -10182,7 +10193,7 @@ function npApply(){const s=npState(),C=NPC(),pg=window._curPage||'';
   document.body.classList.toggle('npBar',want);
   /* safety net: if the mini player makes this page cut anything off, hide it on this page instead */
   clearTimeout(window._npFitT);if(want)window._npFitT=setTimeout(()=>{const pe=$(PAGE_EL[window._curPage]);if(!pe||window._curPage!==pg||!document.body.classList.contains('npBar'))return;
-    const withBar=npClipped(pe);document.body.classList.remove('npBar');const without=npClipped(pe);
+    const t0=performance.now(),withBar=npClipped(pe);document.body.classList.remove('npBar');const without=npClipped(pe);if(performance.now()-t0>120){try{fmDiag(`slow mini-player fit check on ${pg}: ${Math.round(performance.now()-t0)} ms`)}catch(e){}}
     if(withBar>without)npSkip.add(pg);else document.body.classList.add('npBar')},1800);
   document.body.classList.toggle('npCardOn',(!!s&&C.card!==false)||xbPl());
   if(!s&&pg==='np')nextPage()}
@@ -10627,7 +10638,48 @@ function holSpawn(cfg,init){const W=hfx.c.width,H=hfx.c.height,d=devicePixelRati
   else if(cfg.mode==='rise'){p.x=Math.random()*W;p.y=init?Math.random()*H:H+30*d;p.vy=-(.35+Math.random()*.6)*d;p.vx=0}
   else{p.x=Math.random()*W;p.y=init?Math.random()*H:-30*d;p.vy=(.35+Math.random()*.7)*d;p.vx=(Math.random()-.5)*.3*d}
   return p}
-function holLoop(t){requestAnimationFrame(holLoop);const h=holidayNow(),k=h?h.k:'',cfg=k?HOL_FX[k]:null;if(!hfx.x)return;const ctx=hfx.x,W=hfx.c.width,H=hfx.c.height;
+/* Dec 1 ("page changes freeze"): the holiday and weather canvases are full-screen and redraw every frame. Profiled: together they
+   took about three quarters of the main thread, which is what made page changes stall. They now draw on a worker thread
+   (OffscreenCanvas): same picture, but the page itself stays free. Browsers without it keep the old main-thread drawing. */
+const FXW=typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'&&!!(window.HTMLCanvasElement&&HTMLCanvasElement.prototype.transferControlToOffscreen);
+const fxMakeWorker=fn=>new Worker(URL.createObjectURL(new Blob(['('+fn.toString()+')()'],{type:'text/javascript'})));
+const fxCovered=()=>{const a=document.getElementById('night'),b=document.getElementById('nclk');return !!((a&&a.classList.contains('on'))||(b&&b.classList.contains('on')))};
+function HOL_W(){let c,x,W=0,H=0,d=1,HF={},k='',parts=[],last=0,run=true,raf=0;
+  const sp=(cfg,init)=>{const s=(cfg.size[0]+Math.random()*(cfg.size[1]-cfg.size[0]))*d;
+    const p={cfg,e:cfg.e[Math.floor(Math.random()*cfg.e.length)],s,ph:Math.random()*6.28,r:(Math.random()-.5)*.6,vr:(Math.random()-.5)*.01,a:.35+Math.random()*.4};
+    if(cfg.mode==='fly'){p.x=Math.random()<.5?-80*d:W+80*d;p.dir=p.x<0?1:-1;p.y=H*(.08+Math.random()*.55);p.vx=(1.2+Math.random()*1.4)*d*p.dir;p.vy=0;if(init)p.x=Math.random()*W;p.a=.55+Math.random()*.3}
+    else if(cfg.mode==='rise'){p.x=Math.random()*W;p.y=init?Math.random()*H:H+30*d;p.vy=-(.35+Math.random()*.6)*d;p.vx=0}
+    else{p.x=Math.random()*W;p.y=init?Math.random()*H:-30*d;p.vy=(.35+Math.random()*.7)*d;p.vx=(Math.random()-.5)*.3*d}
+    return p};
+  const set=nk=>{k=nk;parts=[];if(x)x.clearRect(0,0,W,H);const cfg=k?HF[k]:null;if(cfg){for(let i=0;i<cfg.n;i++)parts.push(sp(cfg,true));if(cfg.extra)for(let i=0;i<cfg.extra.n;i++)parts.push(sp(cfg.extra,true))}};
+  function loop(t){raf=0;if(!run||!x)return;raf=requestAnimationFrame(loop);
+    const cfg0=k?HF[k]:null;if(!cfg0||t-last<33)return;last=t;x.clearRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+    parts.forEach((p,i)=>{p.ph+=.03;const cfg=p.cfg||HF[k];
+      if(cfg.mode==='fly'){p.x+=p.vx;p.y+=Math.sin(p.ph*2)*1.2*d;if(p.x<-120*d||p.x>W+120*d)parts[i]=sp(cfg,false)}
+      else{p.x+=p.vx+Math.sin(p.ph)*.4*d;p.y+=p.vy;p.r+=p.vr;if(p.y>H+60*d||p.y<-60*d)parts[i]=sp(cfg,false)}
+      x.save();x.globalAlpha=p.a;x.translate(p.x,p.y);x.rotate(cfg.mode==='fly'?0:p.r);if(cfg.mode==='fly'&&p.dir<0)x.scale(-1,1);
+      x.font=p.s+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';if(cfg.color)x.fillStyle=cfg.color;
+      if(cfg.mode==='fly'){const f=1+Math.sin(p.ph*6)*.18;x.scale(1,f)}x.fillText(p.e,0,0);x.restore()})}
+  onmessage=e=>{const m=e.data;if(m.c){c=m.c;x=c.getContext('2d')}if(m.HF)HF=m.HF;if(m.d)d=m.d;if(m.w){W=c.width=m.w;H=c.height=m.h}
+    if('k' in m&&(m.k!==k||m.force))set(m.k);if('run' in m)run=m.run;if(run&&!raf&&x)raf=requestAnimationFrame(loop)}}
+function FX_W(){let c,x,W=0,H=0,d=1,amt=1,mode='',parts=[],cleared=false,flash=0,next=0,run=true,raf=0;
+  const sp=m=>m==='snow'?{x:Math.random()*W,y:Math.random()*-H,r:(1+Math.random()*2.6)*d,vy:(.4+Math.random()*.9)*d,vx:(Math.random()-.5)*.4*d,ph:Math.random()*6.28}
+    :{x:Math.random()*W*1.2,y:Math.random()*-H,len:(12+Math.random()*16)*d,vy:(9+Math.random()*6)*d,vx:-2.2*d};
+  function loop(t){raf=0;if(!run||!x)return;
+    if(!mode){if(cleared!==true){x.clearRect(0,0,W,H);cleared=true}return}
+    raf=requestAnimationFrame(loop);cleared=false;
+    const want=Math.round((mode==='snow'?110:150)*amt);while(parts.length<want)parts.push(sp(mode==='storm'?'rain':mode));
+    x.clearRect(0,0,W,H);
+    if(mode==='snow'){x.fillStyle='rgba(255,255,255,.75)';parts.forEach(p=>{p.ph+=.01;p.x+=p.vx+Math.sin(p.ph)*.3*d;p.y+=p.vy;if(p.y>H+10){Object.assign(p,sp('snow'),{y:-10})}x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()})}
+    else{x.strokeStyle='rgba(170,200,255,.35)';x.lineWidth=1.2*d;x.beginPath();parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y>H+20){Object.assign(p,sp('rain'),{y:-20})}x.moveTo(p.x,p.y);x.lineTo(p.x+p.vx*1.5,p.y+p.len)});x.stroke()}
+    if(mode==='storm'){if(t>next){flash=1;next=t+6000+Math.random()*14000}if(flash>0){x.fillStyle='rgba(220,230,255,'+(flash*.35)+')';x.fillRect(0,0,W,H);flash-=.06}}}
+  onmessage=e=>{const m=e.data;if(m.c){c=m.c;x=c.getContext('2d')}if(m.d)d=m.d;if(m.w){W=c.width=m.w;H=c.height=m.h}
+    if('amt' in m)amt=m.amt;if('mode' in m&&m.mode!==mode){mode=m.mode;parts=[]}
+    if('run' in m)run=m.run;if(run&&!raf&&x)raf=requestAnimationFrame(loop)}}
+const holKey=()=>{const h=holidayNow();return h?h.k:''};
+function holSync(){const k=holKey(),run=!document.body.classList.contains('aqua')&&!fxCovered();hfx.kk=k;
+  if(hfx.w){if(k!==hfx.sk){hfx.sk=k;hfx.w.postMessage({k})}if(run!==hfx.sr){hfx.sr=run;hfx.w.postMessage({run})}}}
+function holLoop(t){requestAnimationFrame(holLoop);const k=hfx.kk==null?(hfx.kk=holKey()):hfx.kk,cfg=k?HOL_FX[k]:null;if(!hfx.x)return;const ctx=hfx.x,W=hfx.c.width,H=hfx.c.height;
   if(k!==hfx.k){hfx.k=k;hfx.parts=[];ctx.clearRect(0,0,W,H);if(cfg){for(let i=0;i<cfg.n;i++)hfx.parts.push(holSpawn(cfg,true));if(cfg.extra)for(let i=0;i<cfg.extra.n;i++)hfx.parts.push(holSpawn(cfg.extra,true))}}
   if(!cfg||t-hfx.last<33)return;hfx.last=t;ctx.clearRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
   hfx.parts.forEach((p,i)=>{p.ph+=.03;const cfg=p.cfg||HOL_FX[k];
@@ -10642,7 +10694,12 @@ function applyHoliday(){
   const chip=$('holChip');if(!h){chip.style.display='none';return}
   const n=daysUntil(h.day);chip.style.display='';chip.textContent=n<=0?`${h.emoji} ${h.hi}`:`${h.emoji} ${h.name} in ${n} day${n===1?'':'s'}`;
 }
-function holInit(){hfx.c=$('holfx');hfx.x=hfx.c.getContext('2d');const rs=()=>{hfx.c.width=innerWidth*devicePixelRatio;hfx.c.height=innerHeight*devicePixelRatio;hfx.k='~'};rs();addEventListener('resize',rs);applyHoliday();setInterval(applyHoliday,600000);requestAnimationFrame(holLoop)}
+function holInit(){hfx.c=$('holfx');
+  if(FXW){let w=null;try{w=fxMakeWorker(HOL_W);const oc=hfx.c.transferControlToOffscreen();hfx.kk=holKey();hfx.sk=hfx.kk;
+    w.postMessage({c:oc,HF:HOL_FX,d:devicePixelRatio,w:innerWidth*devicePixelRatio,h:innerHeight*devicePixelRatio,k:hfx.kk},[oc]);hfx.w=w}catch(e){hfx.w=null;try{w&&w.terminate()}catch(_){}}}
+  if(hfx.w){addEventListener('resize',()=>hfx.w.postMessage({d:devicePixelRatio,w:innerWidth*devicePixelRatio,h:innerHeight*devicePixelRatio,k:hfx.kk,force:1}));
+    applyHoliday();setInterval(applyHoliday,600000);setInterval(holSync,5000);return}
+  hfx.x=hfx.c.getContext('2d');const rs=()=>{hfx.c.width=innerWidth*devicePixelRatio;hfx.c.height=innerHeight*devicePixelRatio;hfx.k='~'};rs();addEventListener('resize',rs);applyHoliday();setInterval(applyHoliday,600000);setInterval(holSync,5000);requestAnimationFrame(holLoop)}
 /* Remembrance Day: two minutes of silence at 11:00 */
 setInterval(()=>{const h=holidayNow(),n=new Date();if(!h||h.k!=='remembrance'||n.getDate()!==11||n.getMonth()!==10)return;
   if(n.getHours()===11&&n.getMinutes()<2&&!$('lwf').classList.contains('on')){$('lwf').classList.add('on');setTimeout(()=>$('lwf').classList.remove('on'),120000)}},5000);
@@ -11731,7 +11788,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 402';
+document.getElementById('ver').textContent='build nova 403';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
