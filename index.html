@@ -3240,7 +3240,7 @@ body.pgEcho #mini{opacity:0!important;transition:opacity .4s}body.pgEcho #npMini
 #pEcho .ec-note{grid-column:2/4;background:#f6e7a6;color:#3a3220}#pEcho .ec-note .ec-k{color:#6b5a1e;opacity:1}
 #pEcho .ec-nt{font-family:inherit;font-weight:600;font-size:calc(3.3*var(--u));line-height:1.22;margin-top:calc(1*var(--u));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #pEcho .ec-list{background:linear-gradient(160deg,#5c8a4e,#3d6638)}#pEcho .ec-list .ec-li{font-size:calc(2.35*var(--u));-webkit-line-clamp:1}
-#pEcho .ec-leave{background:linear-gradient(160deg,#7a3b8f,#4a2460)}#pEcho .ec-tom{background:linear-gradient(160deg,#3a4a6b,#252f47)}
+#pEcho .ec-tom .ec-s{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}#pEcho .ec-leave{background:linear-gradient(160deg,#7a3b8f,#4a2460)}#pEcho .ec-tom{background:linear-gradient(160deg,#3a4a6b,#252f47)}
 #pEcho .ec-big{font-family:'NovaBC','Barlow Condensed',sans-serif;font-weight:700;font-size:calc(6.2*var(--u));line-height:1;margin-top:calc(1.2*var(--u))}
 #pEcho .ec-game{grid-column:1/3;background:linear-gradient(160deg,#1f2a44,#141b2d);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:calc(2*var(--u))}
 #pEcho .ec-game>img,#pEcho .ec-game .lg{width:calc(7.4*var(--u));height:calc(7.4*var(--u));flex:none;object-fit:contain}#pEcho .ec-game>div{min-width:0}
@@ -3344,7 +3344,7 @@ body.pgWall #mini{opacity:0!important;transition:opacity .4s}
 #pWall .wl-cr{position:absolute;right:3.3vw;bottom:5.5vw;max-width:60vw;font-family:'Inter',sans-serif;font-size:1.75vw;line-height:1.4;color:rgba(255,255,255,.75);text-align:right;text-shadow:0 .2vw .6vw rgba(0,0,0,.8)}
 #pWall .wl-cr b{font-weight:600}
 #pWall .wl-np{position:absolute;left:5.2vw;top:8vw;opacity:0;transition:opacity .8s}#pWall .wl-np.on{opacity:1}
-#pWall .wl-np span{display:inline-block;background:rgba(0,0,0,.45);backdrop-filter:blur(1vw);border-radius:4vw;padding:1.3vw 2.6vw;font-family:'Inter',sans-serif;font-size:2.4vw;color:#fff}
+#pWall .wl-np span b,#pWall .wl-np span em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pWall .wl-np span b{font-weight:700;font-family:'Inter',sans-serif;text-transform:none;letter-spacing:0;font-size:2.6vw}#pWall .wl-np span em{font-size:2vw;opacity:.85;margin-top:.4vw}#pWall .wl-np span{display:inline-block;max-width:84vw;box-sizing:border-box;background:rgba(0,0,0,.45);backdrop-filter:blur(1vw);border-radius:4vw;padding:1.3vw 2.6vw;font-family:'Inter',sans-serif;font-size:2.4vw;color:#fff}
 
 #audPill{position:fixed;right:3vw;top:9.5vw;z-index:60;display:flex;align-items:center;gap:1.6vw;padding:1.3vw 2.2vw;background:rgba(10,14,24,.92);border-left:.7vw solid var(--xor,#e4572e);color:#fff;transform:translateX(120%);transition:transform .4s;max-width:62vw;box-shadow:0 .6vw 2vw rgba(0,0,0,.4)}
 #audPill.on{transform:none}#audPill i{font-style:normal;font-size:4vw}#audPill b{display:block;font-family:var(--head,'Barlow Condensed'),sans-serif;font-weight:800;font-size:3.2vw;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
@@ -5783,7 +5783,7 @@ async function wlPrep(){if(WL.busy||WL.next)return;WL.busy=true;try{WL.next=awai
 function wlTick(){const P=$('pWall');if(!P||!P.classList.contains('on')){clearInterval(WL.tk);WL.tk=0;return}
   const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');wlSet('wlTime',`${h}<span class="wl-col">:</span>${m}`);
   const c=WXD&&WXD.c,w=c?wxE(c):'';wlSet('wlSub',`<span>${d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}</span>${c?`<i>|</i><span>${w} ${Math.round(c.temperature_2m)}°</span>`:''}`);
-  const np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`:'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
+  const sxN=typeof NP!=='undefined'&&NP&&NP.src==='siriusxm',np=typeof NP!=='undefined'&&NP&&NP.state==='playing'&&NP.title?(sxN?`<span><b>📻 ${esc(sxmTitle(NP).replace(/^(\d+) /,'Ch $1 - '))}</b>${NP.artist?'<em>'+esc(NP.artist)+'</em>':''}</span>`:`<span>🎵 ${esc(NP.title)}${NP.artist?' · '+esc(NP.artist):''}</span>`):'';wlSet('wlNp',np);$('wlNp').classList.toggle('on',!!np)}
 /* ================= "Show me a picture of …": Wikipedia's picture for it (free, no key), full screen for a minute ================= */
 const PIC={tk:0};
 async function picFind(q){const W='https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&prop=pageimages|description&piprop=thumbnail|name&pithumbsize=1600&redirects=1';
@@ -11731,7 +11731,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 401';
+document.getElementById('ver').textContent='build nova 402';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
