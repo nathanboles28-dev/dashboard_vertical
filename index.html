@@ -10817,7 +10817,7 @@ function voiceHush(on){clearTimeout(HUSH.tk);
   if(!HUSH.on)return;const talking=(()=>{try{return speechSynthesis.speaking||!!window._novaSpeaking}catch(e){return false}})();if(talking){HUSH.tk=setTimeout(()=>voiceHush(false),1500);return}
   HUSH.on=false;try{const v=$('jwVid');if(v&&HUSH.jv!=null)v.volume=HUSH.jv}catch(e){}try{if(AUD.el&&HUSH.av!=null)AUD.el.volume=HUSH.av}catch(e){}HUSH.jv=HUSH.av=null;
   if(SECRETS.topic)nbPub(`${SECRETS.topic}-mcmd`,'hush|off').catch(()=>{})}
-function voiceArm(follow){voiceHush(true);VOICE.armed=1;VOICE.follow=follow?1:0;VOICE.heard='';voiceChime(true);wakeScreen&&wakeScreen();voiceUI();clearTimeout(VOICE.armT);
+function voiceArm(follow){VOICE.deafGap=6000;voiceHush(true);VOICE.armed=1;VOICE.follow=follow?1:0;VOICE.heard='';voiceChime(true);wakeScreen&&wakeScreen();voiceUI();clearTimeout(VOICE.armT);
   VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),(follow?((CFG.voice||{}).followWait||8):((CFG.voice||{}).wait||6))*1000)}
 const vFillF=c=>!c||/^(um+|uh+|hmm+|hey nova|nova|hey rubble|hi rubble|rubble)[\s,.!?]*$/i.test(c.trim());
 /* ================= Nova's orb (new style only): listening / thinking / speaking, plus the little one on pop-ups =================
@@ -10945,6 +10945,8 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
     /* Chrome's speech recognition can stay "on" but go deaf. If the mic meter hears someone talking and no words have come back for 15 s, start it fresh */
     const music=(typeof NP!=='undefined'&&NP&&NP.state==='playing')||(typeof AUD!=='undefined'&&AUD.kind);
     const talk=!music&&typeof KP!=='undefined'&&KP.an&&KP.fr.filter(f=>Date.now()-f.t<8000).length>=12;
+    /* Dec 2: the back-off below only starts over after 90 s with nobody talking (a video or the TV keeps it backed off) */
+    if(talk&&!VOICE.talkOn){VOICE.talkOn=1;if(Date.now()-(VOICE.talkEnd||0)>90000)VOICE.deafGap=6000}else if(!talk&&VOICE.talkOn){VOICE.talkOn=0;VOICE.talkEnd=Date.now()}
     try{vDeafCheck(music)}catch(e){}
     /* (the old "no words for 15 s" restart is gone: it compared against the last words EVER heard, so after a quiet
        spell it restarted the listener the moment someone started talking and threw away their "hey Nova". vDeafCheck
@@ -10965,7 +10967,9 @@ function vDeafCheck(music){
   if(now-(VOICE.started||0)<3000||now-(VOICE.kick||0)<(VOICE.deafGap||6000))return;
   /* Dec 1: it fired 22 times in 10 minutes on the kids and the TV and rescued nothing, and every restart costs the screen a
      stutter. Each miss doubles the wait (6 s up to 5 min); Chrome hearing words again or a rescue resets it */
-  if((VOICE.at||0)>(VOICE.kick||0))VOICE.deafGap=6000;
+  /* Dec 2: this used to start the wait over whenever Chrome caught a few words, and a video playing in the room gave it
+     words every few seconds, so it restarted the listener every 10-20 s all video long and a "hey Nova" landing in a
+     restart was lost. Now only a quiet spell (above) or a real "hey Nova" (rescue / wake) starts it over. */
   VOICE.kick=now;VOICE.deafGap=Math.min(300000,(VOICE.deafGap||6000)*2);VOICE.kicks=(VOICE.kicks||0)+1;VOICE.deafs=(VOICE.deafs||0)+1;
   let clip=null;try{clip=sttClip()}catch(e){}
   vLog('went deaf, restarting');voiceStart();
@@ -11685,7 +11689,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 411';
+document.getElementById('ver').textContent='build nova 412';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
