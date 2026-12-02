@@ -4193,7 +4193,7 @@ async function hockeytechGames(L,ahead=1,all=false,back=1){
     const enc=encodeURIComponent(url);
     const relay=String(CFG.relay||'').replace(/\/+$/,'');
     /* only your own relay (no third-party proxies); the old JSONP route only if no relay is set */
-    const routes=relay?[['relay',relay+'/?url='+enc]]:[['jsonp',url]];
+    const routes=relay?[['relay',relay+'/?url='+enc+'&key='+encodeURIComponent(SECRETS.calkey||'')]]:[['jsonp',url]];
     for(const [name,u] of routes){
       try{
         let txt=name==='jsonp'?await jsonpText(u):(await (await tfetch(u)).text()).trim();
@@ -4371,13 +4371,13 @@ async function standings(){
     /* every route races; a reply only "wins" if it actually holds team rows, so a junk proxy reply can't end the search */
     const get=url=>{const enc=encodeURIComponent(url);
       const relay=String(CFG.relay||'').replace(/\/+$/,'');
-      const routes=relay?[['relay',async()=>parse(await (await tfetch(relay+'/?url='+enc,15000)).text())]]:[['direct',()=>jsonpObj(url,15000)]];
+      const routes=relay?[['relay',async()=>parse(await (await tfetch(relay+'/?url='+enc+'&key='+encodeURIComponent(SECRETS.calkey||''),15000)).text())]]:[['direct',()=>jsonpObj(url,15000)]];
       return new Promise((res,rej)=>{let n=routes.length;const errs=[];
         routes.forEach(([nm,f])=>f().then(j=>{const rows=collect(j);if(rows.length)res(rows);else throw new Error('no teams')})
           .catch(e=>{errs.push(nm+' '+((e&&e.message)||'error'));if(--n===0)rej(new Error(errs.join(', ')))}))})};
     const seasonsFor=async key=>{const out=[];if(OL.seasonId)out.push(String(OL.seasonId));
       try{const enc=u=>encodeURIComponent(u),u=`https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=seasons&key=${key}&client_code=${OL.code}&fmt=json`;
-        const rl=relayBase();let sj=rl?parse(await (await tfetch(rl+'/?url='+enc(u),10000)).text()):await jsonpObj(u,10000);
+        const rl=relayBase();let sj=rl?parse(await (await tfetch(rl+'/?url='+enc(u)+'&key='+encodeURIComponent(SECRETS.calkey||''),10000)).text()):await jsonpObj(u,10000);
         const ss=((sj.SiteKit||{}).Seasons||[]).filter(z=>String(z.playoff)!=='1'&&String(z.career)!=='0'&&!/pre|exhib/i.test(z.season_name||''));
         if(ss.length)out.push(String(Math.max(...ss.map(z=>+z.season_id))))}catch(e){}
       return [...new Set(out)]};
@@ -4813,7 +4813,7 @@ const daysUntil=d=>Math.round((dayStart(d)-dayStart(new Date()))/864e5);
 function anyText(url,ok,ms=15000){
   const enc=encodeURIComponent(url);
   const relay=String(CFG.relay||'').replace(/\/+$/,'');
-  const routes=relay?[relay+'/?url='+enc]:[url];   // your relay only, no third-party proxies
+  const routes=relay?[relay+'/?url='+enc+'&key='+encodeURIComponent(SECRETS.calkey||'')]:[url];   // your relay only, no third-party proxies
   return Promise.any(routes.map(u=>tfetch(u,ms).then(async r=>{if(!r.ok)throw new Error(r.status);const t=await r.text();if(!ok(t))throw new Error('bad reply');return t})))
     .catch(()=>{throw new Error('unreachable')});
 }
@@ -11685,7 +11685,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 410';
+document.getElementById('ver').textContent='build nova 411';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
