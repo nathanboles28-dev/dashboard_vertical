@@ -7106,6 +7106,27 @@ const hlBase=()=>CFG.home&&CFG.home.helper&&!(CFG.sentinel&&CFG.sentinel.on===fa
 function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AMB!=='undefined'&&AMB.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||(typeof COOK!=='undefined'&&COOK.on)||($('night')&&$('night').classList.contains('on'))||(typeof focusOn==='function'&&focusOn())||!!document.getElementById('picOv')}catch(e){return false}}
 /* "hide camera alerts for 2 hours": no pop-up and no red alert until then (kept through a reload) */
 function hlMuted(){const u=+NM.get('hlMute',0);if(u&&u<=Date.now()){NM.set('hlMute',0);fmDiag('hallway: camera alerts back on');return false}return u>Date.now()}
+/* Dec 1: arm Sentinel for when you're out (motion -> a notification on your phone), and switch between the hallway camera
+   and the iMac's own (desk) camera. One camera at a time; each keeps its own zones. Goes through the home helper. */
+function hlSend(what,q){const B=hlBase();if(!B)return Promise.resolve({error:'not set up'});
+  return tfetch(B+'/'+what+'?'+new URLSearchParams(q),8000).then(r=>r.json()).catch(e=>({error:e.message}))}
+function hlArmCmd(t){if(!hlBase())return null;
+  const CAM='(?:the )?(?:camera|cameras|hallway camera|hall camera|sentinel|security|alarm|motion alerts?)';
+  let m=t.match(new RegExp(`^(?:arm|set|turn on|switch on|enable)(?: the)? ${CAM.replace('(?:the )?','')}(?: (?:for )?(.+))?$|^arm(?: it)?(?: for (.+))?$|^(?:i'?m (?:heading|going) out|we'?re (?:heading|going) out)[, ]+(?:arm|set)(?: the)? ${CAM.replace('(?:the )?','')}$`));
+  if(m&&!/^(?:turn on|switch on|enable) (?:the )?(?:camera|cameras|hallway camera|hall camera)$/.test(t)){
+    const w=(m[1]||m[2]||'').trim(),ms=w?tkDur(w):0,mins=ms>0?Math.round(ms/60000):0;
+    hlSend('arm',{on:1,minutes:mins}).then(j=>{if(j&&j.error){reply("I couldn't reach the camera to arm it. "+(/not set up/.test(j.error)?'':'Is Sentinel running on the iMac?'));return}
+      fmDiag('sentinel: armed'+(mins?' for '+mins+' min':''))});
+    return `Armed. Motion will send a notification to your phone${mins?' for the next '+tkSay(mins*60000):' until you disarm it'}.`}
+  if(/^(?:disarm|unarm)(?: the)?(?: (?:camera|cameras|hallway camera|sentinel|security|alarm|it))?$|^(?:turn off|switch off|disable)(?: the)? (?:alarm|security|sentinel)$|^i'?m (?:home|back)[, ]+disarm(?: the)?(?: (?:camera|alarm|sentinel|it))?$/.test(t)){
+    hlSend('arm',{on:0}).then(j=>{if(j&&j.error)reply("I couldn't reach the camera to disarm it.");else fmDiag('sentinel: disarmed')});return 'Disarmed. No more phone alerts.'}
+  if(/^(?:show|switch to|change to|go to|open|use)(?: me)?(?: the)? (?:desk|i ?mac|imac'?s|face ?time|office|computer) ?(?:camera|cam)$/.test(t)){
+    hlSend('camera',{kind:'desk'}).then(j=>{if(j&&j.error)return reply(/no desk/.test(j.error)?"I can't find the iMac's camera.":"I couldn't reach the camera.");setTimeout(()=>{try{hallOn('view')}catch(e){}},1500)});
+    return 'Switching to the desk camera.'}
+  if(/^(?:switch|change|go)(?: back)? to(?: the)? (?:hallway|hall) ?(?:camera|cam)?$|^(?:show|use)(?: me)? the (?:hallway|hall) (?:camera|cam)$/.test(t)){
+    hlSend('camera',{kind:'hallway'}).then(j=>{if(j&&j.error)return reply("I couldn't reach the camera.");setTimeout(()=>{try{hallOn('view')}catch(e){}},1500)});
+    return 'Switching to the hallway camera.'}
+  return null}
 function hlMuteCmd(t){
   const off=t.match(/^(?:hide|pause|mute|stop|turn off|silence|snooze|disable|no(?: more)?)(?: the| all)? (?:camera|hallway|hall|motion)(?: camera)? (?:alerts?|pop ?ups?|notifications?)(?: (.+))?$/);
   if(off){const w=(off[1]||'').trim();let until,say;
@@ -8537,6 +8558,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(/^(?:(?:turn|switch|shut) off|stop|mute|disable|no more|kill|lose|drop|quiet)(?: the)? (?:dj|d j|deejay|dj breaks?|talking breaks?|radio host|host)(?: off| please| for now)?$|^(?:the )?(?:dj|d j|deejay) off$|^(?:no|stop the) (?:dj )?talking between songs$/.test(t)){NM.set('fmdj',false);fmDiag('DJ turned off by voice');return reply('Okay, the DJ is off. Music and jingles keep going.')}
   if(/^(?:(?:turn|switch) on|bring back|start|enable|resume|turn back on)(?: the)? (?:dj|d j|deejay|dj breaks?|talking breaks?|radio host|host)(?: on| back| again| please)?$|^(?:the )?(?:dj|d j|deejay) (?:back )?on$/.test(t)){NM.set('fmdj',true);fmDiag('DJ turned on by voice');return reply('The DJ is back on. Breaks start again in a few songs.')}
   /* hallway camera: alerts on/off, gaming mode, the hallway view */
+  {const r=hlArmCmd(t);if(r)return reply(r)}
   {const r=hlMuteCmd(t);if(r)return reply(r)}
   if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
   if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode off|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
@@ -11709,7 +11731,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 400';
+document.getElementById('ver').textContent='build nova 401';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
