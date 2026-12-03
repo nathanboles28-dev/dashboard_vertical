@@ -67,7 +67,7 @@ APPLESCRIPT
 YTM_NP="(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata,v=document.querySelector('video');if(!m||!m.title)return '';const u=m.artwork&&m.artwork.length?m.artwork[m.artwork.length-1].src:'',f=x=>isFinite(x)?Math.round(x):0;return [v&&!v.paused?'playing':'paused',m.title,m.artist,m.album,u,f(v&&v.currentTime),f(v&&v.duration)].join(String.fromCharCode(31))})()"
 ytm_pause(){ ytm_js "document.querySelectorAll('video,audio').forEach(v=>v.pause());'ok'" >/dev/null; }
 # what Apple Music is playing from, shuffle, and (when not shuffling) the next 3 songs in that playlist/album
-up_next(){ [ "$src" = youtube ] || [ "$src" = siriusxm ] && return; osascript <<'APPLESCRIPT' 2>>"$DIR/music-debug.log"
+up_next(){ [ "$src" = youtube ] || [ "$src" = siriusxm ] || [ "$src" = spotify ] && return; osascript <<'APPLESCRIPT' 2>>"$DIR/music-debug.log"
 tell application "Music"
   set out to ""
   try
@@ -136,6 +136,29 @@ EOF4
     ya="${ya% - Topic}"; pz=0; case "$st" in paused|*kPSp*) pz=1;; esac
     if [ "$ys" = playing ] || { [ "$ys" = paused ] && [ "$src" != siriusxm ] && [ "$pz" = 0 ]; }; then
       st="$ys"; nm="$yt1"; ar="$ya"; al="$yl"; yr=0; du="$yd"; ps="$yp"; src=youtube; ytm=1; vid=""; pid="ytm|$yt1|$ya"; art="$yw"; fi
+  fi; fi;; esac
+# Dec 3: Spotify (the Mac app). Asked only while Spotify is already open, so Nova never launches it. Playing Spotify wins over
+# anything paused; a paused Spotify only shows when nothing else is playing or paused. Goes out as src "spotify" (Nova FM and the
+# DJ leave it alone) with Spotify's own cover.
+sp=""
+case "$st" in *kPSP*|*kPSF*|*kPSR*|playing) ;; *) if { [ "$src" != youtube ] || [ -n "$ytm" ]; } && pgrep -xq Spotify; then
+  so=$(osascript 2>/dev/null <<'APPLESCRIPT'
+tell application "Spotify"
+  set s to player state as string
+  if s is "stopped" then return ""
+  set t to current track
+  set u to ASCII character 31
+  return s & u & (name of t) & u & (artist of t) & u & (album of t) & u & (artwork url of t) & u & ((player position) as integer) & u & ((duration of t) div 1000) & u & (id of t)
+end tell
+APPLESCRIPT
+)
+  if [ -n "$so" ]; then IFS=$'\037' read -r ss sn sa sl sw sps sd sid <<EOF5
+$so
+EOF5
+    case "$ss" in *kPSP*) ss=playing;; *kPSp*) ss=paused;; esac
+    ot=0; case "$st" in paused|*kPSp*) ot=1;; esac
+    if [ "$ss" = playing ] || { [ "$ss" = paused ] && [ "$ot" = 0 ]; }; then
+      st="$ss"; nm="$sn"; ar="$sa"; al="$sl"; yr=0; du="$sd"; ps="$sps"; src=spotify; sp=1; ytm=""; vid=""; pid="sp|$sid"; art="$sw"; fi
   fi; fi;; esac
 if [ "$st" = error ]; then printf '%s  %s\n' "$(date)" "$nm" > "$DIR/nova-music-error.txt"; fi
 # older macOS can hand back the raw code instead of the word
@@ -448,7 +471,7 @@ yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
 }
 music_cmd(){ k="${1%%|*}"; v="${1#*|}"; r=""
   # something new is starting: YouTube Music in Safari (if that's what's on) steps aside, the same way Apple Music does for YouTube
-  case "$k" in playlist|song|album|artist|shuffle|yt|sxm) [ "$ytm" = 1 ] && ytm_pause;; esac
+  case "$k" in playlist|song|album|artist|shuffle|yt|sxm) [ "$ytm" = 1 ] && ytm_pause; [ "$sp" = 1 ] && osascript -e 'tell application "Spotify" to pause' >/dev/null 2>&1;; esac
   case "$k" in
     playlist) r=$(osascript - "$v" 2>&1 <<'APPLESCRIPT'
 on run argv
@@ -540,20 +563,22 @@ APPLESCRIPT
                 if [ ! -f "$DIR/.dj-lock" ] && [ ! -f "$HF" ]; then hv=$(osascript -e 'tell application "Music" to get sound volume' 2>/dev/null); [ -n "$hv" ] && echo "$hv" > "$HF" && osascript -e "tell application \"Music\" to set sound volume to $(( hv * 30 / 100 ))" >/dev/null 2>&1; fi
                 brave_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}})" >/dev/null
                 [ "$ytm" = 1 ] && ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}});'ok'" >/dev/null
+                if [ "$sp" = 1 ] && [ ! -f "$DIR/.hush-sp" ]; then sv=$(osascript -e 'tell application "Spotify" to get sound volume' 2>/dev/null); case "$sv" in ''|*[!0-9]*) ;; *) echo "$sv" > "$DIR/.hush-sp"; osascript -e "tell application \"Spotify\" to set sound volume to $((sv*3/10))" >/dev/null 2>&1;; esac; fi
                 sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}});'ok'" >/dev/null
               else
+                if [ -f "$DIR/.hush-sp" ]; then sv=$(cat "$DIR/.hush-sp"); rm -f "$DIR/.hush-sp"; [ -n "$sv" ] && pgrep -xq Spotify && osascript -e "tell application \"Spotify\" to set sound volume to $sv" >/dev/null 2>&1; fi
                 if [ -f "$HF" ]; then hv=$(cat "$HF"); rm -f "$HF"; [ -n "$hv" ] && osascript -e "tell application \"Music\" to set sound volume to $hv" >/dev/null 2>&1; fi
                 brave_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}})" >/dev/null
                 ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
                 sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
               fi;;
-    pause)    osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; [ "$ytm" = 1 ] && ytm_pause;;
-    play)     if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.paused)v.play()});'ok'" >/dev/null; else osascript -e 'tell application "Music" to play' >/dev/null 2>&1; fi;;
-    next)     if [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .next-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to next track' >/dev/null 2>&1; fi;;
-    previous) if [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .previous-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to previous track' >/dev/null 2>&1; fi;;
-    volume)   if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.max(0,Math.min(1,$(num "$v")/100))});'ok'" >/dev/null; else osascript -e "tell application \"Music\" to set sound volume to $(num "$v")" >/dev/null 2>&1; fi;;
-    up)       if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.min(1,v.volume+.15)});'ok'" >/dev/null; else osascript -e 'tell application "Music" to set sound volume to (sound volume + 15)' >/dev/null 2>&1; fi;;
-    down)     if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.max(0,v.volume-.15)});'ok'" >/dev/null; else osascript -e 'tell application "Music" to set sound volume to (sound volume - 15)' >/dev/null 2>&1; fi;;
+    pause)    pgrep -xq Spotify && osascript -e 'tell application "Spotify" to pause' >/dev/null 2>&1; osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; [ "$ytm" = 1 ] && ytm_pause;;
+    play)     if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to play' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.paused)v.play()});'ok'" >/dev/null; else osascript -e 'tell application "Music" to play' >/dev/null 2>&1; fi;;
+    next)     if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to next track' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .next-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to next track' >/dev/null 2>&1; fi;;
+    previous) if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to previous track' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .previous-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to previous track' >/dev/null 2>&1; fi;;
+    volume)   if [ "$sp" = 1 ]; then osascript -e "tell application \"Spotify\" to set sound volume to $(num "$v")" >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.max(0,Math.min(1,$(num "$v")/100))});'ok'" >/dev/null; else osascript -e "tell application \"Music\" to set sound volume to $(num "$v")" >/dev/null 2>&1; fi;;
+    up)       if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to set sound volume to (sound volume + 15)' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.min(1,v.volume+.15)});'ok'" >/dev/null; else osascript -e 'tell application "Music" to set sound volume to (sound volume + 15)' >/dev/null 2>&1; fi;;
+    down)     if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to set sound volume to (sound volume - 15)' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.max(0,v.volume-.15)});'ok'" >/dev/null; else osascript -e 'tell application "Music" to set sound volume to (sound volume - 15)' >/dev/null 2>&1; fi;;
     log)      echo "$v" >> "$DIR/music-debug.log";;   # a line from the dashboard for the Nova log
     jingle)   jd="${v%%|*}"; jk=""; case "$v" in *"|"*) jk="${v#*|}";; esac; case "$jk" in *[!a-z]*) jk="";; esac; ( fm_jingle "$(num "$jd")" "$jk" ) </dev/null >/dev/null 2>&1 3>&- & r="";;   # "jingle|30": a jingle between songs
     req)      # "req|artist|Luke Combs" = play that when the current song is nearly done
