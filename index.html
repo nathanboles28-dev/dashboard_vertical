@@ -7303,7 +7303,7 @@ function gxMusic(){const s=typeof npState==='function'?npState():null;
   const u=npvArt(s);if(!u&&npArtCache[npKey(s)]===undefined)npArt(s).then(()=>{delete GX.sigs.m}).catch(()=>{});
   const tag=s.ytm?'▶ YouTube Music':s.src==='youtube'?'▶ YouTube':s.src==='siriusxm'?'📻 SiriusXM':(typeof fmStudioOn==='function'&&fmStudioOn(s))?'Nova FM':'♪ Apple Music';
   const sub=s.src==='siriusxm'?(s.album||''):[s.artist,(s.src==='youtube'&&!s.ytm)?'':s.album].filter(Boolean).join(' · ');
-  return `<div class="gx-t gx-m" data-gx="m"><div class="gx-cv"${u?` style="background-image:url('${esc(u).replace(/'/g,'%27')}')"`:''}>${u?'':'♪'}</div><div class="gx-k">${esc(tag)}${s.state==='paused'?' · Paused':''}</div><div class="gx-mt">${esc(npLbl(s))}</div><div class="gx-ms">${esc(sub)}</div>${s.dur?`<div class="gx-bar"><i style="width:${gxPct(s).toFixed(1)}%"></i></div>`:''}</div>`}
+  return `<div class="gx-t gx-m" data-gx="m"><div class="gx-cv"${u?` style="background-image:url('${esc(u).replace(/'/g,'%27')}')"`:''}>${u?'':'♪'}</div><div class="gx-k">${esc(tag)}${s.state==='paused'?' · Paused':''}</div><div class="gx-mt" style="font-size:${(Math.max(40,Math.min(84,1380/Math.max(1,npLbl(s).length)))/10.8).toFixed(2)}vw">${esc(npLbl(s))}</div><div class="gx-ms">${esc(sub)}</div>${s.dur?`<div class="gx-bar"><i style="width:${gxPct(s).toFixed(1)}%"></i></div>`:''}</div>`}
 function gxWeather(){let t='–',d='',e='🌡️';try{const c=WXD&&WXD.c;if(c){t=Math.round(c.temperature_2m)+'°';d=(WX[c.weather_code]||['',''])[1]||'';e=wxE(c)}}catch(x){}
   return `<div class="gx-t gx-w" data-gx="w"><div class="gx-wi">${e}</div><div class="gx-wt">${esc(t)}</div><div class="gx-ws">${esc(d)}</div></div>`}
 function gxSide(){const ic=L=>L&&L.league==='mlb'?'⚾':'🏒';
@@ -11798,7 +11798,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 415';
+document.getElementById('ver').textContent='build nova 416';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
