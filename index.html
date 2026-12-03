@@ -3011,6 +3011,7 @@ html.nv2.nvx.th-ap :is(body,#_ap) #pNP.npv:not(#nvA):not(#nvB):not(#nvC){backgro
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP :is(.card,.gd-card,.jf-glass){background-color:rgba(255,255,255,.09)!important}
 /* ---- Main page (Dec 3): clock and weather up top, coming up + calendar, next game, now playing ---- */
 /*ap3*/
+html.nv2.nvx.th-ap :is(body,#_ap) .page.nvOn:not(#apy0):not(#apy1):not(#apy2):not(#apy3):not(#apy4):not(#apy5):not(#apy6):not(#apy7):not(#apy8):not(#apy9) :is(.nv-t,.nv-hero,.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background:var(--apcard)!important;background-image:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important}
 html.nv2.nvx.th-ap :is(body,#_ap) .page:not(#apx0):not(#apx1):not(#apx2):not(#apx3):not(#apx4):not(#apx5):not(#apx6):not(#apx7):not(#apx8):not(#apx9) :is(.card,.gd-card,.jf-glass,.sk-card):not(#clock):not(#wx){background:var(--apcard)!important;background-image:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP:not(#apx0):not(#apx1):not(#apx2):not(#apx3):not(#apx4):not(#apx5):not(#apx6):not(#apx7):not(#apx8):not(#apx9) :is(.card,.gd-card,.jf-glass,.sk-card){background:rgba(255,255,255,.09)!important}
 html.nv2.nvx.th-ap :is(body,#_ap) .cam-ev.ok{color:#fff!important}
@@ -3080,7 +3081,7 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 /* ---- Apple look (Dec 2): system font (SF Pro on the Mac), black background, grey rounded widgets, plain sentence-case labels instead of numbered chips ---- */
 html.nv2.nvx.th-ap{--ap:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',sans-serif;--xbg:#000;--xmod:#1c1c1e;--xmod2:#2c2c2e;--xline:#2c2c2e;--xline2:#242426;--xink:#fff;--xdim:#8e8e93;--dim:#8e8e93;--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--v2:#fff;--b2c:#fff;--g2:#fff;--head:var(--ap);--mono:var(--ap)}
 html.nv2.nvx.th-ap body{background:#000!important}
-html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background:#1c1c1e!important;border:0!important}
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background:var(--apcard)!important;border:0!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #clock.card{background:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) .page.nvOn{background-color:#000!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-t{font-size:7.2vw!important;line-height:1.04!important}html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-t.l2{font-size:5.8vw!important}html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-t.l3{font-size:4.8vw!important}
@@ -11934,7 +11935,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 424';
+document.getElementById('ver').textContent='build nova 425';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
