@@ -11018,7 +11018,7 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
       if(fin){VOICE.pre=0;if(!vF(c))voiceRun(c)}continue}
     let m=null;
     /* during a show only a clear "hey Nova" / "okay Nova" at the very start counts, so the TV can't set it off */
-    if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
+    if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i)||(/^(?:music|YouTube)$/.test(nvMediaOn())?(R[a].transcript||'').trim().match(/^(?:hay|hi|ay|a|eh|hey a)[,\s]+nova\b[,.!?\s]*(.*)$/i):null);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
     else for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(WAKE);
     if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
     if(!m)continue;
@@ -11798,7 +11798,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 416';
+document.getElementById('ver').textContent='build nova 417';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
