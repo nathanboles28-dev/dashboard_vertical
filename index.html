@@ -3031,7 +3031,7 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 #pEcho .em-tmp{font-size:13vw;font-weight:300;letter-spacing:-.04em!important;line-height:1}
 #pEcho .em-cond{font-size:3.9vw;font-weight:600;margin-top:.6vw}
 #pEcho .em-hl{font-size:3.1vw;font-weight:500;color:#8e8e93;margin-top:.3vw}
-#pEcho .em-c{background:var(--apcard,rgba(255,255,255,.075));border-radius:4vw;padding:3vw 3.4vw;position:relative;overflow:hidden;min-height:0}
+#pEcho .em-c{background:var(--apcard,rgba(255,255,255,.075));border-radius:4vw;padding:3vw 3vw;position:relative;overflow:hidden;min-height:0}
 #pEcho .em-k{font-size:3vw;font-weight:600;color:#8e8e93;margin-bottom:1.6vw}
 #pEcho .em-row{flex:1;display:grid;grid-template-columns:1.12fr 1fr;gap:2.6vw;min-height:0}
 #pEcho .em-ev{font-size:3.7vw;font-weight:600;line-height:1.25;margin-bottom:1.4vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -3045,7 +3045,7 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 #pEcho .em-wk,#pEcho .em-gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 #pEcho .em-wk{font-size:2.4vw;font-weight:600;color:#8e8e93;margin-bottom:.8vw}
 #pEcho .em-gr{row-gap:.7vw}
-#pEcho .em-gr i{font-style:normal;font-size:3vw;font-weight:600;width:5.6vw;height:5.6vw;line-height:5.6vw;border-radius:50%;margin:0 auto}
+#pEcho .em-gr i{font-style:normal;font-size:2.8vw;font-weight:600;width:100%;max-width:5.4vw;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 auto}
 #pEcho .em-gr i.td{background:#0a84ff}#pEcho .em-gr i.ps{color:#5a5a5f}
 #pEcho .em-g{flex:none;display:flex;align-items:center;gap:3vw}
 #pEcho .em-g .logo{width:10vw;height:10vw;object-fit:contain;flex:none}
@@ -11906,7 +11906,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 419';
+document.getElementById('ver').textContent='build nova 420';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
