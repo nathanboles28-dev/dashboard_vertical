@@ -2989,8 +2989,74 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 .mo-ho .b{margin-top:1.9vw;display:inline-block;background:#e4572e;padding:1.9vw 4.8vw;color:#1b1310;font-size:3.3vw;font-weight:600;box-shadow:1.1vw 1.1vw 0 #000;animation:moHoB 7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
-<style id="nvFeat">/* ---- Apple look (Dec 2): system font (SF Pro on the Mac), black background, grey rounded widgets, plain sentence-case labels instead of numbered chips ---- */
-html.nv2.nvx.th-ap{--ap:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',sans-serif;--xbg:#000;--xmod:#1c1c1e;--xmod2:#2c2c2e;--xline:#2c2c2e;--xline2:#242426;--xink:#fff;--xdim:#8e8e93;--dim:#8e8e93;--xor:#ff9f0a;--acc:#ff9f0a;--o2:#ff9f0a;--p2:#ff9f0a;--v2:#fff;--b2c:#fff;--g2:#fff;--head:var(--ap);--mono:var(--ap)}
+<style id="nvFeat">/* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
+html:not(.th-ap) .ap-only{display:none!important}
+html.nv2.nvx.th-ap{--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--apcard:rgba(255,255,255,.075);--apcard2:rgba(255,255,255,.06)}
+html.nv2.nvx.th-ap body.nvLook,html.nv2.nvx.th-ap body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#26262b 0%,#141416 45%,#0b0b0c 100%)!important;background-attachment:fixed!important}
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.page,#pHub,#pKHub,#pEcho,#pWall):not(#nvA):not(#nvB):not(#nvC){background-color:transparent!important}
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass):not(:where(#ru *)),html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background-color:var(--apcard)!important;background-image:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #clock.card{background:none!important}
+html.nv2.nvx.th-ap #nticker{background:rgba(12,12,14,.72)!important;border-bottom:1px solid rgba(255,255,255,.07)!important;z-index:40!important}
+html.nv2.nvx.th-ap body.noTicker:not(.hasTicker) #nticker{display:flex!important}
+html.nv2.nvx.th-ap :is(body,#_ap):not(.hasTicker):not(.aqua):not(.hasAlert) .page:not(#pJW):not(#nvA):not(#nvB){top:calc(4.6*var(--u))!important}
+html.nv2.nvx.th-ap :is(body,#_ap).pgEcho #pEcho,html.nv2.nvx.th-ap :is(body,#_ap).pgWall #pWall{bottom:0!important}
+/* hub pages get a title like every other page */
+html.nv2.nvx.th-ap :is(body,#_ap) :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb-body{top:calc(9.5*var(--u))!important}
+/* Home: every device that's on uses the same blue */
+html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-t.on{background:rgba(10,132,255,.16)!important;border-color:rgba(10,132,255,.45)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-rm.lit{background:rgba(10,132,255,.12)!important;border-color:rgba(10,132,255,.35)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-scn.cur{border-color:rgba(10,132,255,.8)!important;box-shadow:none!important}
+/* song page: the whole page picks up the album colour, cards are frosted over it */
+html.nv2.nvx.th-ap :is(body,#_ap) #pNP.npv:not(#nvA):not(#nvB):not(#nvC){background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--c1,#3a3a40) 55%,#0b0b0c) 0%,color-mix(in srgb,var(--c1,#3a3a40) 22%,#0b0b0c) 55%,#0b0b0c 100%)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pNP :is(.card,.gd-card,.jf-glass){background-color:rgba(255,255,255,.09)!important}
+/* ---- Main page (Dec 3): clock and weather up top, coming up + calendar, next game, now playing ---- */
+/*ap3*/
+html.nv2.nvx.th-ap :is(body,#_ap) #npCard :is(.k,.npc-k){background:none!important;color:var(--xdim)!important;-webkit-text-fill-color:var(--xdim)!important;font-weight:600!important;letter-spacing:0!important;padding-left:0!important}
+html.nv2.nvx.th-ap :is(body,#_ap) .page:not(#pHub):not(#pKHub):not(#pGameday):not(#pKgd){--acc:#0a84ff!important}
+html.nv2.nvx.th-ap body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC)>.jf-title.ap-only{display:flex!important;visibility:visible!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #npMini{background:rgba(20,20,22,.82)!important;border:1px solid rgba(255,255,255,.08)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #npMini .np-fill{background:#0a84ff!important}html.nv2.nvx.th-ap :is(body,#_ap) #npMini .np-eq i{background:#0a84ff!important}html.nv2.nvx.th-ap :is(body,#_ap) #npMini .mn-nv{background:#0a84ff!important;border-color:rgba(0,0,0,.4)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!important}
+#pEcho .em-top>div:first-child{flex:1;min-width:0}#pEcho .em-r{flex:none;max-width:40vw}#pEcho .em-hl{white-space:nowrap}
+#pEcho .em-date{font-size:4.2vw;white-space:nowrap}#pEcho .em-cdr{font-size:3.3vw}
+
+#pEcho .em{position:absolute;inset:3.2vw 4.6vw 3.4vw;display:flex;flex-direction:column;gap:2.6vw;color:#fff}
+#pEcho .em-top{display:flex;justify-content:space-between;align-items:flex-start;flex:none}
+#pEcho .em-time{font-size:21vw;font-weight:600;letter-spacing:-.045em!important;line-height:.95}
+#pEcho .em-time small{font-size:4.6vw;font-weight:600;color:#8e8e93;margin-left:1vw;letter-spacing:0!important}
+#pEcho .em-date{font-size:4.6vw;font-weight:600;margin-top:2vw}
+#pEcho .em-cd{font-size:3.4vw;font-weight:500;color:#8e8e93;margin-top:.8vw}
+#pEcho .em-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;padding-top:1.4vw}
+#pEcho .em-ic{width:11vw;height:11vw;display:flex;align-items:center;justify-content:center}#pEcho .em-ic svg,#pEcho .em-ic img{width:100%;height:100%}
+#pEcho .em-tmp{font-size:13vw;font-weight:300;letter-spacing:-.04em!important;line-height:1}
+#pEcho .em-cond{font-size:3.9vw;font-weight:600;margin-top:.6vw}
+#pEcho .em-hl{font-size:3.1vw;font-weight:500;color:#8e8e93;margin-top:.3vw}
+#pEcho .em-c{background:var(--apcard,rgba(255,255,255,.075));border-radius:4vw;padding:3vw 3.4vw;position:relative;overflow:hidden;min-height:0}
+#pEcho .em-k{font-size:3vw;font-weight:600;color:#8e8e93;margin-bottom:1.6vw}
+#pEcho .em-row{flex:1;display:grid;grid-template-columns:1.12fr 1fr;gap:2.6vw;min-height:0}
+#pEcho .em-ev{font-size:3.7vw;font-weight:600;line-height:1.25;margin-bottom:1.4vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pEcho .em-ev small{display:block;font-size:2.8vw;font-weight:500;color:#8e8e93}
+#pEcho .em-none{font-size:3.7vw;font-weight:500;color:#8e8e93;line-height:1.3}
+#pEcho .em-cds{position:absolute;left:3.4vw;right:3.4vw;bottom:1vw}
+#pEcho .em-cdr{display:flex;justify-content:space-between;align-items:center;gap:2vw;height:9.6vw;border-top:2px solid rgba(255,255,255,.09);font-size:3.5vw;font-weight:600}
+#pEcho .em-cdr span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pEcho .em-cdr span:last-child{color:#0a84ff;flex:none}
+#pEcho .em-cal .em-k{color:#0a84ff}
+#pEcho .em-wk,#pEcho .em-gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#pEcho .em-wk{font-size:2.4vw;font-weight:600;color:#8e8e93;margin-bottom:.8vw}
+#pEcho .em-gr{row-gap:.7vw}
+#pEcho .em-gr i{font-style:normal;font-size:3vw;font-weight:600;width:5.6vw;height:5.6vw;line-height:5.6vw;border-radius:50%;margin:0 auto}
+#pEcho .em-gr i.td{background:#0a84ff}#pEcho .em-gr i.ps{color:#5a5a5f}
+#pEcho .em-g{flex:none;display:flex;align-items:center;gap:3vw}
+#pEcho .em-g .logo{width:10vw;height:10vw;object-fit:contain;flex:none}
+#pEcho .em-gt{font-size:4.4vw;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pEcho .em-gs{font-size:3vw;font-weight:500;color:#8e8e93;margin-top:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pEcho .em-g>div{min-width:0;flex:1}
+#pEcho .em-np{flex:none;display:flex;align-items:center;gap:3vw}
+#pEcho .em-art{width:13vw;height:13vw;border-radius:2.4vw;background:#2c2c2e center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:5vw}
+#pEcho .em-np>div:last-child{min-width:0;flex:1}
+/* ---- Apple look (Dec 2): system font (SF Pro on the Mac), black background, grey rounded widgets, plain sentence-case labels instead of numbered chips ---- */
+html.nv2.nvx.th-ap{--ap:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',sans-serif;--xbg:#000;--xmod:#1c1c1e;--xmod2:#2c2c2e;--xline:#2c2c2e;--xline2:#242426;--xink:#fff;--xdim:#8e8e93;--dim:#8e8e93;--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--v2:#fff;--b2c:#fff;--g2:#fff;--head:var(--ap);--mono:var(--ap)}
 html.nv2.nvx.th-ap body{background:#000!important}
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background:#1c1c1e!important;border:0!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #clock.card{background:none!important}
@@ -3758,10 +3824,10 @@ html.th-bc #rvBody .rv-r{transform:skewX(-10deg)}
 <section id="pEcho" class="page"><div class="ec" id="ecBody"></div></section>
 <section id="pWall" class="page"><div id="wlImg" class="wl-img"></div><div id="wlImg2" class="wl-img"></div><div class="wl-shade"></div><div id="wlNp" class="wl-np"></div><div class="wl-clock"><div id="wlTime"></div><div id="wlSub"></div></div><div id="wlCr" class="wl-cr"></div></section>
 <section id="pReview" class="page"><div class="pwrap"><div class="ptitle">Week in review</div><div id="rvBody"></div></div></section>
-<section id="pKHub" class="page"><div id="khBody"></div></section>
+<section id="pKHub" class="page"><div class="jf-title ap-only">London Knights</div><div id="khBody"></div></section>
 <section id="pWeek" class="page"><div id="wkBody"></div></section>
 <section id="pWS" class="page"><div id="wsBody"></div></section>
-<section id="pHub" class="page"><div id="hubBody"></div></section>
+<section id="pHub" class="page"><div class="jf-title ap-only">Maple Leafs</div><div id="hubBody"></div></section>
 <section id="pWrap" class="page"><div id="wrBody"></div></section>
 <section id="pWatch" class="page"><div id="wtBody"></div></section>
 <section id="pTech" class="page"><div id="tsBody"></div></section>
@@ -3857,7 +3923,7 @@ const CFG={
     {type:'forecast',  secs:20},
     {type:'coming',    secs:25},
     {type:'trip',      secs:30},   // family flights: the week before (countdown) and live while they fly (set in your relay)   // Now playing: only while Apple Music is playing on the Macbook
-    {type:'nwrap',     secs:25},   // Nova Wrapped: the 1st to 3rd of each month (trivia champ, recipes, questions, flights)
+    /* Nova Wrapped retired Dec 3 */   // Nova Wrapped: the 1st to 3rd of each month (trivia champ, recipes, questions, flights)
     {type:'week',      secs:45},
     {type:'review',    secs:45},   // Sunday evening + Monday morning only
     {type:'local',     secs:40},
@@ -6071,27 +6137,51 @@ function ecPhoto(){if(EC.fetching)return;if(EC.img&&Date.now()-(EC.at||0)<15*600
       EC.seen=[...(EC.seen||[]),p.link].slice(-60);EC.img={url:p.url,title:String(p.title||'').replace(/^\w/,c=>c.toUpperCase())};EC.at=Date.now();EC.sig='';if($('pEcho')&&$('pEcho').classList.contains('on'))renderEcho()};
     im.onerror=()=>{EC.fetching=0;EC.at=Date.now()-14*60000};im.src=p.url}).catch(()=>{EC.fetching=0;EC.at=Date.now()-14*60000})}
 function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
-  ecPhoto();
-  const c=WXD&&WXD.c,dl=WXD&&WXD.dl,w=c?wxE(c):'',hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
-  const n=ecNote(),T=ecToday(),lv=ecLeave(),G=ecGame(),items=(TK.list||[]).filter(x=>!x.done).map(x=>x.t),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title;
-  const art=playing?npvArt(s):'';
-  const sig=JSON.stringify([EC.img&&EC.img.url,c&&c.temperature_2m,c&&c.weather_code,n,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],items,playing&&[s.title,s.artist,art]]);
-  if(sig!==EC.sig){EC.sig=sig;const im=EC.img;
-  const small=lv?`<div class="ec-t ec-leave"><div class="ec-k">Leave by</div><div class="ec-big">${fmt(new Date(lv.at)).replace(/\s?[AP]M/i,'')}</div><div class="ec-s">for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</div></div>`
-    :`<div class="ec-t ec-tom"><div class="ec-k">Tomorrow</div><div class="ec-big">${dl?(WX[dl.weather_code&&dl.weather_code[1]]||['☁️'])[0]+' '+Math.round(dl.temperature_2m_max[1])+'°':'—'}</div><div class="ec-s">${dl?((WX[dl.weather_code&&dl.weather_code[1]]||[,''])[1]+' · Low '+Math.round(dl.temperature_2m_min[1])+'°'+(dl.precipitation_probability_max&&dl.precipitation_probability_max[1]>=20?' · '+dl.precipitation_probability_max[1]+'% '+((dl.snowfall_sum||[])[1]>0?'snow':'rain'):'')).replace(/^ · /,''):''}</div></div>`;
-  B.innerHTML=`<div class="ec-photo">${im?`<div class="ec-img" style="background-image:url('${String(im.url).replace(/'/g,'%27')}')"></div>`:''}<div class="ec-shade"></div>
-      <div class="ec-clock"><div class="ec-time" id="ecTime"></div><div class="ec-wx">${c?`${w} ${Math.round(c.temperature_2m)}°${hi!=null?` · H ${hi}° L ${lo}°`:''}`:''}</div></div>
-      ${im?`<div class="ec-cr">${esc(im.title||'')}</div>`:''}</div>
-    <div class="ec-grid">
-      <div class="ec-t ec-today"><div class="ec-k">Today</div>${T.length?T.map(e=>`<div class="ec-li"><small>${esc(e.w)}</small>${esc(e.t)}</div>`).join(''):'<div class="ec-li ec-dim">Nothing else on the calendar</div>'}</div>
-      <div class="ec-t ec-note">${n?`<div class="ec-k">Note</div><div class="ec-nt">${esc(n.t)}</div>`:`<div class="ec-k">Note</div><div class="ec-nt ec-dim2">Say "Nova, leave a note…"</div>`}</div>
-      <div class="ec-t ec-list"><div class="ec-k">List</div>${items.length?items.slice(0,3).map(x=>`<div class="ec-li">${esc(x)}</div>`).join('')+(items.length>3?`<div class="ec-li ec-dim">+${items.length-3} more</div>`:''):'<div class="ec-li ec-dim">Empty</div>'}</div>
-      ${small}
-      <div class="ec-t ec-game">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="ec-k">${esc(G.when)}</div><div class="ec-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div>${G.more?`<div class="ec-s">Next: ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)} · ${G.more.date.toLocaleDateString([],{weekday:'short'})} ${fmt(G.more.date)}</div>`:''}</div>`:`<div><div class="ec-k">Games</div><div class="ec-gt ec-dim">No games this week</div></div>`}</div>
-      <div class="ec-t ec-fm"><div class="ec-k">${playing?(FM&&FM.on?'Nova FM':'Now playing'):'Nova FM'}</div>${playing?`<div class="ec-art"${art?` style="background-image:url('${esc(art)}')"`:''}></div><div class="ec-st">${esc(s.title)}</div><div class="ec-s">${esc(s.artist||'')}</div>`:'<div class="ec-st ec-dim">Nothing playing</div>'}</div>
+  const c=WXD&&WXD.c,dl=WXD&&WXD.dl,hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
+  const T=ecToday(),lv=ecLeave(),G=ecGame(),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title,art=playing?npvArt(s):'';
+  let cds=[];try{cds=countdownList().slice(0,3)}catch(e){}
+  const now=new Date(),dk=now.toDateString();
+  const sig=JSON.stringify([dk,c&&c.temperature_2m,c&&c.weather_code,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],playing&&[s.title,s.artist,art],cds.map(x=>x.name)]);
+  if(sig!==EC.sig){EC.sig=sig;
+    const y=now.getFullYear(),m=now.getMonth(),lead=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),td=now.getDate();
+    let gr='';for(let k=0;k<lead;k++)gr+='<i></i>';for(let d=1;d<=dim;d++)gr+=`<i class="${d===td?'td':d<td?'ps':''}">${d}</i>`;
+    const tom=dl?`Tomorrow ${Math.round(dl.temperature_2m_max[1])}°${dl.precipitation_probability_max&&dl.precipitation_probability_max[1]>=20?' · '+dl.precipitation_probability_max[1]+'% '+((dl.snowfall_sum||[])[1]>0?'snow':'rain'):''}`:'';
+    const xm=cds[0]?`${cds[0].emoji||''} ${esc(cds[0].name)} ${daysUntil(cds[0].date)===0?'is today':'in '+daysUntil(cds[0].date)+' day'+(daysUntil(cds[0].date)===1?'':'s')}`:'';
+    const evs=(lv?`<div class="em-ev">Leave by ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</small></div>`:'')+(T.length?T.slice(0,lv?2:3).map(e=>`<div class="em-ev">${esc(e.t)}<small>${esc(e.w)}</small></div>`).join(''):(lv?'':'<div class="em-none">Nothing else on the calendar today</div>'));
+    B.innerHTML=`<div class="em">
+      <div class="em-top"><div><div class="em-time"><span id="ecTime"></span><small id="ecAP"></small></div><div class="em-date">${esc(now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div>${xm?`<div class="em-cd">${xm}</div>`:''}</div>
+        <div class="em-r">${c?`<div class="em-ic">${wx(c.weather_code,c.is_day===0)[0]}</div><div class="em-tmp">${Math.round(c.temperature_2m)}°</div><div class="em-cond">${esc(wx(c.weather_code,c.is_day===0)[1])}</div>${hi!=null?`<div class="em-hl">H:${hi}°  L:${lo}°</div>`:''}${tom?`<div class="em-hl">${tom}</div>`:''}`:''}</div></div>
+      <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div>${evs}<div class="em-cds">${cds.map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
+        <div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div></div>
+      <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${G.more.date.toLocaleDateString([],{weekday:'short'})}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
+      ${playing?`<div class="em-c em-np"><div class="em-art"${art?` style="background-image:url('${esc(art)}')"`:''}>${art?'':'♪'}</div><div><div class="em-k" style="margin-bottom:.6vw">${FM&&FM.on?'Nova FM':'Now playing'}</div><div class="em-gt">${esc(s.title)}</div><div class="em-gs">${esc(s.artist||'')}</div></div></div>`:''}
     </div>`}
-  const d=new Date(),h=d.getHours()%12||12,tm=$('ecTime');if(tm)tm.textContent=h+':'+String(d.getMinutes()).padStart(2,'0');
+  const d=new Date(),h=d.getHours()%12||12,tm=$('ecTime'),ap=$('ecAP');if(tm)tm.textContent=CFG.clock24?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):h+':'+String(d.getMinutes()).padStart(2,'0');if(ap)ap.textContent=CFG.clock24?'':(d.getHours()<12?'AM':'PM');
   clearTimeout(EC.tk);EC.tk=setTimeout(()=>{if(P.classList.contains('on'))renderEcho()},15000)}
+/* Apple look catch-all (Dec 3): any box a page paints in a theme colour (green, orange, teal…) gets the same grey glass, dark text on a dark box turns white,
+   and orange accents turn the one blue. Colours a page sets from data (team colours, album art, logos, device colours) are left alone. */
+const AP={skip:/(^|\s)(hm-t|hm-orb|hm-rm|hm-scn|logo|npv-|em-|nt-|tk|wl-|ec-|gx-|hl-)|leaf|knight|team|art|cover|photo|thumb|map|radar|legend|bar|prog|spark|chart|dot|ring/i};
+function apRGB(t){const m=String(t).match(/rgba?\(([^)]+)\)/g);return (m||[]).map(x=>{const v=x.replace(/rgba?\(|\)/g,'').split(/[ ,\/]+/).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}})}
+function apHSL(c){const r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0;const s=d===0?0:d/(1-Math.abs(2*l-1));
+  if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return {h,s,l}}
+const apLum=c=>(.2126*c.r+.7152*c.g+.0722*c.b)/255;
+function apBg(e,stop){for(let x=e;x&&x!==stop.parentElement;x=x.parentElement){const cs=getComputedStyle(x),cl=apRGB(cs.backgroundColor)[0];if(cs.backgroundImage&&/url\(/.test(cs.backgroundImage))return null;if(cl&&cl.a>.5)return cl}return {r:20,g:20,b:22}}
+function apNeutral(P){if(!P||!document.documentElement.classList.contains('th-ap')||P.id==='pJW'||P.id==='pWall'||P.id==='pPhotos'||P.id==='pCams')return;
+  {const pb=getComputedStyle(P).backgroundImage;if(pb&&pb!=='none'&&!/url\(/.test(pb))P.style.setProperty('background','transparent','important')}
+  const els=P.querySelectorAll('*');let n=0;
+  for(const e of els){if(++n>1500)break;if(e.closest('svg,[data-apk]'))continue;const cn=typeof e.className==='string'?e.className:'';
+    const cs=getComputedStyle(e),inl=e.getAttribute('style')||'';
+    if(!AP.skip.test(cn)&&!/background/.test(inl)&&!e.closest('.hm-t,.hm-rm,.npv-hero,.npv-stage')){
+      const bi=cs.backgroundImage,cols=[...apRGB(cs.backgroundColor),...(bi&&bi!=='none'&&!/url\(/.test(bi)?apRGB(bi):[])].filter(c=>c.a>.25),loud=cols.some(c=>{const q=apHSL(c);return q.s>.28&&q.l>.12&&q.l<.8});
+      if(loud){const r=e.getBoundingClientRect();
+        if(r.width>=110&&r.height>=46){e.style.setProperty('background',e.parentElement&&e.parentElement.closest('[data-apn]')?'var(--apcard2)':'var(--apcard)','important');e.style.setProperty('border-color','transparent','important');e.dataset.apn=1}
+        else if(r.width>4&&r.height>4&&cols.some(c=>{const q=apHSL(c);return q.s>.4&&(q.h<50||q.h>335)}))e.style.setProperty('background','var(--acc)','important')}}
+    if([...e.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())){const fc=apRGB(cs.color)[0];if(fc){const q=apHSL(fc);
+      if(apLum(fc)<.42){const bg=apBg(e,P);if(bg&&apLum(bg)<.35)e.style.setProperty('color','rgba(255,255,255,.92)','important')}
+      else if(q.s>.55&&q.h>=12&&q.h<=48&&!/live|alert|warn/i.test(cn))e.style.setProperty('color','#5ac8fa','important')}}}}
+(function(){let tm=0,ob=null,cur=null;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{apNeutral(document.querySelector('.page.on'))}catch(e){}},220)};
+  const watch=()=>{const P=document.querySelector('.page.on');if(P===cur)return;cur=P;if(ob)ob.disconnect();if(!P)return;ob=new MutationObserver(run);ob.observe(P,{childList:true,subtree:true});run()};
+  setInterval(watch,700)})();
 /* notes: "leave a note …", "note: …", "clear the note" */
 function noteCmd(t){let m=t.match(/^(?:(?:leave|add|write|put up|post)(?: a| the)? note(?: (?:that says|saying))?|note)\s*[:,-]?\s+(.{2,140})$/i);
   if(m){NM.set('nvnote',{t:m[1].replace(/^./,x=>x.toUpperCase()),at:Date.now()});EC.sig='';try{renderEcho()}catch(e){}return 'Okay, the note is up.'}
@@ -10285,7 +10375,7 @@ function renderNPV(s){const P=$('pNP'),v=$('npV');P.classList.add('npv');
   const sig=[s.title,s.artist,s.album,s.state,url,air,fm,H.map(x=>x.title+npvArt(x)).join(),pal?pal[0].r:''].join('|');
   if(sig===npvSig&&v.innerHTML){npvTick();return}npvSig=sig;
   const c1=pal?`rgb(${pal[0].r},${pal[0].g},${pal[0].b})`:'#8a3470',c2=pal?`rgb(${pal[1].r},${pal[1].g},${pal[1].b})`:'#ff8a5c';
-  v.style.setProperty('--c1',c1);v.style.setProperty('--c2',c2);
+  v.style.setProperty('--c1',c1);v.style.setProperty('--c2',c2);P.style.setProperty('--c1',c1);
   const seed=npvHash(s.title+s.artist),bars=Array.from({length:44},(_,i)=>{const h=22+((i*53+seed)%62)+(i%7===0?10:0);return `<i style="height:${h}%;animation-delay:-${((i*17+seed)%13)/10}s"></i>`}).join('');
   const sh=fm?fmShow():null,stk=typeof fmSticker==='function'?fmSticker('npv-stk'):'';
   const t=air?(sh?sh.host:'Nova FM'):(s.title||(yt?'YouTube video':'Unknown song')),ts=t.length>26?'l3':t.length>16?'l2':'';
@@ -11816,7 +11906,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 418';
+document.getElementById('ver').textContent='build nova 419';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
