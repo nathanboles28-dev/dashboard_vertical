@@ -2991,11 +2991,12 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 </style>
 <style id="nvFeat">/* ---- Gaming mode (Dec 2): the hallway feed in a tile layout, over a photo. Mockup C. ---- */
 #hall .gx-bg,#hall .gx-shade{display:none}
-#hall.game{background:#0f0d1e;font-family:'NovaSans','Inter',sans-serif}
+#hall.game{background:#08130e;font-family:'NovaSans','Inter',sans-serif}
 #hall.game .gx-bg{display:block;position:absolute;inset:0;overflow:hidden}
-#hall.game .gx-bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2.5s;filter:brightness(.8) saturate(1.15)}
+#hall.game .gx-bg{background:radial-gradient(120% 55% at 18% 8%,#14522a 0%,rgba(20,82,42,0) 60%),radial-gradient(110% 50% at 90% 96%,#0e4a3a 0%,rgba(14,74,58,0) 62%),linear-gradient(170deg,#0b2216 0%,#08130e 55%,#050b09 100%)}
+#hall.game .gx-bg i{display:none;position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2.5s;filter:brightness(.8) saturate(1.15)}
 #hall.game .gx-bg i.on{opacity:1}
-#hall.game .gx-shade{display:block;position:absolute;inset:0;background:linear-gradient(rgba(15,13,30,.15),rgba(15,13,30,.38))}
+#hall.game .gx-shade{display:none}
 #hall.game .hl-feed{left:3.333vw;top:18.519vw;width:93.333vw;height:61.111vw;border-radius:3.519vw;box-shadow:0 1.296vw 3.704vw rgba(0,0,0,.45)}
 #hall.game .hl-shade,#hall.game .hl-hint{display:none}
 #hall.game .hl-tag{left:2.593vw;bottom:2.037vw;font:700 3.519vw 'NovaBC','Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 6px #000}
@@ -3013,12 +3014,12 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 #hall .gx-k{position:absolute;left:3.148vw;top:2.778vw;font:700 2.778vw 'NovaBC','Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85;white-space:nowrap}
 #hall .gx-x{left:3.333vw;top:82.407vw;width:45.556vw;height:48.148vw;background:linear-gradient(160deg,rgba(196,84,42,.92),rgba(142,53,25,.92));backdrop-filter:blur(14px)}
 #hall .gx-x.idle{background:linear-gradient(160deg,rgba(96,72,84,.92),rgba(52,40,64,.92))}
-#hall .gx-xt{position:absolute;left:3.148vw;top:6.667vw;width:39.259vw;max-height:21.296vw;overflow:hidden;font:700 10.926vw 'NovaBC','Barlow Condensed',sans-serif;line-height:.92;text-transform:uppercase;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-#hall .gx-xt.s2{font-size:6.667vw;line-height:.95;-webkit-line-clamp:3}
-#hall .gx-xt.s3{font-size:5.185vw;line-height:.95;-webkit-line-clamp:4}
-#hall .gx-xg{position:absolute;left:3.148vw;top:28.519vw;width:39.259vw;font-size:3.148vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hall .gx-xn{position:absolute;left:3.148vw;top:32.407vw;font:700 9.259vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1}
-#hall .gx-xl{position:absolute;left:3.148vw;top:42.407vw;width:39.259vw;font-size:2.593vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-xt{position:absolute;left:3.148vw;top:7.037vw;width:39.259vw;max-height:17.593vw;overflow:hidden;font:700 8.148vw 'NovaBC','Barlow Condensed',sans-serif;line-height:.95;text-transform:uppercase;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#hall .gx-xt.s2{font-size:5.37vw;line-height:.95;-webkit-line-clamp:3}
+#hall .gx-xt.s3{font-size:4.259vw;line-height:.95;-webkit-line-clamp:4}
+#hall .gx-xg{position:absolute;left:3.148vw;top:26.852vw;width:39.259vw;font-size:3.148vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-xn{position:absolute;left:3.148vw;top:32.037vw;font:700 9.259vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1}
+#hall .gx-xl{position:absolute;left:3.148vw;top:42.222vw;width:39.259vw;font-size:2.593vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hall .gx-xl.l2{top:35.185vw;line-height:1.3;white-space:normal;max-height:11.111vw}
 #hall .gx-xl.l2 b{font-weight:600;font-size:3.148vw;display:block;opacity:1}
 #hall .gx-f{left:51.111vw;top:82.407vw;width:45.556vw;height:48.148vw;background:linear-gradient(160deg,rgba(31,106,138,.92),rgba(22,74,102,.92));backdrop-filter:blur(14px)}
@@ -3029,7 +3030,7 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 #hall .gx-fr b{display:block;font:700 4.259vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hall .gx-fr small{display:block;font-size:2.407vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0.185vw}
 #hall .gx-fe{position:absolute;left:3.148vw;right:3.148vw;top:9.259vw;font-size:3.148vw;opacity:.85;line-height:1.3}
-#hall .gx-m{left:3.333vw;top:133.333vw;width:93.333vw;height:26.852vw;background:linear-gradient(120deg,rgba(58,42,106,.92),rgba(122,47,106,.92));backdrop-filter:blur(14px)}
+#hall .gx-m{left:3.333vw;top:132.963vw;width:93.333vw;height:25.926vw;background:linear-gradient(120deg,rgba(58,42,106,.92),rgba(122,47,106,.92));backdrop-filter:blur(14px)}
 #hall .gx-cv{position:absolute;left:2.778vw;top:2.778vw;width:21.296vw;height:21.296vw;border-radius:2.407vw;background:#2a2150 center/cover;box-shadow:0 1.111vw 2.778vw rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:8.333vw}
 #hall .gx-m .gx-k{left:27.407vw;top:3.148vw}
 #hall .gx-mt{position:absolute;left:27.407vw;top:7.037vw;width:63.889vw;font:700 7.778vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1.1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3038,13 +3039,13 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 #hall .gx-bar i{display:block;height:100%;background:#fff;border-radius:0.833vw}
 #hall .gx-m.idle .gx-k,#hall .gx-m.idle .gx-mt,#hall .gx-m.idle .gx-ms{left:3.148vw;width:87.037vw}
 #hall .gx-m.idle .gx-mt{opacity:.7;font-size:6.481vw}
-#hall .gx-w,#hall .gx-g{top:162.963vw;width:45.556vw;height:11.481vw;background:rgba(14,12,30,.72);backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.12)}
+#hall .gx-w,#hall .gx-g{top:161.481vw;width:45.556vw;height:13.704vw;background:rgba(14,12,30,.72);backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.12)}
 #hall .gx-w{left:3.333vw}#hall .gx-g{left:51.111vw}
-#hall .gx-wi,#hall .gx-gi{position:absolute;left:2.593vw;top:2.037vw;font-size:6.296vw;line-height:1}
-#hall .gx-wt{position:absolute;left:11.852vw;top:0.926vw;font:700 7.222vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1}
-#hall .gx-ws,#hall .gx-gs{position:absolute;left:11.852vw;right:1.852vw;font-size:2.778vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hall .gx-ws{top:7.778vw}#hall .gx-gs{top:6.852vw}
-#hall .gx-gt{position:absolute;left:11.852vw;right:1.852vw;top:1.296vw;font:700 4.444vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-wi,#hall .gx-gi{position:absolute;left:2.593vw;top:3.519vw;font-size:6.296vw;line-height:1}
+#hall .gx-wt{position:absolute;left:12.593vw;top:1.296vw;font:700 6.481vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1}
+#hall .gx-ws,#hall .gx-gs{position:absolute;left:12.593vw;right:1.852vw;font-size:2.778vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-ws{top:8.704vw}#hall .gx-gs{top:8.148vw}
+#hall .gx-gt{position:absolute;left:12.593vw;right:1.852vw;top:2.037vw;font:700 4.444vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hall .gx-gt.am{color:#ffb27a;font-size:5.556vw}
 
 html .gd-card.wt-fr>h2>.wt-hn{margin-left:calc(2*var(--u))!important}
@@ -7227,7 +7228,7 @@ function hallOn(mode){const B=hlBase();if(!B)return "The hallway camera isn't se
     im.onload=()=>{hlMsg('');hlFit()};
     im.onerror=()=>{hlMsg('The hallway camera isn’t answering. Trying again…');setTimeout(()=>{if(HALL.mode&&im.isConnected)hlStreamSrc(B).then(u=>{if(HALL.mode&&im.isConnected)im.src=u})},5000)};
     hlStreamSrc(B).then(u=>{if(HALL.mode&&im.isConnected)im.src=u})}
-  HALL.mode=mode;el.className='on '+mode;HALL.clearAt=0;if(mode==='game'){GX.x=0;gxApplyBg()}
+  HALL.mode=mode;el.className='on '+mode;HALL.clearAt=0;if(mode==='game'){GX.x=0}
   if(mode==='view')hlHist();
   hlTick();clearInterval(HALL.t);HALL.t=setInterval(hlTick,1000);hlPoll();
   try{wakeScreen()}catch(e){}
@@ -7310,9 +7311,9 @@ function gxSide(){const ic=L=>L&&L.league==='mlb'?'⚾':'🏒';
     if(t)return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">⏱️</div><div class="gx-gt am">${esc(tkClock(t.end-Date.now()))}</div><div class="gx-gs">${esc((t.name||'Timer'))} · ready ${esc(new Date(t.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</div></div>`}catch(e){}
   try{const lg=liveGames()[0];if(lg){const g=lg.g,homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
     return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">${ic(lg.L)}</div><div class="gx-gt">${esc(a)} ${esc(sa)} – ${esc(sb)} ${esc(b)}</div><div class="gx-gs">LIVE · ${esc(g.det||'')}</div></div>`}}catch(e){}
-  try{let nx=null;lastRes.forEach(r=>r.games.forEach(g=>{if(isFav(r.L,g)&&g.state==='pre'&&g.date>new Date()&&(!nx||g.date<nx.g.date))nx={L:r.L,g}}));
-    if(nx)return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">${ic(nx.L)}</div><div class="gx-gt">${esc(nx.g.A)} at ${esc(nx.g.H)}</div><div class="gx-gs">${esc(nx.g.det||'')}</div></div>`}catch(e){}
-  return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🏒</div><div class="gx-gt">No games soon</div><div class="gx-gs">Nothing on your teams</div></div>`}
+  try{if(typeof XB!=='undefined'&&XB&&XB.tag&&XB.score){const sc=+XB.score,st=sc>=100000?10000:5000,goal=Math.floor(sc/st)*st+st;
+    return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🏆</div><div class="gx-gt">${sc.toLocaleString()} G</div><div class="gx-gs">${(goal-sc).toLocaleString()} to ${goal.toLocaleString()}</div></div>`}}catch(e){}
+  return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🎮</div><div class="gx-gt">Game on</div><div class="gx-gs">Good luck out there</div></div>`}
 function gxPut(b,k,html){const cur=b.querySelector('[data-gx="'+k+'"]'),sig=html.replace(/width:[\d.]+%/g,'');
   if(!cur){b.insertAdjacentHTML('beforeend',html);GX.sigs[k]=sig;return}
   if(GX.sigs[k]===sig)return;GX.sigs[k]=sig;cur.outerHTML=html}
@@ -7329,7 +7330,7 @@ async function gxBg(){if(GX.busy)return;GX.busy=true;
   GX.at=Date.now();GX.busy=false}
 function gxRender(el){const b=el.querySelector('.hl-body');if(!b)return;
   if(Date.now()-GX.x>150000){GX.x=Date.now();try{if(typeof loadXb==='function')loadXb()}catch(e){}}
-  if(!GX.busy&&(!GX.url||Date.now()-GX.at>9*60000))gxBg();
+  
   gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'m',gxMusic());gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide());
   const s=typeof npState==='function'?npState():null,bar=b.querySelector('.gx-bar i');if(bar&&s)bar.style.width=gxPct(s).toFixed(1)+'%'}
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
@@ -11797,7 +11798,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 414';
+document.getElementById('ver').textContent='build nova 415';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
