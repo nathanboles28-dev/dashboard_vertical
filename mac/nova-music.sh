@@ -556,6 +556,29 @@ APPLESCRIPT
         case "$r" in ok*|notfound*|notplayed*|needaccess*|opened*|deferred) ;; *) r="error $(printf '%s' "$r" | tr -d '|' | tr '\n' ' ' | cut -c1-120)";; esac
       fi;;
     yt)       r=$(yt_play "$v"); k=song;;
+    spuri)    # Dec 3: "spuri|song|spotify:track:ID|Up Up & Away by Kid Cudi": the dashboard found it on Spotify, play exactly that.
+              # If Spotify won't start it, fall back to the old way (library, then YouTube) so a request never just dies.
+              sk="${v%%|*}"; rest="${v#*|}"; su="${rest%%|*}"; lb="${rest#*|}"; v="$lb"; k="$sk"
+              case "$su" in spotify:track:*|spotify:artist:*|spotify:album:*) ;; *) su="";; esac
+              if [ -n "$su" ] && { [ -d "/Applications/Spotify.app" ] || [ -d "$HOME/Applications/Spotify.app" ]; }; then
+                osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; pgrep -xq "Brave Browser" && brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; [ "$ytm" = 1 ] && ytm_pause
+                pgrep -xq Spotify || { open -a Spotify >/dev/null 2>&1; sleep 5; }
+                r=""; for i in 1 2 3; do
+                  r=$(osascript - "$su" 2>&1 <<'APPLESCRIPT'
+on run argv
+  tell application "Spotify"
+    play track (item 1 of argv)
+    delay 1.5
+    return (player state as string)
+  end tell
+end run
+APPLESCRIPT
+)
+                  case "$r" in *playing*|*kPSP*) break;; esac; sleep 2; done
+                echo "---- $(date) | spotify: $lb -> $su | ${r:-no answer}" >> "$DIR/music-debug.log"
+                case "$r" in *playing*|*kPSP*) r="ok $lb on Spotify";; *) r="";; esac
+              fi
+              if [ -z "$r" ]; then case "$sk" in song|artist|album) music_cmd "$sk|${lb% on Spotify}" >/dev/null; return;; *) r="error Spotify didn't start";; esac; fi;;
     sxm)      r=$(sxm_play "$v"); k=sxm;;
     hush)     # "hush|on" while you talk to Nova: music, YouTube and SiriusXM drop to a third; "hush|off" puts them back
               HF="$DIR/.hush-vol"
