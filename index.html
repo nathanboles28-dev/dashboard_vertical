@@ -3043,6 +3043,11 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 #pEcho .em-rad{padding:0!important}#pEcho .em-rad .map{position:absolute!important;inset:0;border-radius:0;flex:none}
 #pEcho .em-rad .em-k{position:absolute;left:3vw;top:2.6vw;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #pEcho .em-rad .mtime{display:none}#pEcho .em-rad .mcap{font-size:1.7vw}
+#pEcho .em-npc{display:flex;flex-direction:column}
+#pEcho .em-art2{width:100%;flex:1 1 auto;min-height:0;max-height:34vw;aspect-ratio:1;align-self:center;border-radius:2.6vw;background:rgba(255,255,255,.08) center/cover;display:flex;align-items:center;justify-content:center;font-size:8vw;margin-bottom:2vw}
+#pEcho .em-nt{font-size:3.7vw;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#pEcho .em-na{font-size:2.9vw;font-weight:500;color:#c3c7d0;margin-top:.4vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#pEcho .em-pb{height:.9vw;border-radius:1vw;background:rgba(255,255,255,.18);margin-top:1.6vw;overflow:hidden;flex:none}#pEcho .em-pb i{display:block;height:100%;width:0;background:#6cb8ff;border-radius:1vw}
 #pEcho .em{position:absolute;inset:3.2vw 4.6vw 3.4vw;display:flex;flex-direction:column;gap:2.6vw;color:#fff}
 #pEcho .em-top{display:flex;justify-content:space-between;align-items:flex-start;flex:none}
 #pEcho .em-time{font-size:19vw;font-weight:600;letter-spacing:-.045em!important;line-height:.95}
@@ -6224,11 +6229,12 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
       <div class="em-top"><div><div class="em-time"><span id="ecTime"></span><small id="ecAP"></small></div><div class="em-date">${esc(now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div>${xm?`<div class="em-cd">${xm}</div>`:''}</div>
         <div class="em-r">${c?`<div class="em-ic">${wx(c.weather_code,c.is_day===0)[0]}</div><div class="em-tmp">${Math.round(c.temperature_2m)}°</div><div class="em-cond">${esc(wx(c.weather_code,c.is_day===0)[1])}</div>${hi!=null?`<div class="em-hl">H:${hi}°  L:${lo}°</div>`:''}${tom?`<div class="em-hl">${tom}</div>`:''}`:''}</div></div>
       <div class="em-fx"><div class="em-c em-hr"><div class="em-k">Next 12 hours</div>${hrH}</div><div class="em-c em-rad"><div class="em-k">Radar</div><div class="map" id="emRad"></div></div></div>
-      <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div><div class="em-evs">${evs}</div><div class="em-cds">${cds.map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
-        <div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div></div>
+      <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div><div class="em-evs">${evs}</div><div class="em-cds">${cds.slice(0,(T.length||lv)?2:3).map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
+        ${playing?`<div class="em-c em-npc"><div class="em-k">${esc(s.src==='spotify'?'Spotify':s.ytm?'YouTube Music':s.src==='youtube'?'YouTube':s.src==='siriusxm'?'SiriusXM':(typeof fmStudioOn==='function'&&fmStudioOn(s))?'Nova FM':'Apple Music')}</div><div class="em-art2"${art?` style="background-image:url('${esc(art).replace(/'/g,'%27')}')"`:''}>${art?'':'♪'}</div><div class="em-nt">${esc(s.title)}</div><div class="em-na">${esc(s.artist||'')}</div>${s.dur?'<div class="em-pb"><i id="emBar"></i></div>':''}</div>`:`<div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div>`}</div>
       <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${G.more.date.toLocaleDateString([],{weekday:'short'})}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
     </div>`}
   try{const src=$('radar'),dst=$('emRad');if(src&&dst){const h2=src.innerHTML.replace(/\sid="[^"]*"/g,'');if(dst.dataset.h!==h2){dst.dataset.h=h2;dst.innerHTML=h2||'<div class="mcap">Radar loading…</div>'}}}catch(e){}
+  try{const eb=$('emBar');if(eb&&s&&s.dur){const el=s.state==='playing'?Math.max(0,Date.now()/1000-(s.at||Date.now()/1000)):0;eb.style.width=Math.max(0,Math.min(100,((+s.pos||0)+el)/s.dur*100)).toFixed(1)+'%'}}catch(e){}
   const d=new Date(),h=d.getHours()%12||12,tm=$('ecTime'),ap=$('ecAP');if(tm)tm.textContent=CFG.clock24?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):h+':'+String(d.getMinutes()).padStart(2,'0');if(ap)ap.textContent=CFG.clock24?'':(d.getHours()<12?'AM':'PM');
   clearTimeout(EC.tk);EC.tk=setTimeout(()=>{if(P.classList.contains('on'))renderEcho()},15000)}
 /* Apple look catch-all (Dec 3): any box a page paints in a theme colour (green, orange, teal…) gets the same grey glass, dark text on a dark box turns white,
@@ -11985,7 +11991,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 431';
+document.getElementById('ver').textContent='build nova 432';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
