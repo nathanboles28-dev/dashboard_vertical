@@ -36,6 +36,36 @@ on run argv
 end run
 APPLESCRIPT
 }
+# Dec 2: YouTube Music in Safari (there is no desktop app) shows as Now Playing too, the same way SiriusXM in Brave does:
+# the page's own media info (song, artist, album, cover, position) is read from the music.youtube.com tab. Needs, once, on this Mac:
+# Safari > Develop > Developer Settings > "Allow JavaScript from Apple Events", and "OK" when macOS asks if Nova Music may control Safari.
+ytm_js(){ osascript - "$1" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  set js to item 1 of argv
+  set out to ""
+  if application "Safari" is not running then return ""
+  tell application "Safari"
+    repeat with w in windows
+      repeat with t in tabs of w
+        set u to ""
+        try
+          set u to (URL of t) as text
+        end try
+        if u contains "music.youtube.com" then
+          try
+            set out to (do JavaScript js in t)
+          end try
+          return out
+        end if
+      end repeat
+    end repeat
+  end tell
+  return out
+end run
+APPLESCRIPT
+}
+YTM_NP="(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata,v=document.querySelector('video');if(!m||!m.title)return '';const u=m.artwork&&m.artwork.length?m.artwork[m.artwork.length-1].src:'',f=x=>isFinite(x)?Math.round(x):0;return [v&&!v.paused?'playing':'paused',m.title,m.artist,m.album,u,f(v&&v.currentTime),f(v&&v.duration)].join(String.fromCharCode(31))})()"
+ytm_pause(){ ytm_js "document.querySelectorAll('video,audio').forEach(v=>v.pause());'ok'" >/dev/null; }
 # what Apple Music is playing from, shuffle, and (when not shuffling) the next 3 songs in that playlist/album
 up_next(){ [ "$src" = youtube ] || [ "$src" = siriusxm ] && return; osascript <<'APPLESCRIPT' 2>>"$DIR/music-debug.log"
 tell application "Music"
@@ -94,6 +124,19 @@ $sx
 EOF3
     if [ "$xs" = playing ] || [ "$xs" = paused ]; then st="$xs"; nm="$xt"; ar="$xa"; al="${xl:-$(cat "$DIR/.sxm-on" 2>/dev/null)}"; yr=0; du=0; ps=0; src=siriusxm; vid=""; pid="sxm|$xt|$xa"; art="$xw"; fi
   fi; fi;; esac
+# Dec 2: YouTube Music in Safari, when Apple Music isn't playing and SiriusXM isn't playing. It goes out as src "youtube" (so Nova FM
+# leaves it alone, no DJ breaks over it) with ytm:1 so the dashboard can call it YouTube Music. A paused tab only counts when
+# Apple Music has nothing paused of its own.
+ytm=""
+case "$st" in *kPSP*|*kPSF*|*kPSR*|playing) ;; *) if [ "$src" != youtube ] && pgrep -xq "Safari"; then
+  ym=$(ytm_js "$YTM_NP")
+  if [ -n "$ym" ]; then IFS=$'\037' read -r ys yt1 ya yl yw yp yd <<EOF4
+$ym
+EOF4
+    ya="${ya% - Topic}"; pz=0; case "$st" in paused|*kPSp*) pz=1;; esac
+    if [ "$ys" = playing ] || { [ "$ys" = paused ] && [ "$src" != siriusxm ] && [ "$pz" = 0 ]; }; then
+      st="$ys"; nm="$yt1"; ar="$ya"; al="$yl"; yr=0; du="$yd"; ps="$yp"; src=youtube; ytm=1; vid=""; pid="ytm|$yt1|$ya"; art="$yw"; fi
+  fi; fi;; esac
 if [ "$st" = error ]; then printf '%s  %s\n' "$(date)" "$nm" > "$DIR/nova-music-error.txt"; fi
 # older macOS can hand back the raw code instead of the word
 case "$st" in *kPSP*|*kPSF*|*kPSR*) st=playing;; *kPSp*) st=paused;; esac
@@ -114,7 +157,7 @@ if [ "$key" != "$last_key" ] || [ "$jump" = 1 ]; then
   # genre for Nova FM's daily stats (only asked once per song)
   gn=""; if [ "$st" != stopped ] && [ -z "$src" ]; then gn=$(osascript -e 'tell application "Music" to get genre of current track' 2>/dev/null | head -1); fi
   if [ "$st" = stopped ]; then body="{\"state\":\"stopped\",\"at\":$now,\"dev\":\"$(esc "$DEV")\"}"
-  else body="{\"state\":\"$st\",\"title\":\"$(esc "$nm")\",\"artist\":\"$(esc "$ar")\",\"album\":\"$(esc "$al")\",\"year\":$yr,\"genre\":\"$(esc "$gn")\",\"dur\":$du,\"pos\":$ps,\"at\":$now,\"dev\":\"$(esc "$DEV")\"${src:+,\"src\":\"$(esc "$src")\",\"vid\":\"$(esc "$vid")\"}${art:+,\"art\":\"$(esc "$art")\"}$( [ "$st" = playing ] && up_json )}"; fi
+  else body="{\"state\":\"$st\",\"title\":\"$(esc "$nm")\",\"artist\":\"$(esc "$ar")\",\"album\":\"$(esc "$al")\",\"year\":$yr,\"genre\":\"$(esc "$gn")\",\"dur\":$du,\"pos\":$ps,\"at\":$now,\"dev\":\"$(esc "$DEV")\"${src:+,\"src\":\"$(esc "$src")\",\"vid\":\"$(esc "$vid")\"}${ytm:+,\"ytm\":1}${art:+,\"art\":\"$(esc "$art")\"}$( [ "$st" = playing ] && up_json )}"; fi
   d=$(date +%Y-%m-%d); [ "$d" != "$sent_day" ] && { sent_day=$d; sent=0; }
   # nothing to announce when it starts up with nothing playing; daily safety limit for the free channel
   if { [ -n "$last_key" ] || [ "$st" != stopped ]; } && [ "$sent" -lt "$CAP" ]; then
@@ -404,6 +447,8 @@ yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
   echo "ok $nm on YouTube"
 }
 music_cmd(){ k="${1%%|*}"; v="${1#*|}"; r=""
+  # something new is starting: YouTube Music in Safari (if that's what's on) steps aside, the same way Apple Music does for YouTube
+  case "$k" in playlist|song|album|artist|shuffle|yt|sxm) [ "$ytm" = 1 ] && ytm_pause;; esac
   case "$k" in
     playlist) r=$(osascript - "$v" 2>&1 <<'APPLESCRIPT'
 on run argv
@@ -494,19 +539,21 @@ APPLESCRIPT
               if [ "$v" = on ]; then
                 if [ ! -f "$DIR/.dj-lock" ] && [ ! -f "$HF" ]; then hv=$(osascript -e 'tell application "Music" to get sound volume' 2>/dev/null); [ -n "$hv" ] && echo "$hv" > "$HF" && osascript -e "tell application \"Music\" to set sound volume to $(( hv * 30 / 100 ))" >/dev/null 2>&1; fi
                 brave_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}})" >/dev/null
+                [ "$ytm" = 1 ] && ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}});'ok'" >/dev/null
                 sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv==null){v.dataset.hv=v.volume;v.volume=v.volume*.3}});'ok'" >/dev/null
               else
                 if [ -f "$HF" ]; then hv=$(cat "$HF"); rm -f "$HF"; [ -n "$hv" ] && osascript -e "tell application \"Music\" to set sound volume to $hv" >/dev/null 2>&1; fi
                 brave_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}})" >/dev/null
+                ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
                 sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
               fi;;
-    pause)    osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null;;
-    play)     osascript -e 'tell application "Music" to play' >/dev/null 2>&1;;
-    next)     osascript -e 'tell application "Music" to next track' >/dev/null 2>&1;;
-    previous) osascript -e 'tell application "Music" to previous track' >/dev/null 2>&1;;
-    volume)   osascript -e "tell application \"Music\" to set sound volume to $(num "$v")" >/dev/null 2>&1;;
-    up)       osascript -e 'tell application "Music" to set sound volume to (sound volume + 15)' >/dev/null 2>&1;;
-    down)     osascript -e 'tell application "Music" to set sound volume to (sound volume - 15)' >/dev/null 2>&1;;
+    pause)    osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; [ "$ytm" = 1 ] && ytm_pause;;
+    play)     if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.paused)v.play()});'ok'" >/dev/null; else osascript -e 'tell application "Music" to play' >/dev/null 2>&1; fi;;
+    next)     if [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .next-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to next track' >/dev/null 2>&1; fi;;
+    previous) if [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .previous-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to previous track' >/dev/null 2>&1; fi;;
+    volume)   if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.max(0,Math.min(1,$(num "$v")/100))});'ok'" >/dev/null; else osascript -e "tell application \"Music\" to set sound volume to $(num "$v")" >/dev/null 2>&1; fi;;
+    up)       if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.min(1,v.volume+.15)});'ok'" >/dev/null; else osascript -e 'tell application "Music" to set sound volume to (sound volume + 15)' >/dev/null 2>&1; fi;;
+    down)     if [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{v.volume=Math.max(0,v.volume-.15)});'ok'" >/dev/null; else osascript -e 'tell application "Music" to set sound volume to (sound volume - 15)' >/dev/null 2>&1; fi;;
     log)      echo "$v" >> "$DIR/music-debug.log";;   # a line from the dashboard for the Nova log
     jingle)   jd="${v%%|*}"; jk=""; case "$v" in *"|"*) jk="${v#*|}";; esac; case "$jk" in *[!a-z]*) jk="";; esac; ( fm_jingle "$(num "$jd")" "$jk" ) </dev/null >/dev/null 2>&1 3>&- & r="";;   # "jingle|30": a jingle between songs
     req)      # "req|artist|Luke Combs" = play that when the current song is nearly done
