@@ -4787,7 +4787,7 @@ const hmSvg=t=>`<svg viewBox="0 0 24 24">${HMI[t]||HMI.switch}</svg>`;
 function hmHsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return `rgb(${Math.round(f(0)*255)},${Math.round(f(8)*255)},${Math.round(f(4)*255)})`}
 function hmCt(m){const k=1e6/m,t=Math.max(0,Math.min(1,(k-2200)/(6500-2200)));return `rgb(255,${Math.round(170+t*80)},${Math.round(90+t*160)})`}
 const hmKind=d=>/\bfan\b/i.test(d.name)?'fan':/roku|\btv\b|television/i.test(d.name)?'tv':d.type;
-function hmColor(d){d={...d,type:hmKind(d)};if(d.type==='fan')return '#7fd3ff';if(d.type==='tv')return '#b48cff';if(d.type==='plug')return '#ffd27a';
+function hmColor(d){if(document.documentElement.classList.contains('th-ap'))return '#0a84ff';d={...d,type:hmKind(d)};if(d.type==='fan')return '#7fd3ff';if(d.type==='tv')return '#b48cff';if(d.type==='plug')return '#ffd27a';
   if(d.mode==='ct'&&d.ct)return hmCt(d.ct);if(d.sat!=null&&d.sat>8&&d.hue!=null)return hmHsl(d.hue,Math.max(55,d.sat),58);return d.ct?hmCt(d.ct):'#ffcf7a'}
 function hmTone(d){if(d.type!=='light')return '';if(d.mode!=='ct'&&d.sat>8){const h=d.hue;return h<15||h>=345?'Red':h<45?'Orange':h<70?'Yellow':h<160?'Green':h<200?'Teal':h<255?'Blue':h<290?'Purple':'Pink'}
   const k=d.ct?1e6/d.ct:2700;return k<3000?'Warm white':k<4500?'Soft white':'Bright white'}
@@ -11931,7 +11931,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 422';
+document.getElementById('ver').textContent='build nova 423';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
