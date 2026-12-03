@@ -7344,7 +7344,7 @@ function ssOff(){const el=$('ss');SS.on=false;clearInterval(SS.t);if(el){el.clas
    night clock; it goes away 10 s after the hall is clear, or on "dismiss"). ---------- */
 /* what people say to put the camera away, including what Chrome hears instead ("clothes", "closed") */
 const HL_CLOSE=/^(?:(?:okay |ok |please |nova )?(?:close|clothes|closed|close it|close that|close this|close (?:the )?(?:camera|hallway|hall|feed|view)|dismiss|hide(?: it| that| the (?:camera|hallway|feed))?|exit|done|back|go back|go away|normal|dashboard|that'?s enough|turn (?:it|that|the camera) off)(?: please| thanks| thank you)?)$/;
-const HL_CLOSE_GAME=/^(?:exit|close|clothes|closed|done|back|go back|normal|dashboard)$/;
+const HL_CLOSE_GAME=/^(?:exit|close|clothes|closed|done|all done|i'?m done|that'?s it|finished|back|go back|normal|dashboard)$/;
 const HALL={quiet:false,mode:null,st:null,hist:[],histAt:0,t:null,pt:null,fail:0,clearAt:0};
 const hlBase=()=>CFG.home&&CFG.home.helper&&!(CFG.sentinel&&CFG.sentinel.on===false)?CFG.home.helper+'/sentinel':'';
 function hlBusy(){try{return (typeof JW!=='undefined'&&JW.on)||SS.on||(typeof AMB!=='undefined'&&AMB.on)||(typeof AUD!=='undefined'&&!!AUD.kind)||(typeof COOK!=='undefined'&&COOK.on)||($('night')&&$('night').classList.contains('on'))||(typeof focusOn==='function'&&focusOn())||!!document.getElementById('picOv')}catch(e){return false}}
@@ -8885,7 +8885,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   {const r=hlArmCmd(t);if(r)return reply(r)}
   {const r=hlMuteCmd(t);if(r)return reply(r)}
   if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
-  if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode off|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
+  if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode (?:off|done|over|finished|ended|stop|is done|is over)|(?:i'?m |we'?re )?(?:done|finished) (?:gaming|playing)|game over|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
   if(/^(?:show|open|pull up|bring up|let me see|check|show me)(?: me| us)?(?: the)? (?:hallway|hall)(?: (?:camera|cam|feed|view))?$|^(?:who'?s|what'?s|is (?:anyone|someone|somebody)) in the hall(?:way)?$/.test(t))return reply(hallOn('view'));
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
@@ -11211,7 +11211,7 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
       if(fin){VOICE.pre=0;if(!vF(c))voiceRun(c)}continue}
     let m=null;
     /* during a show only a clear "hey Nova" / "okay Nova" at the very start counts, so the TV can't set it off */
-    if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i)||(/^(?:music|YouTube)$/.test(nvMediaOn())?(R[a].transcript||'').trim().match(/^(?:hay|hi|ay|a|eh|hey a)[,\s]+nova\b[,.!?\s]*(.*)$/i):null);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
+    if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i)||(typeof HALL!=='undefined'&&HALL.mode==='game'?(R[a].transcript||'').trim().match(/^nova\b[,.!?\s]*(.*)$/i):null)||(/^(?:music|YouTube)$/.test(nvMediaOn())?(R[a].transcript||'').trim().match(/^(?:hay|hi|ay|a|eh|hey a)[,\s]+nova\b[,.!?\s]*(.*)$/i):null);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
     else for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(WAKE);
     if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
     if(!m)continue;
@@ -11991,7 +11991,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 432';
+document.getElementById('ver').textContent='build nova 433';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
