@@ -3011,6 +3011,9 @@ html.nv2.nvx.th-ap :is(body,#_ap) #pNP.npv:not(#nvA):not(#nvB):not(#nvC){backgro
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP :is(.card,.gd-card,.jf-glass){background-color:rgba(255,255,255,.09)!important}
 /* ---- Main page (Dec 3): clock and weather up top, coming up + calendar, next game, now playing ---- */
 /*ap3*/
+html.nv2.nvx.th-ap :is(body,#_ap) .page:not(#apx0):not(#apx1):not(#apx2):not(#apx3):not(#apx4):not(#apx5):not(#apx6):not(#apx7):not(#apx8):not(#apx9) :is(.card,.gd-card,.jf-glass,.sk-card):not(#clock):not(#wx){background:var(--apcard)!important;background-image:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pNP:not(#apx0):not(#apx1):not(#apx2):not(#apx3):not(#apx4):not(#apx5):not(#apx6):not(#apx7):not(#apx8):not(#apx9) :is(.card,.gd-card,.jf-glass,.sk-card){background:rgba(255,255,255,.09)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) .cam-ev.ok{color:#fff!important}
 html.nv2.nvx.th-ap body:has(#shift.page.on) #npMini{display:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #shift>.card:not(#clock):not(#wx):not(#nvA):not(#nvB),html.nv2.nvx.th-ap :is(body,#_ap) #shift :is(#clock,#wx).card:not(#nvA):not(#nvB):not(#nvC){background:none!important;box-shadow:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) .page :is(.card,.gd-card,.jf-glass):not(#clock):not(#wx):not(#nvA):not(#nvB){background-color:var(--apcard)!important;background-image:none!important}
@@ -6191,7 +6194,7 @@ function apHSL(c){const r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math
   if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return {h,s,l}}
 const apLum=c=>(.2126*c.r+.7152*c.g+.0722*c.b)/255;
 function apBg(e,stop){for(let x=e;x&&x!==stop.parentElement;x=x.parentElement){const cs=getComputedStyle(x),cl=apRGB(cs.backgroundColor)[0];if(cs.backgroundImage&&/url\(/.test(cs.backgroundImage))return null;if(cl&&cl.a>.5)return cl}return {r:20,g:20,b:22}}
-function apNeutral(P){if(!P||!document.documentElement.classList.contains('th-ap')||P.id==='pJW'||P.id==='pWall'||P.id==='pPhotos'||P.id==='pCams')return;
+function apNeutral(P){if(!P||!document.documentElement.classList.contains('th-ap')||P.id==='pJW'||P.id==='pWall'||P.id==='pPhotos')return;
   {const pb=getComputedStyle(P).backgroundImage;if(pb&&pb!=='none'&&!/url\(/.test(pb))P.style.setProperty('background','transparent','important')}
   const els=P.querySelectorAll('*');let n=0;
   for(const e of els){if(++n>1500)break;if(e.closest('svg,[data-apk]'))continue;const cn=typeof e.className==='string'?e.className:'';
@@ -11931,7 +11934,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 423';
+document.getElementById('ver').textContent='build nova 424';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
