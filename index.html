@@ -2991,7 +2991,7 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 </style>
 <style id="nvFeat">/* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
 html:not(.th-ap) .ap-only{display:none!important}
-html.nv2.nvx.th-ap{--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--apcard:rgba(255,255,255,.075);--apcard2:rgba(255,255,255,.06)}
+html.nv2.nvx.th-ap{--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--apcard:rgba(255,255,255,.13);--apcard2:rgba(255,255,255,.08)}
 html.nv2.nvx.th-ap body.nvLook,html.nv2.nvx.th-ap body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#26262b 0%,#141416 45%,#0b0b0c 100%)!important;background-attachment:fixed!important}
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.page,#pHub,#pKHub,#pEcho,#pWall):not(#nvA):not(#nvB):not(#nvC){background-color:transparent!important}
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass):not(:where(#ru *)),html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background-color:var(--apcard)!important;background-image:none!important}
@@ -3011,6 +3011,17 @@ html.nv2.nvx.th-ap :is(body,#_ap) #pNP.npv:not(#nvA):not(#nvB):not(#nvC){backgro
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP :is(.card,.gd-card,.jf-glass){background-color:rgba(255,255,255,.09)!important}
 /* ---- Main page (Dec 3): clock and weather up top, coming up + calendar, next game, now playing ---- */
 /*ap3*/
+html.nv2.nvx.th-ap body:has(#shift.page.on) #npMini{display:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #shift>.card:not(#clock):not(#wx):not(#nvA):not(#nvB),html.nv2.nvx.th-ap :is(body,#_ap) #shift :is(#clock,#wx).card:not(#nvA):not(#nvB):not(#nvC){background:none!important;box-shadow:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) .page :is(.card,.gd-card,.jf-glass):not(#clock):not(#wx):not(#nvA):not(#nvB){background-color:var(--apcard)!important;background-image:none!important}
+html.nv2.nvx.th-ap{--xdim:#a1a1a8!important;--dim:#a1a1a8!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .ps b{color:rgba(255,255,255,.42)!important;opacity:1!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .td b{background:#0a84ff!important;color:#fff!important;border-radius:50%!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .mcd{border-bottom-color:rgba(255,255,255,.1)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #shift .hours,html.nv2.nvx.th-ap :is(body,#_ap) #shift #hours *:not(svg *){color:#fff}
+
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass):not(:where(#ru *)),#pEcho .em-c,html.nv2.nvx.th-ap :is(body,#_ap) [data-apn]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important}
+#pEcho .em-rad .mcap{left:3vw;bottom:2vw}
 html.nv2.nvx.th-ap :is(body,#_ap) #npCard :is(.k,.npc-k){background:none!important;color:var(--xdim)!important;-webkit-text-fill-color:var(--xdim)!important;font-weight:600!important;letter-spacing:0!important;padding-left:0!important}
 html.nv2.nvx.th-ap :is(body,#_ap) .page:not(#pHub):not(#pKHub):not(#pGameday):not(#pKgd){--acc:#0a84ff!important}
 html.nv2.nvx.th-ap body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC)>.jf-title.ap-only{display:flex!important;visibility:visible!important}
@@ -3020,9 +3031,17 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 #pEcho .em-top>div:first-child{flex:1;min-width:0}#pEcho .em-r{flex:none;max-width:40vw}#pEcho .em-hl{white-space:nowrap}
 #pEcho .em-date{font-size:4.2vw;white-space:nowrap}#pEcho .em-cdr{font-size:3.3vw}
 
+#pEcho .em-fx{flex:none;display:grid;grid-template-columns:1.55fr 1fr;gap:2.6vw;height:38vw}
+#pEcho .em-hr{display:flex;flex-direction:column}
+#pEcho .em-hr svg{width:100%;flex:1;min-height:0;overflow:visible}
+#pEcho .em-hl2{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;margin-top:1.2vw}
+#pEcho .em-hl2 b{display:block;font-size:3.3vw;font-weight:600}#pEcho .em-hl2 span{display:block;font-size:2.3vw;font-weight:500;color:#8e8e93;margin-top:.3vw}
+#pEcho .em-rad{padding:0!important}#pEcho .em-rad .map{position:absolute!important;inset:0;border-radius:0;flex:none}
+#pEcho .em-rad .em-k{position:absolute;left:3vw;top:2.6vw;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#pEcho .em-rad .mtime{display:none}#pEcho .em-rad .mcap{font-size:1.7vw}
 #pEcho .em{position:absolute;inset:3.2vw 4.6vw 3.4vw;display:flex;flex-direction:column;gap:2.6vw;color:#fff}
 #pEcho .em-top{display:flex;justify-content:space-between;align-items:flex-start;flex:none}
-#pEcho .em-time{font-size:21vw;font-weight:600;letter-spacing:-.045em!important;line-height:.95}
+#pEcho .em-time{font-size:19vw;font-weight:600;letter-spacing:-.045em!important;line-height:.95}
 #pEcho .em-time small{font-size:4.6vw;font-weight:600;color:#8e8e93;margin-left:1vw;letter-spacing:0!important}
 #pEcho .em-date{font-size:4.6vw;font-weight:600;margin-top:2vw}
 #pEcho .em-cd{font-size:3.4vw;font-weight:500;color:#8e8e93;margin-top:.8vw}
@@ -3031,13 +3050,13 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 #pEcho .em-tmp{font-size:13vw;font-weight:300;letter-spacing:-.04em!important;line-height:1}
 #pEcho .em-cond{font-size:3.9vw;font-weight:600;margin-top:.6vw}
 #pEcho .em-hl{font-size:3.1vw;font-weight:500;color:#8e8e93;margin-top:.3vw}
-#pEcho .em-c{background:var(--apcard,rgba(255,255,255,.075));border-radius:4vw;padding:3vw 3vw;position:relative;overflow:hidden;min-height:0}
+#pEcho .em-c{background:var(--apcard,rgba(255,255,255,.13));border-radius:4vw;padding:3vw 3vw;position:relative;overflow:hidden;min-height:0}
 #pEcho .em-k{font-size:3vw;font-weight:600;color:#8e8e93;margin-bottom:1.6vw}
 #pEcho .em-row{flex:1;display:grid;grid-template-columns:1.12fr 1fr;gap:2.6vw;min-height:0}
 #pEcho .em-ev{font-size:3.7vw;font-weight:600;line-height:1.25;margin-bottom:1.4vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #pEcho .em-ev small{display:block;font-size:2.8vw;font-weight:500;color:#8e8e93}
 #pEcho .em-none{font-size:3.7vw;font-weight:500;color:#8e8e93;line-height:1.3}
-#pEcho .em-cds{position:absolute;left:3.4vw;right:3.4vw;bottom:1vw}
+#pEcho .em-up{display:flex;flex-direction:column}#pEcho .em-evs{min-height:0;overflow:hidden;flex:1 1 auto}#pEcho .em-cds{flex:none;margin-top:auto;padding-top:1vw}
 #pEcho .em-cdr{display:flex;justify-content:space-between;align-items:center;gap:2vw;height:9.6vw;border-top:2px solid rgba(255,255,255,.09);font-size:3.5vw;font-weight:600}
 #pEcho .em-cdr span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #pEcho .em-cdr span:last-child{color:#0a84ff;flex:none}
@@ -6141,21 +6160,27 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
   const T=ecToday(),lv=ecLeave(),G=ecGame(),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title,art=playing?npvArt(s):'';
   let cds=[];try{cds=countdownList().slice(0,3)}catch(e){}
   const now=new Date(),dk=now.toDateString();
-  const sig=JSON.stringify([dk,c&&c.temperature_2m,c&&c.weather_code,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],playing&&[s.title,s.artist,art],cds.map(x=>x.name)]);
+  const sig=JSON.stringify([dk,new Date().getHours(),c&&c.temperature_2m,c&&c.weather_code,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],playing&&[s.title,s.artist,art],cds.map(x=>x.name)]);
   if(sig!==EC.sig){EC.sig=sig;
     const y=now.getFullYear(),m=now.getMonth(),lead=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),td=now.getDate();
     let gr='';for(let k=0;k<lead;k++)gr+='<i></i>';for(let d=1;d<=dim;d++)gr+=`<i class="${d===td?'td':d<td?'ps':''}">${d}</i>`;
     const tom=dl?`Tomorrow ${Math.round(dl.temperature_2m_max[1])}°${dl.precipitation_probability_max&&dl.precipitation_probability_max[1]>=20?' · '+dl.precipitation_probability_max[1]+'% '+((dl.snowfall_sum||[])[1]>0?'snow':'rain'):''}`:'';
     const xm=cds[0]?`${cds[0].emoji||''} ${esc(cds[0].name)} ${daysUntil(cds[0].date)===0?'is today':'in '+daysUntil(cds[0].date)+' day'+(daysUntil(cds[0].date)===1?'':'s')}`:'';
-    const evs=(lv?`<div class="em-ev">Leave by ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</small></div>`:'')+(T.length?T.slice(0,lv?2:3).map(e=>`<div class="em-ev">${esc(e.t)}<small>${esc(e.w)}</small></div>`).join(''):(lv?'':'<div class="em-none">Nothing else on the calendar today</div>'));
+    let hrH='';try{const hr=WXD&&WXD.hr;if(hr){const t0=new Date();t0.setMinutes(0,0,0);let k=hr.time.findIndex(t=>new Date(t)>=t0);if(k<0)k=0;
+      const P2=[0,2,4,6,8,10].map(n=>k+n).filter(i=>hr.time[i]!==undefined).map(i=>({t:Math.round(hr.temperature_2m[i]),h:new Date(hr.time[i]).getHours(),c:hr.weather_code[i],n:hr.is_day&&hr.is_day[i]===0}));
+      if(P2.length>1){const mn=Math.min(...P2.map(q=>q.t)),mx=Math.max(...P2.map(q=>q.t)),sp=Math.max(1,mx-mn),W=600,H=180,X=i=>W*(i+.5)/6,Y=v=>20+(H-40)*(1-(v-mn)/sp);
+        const d=P2.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q.t).toFixed(1)).join(' ');
+        hrH=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${P2.map((q,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(q.t).toFixed(1)}" r="7" fill="${i?'#fff':'#0a84ff'}"/>`).join('')}</svg><div class="em-hl2">${P2.map((q,i)=>`<div><b>${q.t}°</b><span>${i?(q.h%12||12)+(q.h<12?' AM':' PM'):'Now'}</span></div>`).join('')}</div>`}}}catch(e){}
+    const evs=(lv?`<div class="em-ev">Leave by ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</small></div>`:'')+(T.length?T.slice(0,lv?1:2).map(e=>`<div class="em-ev">${esc(e.t)}<small>${esc(e.w)}</small></div>`).join(''):(lv?'':'<div class="em-none">Nothing else on the calendar today</div>'));
     B.innerHTML=`<div class="em">
       <div class="em-top"><div><div class="em-time"><span id="ecTime"></span><small id="ecAP"></small></div><div class="em-date">${esc(now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div>${xm?`<div class="em-cd">${xm}</div>`:''}</div>
         <div class="em-r">${c?`<div class="em-ic">${wx(c.weather_code,c.is_day===0)[0]}</div><div class="em-tmp">${Math.round(c.temperature_2m)}°</div><div class="em-cond">${esc(wx(c.weather_code,c.is_day===0)[1])}</div>${hi!=null?`<div class="em-hl">H:${hi}°  L:${lo}°</div>`:''}${tom?`<div class="em-hl">${tom}</div>`:''}`:''}</div></div>
-      <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div>${evs}<div class="em-cds">${cds.map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
+      <div class="em-fx"><div class="em-c em-hr"><div class="em-k">Next 12 hours</div>${hrH}</div><div class="em-c em-rad"><div class="em-k">Radar</div><div class="map" id="emRad"></div></div></div>
+      <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div><div class="em-evs">${evs}</div><div class="em-cds">${cds.map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
         <div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div></div>
       <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${G.more.date.toLocaleDateString([],{weekday:'short'})}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
-      ${playing?`<div class="em-c em-np"><div class="em-art"${art?` style="background-image:url('${esc(art)}')"`:''}>${art?'':'♪'}</div><div><div class="em-k" style="margin-bottom:.6vw">${FM&&FM.on?'Nova FM':'Now playing'}</div><div class="em-gt">${esc(s.title)}</div><div class="em-gs">${esc(s.artist||'')}</div></div></div>`:''}
     </div>`}
+  try{const src=$('radar'),dst=$('emRad');if(src&&dst){const h2=src.innerHTML.replace(/\sid="[^"]*"/g,'');if(dst.dataset.h!==h2){dst.dataset.h=h2;dst.innerHTML=h2||'<div class="mcap">Radar loading…</div>'}}}catch(e){}
   const d=new Date(),h=d.getHours()%12||12,tm=$('ecTime'),ap=$('ecAP');if(tm)tm.textContent=CFG.clock24?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):h+':'+String(d.getMinutes()).padStart(2,'0');if(ap)ap.textContent=CFG.clock24?'':(d.getHours()<12?'AM':'PM');
   clearTimeout(EC.tk);EC.tk=setTimeout(()=>{if(P.classList.contains('on'))renderEcho()},15000)}
 /* Apple look catch-all (Dec 3): any box a page paints in a theme colour (green, orange, teal…) gets the same grey glass, dark text on a dark box turns white,
@@ -11906,7 +11931,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 420';
+document.getElementById('ver').textContent='build nova 422';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
