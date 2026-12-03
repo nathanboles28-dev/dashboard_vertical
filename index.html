@@ -2989,7 +2989,65 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 .mo-ho .b{margin-top:1.9vw;display:inline-block;background:#e4572e;padding:1.9vw 4.8vw;color:#1b1310;font-size:3.3vw;font-weight:600;box-shadow:1.1vw 1.1vw 0 #000;animation:moHoB 7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
-<style id="nvFeat">html .gd-card.wt-fr>h2>.wt-hn{margin-left:calc(2*var(--u))!important}
+<style id="nvFeat">/* ---- Gaming mode (Dec 2): the hallway feed in a tile layout, over a photo. Mockup C. ---- */
+#hall .gx-bg,#hall .gx-shade{display:none}
+#hall.game{background:#0f0d1e;font-family:'NovaSans','Inter',sans-serif}
+#hall.game .gx-bg{display:block;position:absolute;inset:0;overflow:hidden}
+#hall.game .gx-bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2.5s;filter:brightness(.8) saturate(1.15)}
+#hall.game .gx-bg i.on{opacity:1}
+#hall.game .gx-shade{display:block;position:absolute;inset:0;background:linear-gradient(rgba(15,13,30,.15),rgba(15,13,30,.38))}
+#hall.game .hl-feed{left:3.333vw;top:18.519vw;width:93.333vw;height:61.111vw;border-radius:3.519vw;box-shadow:0 1.296vw 3.704vw rgba(0,0,0,.45)}
+#hall.game .hl-shade,#hall.game .hl-hint{display:none}
+#hall.game .hl-tag{left:2.593vw;bottom:2.037vw;font:700 3.519vw 'NovaBC','Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 6px #000}
+#hall.game .hl-tag i{width:1.481vw;height:1.481vw;margin-right:1.111vw;vertical-align:0.185vw}
+#hall.game .hl-pill{right:2.593vw;bottom:1.667vw;font:700 2.593vw 'NovaSans','Inter',sans-serif;letter-spacing:.1em;padding:1.111vw 2.222vw;gap:1.111vw}
+#hall.game .hl-pill::before{width:1.296vw;height:1.296vw}
+#hall.game .hl-ck{left:auto;right:3.704vw;top:0.741vw;text-align:right}
+#hall.game .hl-t{font:700 12.963vw 'NovaBC','Barlow Condensed',sans-serif;letter-spacing:0;line-height:1;text-transform:uppercase}
+#hall.game .hl-t small{font-size:4.444vw;margin-left:0.926vw;color:#fff;opacity:.7}
+#hall.game .hl-d{font-size:2.963vw;color:#fff;opacity:.9;margin-top:0.185vw;text-shadow:0 2px 8px #000}
+#hall.game .hl-mode{left:3.333vw;right:auto;top:3.148vw;padding:1.111vw 2.778vw;gap:0;background:rgba(255,255,255,.14);border:0;font:700 3.889vw 'NovaBC','Barlow Condensed',sans-serif;letter-spacing:.02em;color:#fff;text-transform:uppercase}
+#hall.game .hl-mode i{display:none}
+#hall.game .hl-body{left:0;right:0;top:0;bottom:0;pointer-events:none}
+#hall .gx-t{position:absolute;border-radius:3.519vw;overflow:hidden;color:#fff;box-sizing:border-box}
+#hall .gx-k{position:absolute;left:3.148vw;top:2.778vw;font:700 2.778vw 'NovaBC','Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+#hall .gx-x{left:3.333vw;top:82.407vw;width:45.556vw;height:48.148vw;background:linear-gradient(160deg,rgba(196,84,42,.92),rgba(142,53,25,.92));backdrop-filter:blur(14px)}
+#hall .gx-x.idle{background:linear-gradient(160deg,rgba(96,72,84,.92),rgba(52,40,64,.92))}
+#hall .gx-xt{position:absolute;left:3.148vw;top:6.667vw;width:39.259vw;max-height:21.296vw;overflow:hidden;font:700 10.926vw 'NovaBC','Barlow Condensed',sans-serif;line-height:.92;text-transform:uppercase;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#hall .gx-xt.s2{font-size:6.667vw;line-height:.95;-webkit-line-clamp:3}
+#hall .gx-xt.s3{font-size:5.185vw;line-height:.95;-webkit-line-clamp:4}
+#hall .gx-xg{position:absolute;left:3.148vw;top:28.519vw;width:39.259vw;font-size:3.148vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-xn{position:absolute;left:3.148vw;top:32.407vw;font:700 9.259vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1}
+#hall .gx-xl{position:absolute;left:3.148vw;top:42.407vw;width:39.259vw;font-size:2.593vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-xl.l2{top:35.185vw;line-height:1.3;white-space:normal;max-height:11.111vw}
+#hall .gx-xl.l2 b{font-weight:600;font-size:3.148vw;display:block;opacity:1}
+#hall .gx-f{left:51.111vw;top:82.407vw;width:45.556vw;height:48.148vw;background:linear-gradient(160deg,rgba(31,106,138,.92),rgba(22,74,102,.92));backdrop-filter:blur(14px)}
+#hall .gx-fl{position:absolute;left:3.148vw;top:8.519vw;width:39.259vw}
+#hall .gx-fr{display:flex;align-items:center;gap:1.667vw;margin-bottom:3.148vw}
+#hall .gx-fr>div:last-child{min-width:0}
+#hall .gx-av{flex:none;width:7.222vw;height:7.222vw;border-radius:50%;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font:700 3.333vw 'NovaSans','Inter',sans-serif}
+#hall .gx-fr b{display:block;font:700 4.259vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-fr small{display:block;font-size:2.407vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0.185vw}
+#hall .gx-fe{position:absolute;left:3.148vw;right:3.148vw;top:9.259vw;font-size:3.148vw;opacity:.85;line-height:1.3}
+#hall .gx-m{left:3.333vw;top:133.333vw;width:93.333vw;height:26.852vw;background:linear-gradient(120deg,rgba(58,42,106,.92),rgba(122,47,106,.92));backdrop-filter:blur(14px)}
+#hall .gx-cv{position:absolute;left:2.778vw;top:2.778vw;width:21.296vw;height:21.296vw;border-radius:2.407vw;background:#2a2150 center/cover;box-shadow:0 1.111vw 2.778vw rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:8.333vw}
+#hall .gx-m .gx-k{left:27.407vw;top:3.148vw}
+#hall .gx-mt{position:absolute;left:27.407vw;top:7.037vw;width:63.889vw;font:700 7.778vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1.1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-ms{position:absolute;left:27.407vw;top:15.926vw;width:63.889vw;font-size:3.519vw;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-bar{position:absolute;left:27.407vw;top:21.481vw;width:60.185vw;height:1.111vw;border-radius:0.833vw;background:rgba(255,255,255,.22);overflow:hidden}
+#hall .gx-bar i{display:block;height:100%;background:#fff;border-radius:0.833vw}
+#hall .gx-m.idle .gx-k,#hall .gx-m.idle .gx-mt,#hall .gx-m.idle .gx-ms{left:3.148vw;width:87.037vw}
+#hall .gx-m.idle .gx-mt{opacity:.7;font-size:6.481vw}
+#hall .gx-w,#hall .gx-g{top:162.963vw;width:45.556vw;height:11.481vw;background:rgba(14,12,30,.72);backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.12)}
+#hall .gx-w{left:3.333vw}#hall .gx-g{left:51.111vw}
+#hall .gx-wi,#hall .gx-gi{position:absolute;left:2.593vw;top:2.037vw;font-size:6.296vw;line-height:1}
+#hall .gx-wt{position:absolute;left:11.852vw;top:0.926vw;font:700 7.222vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1}
+#hall .gx-ws,#hall .gx-gs{position:absolute;left:11.852vw;right:1.852vw;font-size:2.778vw;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-ws{top:7.778vw}#hall .gx-gs{top:6.852vw}
+#hall .gx-gt{position:absolute;left:11.852vw;right:1.852vw;top:1.296vw;font:700 4.444vw 'NovaBC','Barlow Condensed',sans-serif;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-gt.am{color:#ffb27a;font-size:5.556vw}
+
+html .gd-card.wt-fr>h2>.wt-hn{margin-left:calc(2*var(--u))!important}
 /* Dec 1: Trades page in the new look: "LEAFS & BLUE JAYSLAST 30 DAYS" ran together; long trades cut at 2 lines */
 #txBody .tx-c h2,body.nvLook #txBody .tx-c h2,html.nv2 #txBody .tx-c h2{display:flex!important;justify-content:space-between;align-items:baseline;gap:calc(1.5*var(--u))}
 #txBody .tx-c h2 small{white-space:nowrap;flex:none;margin-left:auto}
@@ -5496,10 +5554,10 @@ function nclkTick(){setTimeout(()=>{const c=$('nclk');document.body.classList.to
   if(!el){el=document.createElement('div');el.id='nclk';document.body.appendChild(el)}
   const n=new Date(),h=n.getHours(),from=C.from==null?23:C.from,off=C.offAt==null?0:C.offAt,wake=C.wakeAt==null?7:C.wakeAt;
   /* "one more hour": the night clock and the screen going off wait until then; once it's up, if it's already past lights-out, the screen goes off right away */
-  {const late=+NM.get('nlate',0);if(late){if(Date.now()<late){el.classList.remove('on');return}
+  {const late=+NM.get('nlate',0);if(late&&HALL.mode==='game'){el.classList.remove('on');return}if(late){if(Date.now()<late){el.classList.remove('on');return}
     NM.set('nlate',0);const inR=(x,a,b)=>a===b?false:a<b?(x>=a&&x<b):(x>=a||x<b);
     if(C.allNight===false&&!nclkSlept&&inR(h,off,wake)){nclkSet(true);el.classList.remove('on');goodnight();return}}}
-  const emNow=Date.now()<+NM.get('emnow',0),emSkip=Date.now()<+NM.get('emskip',0),all=C.allNight!==false,inClock=all?(!nclkSlept&&!emSkip&&(emNow||(from<wake?(h>=from&&h<wake):(h>=from||h<wake)))):off===0?h>=from:(h>=from&&h<off),busy=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy());
+  const emNow=Date.now()<+NM.get('emnow',0),emSkip=Date.now()<+NM.get('emskip',0),all=C.allNight!==false,inClock=all?(!nclkSlept&&!emSkip&&(emNow||(from<wake?(h>=from&&h<wake):(h>=from||h<wake)))):off===0?h>=from:(h>=from&&h<off),busy=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||(typeof HALL!=='undefined'&&HALL.mode==='game');
   if(inClock&&!window._nclkWas&&Date.now()>nclkSnooze&&!busy){try{nightStop()}catch(e){}}
   window._nclkWas=inClock&&Date.now()>nclkSnooze&&!busy;
   if(inClock&&Date.now()>nclkSnooze&&!busy){
@@ -5511,7 +5569,7 @@ function nclkTick(){setTimeout(()=>{const c=$('nclk');document.body.classList.to
       <div class="x">${C.alarm?'ALARM '+esc(C.alarm):''}${lo!=null?(C.alarm?' · ':'')+lo+'° OVERNIGHT':''}<br>SCREEN OFF AT ${off===0?'12:00':off+':00'}</div></div>`;el.classList.add('on')}}
   else el.classList.remove('on');
   /* midnight: lights out. 7 AM: back on */
-  if(!all&&h===off&&n.getMinutes()<2&&!nclkSlept&&Date.now()>nclkSnooze){nclkSet(true);el.classList.remove('on');goodnight()}
+  if(!all&&h===off&&n.getMinutes()<2&&!nclkSlept&&Date.now()>nclkSnooze&&HALL.mode!=='game'){nclkSet(true);el.classList.remove('on');goodnight()}
   if(h===wake&&nclkSlept){nclkSet(false);wakeScreen();nclkSnooze=0;if(SECRETS.topic){fetch(`https://ntfy.sh/${SECRETS.topic}-power`,{method:'POST',body:'wake'}).catch(()=>{});if(NB.ok)nbPub(`${SECRETS.topic}-power`,'wake').catch(()=>{})}}}
 setInterval(nclkTick,20000);setTimeout(nclkTick,3000);
 ['click','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{const c=$('nclk');if(c&&c.classList.contains('on')&&c.classList.contains('em')){wakeScreen()}},{passive:true}));
@@ -7163,18 +7221,18 @@ function hlMsg(t){const m=document.querySelector('#hall .hl-msg');if(m)m.textCon
 function hallOn(mode){const B=hlBase();if(!B)return "The hallway camera isn't set up on this screen yet.";
   let el=$('hall');if(!el){el=document.createElement('div');el.id='hall';el.addEventListener('click',()=>{if(HALL.mode==='motion')HALL.quiet=true;hallOff()});document.body.appendChild(el)}
   try{if(SS.on)ssOff()}catch(e){}try{if(typeof AMB!=='undefined'&&AMB.on)ambOff()}catch(e){}
-  if(!HALL.mode){
-    el.innerHTML='<div class="hl-feed"><img class="hl-img" alt=""><div class="hl-shade"></div><div class="hl-box"></div><div class="hl-msg">Connecting to the hallway camera…</div><div class="hl-tag"><i></i>HALLWAY · LIVE</div><div class="hl-pill"></div></div><div class="hl-ck"><div class="hl-t"></div><div class="hl-d"></div></div><div class="hl-mode"><i></i><span></span></div><div class="hl-body"></div><div class="hl-hint"></div>';
+  if(!HALL.mode){GX.sigs={};
+    el.innerHTML='<div class="gx-bg"><i></i><i></i></div><div class="gx-shade"></div><div class="hl-feed"><img class="hl-img" alt=""><div class="hl-shade"></div><div class="hl-box"></div><div class="hl-msg">Connecting to the hallway camera…</div><div class="hl-tag"><i></i>HALLWAY · LIVE</div><div class="hl-pill"></div></div><div class="hl-ck"><div class="hl-t"></div><div class="hl-d"></div></div><div class="hl-mode"><i></i><span></span></div><div class="hl-body"></div><div class="hl-hint"></div>';
     const im=el.querySelector('.hl-img');
     im.onload=()=>{hlMsg('');hlFit()};
     im.onerror=()=>{hlMsg('The hallway camera isn’t answering. Trying again…');setTimeout(()=>{if(HALL.mode&&im.isConnected)hlStreamSrc(B).then(u=>{if(HALL.mode&&im.isConnected)im.src=u})},5000)};
     hlStreamSrc(B).then(u=>{if(HALL.mode&&im.isConnected)im.src=u})}
-  HALL.mode=mode;el.className='on '+mode;HALL.clearAt=0;
+  HALL.mode=mode;el.className='on '+mode;HALL.clearAt=0;if(mode==='game'){GX.x=0;gxApplyBg()}
   if(mode==='view')hlHist();
   hlTick();clearInterval(HALL.t);HALL.t=setInterval(hlTick,1000);hlPoll();
   try{wakeScreen()}catch(e){}
   return mode==='game'?'Gaming mode on.':mode==='view'?'Here’s the hallway.':''}
-function hallOff(){const el=$('hall');HALL.mode=null;clearInterval(HALL.t);
+function hallOff(){const el=$('hall'),wasGame=HALL.mode==='game';HALL.mode=null;if(wasGame){try{const h=new Date().getHours(),C=CFG.nightClock||{},wk=C.wakeAt==null?7:C.wakeAt;if(h<wk)NM.set('nlate',Date.now()+15*60000)}catch(e){}}clearInterval(HALL.t);
   if(el){el.className='';const im=el.querySelector('.hl-img');if(im){im.onerror=null;im.onload=null;im.removeAttribute('src')}setTimeout(()=>{if(!HALL.mode)el.innerHTML=''},700)}}
 /* keep the motion boxes on the part of the picture that's actually showing (the feed is cropped to fill the space) */
 function hlFit(){const el=$('hall');if(!el)return;const f=el.querySelector('.hl-feed'),im=el.querySelector('.hl-img'),bx=el.querySelector('.hl-box');if(!f||!im||!bx)return;
@@ -7213,10 +7271,10 @@ function hlTick(){const el=$('hall');if(!el||!HALL.mode)return;
   const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');
   el.querySelector('.hl-t').innerHTML=`${h}:${m}<small>${d.getHours()<12?'AM':'PM'}</small>`;
   el.querySelector('.hl-d').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
-  el.querySelector('.hl-mode span').textContent=HALL.mode==='game'?'GAMING MODE':'HALLWAY';
+  el.querySelector('.hl-mode span').textContent=HALL.mode==='game'?'🎮 GAME MODE':'HALLWAY';
   el.querySelector('.hl-hint').innerHTML=HALL.mode==='game'?'Say <b>“hey Nova, gaming mode off”</b> to exit':HALL.mode==='view'?'Say <b>“close”</b> to go back':'Goes away when the hall is clear · say <b>“dismiss”</b> to hide it now';
   if(HALL.mode==='view'&&Date.now()-HALL.histAt>30000)hlHist();
-  el.querySelector('.hl-body').innerHTML=HALL.mode==='view'?hlHistHtml():hlInfoHtml();
+  if(HALL.mode==='game')gxRender(el);else el.querySelector('.hl-body').innerHTML=HALL.mode==='view'?hlHistHtml():hlInfoHtml();
   hlFit();hlDraw()}
 function hlInfoHtml(){const rows=[];
   try{liveGames().slice(0,2).forEach(({L,g})=>{const homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
@@ -7226,6 +7284,54 @@ function hlInfoHtml(){const rows=[];
   try{(TK.timers||[]).filter(x=>x.end>Date.now()).sort((x,y)=>x.end-y.end).slice(0,2).forEach(x=>rows.push(['TIMER'+(x.name?' · '+esc(x.name.toUpperCase()):''),`<span class="hl-am">${tkClock(x.end-Date.now())}</span>`,'Ready '+new Date(x.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})]))}catch(e){}
   if(!rows.length)return '<div class="hl-none">Nothing else going on right now.</div>';
   return rows.map(([l,v,s])=>`<div class="hl-row"><div><div class="hl-lab">${l}</div><div class="hl-val">${v}</div></div><div class="hl-side">${s}</div></div>`).join('')}
+/* ---- Gaming mode tiles (Dec 2): Xbox now / friends / music / weather / timer, live score or next game, over a photo ---- */
+const GX={url:'',at:0,busy:false,x:0,sigs:{}};
+function gxSince(pl){try{const s=JSON.parse(localStorage.getItem('nova-xb-start')||'null');if(s&&pl&&s.name===pl.name)return Math.max(0,Math.round((Date.now()-s.at)/60000))}catch(e){}return null}
+function gxXbox(){const xb=typeof XB!=='undefined'?XB:null;
+  if(!xb||(xb.broken&&!xb.tag))return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox</div><div class="gx-xt s2">Not connected</div></div>`;
+  const pl=xb.playing,on=/online/i.test(xb.state||'');
+  if(pl){const nm=xbN(pl.name),w=Math.max(...nm.split(/\s+/).map(x=>x.length)),cls=(w<=7&&nm.length<=14)?'s1':(w<=12&&nm.length<=30)?'s2':'s3',m=gxSince(pl);
+    return `<div class="gx-t gx-x" data-gx="x"><div class="gx-k">● Playing now</div><div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
+  const last=(xb.titles||[])[0];
+  return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last?`<div class="gx-xl l2">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
+function gxFriends(){const xb=typeof XB!=='undefined'?XB:null,fr=((xb&&xb.friends)||[]).filter(f=>f&&f.tag).slice(0,3),n=xb&&xb.friendsOnline!=null?xb.friendsOnline:fr.length,col=['#7a4bd1','#d1584b','#2c8a55','#c98a2b'];
+  return `<div class="gx-t gx-f" data-gx="f"><div class="gx-k">Friends online · ${n}</div>${fr.length?`<div class="gx-fl">${fr.map((f,i)=>`<div class="gx-fr"><div class="gx-av" style="background-color:${col[i%4]}${f.pic?`;background-image:url('${esc(xbImg(f.pic,64)).replace(/'/g,'%27')}')`:''}">${f.pic?'':esc(String(f.tag).charAt(0).toUpperCase())}</div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing||''))}</small></div></div>`).join('')}</div>`:`<div class="gx-fe">${xb?'Nobody is online right now':'Xbox isn’t connected yet'}</div>`}</div>`}
+const gxPct=s=>{if(!s||!s.dur)return 0;const el=s.state==='playing'?Math.max(0,Date.now()/1000-(s.at||Date.now()/1000)):0;return Math.max(0,Math.min(100,((+s.pos||0)+el)/s.dur*100))};
+function gxMusic(){const s=typeof npState==='function'?npState():null;
+  if(!s||!s.title)return `<div class="gx-t gx-m idle" data-gx="m"><div class="gx-k">Music</div><div class="gx-mt">Nothing playing</div><div class="gx-ms">Say “hey Nova, play something”</div></div>`;
+  const u=npvArt(s);if(!u&&npArtCache[npKey(s)]===undefined)npArt(s).then(()=>{delete GX.sigs.m}).catch(()=>{});
+  const tag=s.ytm?'▶ YouTube Music':s.src==='youtube'?'▶ YouTube':s.src==='siriusxm'?'📻 SiriusXM':(typeof fmStudioOn==='function'&&fmStudioOn(s))?'Nova FM':'♪ Apple Music';
+  const sub=s.src==='siriusxm'?(s.album||''):[s.artist,(s.src==='youtube'&&!s.ytm)?'':s.album].filter(Boolean).join(' · ');
+  return `<div class="gx-t gx-m" data-gx="m"><div class="gx-cv"${u?` style="background-image:url('${esc(u).replace(/'/g,'%27')}')"`:''}>${u?'':'♪'}</div><div class="gx-k">${esc(tag)}${s.state==='paused'?' · Paused':''}</div><div class="gx-mt">${esc(npLbl(s))}</div><div class="gx-ms">${esc(sub)}</div>${s.dur?`<div class="gx-bar"><i style="width:${gxPct(s).toFixed(1)}%"></i></div>`:''}</div>`}
+function gxWeather(){let t='–',d='',e='🌡️';try{const c=WXD&&WXD.c;if(c){t=Math.round(c.temperature_2m)+'°';d=(WX[c.weather_code]||['',''])[1]||'';e=wxE(c)}}catch(x){}
+  return `<div class="gx-t gx-w" data-gx="w"><div class="gx-wi">${e}</div><div class="gx-wt">${esc(t)}</div><div class="gx-ws">${esc(d)}</div></div>`}
+function gxSide(){const ic=L=>L&&L.league==='mlb'?'⚾':'🏒';
+  try{const t=(TK.timers||[]).filter(x=>x.end>Date.now()).sort((a,b)=>a.end-b.end)[0];
+    if(t)return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">⏱️</div><div class="gx-gt am">${esc(tkClock(t.end-Date.now()))}</div><div class="gx-gs">${esc((t.name||'Timer'))} · ready ${esc(new Date(t.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</div></div>`}catch(e){}
+  try{const lg=liveGames()[0];if(lg){const g=lg.g,homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
+    return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">${ic(lg.L)}</div><div class="gx-gt">${esc(a)} ${esc(sa)} – ${esc(sb)} ${esc(b)}</div><div class="gx-gs">LIVE · ${esc(g.det||'')}</div></div>`}}catch(e){}
+  try{let nx=null;lastRes.forEach(r=>r.games.forEach(g=>{if(isFav(r.L,g)&&g.state==='pre'&&g.date>new Date()&&(!nx||g.date<nx.g.date))nx={L:r.L,g}}));
+    if(nx)return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">${ic(nx.L)}</div><div class="gx-gt">${esc(nx.g.A)} at ${esc(nx.g.H)}</div><div class="gx-gs">${esc(nx.g.det||'')}</div></div>`}catch(e){}
+  return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🏒</div><div class="gx-gt">No games soon</div><div class="gx-gs">Nothing on your teams</div></div>`}
+function gxPut(b,k,html){const cur=b.querySelector('[data-gx="'+k+'"]'),sig=html.replace(/width:[\d.]+%/g,'');
+  if(!cur){b.insertAdjacentHTML('beforeend',html);GX.sigs[k]=sig;return}
+  if(GX.sigs[k]===sig)return;GX.sigs[k]=sig;cur.outerHTML=html}
+/* the photo behind everything: Pixabay through the relay when it's set up (cities, ocean, winter), NASA space pictures otherwise; a new one every ~9 minutes */
+function gxApplyBg(){const el=$('hall');if(!el||!GX.url)return;const L=el.querySelectorAll('.gx-bg i');if(L.length<2)return;
+  const cur=[...L].find(i=>i.classList.contains('on'));if(cur&&cur.dataset.u===GX.url)return;
+  const n=cur===L[0]?L[1]:L[0];n.dataset.u=GX.url;n.style.backgroundImage='url("'+GX.url.replace(/"/g,'%22')+'")';n.classList.add('on');if(cur)setTimeout(()=>cur.classList.remove('on'),600)}
+async function gxBg(){if(GX.busy)return;GX.busy=true;
+  try{let r=null;const ks=['cities','ocean','winter','cities','ocean'];
+    try{r=await wlPro(ks[Math.floor(Math.random()*ks.length)])}catch(e){}
+    if(!r){try{r=await wlSpace()}catch(e){}}
+    if(r&&r.url){let good=false;await new Promise(ok=>{const im=new Image();im.onload=()=>{good=!!im.naturalWidth;ok()};im.onerror=ok;im.src=r.url;setTimeout(ok,15000)});
+      if(good){try{if(r.key){WL.seen.push(r.key);WL.seen=WL.seen.slice(-120);NM.set('wlseen',WL.seen)}}catch(e){}GX.url=r.url;gxApplyBg()}}}catch(e){}
+  GX.at=Date.now();GX.busy=false}
+function gxRender(el){const b=el.querySelector('.hl-body');if(!b)return;
+  if(Date.now()-GX.x>150000){GX.x=Date.now();try{if(typeof loadXb==='function')loadXb()}catch(e){}}
+  if(!GX.busy&&(!GX.url||Date.now()-GX.at>9*60000))gxBg();
+  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'m',gxMusic());gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide());
+  const s=typeof npState==='function'?npState():null,bar=b.querySelector('.gx-bar i');if(bar&&s)bar.style.width=gxPct(s).toFixed(1)+'%'}
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
   try{const j=await hlFetch('history',{ms:4000});if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
 function hlHistHtml(){const H=HALL.hist;if(H===null)return '<div class="hl-none">Couldn’t load the motion history.</div>';
@@ -11691,7 +11797,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 413';
+document.getElementById('ver').textContent='build nova 414';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
