@@ -2991,8 +2991,8 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 </style>
 <style id="nvFeat">/* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
 html:not(.th-ap) .ap-only{display:none!important}
-html.nv2.nvx.th-ap{--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--apcard:rgba(255,255,255,.13);--apcard2:rgba(255,255,255,.08)}
-html.nv2.nvx.th-ap body.nvLook,html.nv2.nvx.th-ap body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#26262b 0%,#141416 45%,#0b0b0c 100%)!important;background-attachment:fixed!important}
+html.nv2.nvx.th-ap{--xor:#6cb8ff;--acc:#6cb8ff;--o2:#6cb8ff;--p2:#6cb8ff;--apcard:rgba(150,172,215,.15);--apcard2:rgba(150,172,215,.09)}
+html.nv2.nvx.th-ap body.nvLook,html.nv2.nvx.th-ap body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#1e2024 0%,#111214 50%,#08090a 100%)!important;background-attachment:fixed!important}
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.page,#pHub,#pKHub,#pEcho,#pWall):not(#nvA):not(#nvB):not(#nvC){background-color:transparent!important}
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass):not(:where(#ru *)),html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background-color:var(--apcard)!important;background-image:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #clock.card{background:none!important}
@@ -3003,9 +3003,9 @@ html.nv2.nvx.th-ap :is(body,#_ap).pgEcho #pEcho,html.nv2.nvx.th-ap :is(body,#_ap
 /* hub pages get a title like every other page */
 html.nv2.nvx.th-ap :is(body,#_ap) :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb-body{top:calc(9.5*var(--u))!important}
 /* Home: every device that's on uses the same blue */
-html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-t.on{background:rgba(10,132,255,.16)!important;border-color:rgba(10,132,255,.45)!important}
-html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-rm.lit{background:rgba(10,132,255,.12)!important;border-color:rgba(10,132,255,.35)!important}
-html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-scn.cur{border-color:rgba(10,132,255,.8)!important;box-shadow:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-t.on{background:rgba(108,184,255,.16)!important;border-color:rgba(108,184,255,.45)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-rm.lit{background:rgba(108,184,255,.12)!important;border-color:rgba(108,184,255,.35)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pHome .hm-scn.cur{border-color:rgba(108,184,255,.8)!important;box-shadow:none!important}
 /* song page: the whole page picks up the album colour, cards are frosted over it */
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP.npv:not(#nvA):not(#nvB):not(#nvC){background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--c1,#3a3a40) 55%,#0b0b0c) 0%,color-mix(in srgb,var(--c1,#3a3a40) 22%,#0b0b0c) 55%,#0b0b0c 100%)!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #pNP :is(.card,.gd-card,.jf-glass){background-color:rgba(255,255,255,.09)!important}
@@ -3018,19 +3018,19 @@ html.nv2.nvx.th-ap :is(body,#_ap) .cam-ev.ok{color:#fff!important}
 html.nv2.nvx.th-ap body:has(#shift.page.on) #npMini{display:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #shift>.card:not(#clock):not(#wx):not(#nvA):not(#nvB),html.nv2.nvx.th-ap :is(body,#_ap) #shift :is(#clock,#wx).card:not(#nvA):not(#nvB):not(#nvC){background:none!important;box-shadow:none!important}
 html.nv2.nvx.th-ap :is(body,#_ap) .page :is(.card,.gd-card,.jf-glass):not(#clock):not(#wx):not(#nvA):not(#nvB){background-color:var(--apcard)!important;background-image:none!important}
-html.nv2.nvx.th-ap{--xdim:#a1a1a8!important;--dim:#a1a1a8!important}
+html.nv2.nvx.th-ap{--xdim:#c3c7d0!important;--dim:#c3c7d0!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .ps b{color:rgba(255,255,255,.42)!important;opacity:1!important}
-html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .td b{background:#0a84ff!important;color:#fff!important;border-radius:50%!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .td b{background:#6cb8ff!important;color:#06223d!important;border-radius:50%!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #miniCal .mcd{border-bottom-color:rgba(255,255,255,.1)!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #shift .hours,html.nv2.nvx.th-ap :is(body,#_ap) #shift #hours *:not(svg *){color:#fff}
 
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass):not(:where(#ru *)),#pEcho .em-c,html.nv2.nvx.th-ap :is(body,#_ap) [data-apn]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important}
 #pEcho .em-rad .mcap{left:3vw;bottom:2vw}
 html.nv2.nvx.th-ap :is(body,#_ap) #npCard :is(.k,.npc-k){background:none!important;color:var(--xdim)!important;-webkit-text-fill-color:var(--xdim)!important;font-weight:600!important;letter-spacing:0!important;padding-left:0!important}
-html.nv2.nvx.th-ap :is(body,#_ap) .page:not(#pHub):not(#pKHub):not(#pGameday):not(#pKgd){--acc:#0a84ff!important}
+html.nv2.nvx.th-ap :is(body,#_ap) .page:not(#pHub):not(#pKHub):not(#pGameday):not(#pKgd){--acc:#6cb8ff!important}
 html.nv2.nvx.th-ap body.nvLook :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC)>.jf-title.ap-only{display:flex!important;visibility:visible!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #npMini{background:rgba(20,20,22,.82)!important;border:1px solid rgba(255,255,255,.08)!important}
-html.nv2.nvx.th-ap :is(body,#_ap) #npMini .np-fill{background:#0a84ff!important}html.nv2.nvx.th-ap :is(body,#_ap) #npMini .np-eq i{background:#0a84ff!important}html.nv2.nvx.th-ap :is(body,#_ap) #npMini .mn-nv{background:#0a84ff!important;border-color:rgba(0,0,0,.4)!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #npMini .np-fill{background:#6cb8ff!important}html.nv2.nvx.th-ap :is(body,#_ap) #npMini .np-eq i{background:#6cb8ff!important}html.nv2.nvx.th-ap :is(body,#_ap) #npMini .mn-nv{background:#6cb8ff!important;border-color:rgba(0,0,0,.4)!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!important}
 #pEcho .em-top>div:first-child{flex:1;min-width:0}#pEcho .em-r{flex:none;max-width:40vw}#pEcho .em-hl{white-space:nowrap}
 #pEcho .em-date{font-size:4.2vw;white-space:nowrap}#pEcho .em-cdr{font-size:3.3vw}
@@ -3039,47 +3039,47 @@ html.nv2.nvx.th-ap :is(body,#_ap) #npMini.xb{background:rgba(20,20,22,.82)!impor
 #pEcho .em-hr{display:flex;flex-direction:column}
 #pEcho .em-hr svg{width:100%;flex:1;min-height:0;overflow:visible}
 #pEcho .em-hl2{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;margin-top:1.2vw}
-#pEcho .em-hl2 b{display:block;font-size:3.3vw;font-weight:600}#pEcho .em-hl2 span{display:block;font-size:2.3vw;font-weight:500;color:#8e8e93;margin-top:.3vw}
+#pEcho .em-hl2 b{display:block;font-size:3.3vw;font-weight:600}#pEcho .em-hl2 span{display:block;font-size:2.3vw;font-weight:500;color:#c3c7d0;margin-top:.3vw}
 #pEcho .em-rad{padding:0!important}#pEcho .em-rad .map{position:absolute!important;inset:0;border-radius:0;flex:none}
 #pEcho .em-rad .em-k{position:absolute;left:3vw;top:2.6vw;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #pEcho .em-rad .mtime{display:none}#pEcho .em-rad .mcap{font-size:1.7vw}
 #pEcho .em{position:absolute;inset:3.2vw 4.6vw 3.4vw;display:flex;flex-direction:column;gap:2.6vw;color:#fff}
 #pEcho .em-top{display:flex;justify-content:space-between;align-items:flex-start;flex:none}
 #pEcho .em-time{font-size:19vw;font-weight:600;letter-spacing:-.045em!important;line-height:.95}
-#pEcho .em-time small{font-size:4.6vw;font-weight:600;color:#8e8e93;margin-left:1vw;letter-spacing:0!important}
+#pEcho .em-time small{font-size:4.6vw;font-weight:600;color:#c3c7d0;margin-left:1vw;letter-spacing:0!important}
 #pEcho .em-date{font-size:4.6vw;font-weight:600;margin-top:2vw}
-#pEcho .em-cd{font-size:3.4vw;font-weight:500;color:#8e8e93;margin-top:.8vw}
+#pEcho .em-cd{font-size:3.4vw;font-weight:500;color:#c3c7d0;margin-top:.8vw}
 #pEcho .em-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;padding-top:1.4vw}
 #pEcho .em-ic{width:11vw;height:11vw;display:flex;align-items:center;justify-content:center}#pEcho .em-ic svg,#pEcho .em-ic img{width:100%;height:100%}
 #pEcho .em-tmp{font-size:13vw;font-weight:300;letter-spacing:-.04em!important;line-height:1}
 #pEcho .em-cond{font-size:3.9vw;font-weight:600;margin-top:.6vw}
-#pEcho .em-hl{font-size:3.1vw;font-weight:500;color:#8e8e93;margin-top:.3vw}
+#pEcho .em-hl{font-size:3.1vw;font-weight:500;color:#c3c7d0;margin-top:.3vw}
 #pEcho .em-c{background:var(--apcard,rgba(255,255,255,.13));border-radius:4vw;padding:3vw 3vw;position:relative;overflow:hidden;min-height:0}
-#pEcho .em-k{font-size:3vw;font-weight:600;color:#8e8e93;margin-bottom:1.6vw}
+#pEcho .em-k{font-size:3vw;font-weight:600;color:#c3c7d0;margin-bottom:1.6vw}
 #pEcho .em-row{flex:1;display:grid;grid-template-columns:1.12fr 1fr;gap:2.6vw;min-height:0}
 #pEcho .em-ev{font-size:3.7vw;font-weight:600;line-height:1.25;margin-bottom:1.4vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#pEcho .em-ev small{display:block;font-size:2.8vw;font-weight:500;color:#8e8e93}
-#pEcho .em-none{font-size:3.7vw;font-weight:500;color:#8e8e93;line-height:1.3}
+#pEcho .em-ev small{display:block;font-size:2.8vw;font-weight:500;color:#c3c7d0}
+#pEcho .em-none{font-size:3.7vw;font-weight:500;color:#c3c7d0;line-height:1.3}
 #pEcho .em-up{display:flex;flex-direction:column}#pEcho .em-evs{min-height:0;overflow:hidden;flex:1 1 auto}#pEcho .em-cds{flex:none;margin-top:auto;padding-top:1vw}
 #pEcho .em-cdr{display:flex;justify-content:space-between;align-items:center;gap:2vw;height:9.6vw;border-top:2px solid rgba(255,255,255,.09);font-size:3.5vw;font-weight:600}
 #pEcho .em-cdr span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#pEcho .em-cdr span:last-child{color:#0a84ff;flex:none}
-#pEcho .em-cal .em-k{color:#0a84ff}
+#pEcho .em-cdr span:last-child{color:#fff;flex:none}
+#pEcho .em-cal .em-k{color:#fff}
 #pEcho .em-wk,#pEcho .em-gr{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-#pEcho .em-wk{font-size:2.4vw;font-weight:600;color:#8e8e93;margin-bottom:.8vw}
+#pEcho .em-wk{font-size:2.4vw;font-weight:600;color:#c3c7d0;margin-bottom:.8vw}
 #pEcho .em-gr{row-gap:.7vw}
 #pEcho .em-gr i{font-style:normal;font-size:2.8vw;font-weight:600;width:100%;max-width:5.4vw;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 auto}
-#pEcho .em-gr i.td{background:#0a84ff}#pEcho .em-gr i.ps{color:#5a5a5f}
+#pEcho .em-gr i.td{background:#6cb8ff;color:#06223d}#pEcho .em-gr i.ps{color:#5a5a5f}
 #pEcho .em-g{flex:none;display:flex;align-items:center;gap:3vw}
 #pEcho .em-g .logo{width:10vw;height:10vw;object-fit:contain;flex:none}
 #pEcho .em-gt{font-size:4.4vw;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pEcho .em-gs{font-size:3vw;font-weight:500;color:#8e8e93;margin-top:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pEcho .em-gs{font-size:3vw;font-weight:500;color:#c3c7d0;margin-top:.5vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pEcho .em-g>div{min-width:0;flex:1}
 #pEcho .em-np{flex:none;display:flex;align-items:center;gap:3vw}
 #pEcho .em-art{width:13vw;height:13vw;border-radius:2.4vw;background:#2c2c2e center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:5vw}
 #pEcho .em-np>div:last-child{min-width:0;flex:1}
 /* ---- Apple look (Dec 2): system font (SF Pro on the Mac), black background, grey rounded widgets, plain sentence-case labels instead of numbered chips ---- */
-html.nv2.nvx.th-ap{--ap:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',sans-serif;--xbg:#000;--xmod:#1c1c1e;--xmod2:#2c2c2e;--xline:#2c2c2e;--xline2:#242426;--xink:#fff;--xdim:#8e8e93;--dim:#8e8e93;--xor:#0a84ff;--acc:#0a84ff;--o2:#0a84ff;--p2:#0a84ff;--v2:#fff;--b2c:#fff;--g2:#fff;--head:var(--ap);--mono:var(--ap)}
+html.nv2.nvx.th-ap{--ap:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',sans-serif;--xbg:#000;--xmod:#1c1c1e;--xmod2:#2c2c2e;--xline:#2c2c2e;--xline2:#242426;--xink:#fff;--xdim:#8e8e93;--dim:#8e8e93;--xor:#6cb8ff;--acc:#6cb8ff;--o2:#6cb8ff;--p2:#6cb8ff;--v2:#fff;--b2c:#fff;--g2:#fff;--head:var(--ap);--mono:var(--ap)}
 html.nv2.nvx.th-ap body{background:#000!important}
 html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background:var(--apcard)!important;border:0!important}
 html.nv2.nvx.th-ap :is(body,#_ap) #clock.card{background:none!important}
@@ -4823,7 +4823,7 @@ const hmSvg=t=>`<svg viewBox="0 0 24 24">${HMI[t]||HMI.switch}</svg>`;
 function hmHsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return `rgb(${Math.round(f(0)*255)},${Math.round(f(8)*255)},${Math.round(f(4)*255)})`}
 function hmCt(m){const k=1e6/m,t=Math.max(0,Math.min(1,(k-2200)/(6500-2200)));return `rgb(255,${Math.round(170+t*80)},${Math.round(90+t*160)})`}
 const hmKind=d=>/\bfan\b/i.test(d.name)?'fan':/roku|\btv\b|television/i.test(d.name)?'tv':d.type;
-function hmColor(d){if(document.documentElement.classList.contains('th-ap'))return '#0a84ff';d={...d,type:hmKind(d)};if(d.type==='fan')return '#7fd3ff';if(d.type==='tv')return '#b48cff';if(d.type==='plug')return '#ffd27a';
+function hmColor(d){if(document.documentElement.classList.contains('th-ap'))return '#6cb8ff';d={...d,type:hmKind(d)};if(d.type==='fan')return '#7fd3ff';if(d.type==='tv')return '#b48cff';if(d.type==='plug')return '#ffd27a';
   if(d.mode==='ct'&&d.ct)return hmCt(d.ct);if(d.sat!=null&&d.sat>8&&d.hue!=null)return hmHsl(d.hue,Math.max(55,d.sat),58);return d.ct?hmCt(d.ct):'#ffcf7a'}
 function hmTone(d){if(d.type!=='light')return '';if(d.mode!=='ct'&&d.sat>8){const h=d.hue;return h<15||h>=345?'Red':h<45?'Orange':h<70?'Yellow':h<160?'Green':h<200?'Teal':h<255?'Blue':h<290?'Purple':'Pink'}
   const k=d.ct?1e6/d.ct:2700;return k<3000?'Warm white':k<4500?'Soft white':'Bright white'}
@@ -6206,7 +6206,7 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
       const P2=[0,2,4,6,8,10].map(n=>k+n).filter(i=>hr.time[i]!==undefined).map(i=>({t:Math.round(hr.temperature_2m[i]),h:new Date(hr.time[i]).getHours(),c:hr.weather_code[i],n:hr.is_day&&hr.is_day[i]===0}));
       if(P2.length>1){const mn=Math.min(...P2.map(q=>q.t)),mx=Math.max(...P2.map(q=>q.t)),sp=Math.max(1,mx-mn),W=600,H=180,X=i=>W*(i+.5)/6,Y=v=>20+(H-40)*(1-(v-mn)/sp);
         const d=P2.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q.t).toFixed(1)).join(' ');
-        hrH=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${P2.map((q,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(q.t).toFixed(1)}" r="7" fill="${i?'#fff':'#0a84ff'}"/>`).join('')}</svg><div class="em-hl2">${P2.map((q,i)=>`<div><b>${q.t}°</b><span>${i?(q.h%12||12)+(q.h<12?' AM':' PM'):'Now'}</span></div>`).join('')}</div>`}}}catch(e){}
+        hrH=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${P2.map((q,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(q.t).toFixed(1)}" r="7" fill="${i?'#fff':'#6cb8ff'}"/>`).join('')}</svg><div class="em-hl2">${P2.map((q,i)=>`<div><b>${q.t}°</b><span>${i?(q.h%12||12)+(q.h<12?' AM':' PM'):'Now'}</span></div>`).join('')}</div>`}}}catch(e){}
     const evs=(lv?`<div class="em-ev">Leave by ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</small></div>`:'')+(T.length?T.slice(0,lv?1:2).map(e=>`<div class="em-ev">${esc(e.t)}<small>${esc(e.w)}</small></div>`).join(''):(lv?'':'<div class="em-none">Nothing else on the calendar today</div>'));
     B.innerHTML=`<div class="em">
       <div class="em-top"><div><div class="em-time"><span id="ecTime"></span><small id="ecAP"></small></div><div class="em-date">${esc(now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div>${xm?`<div class="em-cd">${xm}</div>`:''}</div>
@@ -6239,7 +6239,7 @@ function apNeutral(P){if(!P||!document.documentElement.classList.contains('th-ap
         else if(r.width>4&&r.height>4&&cols.some(c=>{const q=apHSL(c);return q.s>.4&&(q.h<50||q.h>335)}))e.style.setProperty('background','var(--acc)','important')}}
     if([...e.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())){const fc=apRGB(cs.color)[0];if(fc){const q=apHSL(fc);
       if(apLum(fc)<.42){const bg=apBg(e,P);if(bg&&apLum(bg)<.35)e.style.setProperty('color','rgba(255,255,255,.92)','important')}
-      else if(q.s>.55&&q.h>=12&&q.h<=48&&!/live|alert|warn/i.test(cn))e.style.setProperty('color','#5ac8fa','important')}}}}
+      else if(q.s>.45&&((q.h>=12&&q.h<=48)||(q.h>=185&&q.h<=235))&&!/live|alert|warn/i.test(cn))e.style.setProperty('color','#fff','important')}}}}
 (function(){let tm=0,ob=null,cur=null;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{apNeutral(document.querySelector('.page.on'))}catch(e){}},220)};
   const watch=()=>{const P=document.querySelector('.page.on');if(P===cur)return;cur=P;if(ob)ob.disconnect();if(!P)return;ob=new MutationObserver(run);ob.observe(P,{childList:true,subtree:true});run()};
   setInterval(watch,700)})();
@@ -11968,7 +11968,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 427';
+document.getElementById('ver').textContent='build nova 428';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
