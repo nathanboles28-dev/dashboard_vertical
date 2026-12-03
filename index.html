@@ -2989,7 +2989,24 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 .mo-ho .b{margin-top:1.9vw;display:inline-block;background:#e4572e;padding:1.9vw 4.8vw;color:#1b1310;font-size:3.3vw;font-weight:600;box-shadow:1.1vw 1.1vw 0 #000;animation:moHoB 7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
-<style id="nvFeat">/* ---- Gaming mode (Dec 2): the hallway feed in a tile layout, over a photo. Mockup C. ---- */
+<style id="nvFeat">/* ---- Apple look (Dec 2): system font (SF Pro on the Mac), black background, grey rounded widgets, plain sentence-case labels instead of numbered chips ---- */
+html.nv2.nvx.th-ap{--ap:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter Display','Inter',sans-serif;--xbg:#000;--xmod:#1c1c1e;--xmod2:#2c2c2e;--xline:#2c2c2e;--xline2:#242426;--xink:#fff;--xdim:#8e8e93;--dim:#8e8e93;--xor:#ff9f0a;--acc:#ff9f0a;--o2:#ff9f0a;--p2:#ff9f0a;--v2:#fff;--b2c:#fff;--g2:#fff;--head:var(--ap);--mono:var(--ap)}
+html.nv2.nvx.th-ap body{background:#000!important}
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.nv-teal,.nv-green,.nv-slate,.nv-orange,.nv-navy,.nv-wxh,.nv-wkh,.nv-hmh,.nv-ph){background:#1c1c1e!important;border:0!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #clock.card{background:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) .page.nvOn{background-color:#000!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-t{font-size:7.2vw!important;line-height:1.04!important}html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-t.l2{font-size:5.8vw!important}html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-t.l3{font-size:4.8vw!important}
+html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-a{font-size:3.6vw!important}html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-jp b{font-size:2.05vw!important}html.nv2.nvx.th-ap :is(body,#_ap) #pNP .npv-jp small{font-size:1.8vw!important}
+html.nv2.nvx.th-ap .nv-stk,html.nv2.nvx.th-ap .nv-stk *{letter-spacing:normal!important;text-transform:none}
+html.nv2.nvx.th-ap body,html.nv2.nvx.th-ap body *:not(svg):not(svg *):not(.nv-stk):not(.nv-stk *){font-family:var(--ap)!important;font-style:normal!important;text-transform:none!important;-webkit-font-smoothing:antialiased}
+html.nv2.nvx.th-ap body *:not(svg):not(svg *){letter-spacing:-.005em!important}
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass):not(:where(#ru *)){background-color:#1c1c1e!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:calc(3.4*var(--u))!important}
+html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass)>h2,html.nv2.nvx.th-ap :is(body,#_ap) :is(.card,.gd-card,.jf-glass)>h2 *{letter-spacing:0!important;text-transform:none!important}
+html.nv2.nvx.th-ap :is(body,#_ap) .card *:not(svg):not(svg *){letter-spacing:-.005em!important}
+html.nv2.nvx.th-ap :is(.card,.gd-card,.jf-glass):not(:where(#ru *))>h2,html.nv2.nvx.th-ap #shift>.card>h2,html.nv2.nvx.th-ap #spot .sp-tag,html.nv2.nvx.th-ap #npCard .npc-k,html.nv2.nvx.th-ap #live .lvtag{background:none!important;color:var(--xdim)!important;-webkit-text-fill-color:var(--xdim)!important;font-weight:600!important;font-size:calc(1.75*var(--u))!important;padding:0!important;top:calc(1.5*var(--u))!important;left:calc(2*var(--u))!important;border-radius:0!important;box-shadow:none!important}
+html.nv2.nvx.th-ap :is(.card,.gd-card,.jf-glass):not(:where(#ru *))>h2 *{color:var(--xdim)!important;-webkit-text-fill-color:var(--xdim)!important;font-weight:600!important}
+html.nv2.nvx.th-ap :is(#air>h2,#air>h2>:first-child,#spot .sp-tag,#npCard .npc-k,#npCard .k,#news>h2,#live .lvtag,#sports>h2,.card>h2,.card>h2>:first-child,.gd-card>h2,.gd-card>h2>:first-child,.jf-glass>h2,.jf-glass>h2>:first-child)::before{content:none!important;display:none!important}
+/* ---- Gaming mode (Dec 2): the hallway feed in a tile layout, over a photo. Mockup C. ---- */
 #hall .gx-bg,#hall .gx-shade{display:none}
 #hall.game{background:#08130e;font-family:'NovaSans','Inter',sans-serif}
 #hall.game .gx-bg{display:block;position:absolute;inset:0;overflow:hidden}
@@ -4046,7 +4063,7 @@ function nbSub(topic,since,onMsg,onState){nbCheck().then(ok=>{
 })}
 document.documentElement.dataset.theme=CFG.theme||'dusk';
 if(CFG.style==='hud')document.documentElement.classList.add('hud');
-function nvxApply(){let lk='';try{lk=localStorage.getItem('nova-look')||''}catch(e){}const on=CFG.style==='nova2'&&lk!=='og';document.documentElement.classList.toggle('nvx',on);document.documentElement.classList.toggle('th-bc',on&&lk!=='graphite'&&CFG.look!=='graphite');nvxSync()}
+function nvxApply(){let lk='';try{lk=localStorage.getItem('nova-look')||''}catch(e){}const on=CFG.style==='nova2'&&lk!=='og',ap=on&&(lk==='apple'||(!lk&&CFG.look!=='graphite'&&CFG.look!=='bc'));document.documentElement.classList.toggle('nvx',on);document.documentElement.classList.toggle('th-ap',ap);document.documentElement.classList.toggle('th-bc',on&&!ap&&lk!=='graphite'&&CFG.look!=='graphite');nvxSync()}
 function nvxSync(){const on=document.documentElement.classList.contains('nvx');let busy=false;try{busy=typeof NovaRoundup!=='undefined'&&!!NovaRoundup.busy()}catch(e){}const al=document.getElementById('nvxAlias');if(al&&al.sheet)al.sheet.disabled=!on||busy}
 setInterval(nvxSync,300);
 if(CFG.style==='nova2'){document.documentElement.classList.add('nv2');nvxApply();
@@ -8717,7 +8734,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(tvPick(t))return;
   if(/^((go )?(back )?to )?(the )?(og|original|old school) (style|look)$/.test(t)){try{localStorage.setItem('nova-look','og')}catch(e){}nvxApply();return reply('Original look is on. Say "broadcast look" to go back.')}
   if(/^(take me back|take it back|(go )?(back )?to (the )?(classic|graphite|previous|last|old|plain) (style|look)|(the )?(classic|graphite|previous|last|old|plain) (style|look)|switch (back )?to (the )?(classic|graphite|previous|last|old|plain) (style|look))$/.test(t)){try{localStorage.setItem('nova-look','graphite')}catch(e){}nvxApply();return reply('Classic look is on. Say "broadcast look" to switch back.')}
-  if(/^((the )?(new|broadcast|sports|tv) (style|look)|switch (back )?to (the )?(new|broadcast|sports|tv) (style|look)|give me the (new|broadcast|sports) (style|look)|broadcast mode)$/.test(t)){try{localStorage.removeItem('nova-look')}catch(e){}nvxApply();return reply('Broadcast look is on.')}
+  if(/^((go )?(back )?to )?(the )?(apple|clean|simple|ios) (style|look)$/.test(t)){try{localStorage.setItem('nova-look','apple')}catch(e){}nvxApply();return reply('Apple look is on. Say "broadcast look" to switch.')}
+  if(/^((the )?(new|broadcast|sports|tv) (style|look)|switch (back )?to (the )?(new|broadcast|sports|tv) (style|look)|give me the (new|broadcast|sports) (style|look)|broadcast mode)$/.test(t)){try{localStorage.setItem('nova-look','bc')}catch(e){}nvxApply();return reply('Broadcast look is on.')}
   nmLog(t);{const r=nmCmd(t);if(r===true)return;if(r)return reply(r)}
   {const r=fmCmd(t);if(r===true)return;if(r)return reply(r)}
   if(/^\s*(hey |ok |okay |hi )?nova\b/i.test(String(raw||'')))nsCount('cmds',t);
@@ -11798,7 +11816,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 417';
+document.getElementById('ver').textContent='build nova 418';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
