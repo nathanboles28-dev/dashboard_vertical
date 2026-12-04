@@ -3198,7 +3198,8 @@ body.nvLook .page :is(.card,.gd-card,.jf-glass,.sk-card)>h2>small{margin-left:ca
 #hall .hl-body{position:absolute;left:6.67vw;right:6.67vw;top:109.3vw}
 #hall.view .hl-body{top:84.3vw}
 /* Dec 3: hallway camera turned on its side (tall picture): a taller feed, everything below moves down */
-#hall.tall.view .hl-feed{height:106vw}#hall.tall.view .hl-body{top:110.7vw}
+/* Dec 4: bigger feed for the vertical camera (was 106vw); the "last 6 hours" timeline is gone and only the 3 latest triggers sit under it */
+#hall.tall.view .hl-feed{height:128vw}#hall.tall.view .hl-body{top:131vw}
 #hall .hl-row{display:flex;align-items:center;justify-content:space-between;gap:3vw;padding:2.8vw 0;border-bottom:1px solid #1e232a}
 #hall .hl-row>div:first-child{min-width:0}
 #hall .hl-lab{font:600 1.95vw 'Inter',sans-serif;letter-spacing:.37vw;color:#7d8791;margin-bottom:.75vw}
@@ -3216,7 +3217,7 @@ body.nvLook .page :is(.card,.gd-card,.jf-glass,.sk-card)>h2>small{margin-left:ca
 #hall .hl-tl i{position:absolute;top:1.3vw;width:.93vw;height:3.7vw;border-radius:.5vw;background:#e8a45c;margin-left:-.46vw}
 #hall .hl-tl b{position:absolute;right:0;top:-.6vw;bottom:-.6vw;width:2px;background:#e9edf1}
 #hall .hl-tlx{display:flex;justify-content:space-between;font-size:2vw;color:#59636d;margin-top:.9vw}
-#hall .hl-evs{margin-top:3.5vw}
+#hall .hl-evs{margin-top:0}
 #hall .hl-ev{display:flex;justify-content:space-between;align-items:center;padding:2.2vw 0;border-bottom:1px solid #1e232a;font-size:2.8vw;color:#98a2ac}
 #hall .hl-ev>span:first-child{display:flex;align-items:center;gap:2vw;font:500 3.7vw 'Inter',sans-serif;color:#e9edf1}
 #hall .hl-ev i{width:1.1vw;height:1.1vw;border-radius:50%;background:#3a424b}
@@ -7527,13 +7528,12 @@ function gxRender(el){const b=el.querySelector('.hl-body');if(!b)return;
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
   try{const j=await hlFetch('history',{ms:4000});if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
 function hlHistHtml(){const H=HALL.hist;if(H===null)return '<div class="hl-none">Couldn’t load the motion history.</div>';
-  const now=Date.now()/1000,span=6*3600,from=now-span,ev=(H||[]).filter(e=>e&&e.start>=from).sort((a,b)=>b.start-a.start),last=HALL.st&&HALL.st.last_motion_ts;
-  const ticks=ev.map(e=>`<i style="left:${((e.start-from)/span*100).toFixed(2)}%"></i>`).join('');
-  const labs=[6,4,2,0].map(k=>k?new Date((now-k*3600)*1000).toLocaleTimeString([],{hour:'numeric'}):'Now');
+  const ev=(H||[]).filter(e=>e&&e.start).sort((a,b)=>b.start-a.start);
   const dur=e=>{if(e.end==null)return 'happening now';const s=Math.max(1,Math.round(e.duration_s||0));return s<60?s+' s':Math.floor(s/60)+' m '+String(s%60).padStart(2,'0')+' s'};
-  const list=ev.slice(0,7).map((e,i)=>`<div class="hl-ev${i===0?' new':''}"><span><i></i>${new Date(e.start*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}${i===0?'<em>LATEST</em>':''}</span><span>${dur(e)}</span></div>`).join('');
-  const head=ev.length?`<b>${ev.length}</b> time${ev.length>1?'s':''}${last?' · last <b>'+hlAgo(now-last)+'</b>':''}`:'Nothing in the last 6 hours';
-  return `<div class="hl-hd"><span class="hl-lab">LAST 6 HOURS</span><span>${head}</span></div><div class="hl-tl"><div>${ticks}</div><b></b></div><div class="hl-tlx">${labs.map(x=>`<span>${x}</span>`).join('')}</div><div class="hl-evs">${list}</div>`}
+  const day=e=>{const d=new Date(e.start*1000);return d.toDateString()===new Date().toDateString()?'':d.toLocaleDateString([],{weekday:'short'})+' '};
+  if(!ev.length)return '<div class="hl-none">No recent triggers.</div>';
+  const list=ev.slice(0,3).map((e,i)=>`<div class="hl-ev${i===0?' new':''}"><span><i></i>${day(e)}${new Date(e.start*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}${i===0?'<em>LATEST</em>':''}</span><span>${dur(e)}</span></div>`).join('');
+  return `<div class="hl-lab" style="margin-bottom:1vw">RECENT TRIGGERS</div><div class="hl-evs">${list}</div>`}
 window.addEventListener('resize',()=>{try{hlFit()}catch(e){}});
 setTimeout(hlPoll,8000);
 /* ================= Nova Observatory: the globe =================
@@ -12022,7 +12022,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 440';
+document.getElementById('ver').textContent='build nova 441';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
