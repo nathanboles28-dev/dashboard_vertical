@@ -3177,7 +3177,8 @@ body.nvLook .page :is(.card,.gd-card,.jf-glass,.sk-card)>h2>small{margin-left:ca
 #hall .hl-box{position:absolute;left:0;top:0;width:100%;height:100%}
 #hall .hl-box div{position:absolute;border:.37vw solid #ff3b30;border-radius:.4vw;transition:left .45s linear,top .45s linear,width .45s linear,height .45s linear}
 #hall .hl-box span{position:absolute;left:-.37vw;top:-3.5vw;background:#ff3b30;color:#fff;font:800 1.85vw 'Inter',sans-serif;letter-spacing:.2vw;padding:.55vw .9vw;border-radius:.4vw .4vw .4vw 0;white-space:nowrap}
-#hall .hl-shade{position:absolute;inset:0;background:linear-gradient(#0b0d10 0,rgba(11,13,16,.9) 18.5vw,rgba(11,13,16,0) 38.9vw,rgba(11,13,16,0) calc(100% - 24vw),#0b0d10 100%)}
+/* Dec 4: no black fade at the top of the picture any more (the bottom fade stays) */
+#hall .hl-shade{position:absolute;inset:0;background:linear-gradient(rgba(11,13,16,0) calc(100% - 24vw),#0b0d10 100%)}
 #hall.mo .hl-feed::after{content:'';position:absolute;inset:0;border:.55vw solid #ff3b30;animation:hlPulse 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes hlPulse{50%{opacity:.35}}
 #hall .hl-tag{position:absolute;left:6.67vw;bottom:6.3vw;font:600 2.04vw 'Inter',sans-serif;letter-spacing:.28vw;color:#fff;text-shadow:0 .1vw .3vw #000}
@@ -3191,8 +3192,9 @@ body.nvLook .page :is(.card,.gd-card,.jf-glass,.sk-card)>h2>small{margin-left:ca
 #hall .hl-msg{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:2.6vw;color:#8a949e}
 #hall .hl-ck{position:absolute;left:6.67vw;top:6.5vw}
 #hall .hl-t{font-family:'Inter',sans-serif;font-weight:300;font-size:13.9vw;line-height:1;letter-spacing:-.37vw}
-#hall .hl-t small{font-size:5.4vw;letter-spacing:0;margin-left:.9vw;color:#8a949e;font-weight:400}
-#hall .hl-d{font-size:3.15vw;color:#8a949e;margin-top:1.3vw}
+#hall .hl-t small{font-size:5.4vw;letter-spacing:0;margin-left:.9vw;color:#fff;font-weight:400}
+#hall .hl-d{font-size:3.15vw;color:#fff;margin-top:1.3vw}
+#hall .hl-ck{text-shadow:0 .1vw .6vw rgba(0,0,0,.65)}
 #hall .hl-mode{position:absolute;top:8.5vw;right:6.67vw;display:flex;align-items:center;gap:1.1vw;padding:1.3vw 2vw;border-radius:4vw;background:rgba(22,25,30,.85);border:1px solid #262b32;font:600 2.04vw 'Inter',sans-serif;letter-spacing:.28vw;color:#e8a45c}
 #hall .hl-mode i{width:1.3vw;height:1.3vw;border-radius:50%;background:#e8a45c}
 #hall .hl-body{position:absolute;left:6.67vw;right:6.67vw;top:109.3vw}
@@ -12022,7 +12024,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 441';
+document.getElementById('ver').textContent='build nova 442';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
