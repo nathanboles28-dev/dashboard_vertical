@@ -25,6 +25,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1c2230 0%,#0a0b0f 55%,#000 1
 .wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 header{display:flex;align-items:center;justify-content:space-between}
 h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
+#bld{font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--accent);margin-top:2px;font-variant-numeric:tabular-nums}
 .pill{font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);color:var(--dim);display:flex;align-items:center;gap:7px}
 .pill i{width:8px;height:8px;border-radius:50%;background:#777}
 .pill.ok i{background:#34c759}.pill.bad i{background:var(--live)}
@@ -88,7 +89,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Nova</h1><div class="pill" id="conn"><i></i><span>Connecting…</span></div></header>
+  <header><div><h1>Nova</h1><div id="bld">build …</div></div><div class="pill" id="conn"><i></i><span>Connecting…</span></div></header>
 
   <div class="card mic">
     <button id="micBtn" aria-label="Turn voice on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -285,6 +286,12 @@ function hmRender(){if(!HM||!HM.devices||!HM.devices.length)return;$('hmSec').st
 function hmListen(){if(!T)return;
   nbSub(T+'-home','latest',d=>{if(d.event&&d.event!=='message')return;try{const j=JSON.parse(d.message);if(Date.now()-hmHold<2500)setTimeout(()=>{HM=j;hmRender()},2500);else{HM=j;hmRender()}}catch(x){}},ok=>{if(ok)hmCmd({ping:1})})}
 hmListen();
+/* ---------- Build number at the top: the live build from version.txt (what the dashboard updates to) ---------- */
+(function(){const el=document.getElementById('bld');if(!el)return;
+  function show(v){el.textContent='build '+v}
+  try{const c=localStorage.getItem('nova-build');if(c)show(c)}catch(e){}
+  function load(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const v=parseInt(t.trim(),10);if(!v)return;show(v);try{localStorage.setItem('nova-build',v)}catch(e){}}).catch(()=>{})}
+  load();setInterval(load,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})})();
 /* ---------- View dashboard: the kitchen screen, view-only, on this phone ---------- */
 (function(){const b=document.createElement('button');b.id='viewDash';b.innerHTML='🖥️ View dashboard';
   b.style.cssText='font:inherit;font-size:16px;font-weight:600;color:var(--ink);border:1px solid var(--edge);background:var(--glass);border-radius:16px;padding:14px;width:100%';
