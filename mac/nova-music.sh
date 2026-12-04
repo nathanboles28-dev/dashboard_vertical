@@ -65,7 +65,34 @@ end run
 APPLESCRIPT
 }
 YTM_NP="(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata,v=document.querySelector('video');if(!m||!m.title)return '';const u=m.artwork&&m.artwork.length?m.artwork[m.artwork.length-1].src:'',f=x=>isFinite(x)?Math.round(x):0;return [v&&!v.paused?'playing':'paused',m.title,m.artist,m.album,u,f(v&&v.currentTime),f(v&&v.duration)].join(String.fromCharCode(31))})()"
-ytm_pause(){ ytm_js "document.querySelectorAll('video,audio').forEach(v=>v.pause());'ok'" >/dev/null; }
+# Dec 4: regular YouTube videos in Safari (youtube.com/watch and /shorts), read the same way as YouTube Music above
+ysf_js(){ osascript - "$1" 2>/dev/null <<'APPLESCRIPT'
+on run argv
+  set js to item 1 of argv
+  set out to ""
+  if application "Safari" is not running then return ""
+  tell application "Safari"
+    repeat with w in windows
+      repeat with t in tabs of w
+        set u to ""
+        try
+          set u to (URL of t) as text
+        end try
+        if u contains "youtube.com/watch" or u contains "youtube.com/shorts" then
+          try
+            set out to (do JavaScript js in t)
+          end try
+          if out is not "" then return out
+        end if
+      end repeat
+    end repeat
+  end tell
+  return out
+end run
+APPLESCRIPT
+}
+YSF_NP="(()=>{const v=document.querySelector('video');if(!v)return '';const m=navigator.mediaSession&&navigator.mediaSession.metadata,f=x=>isFinite(x)?Math.round(x):0,h=document.querySelector('ytd-channel-name a,#owner #channel-name a,#upload-info #channel-name a'),i=(location.href.match(/[?&]v=([A-Za-z0-9_-]{11})/)||location.href.match(/shorts\\/([A-Za-z0-9_-]{11})/)||[])[1]||'',t=(m&&m.title)||document.title.replace(/^\\([0-9]+\\) /,'').replace(/ - YouTube\$/,'');return [v.paused?'paused':'playing',t,(m&&m.artist)||(h&&h.textContent.trim())||'','','',f(v.currentTime),f(v.duration),i].join(String.fromCharCode(31))})()"
+ytm_pause(){ ytm_js "document.querySelectorAll('video,audio').forEach(v=>v.pause());'ok'" >/dev/null; ysf_js "document.querySelectorAll('video').forEach(v=>v.pause());'ok'" >/dev/null; }
 # what Apple Music is playing from, shuffle, and (when not shuffling) the next 3 songs in that playlist/album
 up_next(){ [ "$src" = youtube ] || [ "$src" = siriusxm ] || [ "$src" = spotify ] && return; osascript <<'APPLESCRIPT' 2>>"$DIR/music-debug.log"
 tell application "Music"
@@ -136,6 +163,17 @@ EOF4
     ya="${ya% - Topic}"; pz=0; case "$st" in paused|*kPSp*) pz=1;; esac
     if [ "$ys" = playing ] || { [ "$ys" = paused ] && [ "$src" != siriusxm ] && [ "$pz" = 0 ]; }; then
       st="$ys"; nm="$yt1"; ar="$ya"; al="$yl"; yr=0; du="$yd"; ps="$yp"; src=youtube; ytm=1; vid=""; pid="ytm|$yt1|$ya"; art="$yw"; fi
+  fi; fi;; esac
+# Dec 4: a regular YouTube video in Safari (Nathan switched from Brave). Same output as YouTube in Brave: src "youtube" with the video id,
+# no ytm flag. Only when Apple Music / SiriusXM / YouTube Music aren't already playing; a paused tab only counts when nothing else is paused.
+case "$st" in *kPSP*|*kPSF*|*kPSR*|playing) ;; *) if [ "$src" != youtube ] && pgrep -xq "Safari"; then
+  yv=$(ysf_js "$YSF_NP")
+  if [ -n "$yv" ]; then IFS=$'\037' read -r vs vt va vl vw vp vd vi <<EOF5
+$yv
+EOF5
+    pz=0; case "$st" in paused|*kPSp*) pz=1;; esac
+    if [ "$vs" = playing ] || { [ "$vs" = paused ] && [ "$src" != siriusxm ] && [ "$pz" = 0 ]; }; then
+      st="$vs"; nm="$vt"; ar="$va"; al=""; yr=0; du="$vd"; ps="$vp"; src=youtube; ytm=""; vid="$vi"; pid="yt|$vi|$vt"; art=""; fi
   fi; fi;; esac
 # Dec 3: Spotify (the Mac app). Asked only while Spotify is already open, so Nova never launches it. Playing Spotify wins over
 # anything paused; a paused Spotify only shows when nothing else is playing or paused. Goes out as src "spotify" (Nova FM and the
@@ -471,7 +509,7 @@ yt_play(){ q="$1"; LOG="$DIR/music-debug.log"
 }
 music_cmd(){ k="${1%%|*}"; v="${1#*|}"; r=""
   # something new is starting: YouTube Music in Safari (if that's what's on) steps aside, the same way Apple Music does for YouTube
-  case "$k" in playlist|song|album|artist|shuffle|yt|sxm) [ "$ytm" = 1 ] && ytm_pause; [ "$sp" = 1 ] && osascript -e 'tell application "Spotify" to pause' >/dev/null 2>&1;; esac
+  case "$k" in playlist|song|album|artist|shuffle|yt|sxm) ytm_pause; [ "$sp" = 1 ] && osascript -e 'tell application "Spotify" to pause' >/dev/null 2>&1;; esac
   case "$k" in
     playlist) r=$(osascript - "$v" 2>&1 <<'APPLESCRIPT'
 on run argv
@@ -561,7 +599,7 @@ APPLESCRIPT
               sk="${v%%|*}"; rest="${v#*|}"; su="${rest%%|*}"; lb="${rest#*|}"; v="$lb"; k="$sk"
               case "$su" in spotify:track:*|spotify:artist:*|spotify:album:*) ;; *) su="";; esac
               if [ -n "$su" ] && { [ -d "/Applications/Spotify.app" ] || [ -d "$HOME/Applications/Spotify.app" ]; }; then
-                osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; pgrep -xq "Brave Browser" && brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; [ "$ytm" = 1 ] && ytm_pause
+                osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; pgrep -xq "Brave Browser" && brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; ytm_pause
                 pgrep -xq Spotify || { open -a Spotify >/dev/null 2>&1; sleep 5; }
                 r=""; for i in 1 2 3; do
                   r=$(osascript - "$su" 2>&1 <<'APPLESCRIPT'
@@ -595,7 +633,7 @@ APPLESCRIPT
                 ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
                 sxm_js "document.querySelectorAll('audio,video').forEach(v=>{if(v.dataset.hv!=null){v.volume=+v.dataset.hv;delete v.dataset.hv}});'ok'" >/dev/null
               fi;;
-    pause)    pgrep -xq Spotify && osascript -e 'tell application "Spotify" to pause' >/dev/null 2>&1; osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; [ "$ytm" = 1 ] && ytm_pause;;
+    pause)    pgrep -xq Spotify && osascript -e 'tell application "Spotify" to pause' >/dev/null 2>&1; osascript -e 'tell application "Music" to pause' >/dev/null 2>&1; brave_js "document.querySelectorAll('video').forEach(v=>v.pause())" >/dev/null; sxm_js "document.querySelectorAll('audio,video').forEach(m=>m.pause());'ok'" >/dev/null; ytm_pause;;
     play)     if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to play' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "document.querySelectorAll('video').forEach(v=>{if(v.paused)v.play()});'ok'" >/dev/null; else osascript -e 'tell application "Music" to play' >/dev/null 2>&1; fi;;
     next)     if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to next track' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .next-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to next track' >/dev/null 2>&1; fi;;
     previous) if [ "$sp" = 1 ]; then osascript -e 'tell application "Spotify" to previous track' >/dev/null 2>&1; elif [ "$ytm" = 1 ]; then ytm_js "(()=>{const b=document.querySelector('ytmusic-player-bar .previous-button');if(b)b.click();return 'ok'})()" >/dev/null; else osascript -e 'tell application "Music" to previous track' >/dev/null 2>&1; fi;;
