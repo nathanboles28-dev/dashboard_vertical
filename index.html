@@ -2989,7 +2989,8 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 .mo-ho .b{margin-top:1.9vw;display:inline-block;background:#e4572e;padding:1.9vw 4.8vw;color:#1b1310;font-size:3.3vw;font-weight:600;box-shadow:1.1vw 1.1vw 0 #000;animation:moHoB 7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
-<style id="nvFeat">/* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
+<style id="nvFeat">#pEcho .em-pw{font-size:2.3vw;font-weight:500;color:#c3c7d0;margin-top:.8vw;white-space:nowrap}#pEcho .em-pw i{font-style:normal;margin-right:.8vw}#pEcho .em-pw b{font-weight:600;color:#fff}
+/* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
 html:not(.th-ap) .ap-only{display:none!important}
 html.nv2.nvx.th-ap{--xor:#6cb8ff;--acc:#6cb8ff;--o2:#6cb8ff;--p2:#6cb8ff;--apcard:rgba(150,172,215,.15);--apcard2:rgba(150,172,215,.09)}
 html.nv2.nvx.th-ap body.nvLook,html.nv2.nvx.th-ap body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#1e2024 0%,#111214 50%,#08090a 100%)!important;background-attachment:fixed!important}
@@ -6226,7 +6227,7 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
         hrH=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${P2.map((q,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(q.t).toFixed(1)}" r="7" fill="${i?'#fff':'#6cb8ff'}"/>`).join('')}</svg><div class="em-hl2">${P2.map((q,i)=>`<div><b>${q.t}°</b><span>${i?(q.h%12||12)+(q.h<12?' AM':' PM'):'Now'}</span></div>`).join('')}</div>`}}}catch(e){}
     const evs=(lv?`<div class="em-ev">Leave by ${fmt(new Date(lv.at))}<small>for ${esc(lv.where)} · ${lv.min>=60?Math.floor(lv.min/60)+' h '+(lv.min%60):lv.min+' min'} drive</small></div>`:'')+(T.length?T.slice(0,lv?1:2).map(e=>`<div class="em-ev">${esc(e.t)}<small>${esc(e.w)}</small></div>`).join(''):(lv?'':'<div class="em-none">Nothing else on the calendar today</div>'));
     B.innerHTML=`<div class="em">
-      <div class="em-top"><div><div class="em-time"><span id="ecTime"></span><small id="ecAP"></small></div><div class="em-date">${esc(now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div>${xm?`<div class="em-cd">${xm}</div>`:''}</div>
+      <div class="em-top"><div><div class="em-time"><span id="ecTime"></span><small id="ecAP"></small></div><div class="em-date">${esc(now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}</div><div class="em-pw" id="ecPwr"></div>${xm?`<div class="em-cd">${xm}</div>`:''}</div>
         <div class="em-r">${c?`<div class="em-ic">${wx(c.weather_code,c.is_day===0)[0]}</div><div class="em-tmp">${Math.round(c.temperature_2m)}°</div><div class="em-cond">${esc(wx(c.weather_code,c.is_day===0)[1])}</div>${hi!=null?`<div class="em-hl">H:${hi}°  L:${lo}°</div>`:''}${tom?`<div class="em-hl">${tom}</div>`:''}`:''}</div></div>
       <div class="em-fx"><div class="em-c em-hr"><div class="em-k">Next 12 hours</div>${hrH}</div><div class="em-c em-rad"><div class="em-k">Radar</div><div class="map" id="emRad"></div></div></div>
       <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div><div class="em-evs">${evs}</div><div class="em-cds">${cds.slice(0,(T.length||lv)?2:3).map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
@@ -6234,6 +6235,7 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
       <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${G.more.date.toLocaleDateString([],{weekday:'short'})}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
     </div>`}
   try{const src=$('radar'),dst=$('emRad');if(src&&dst){const h2=src.innerHTML.replace(/\sid="[^"]*"/g,'');if(dst.dataset.h!==h2){dst.dataset.h=h2;dst.innerHTML=h2||'<div class="mcap">Radar loading…</div>'}}}catch(e){}
+  try{pwrMiniPaint()}catch(e){}
   try{const eb=$('emBar');if(eb&&s&&s.dur){const el=s.state==='playing'?Math.max(0,Date.now()/1000-(s.at||Date.now()/1000)):0;eb.style.width=Math.max(0,Math.min(100,((+s.pos||0)+el)/s.dur*100)).toFixed(1)+'%'}}catch(e){}
   const d=new Date(),h=d.getHours()%12||12,tm=$('ecTime'),ap=$('ecAP');if(tm)tm.textContent=CFG.clock24?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):h+':'+String(d.getMinutes()).padStart(2,'0');if(ap)ap.textContent=CFG.clock24?'':(d.getHours()<12?'AM':'PM');
   clearTimeout(EC.tk);EC.tk=setTimeout(()=>{if(P.classList.contains('on'))renderEcho()},15000)}
@@ -8785,9 +8787,9 @@ function renderCost(){const el=$('costBody');if(!el)return;const C=PWRC(),S=PW.S
    <div class="cs-foot">The monitor uses BenQ’s rating (20 W, a little less with a dark screen). The Macs are measured when they report it.</div>`}
 setInterval(()=>{try{if($('pCost')&&$('pCost').classList.contains('on'))renderCost()}catch(e){}},2000);
 /* one small line under the date on the main page: what Nova has cost today, and per month */
-function pwrMiniPaint(){const el=$('pwrMini');if(!el)return;if(CFG.power&&CFG.power.mini===false){el.textContent='';return}const S=PW.S||pwrState(),r=pwrRate(1)/100,W=Object.keys(PW.draw||{}).length?PW.draw:pwrWatts();
+function pwrMiniPaint(){const el=$('pwrMini'),ec=$('ecPwr');if(!el&&!ec)return;if(CFG.power&&CFG.power.mini===false){if(el)el.textContent='';if(ec)ec.textContent='';return}const S=PW.S||pwrState(),r=pwrRate(1)/100,W=Object.keys(PW.draw||{}).length?PW.draw:pwrWatts();
   const today=Object.values((S.day||{})[new Date().toLocaleDateString('en-CA')]||{}).reduce((a,v)=>a+v,0)/1000*r,mo=Object.values(W).reduce((a,v)=>a+v.w,0)*24/1000*r*30.4;
-  el.innerHTML=`<i>💡</i>Nova today <b>$${today.toFixed(2)}</b> · about <b>$${mo.toFixed(2)}</b> a month`}
+  const h=`<i>💡</i>Nova today <b>$${today.toFixed(2)}</b> · about <b>$${mo.toFixed(2)}</b> a month`;if(el)el.innerHTML=h;if(ec)ec.innerHTML=h}
 setInterval(()=>{try{pwrMiniPaint()}catch(e){}},30000);setTimeout(()=>{try{pwrMiniPaint()}catch(e){}},4000);
 
 /* _inCmd: true while a spoken/remote command runs, so page changes it makes also clear what's covering the page */
@@ -11991,7 +11993,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 433';
+document.getElementById('ver').textContent='build nova 434';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
