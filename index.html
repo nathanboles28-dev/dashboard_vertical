@@ -2989,7 +2989,8 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 .mo-ho .b{margin-top:1.9vw;display:inline-block;background:#e4572e;padding:1.9vw 4.8vw;color:#1b1310;font-size:3.3vw;font-weight:600;box-shadow:1.1vw 1.1vw 0 #000;animation:moHoB 7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
-<style id="nvFeat">#pEcho .em-pw{font-size:2.3vw;font-weight:500;color:#c3c7d0;margin-top:.8vw;white-space:nowrap}#pEcho .em-pw i{font-style:normal;margin-right:.8vw}#pEcho .em-pw b{font-weight:600;color:#fff}
+<style id="nvFeat">#npMini.jfw{background:linear-gradient(100deg,rgba(18,40,78,.96),rgba(30,82,146,.92))}#npMini.jfw .mn-a{background-color:#0b1a33}#npMini.jfw .np-eq i{background:#9fc8ff!important}
+#pEcho .em-pw{font-size:2.3vw;font-weight:500;color:#c3c7d0;margin-top:.8vw;white-space:nowrap}#pEcho .em-pw i{font-style:normal;margin-right:.8vw}#pEcho .em-pw b{font-weight:600;color:#fff}
 /* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
 html:not(.th-ap) .ap-only{display:none!important}
 html.nv2.nvx.th-ap{--xor:#6cb8ff;--acc:#6cb8ff;--o2:#6cb8ff;--p2:#6cb8ff;--apcard:rgba(150,172,215,.15);--apcard2:rgba(150,172,215,.09)}
@@ -10519,7 +10520,7 @@ const npSkip=new Set();
 /* boxes on the page whose content no longer fits (cut off) */
 function npClipped(pe){let n=0;pe.querySelectorAll('*').forEach(e=>{if(e.clientHeight<40)return;const o=getComputedStyle(e).overflowY;if((o==='hidden'||o==='clip')&&e.scrollHeight>e.clientHeight+6)n++});return n}
 function npApply(){const s=npState(),C=NPC(),pg=window._curPage||'';
-  const want=(!!s&&C.mini!==false||xbPl())&&pg!=='np'&&pg!=='dashboard'&&pg!=='xbox'&&!npSkip.has(pg);
+  const want=(!!s&&C.mini!==false||xbPl()||!!jfWPl())&&pg!=='np'&&pg!=='dashboard'&&pg!=='xbox'&&!npSkip.has(pg);
   document.body.classList.toggle('npBar',want);
   /* safety net: if the mini player makes this page cut anything off, hide it on this page instead */
   clearTimeout(window._npFitT);if(want)window._npFitT=setTimeout(()=>{const pe=$(PAGE_EL[window._curPage]);if(!pe||window._curPage!==pg||!document.body.classList.contains('npBar'))return;
@@ -10596,10 +10597,23 @@ function xbMini(){const pl=XB.playing,t=(XB.titles||[]).find(x=>x.id===pl.id||x.
   $('npCard').innerHTML=`<div class="k">🎮 PLAYING ON XBOX</div><div class="row"><div class="ca" style="background-image:url('${art}')"></div><div style="min-width:0"><b>${esc(xbN(pl.name))}</b><small>${since?(since==='just started'?'Just started':'For '+since):'Playing now'}</small></div></div>
     <div class="np-tm"><span>${esc(XB.tag)} · ${(XB.score||0).toLocaleString()} G</span></div>`;
   el.innerHTML=`<div class="mn-a" style="background-image:url('${art}')"></div><div class="mn-x"><b>${esc(xbN(pl.name))}</b><small>🎮 Playing on Xbox${since?' · '+since:''}</small></div><span class="np-eq"><i></i><i></i><i></i><i></i></span>`}
+/* Dec 4: what Nathan is watching on Jellyfin (IPTV Deck and the rest) shows in the same bottom bar. Off with CFG.jellyfin.mini=false;
+   CFG.jellyfin.miniUser changes whose watching it follows (default nathan). Not shown on the Jellyfin / Watching pages, which already show it. */
+function jfWPl(){const J=CFG.jellyfin||{};if(J.mini===false||typeof JF==='undefined'||!JF||!JF.up||Date.now()-jfAt>90000)return null;
+  if(/^(jellyfin|jw)$/.test(window._curPage||''))return null;
+  const u=String(J.miniUser||'nathan').toLowerCase();
+  return (JF.streams||[]).find(s=>String(s.user||'').toLowerCase()===u&&!s.paused)||null}
+function jfMini(){const s=jfWPl();if(!s)return;const el=$('npMini'),art=esc(jfImg(s.poster,'Primary'));
+  const sub=s.type==='Episode'?`S${s.season!=null?s.season:'?'} · E${s.episode!=null?s.episode:'?'} · ${esc(s.title)}`:(s.year?esc(s.year)+' · ':'')+(s.type==='Movie'?'Movie':esc(s.type||'Watching'));
+  const left=s.dur?' · '+leftTxt(Math.max(0,s.dur-jfPos(s)),true):'';
+  el.className='jfw';
+  el.innerHTML=`<div class="mn-a"${art?` style="background-image:url('${art}')"`:''}></div><div class="mn-x"><b>${jfHead(s)}</b><small>📺 ${sub}${left}</small></div><span class="np-eq"><i></i><i></i><i></i><i></i></span>`}
 let mnLast='';
-setInterval(()=>{const m=!!npState(),x=xbPl(),k=m+'|'+x;
-  if(m&&x)window._mnXb=!window._mnXb;else window._mnXb=x&&!m;
-  if(window._mnXb)xbMini();else if(m&&(k!==mnLast||$('npMini').classList.contains('xb')))renderNPMini();
+setInterval(()=>{const m=!!npState(),x=xbPl(),j=!!jfWPl(),k=m+'|'+x+'|'+j;
+  const srcs=[m&&'m',x&&'x',j&&'j'].filter(Boolean);
+  if(srcs.length>1)window._mnSrc=srcs[(Math.max(0,srcs.indexOf(window._mnSrc))+1)%srcs.length];else window._mnSrc=srcs[0]||'';
+  window._mnXb=window._mnSrc==='x';
+  if(window._mnSrc==='x')xbMini();else if(window._mnSrc==='j')jfMini();else if(m&&(k!==mnLast||/\b(xb|jfw)\b/.test($('npMini').className)))renderNPMini();
   if(k!==mnLast){mnLast=k;npApply()}},10000);
 function renderXb(){const b=$('xbBody');if(!XB){b.innerHTML='<div class="jf-wait">Xbox isn\'t set up yet</div>';xbSig='';return}
   if(XB.broken&&!XB.tag){const eN={account:'profile',player:'game history',presence:'online status',friends:'friends',achievements:'achievements'},E=Object.entries(XB.errs||{}),why=E.map(([k,v])=>`${eN[k]||k}: ${v}`).join(' · ')||'no answer',key=E.some(([,v])=>/key not accepted|40[13]/.test(v));
@@ -11993,7 +12007,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 434';
+document.getElementById('ver').textContent='build nova 435';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
