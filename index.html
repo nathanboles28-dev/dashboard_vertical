@@ -6204,9 +6204,10 @@ function ecLeave(){try{if(typeof calOn==='function'&&!calOn())return null;const 
     const b=(pu?((CFG.leave&&CFG.leave.pickupEarly)||15):((CFG.leave&&CFG.leave.buffer)||5))*60000,at=st-(r.min||0)*60000-b;
     if(at<now-20*60000)continue;if(!best||at<best.at)best={at,min:r.min||0,where:pu?'Pearson':String(e.loc).split(',')[0],title:e.title}}
   return best}catch(x){return null}}
+function ecDay(dt){const n=daysUntil(dt);return n===0?(dt.getHours()>=17?'tonight':'today'):n===1?'tomorrow':dt.toLocaleDateString([],{weekday:'long'})}
 function ecGame(){const R=(typeof nextRows!=='undefined'&&nextRows)||[];if(!R.length)return null;
-  const mine=R.find(r=>/leafs/i.test((r.me||'')+' '+r.L.label))||R[0],d=daysUntil(mine.date);
-  return {r:mine,when:(d===0?(mine.date.getHours()>=17?'Tonight':'Today'):d===1?'Tomorrow':mine.date.toLocaleDateString([],{weekday:'long'}))+' '+fmt(mine.date),more:R.filter(x=>x!==mine).slice(0,1)[0]}}
+  const mine=R[0],d=daysUntil(mine.date);/* Dec 4: the soonest game comes first (rows are sorted by time), whoever is playing; the 'then' game follows it */
+  return {r:mine,when:(d===0?(mine.date.getHours()>=17?'Tonight':'Today'):d===1?'Tomorrow':mine.date.toLocaleDateString([],{weekday:'long'}))+' '+fmt(mine.date),more:R[1]}}
 /* the Main page photo: its own wide, text-free photos (not the Wallpaper page's), a new one every 15 minutes */
 function ecPhoto(){if(EC.fetching)return;if(EC.img&&Date.now()-(EC.at||0)<15*60000)return;if(!CFG.relay||!SECRETS.calkey)return;EC.fetching=1;
   const th=wlPick(['nature','nature','animals','winter','ocean','canada']),seen=(EC.seen||[]).slice(-40).join(',');
@@ -6239,7 +6240,7 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
       <div class="em-fx"><div class="em-c em-hr"><div class="em-k">Next 12 hours</div>${hrH}</div><div class="em-c em-rad"><div class="em-k">Radar</div><div class="map" id="emRad"></div></div></div>
       <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div><div class="em-evs">${evs}</div><div class="em-cds">${cds.slice(0,(T.length||lv)?2:3).map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
         ${jw?`<div class="em-c em-npc"><div class="em-k">Jellyfin</div><div class="em-art2"${jfImg(jw.poster,'Primary')?` style="background-image:url('${esc(jfImg(jw.poster,'Primary')).replace(/'/g,'%27')}')"`:''}>${jfImg(jw.poster,'Primary')?'':'📺'}</div><div class="em-nt">${jfHead(jw)}</div><div class="em-na">${jfSub(jw)}${jw.dur?' · '+leftTxt(Math.max(0,jw.dur-jfPos(jw)),true):''}</div>${jw.dur?`<div class="em-pb"><i style="width:${Math.max(0,Math.min(100,jfPos(jw)/jw.dur*100)).toFixed(1)}%"></i></div>`:''}</div>`:playing?`<div class="em-c em-npc"><div class="em-k">${esc(s.src==='spotify'?'Spotify':s.ytm?'YouTube Music':s.src==='youtube'?'YouTube':s.src==='siriusxm'?'SiriusXM':(typeof fmStudioOn==='function'&&fmStudioOn(s))?'Nova FM':'Apple Music')}</div><div class="em-art2"${art?` style="background-image:url('${esc(art).replace(/'/g,'%27')}')"`:''}>${art?'':'♪'}</div><div class="em-nt">${esc(s.title)}</div><div class="em-na">${esc(s.artist||'')}</div>${s.dur?'<div class="em-pb"><i id="emBar"></i></div>':''}</div>`:`<div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div>`}</div>
-      <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${G.more.date.toLocaleDateString([],{weekday:'short'})}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
+      <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${ecDay(G.more.date)}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
     </div>`}
   try{const src=$('radar'),dst=$('emRad');if(src&&dst){const h2=src.innerHTML.replace(/\sid="[^"]*"/g,'');if(dst.dataset.h!==h2){dst.dataset.h=h2;dst.innerHTML=h2||'<div class="mcap">Radar loading…</div>'}}}catch(e){}
   try{pwrMiniPaint()}catch(e){}
@@ -12026,7 +12027,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 443';
+document.getElementById('ver').textContent='build nova 444';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
