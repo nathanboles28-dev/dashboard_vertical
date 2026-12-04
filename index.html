@@ -2989,7 +2989,9 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 .mo-ho .b{margin-top:1.9vw;display:inline-block;background:#e4572e;padding:1.9vw 4.8vw;color:#1b1310;font-size:3.3vw;font-weight:600;box-shadow:1.1vw 1.1vw 0 #000;animation:moHoB 7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
-<style id="nvFeat">#npMini.jfw{background:linear-gradient(100deg,rgba(18,40,78,.96),rgba(30,82,146,.92))}#npMini.jfw .mn-a{background-color:#0b1a33}#npMini.jfw .np-eq i{background:#9fc8ff!important}
+<style id="nvFeat">
+/* Dec 4: tall hallway camera shows from the top of the picture (stairs, top of the door) instead of the middle */
+#hall.tall .hl-img{object-position:50% 0%}#npMini.jfw{background:linear-gradient(100deg,rgba(18,40,78,.96),rgba(30,82,146,.92))}#npMini.jfw .mn-a{background-color:#0b1a33}#npMini.jfw .np-eq i{background:#9fc8ff!important}
 #pEcho .em-pw{font-size:2.3vw;font-weight:500;color:#c3c7d0;margin-top:.8vw;white-space:nowrap}#pEcho .em-pw i{font-style:normal;margin-right:.8vw}#pEcho .em-pw b{font-weight:600;color:#fff}
 /* ---- Apple look, round 2 (Dec 3): graphite background with light grain, one grey glass for every box, one blue accent, ticker on every page ---- */
 html:not(.th-ap) .ap-only{display:none!important}
@@ -7432,7 +7434,7 @@ function hallOff(){const el=$('hall'),wasGame=HALL.mode==='game';HALL.mode=null;
 function hlFit(){const el=$('hall');if(!el)return;const f=el.querySelector('.hl-feed'),im=el.querySelector('.hl-img'),bx=el.querySelector('.hl-box');if(!f||!im||!bx)return;
   if(im.naturalWidth)el.classList.toggle('tall',im.naturalHeight>im.naturalWidth*1.05);
   const W=f.clientWidth,H=f.clientHeight,iw=im.naturalWidth||16,ih=im.naturalHeight||9,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
-  bx.style.cssText=`left:${((W-w)/2).toFixed(1)}px;top:${((H-h)/2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`}
+  bx.style.cssText=`left:${((W-w)/2).toFixed(1)}px;top:${((H-h)*(el.classList.contains('tall')?0:.5)).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`}
 async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN){HALL.pt=setTimeout(hlPoll,60000);return}
   hlPair();
   /* the camera only gets asked while it's on screen (or if the motion pop-up is turned on in settings) */
@@ -12024,7 +12026,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 442';
+document.getElementById('ver').textContent='build nova 443';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
