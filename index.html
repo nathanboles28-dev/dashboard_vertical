@@ -6214,8 +6214,9 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
   const c=WXD&&WXD.c,dl=WXD&&WXD.dl,hi=dl?Math.round(dl.temperature_2m_max[0]):null,lo=dl?Math.round(dl.temperature_2m_min[0]):null;
   const T=ecToday(),lv=ecLeave(),G=ecGame(),s=typeof npState==='function'?npState():null,playing=s&&s.state==='playing'&&s.title,art=playing?npvArt(s):'';
   let cds=[];try{cds=countdownList().slice(0,3)}catch(e){}
+  let jw=null;try{jw=jfWPl()}catch(e){}   /* Dec 4: Nathan watching on Jellyfin takes the music card's place on this screen */
   const now=new Date(),dk=now.toDateString();
-  const sig=JSON.stringify([dk,new Date().getHours(),c&&c.temperature_2m,c&&c.weather_code,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],playing&&[s.title,s.artist,art],cds.map(x=>x.name)]);
+  const sig=JSON.stringify([dk,new Date().getHours(),c&&c.temperature_2m,c&&c.weather_code,T,lv&&Math.round(lv.at/6e4),G&&[G.r.opp,G.when],playing&&[s.title,s.artist,art],cds.map(x=>x.name),jw&&[jw.series,jw.title,jw.episode,Math.floor(Math.max(0,(jw.dur||0)-jfPos(jw))/60)]]);
   if(sig!==EC.sig){EC.sig=sig;
     const y=now.getFullYear(),m=now.getMonth(),lead=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),td=now.getDate();
     let gr='';for(let k=0;k<lead;k++)gr+='<i></i>';for(let d=1;d<=dim;d++)gr+=`<i class="${d===td?'td':d<td?'ps':''}">${d}</i>`;
@@ -6232,7 +6233,7 @@ function renderEcho(){const P=$('pEcho'),B=$('ecBody');if(!P||!B)return;
         <div class="em-r">${c?`<div class="em-ic">${wx(c.weather_code,c.is_day===0)[0]}</div><div class="em-tmp">${Math.round(c.temperature_2m)}°</div><div class="em-cond">${esc(wx(c.weather_code,c.is_day===0)[1])}</div>${hi!=null?`<div class="em-hl">H:${hi}°  L:${lo}°</div>`:''}${tom?`<div class="em-hl">${tom}</div>`:''}`:''}</div></div>
       <div class="em-fx"><div class="em-c em-hr"><div class="em-k">Next 12 hours</div>${hrH}</div><div class="em-c em-rad"><div class="em-k">Radar</div><div class="map" id="emRad"></div></div></div>
       <div class="em-row"><div class="em-c em-up"><div class="em-k">Coming up</div><div class="em-evs">${evs}</div><div class="em-cds">${cds.slice(0,(T.length||lv)?2:3).map(x=>{const d=daysUntil(x.date);return `<div class="em-cdr"><span>${esc(x.name)}</span><span>${d===0?'Today':d===1?'Tomorrow':d+' days'}</span></div>`}).join('')}</div></div>
-        ${playing?`<div class="em-c em-npc"><div class="em-k">${esc(s.src==='spotify'?'Spotify':s.ytm?'YouTube Music':s.src==='youtube'?'YouTube':s.src==='siriusxm'?'SiriusXM':(typeof fmStudioOn==='function'&&fmStudioOn(s))?'Nova FM':'Apple Music')}</div><div class="em-art2"${art?` style="background-image:url('${esc(art).replace(/'/g,'%27')}')"`:''}>${art?'':'♪'}</div><div class="em-nt">${esc(s.title)}</div><div class="em-na">${esc(s.artist||'')}</div>${s.dur?'<div class="em-pb"><i id="emBar"></i></div>':''}</div>`:`<div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div>`}</div>
+        ${jw?`<div class="em-c em-npc"><div class="em-k">Jellyfin</div><div class="em-art2"${jfImg(jw.poster,'Primary')?` style="background-image:url('${esc(jfImg(jw.poster,'Primary')).replace(/'/g,'%27')}')"`:''}>${jfImg(jw.poster,'Primary')?'':'📺'}</div><div class="em-nt">${jfHead(jw)}</div><div class="em-na">${jfSub(jw)}${jw.dur?' · '+leftTxt(Math.max(0,jw.dur-jfPos(jw)),true):''}</div>${jw.dur?`<div class="em-pb"><i style="width:${Math.max(0,Math.min(100,jfPos(jw)/jw.dur*100)).toFixed(1)}%"></i></div>`:''}</div>`:playing?`<div class="em-c em-npc"><div class="em-k">${esc(s.src==='spotify'?'Spotify':s.ytm?'YouTube Music':s.src==='youtube'?'YouTube':s.src==='siriusxm'?'SiriusXM':(typeof fmStudioOn==='function'&&fmStudioOn(s))?'Nova FM':'Apple Music')}</div><div class="em-art2"${art?` style="background-image:url('${esc(art).replace(/'/g,'%27')}')"`:''}>${art?'':'♪'}</div><div class="em-nt">${esc(s.title)}</div><div class="em-na">${esc(s.artist||'')}</div>${s.dur?'<div class="em-pb"><i id="emBar"></i></div>':''}</div>`:`<div class="em-c em-cal"><div class="em-k">${esc(now.toLocaleDateString([],{month:'long'}))}</div><div class="em-wk"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div><div class="em-gr">${gr}</div></div>`}</div>
       <div class="em-c em-g">${G?`${G.r.logo?logoImg(G.r.logo):''}<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt">${esc(G.r.me||G.r.L.label)} ${G.r.at==='vs'?'vs':'at'} ${esc(G.r.opp)}</div><div class="em-gs">${esc(G.when)}${G.more?` · then ${esc(G.more.me||G.more.L.label)} ${G.more.at} ${esc(G.more.opp)}, ${G.more.date.toLocaleDateString([],{weekday:'short'})}`:''}</div></div>`:`<div><div class="em-k" style="margin-bottom:.6vw">Next game</div><div class="em-gt" style="color:#8e8e93">No games this week</div></div>`}</div>
     </div>`}
   try{const src=$('radar'),dst=$('emRad');if(src&&dst){const h2=src.innerHTML.replace(/\sid="[^"]*"/g,'');if(dst.dataset.h!==h2){dst.dataset.h=h2;dst.innerHTML=h2||'<div class="mcap">Radar loading…</div>'}}}catch(e){}
@@ -10603,9 +10604,9 @@ function jfWPl(){const J=CFG.jellyfin||{};if(J.mini===false||typeof JF==='undefi
   if(/^(jellyfin|jw)$/.test(window._curPage||''))return null;
   const u=String(J.miniUser||'nathan').toLowerCase();
   return (JF.streams||[]).find(s=>String(s.user||'').toLowerCase()===u&&!s.paused)||null}
+const jfSub=s=>s.type==='Episode'?`S${s.season!=null?s.season:'?'} · E${s.episode!=null?s.episode:'?'} · ${esc(s.title)}`:(s.year?esc(s.year)+' · ':'')+(s.type==='Movie'?'Movie':esc(s.type||'Watching'));
 function jfMini(){const s=jfWPl();if(!s)return;const el=$('npMini'),art=esc(jfImg(s.poster,'Primary'));
-  const sub=s.type==='Episode'?`S${s.season!=null?s.season:'?'} · E${s.episode!=null?s.episode:'?'} · ${esc(s.title)}`:(s.year?esc(s.year)+' · ':'')+(s.type==='Movie'?'Movie':esc(s.type||'Watching'));
-  const left=s.dur?' · '+leftTxt(Math.max(0,s.dur-jfPos(s)),true):'';
+  const sub=jfSub(s);const left=s.dur?' · '+leftTxt(Math.max(0,s.dur-jfPos(s)),true):'';
   el.className='jfw';
   el.innerHTML=`<div class="mn-a"${art?` style="background-image:url('${art}')"`:''}></div><div class="mn-x"><b>${jfHead(s)}</b><small>📺 ${sub}${left}</small></div><span class="np-eq"><i></i><i></i><i></i><i></i></span>`}
 let mnLast='';
@@ -12007,7 +12008,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 435';
+document.getElementById('ver').textContent='build nova 436';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
