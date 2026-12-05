@@ -7489,7 +7489,7 @@ function gxXbox(){const xb=typeof XB!=='undefined'?XB:null;
   if(!xb||(xb.broken&&!xb.tag))return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox</div><div class="gx-xt s2">Not connected</div></div>`;
   const pl=xb.playing,on=/online/i.test(xb.state||'');
   if(pl){const nm=xbN(pl.name),w=Math.max(...nm.split(/\s+/).map(x=>x.length)),cls=(w<=7&&nm.length<=14)?'s1':(w<=12&&nm.length<=30)?'s2':'s3',m=gxSince(pl);
-    return `<div class="gx-t gx-x" data-gx="x"><div class="gx-k">● Playing now</div><div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
+    return `<div class="gx-t gx-x" data-gx="x"><div class="gx-k">● Playing now</div><div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}${xbTot(pl)?' · '+xbTot(pl)+' total':''}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
   const last=(xb.titles||[])[0];
   return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last?`<div class="gx-xl l2">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
 function gxFriends(){const xb=typeof XB!=='undefined'?XB:null,fr=((xb&&xb.friends)||[]).filter(f=>f&&f.tag).slice(0,3),n=xb&&xb.friendsOnline!=null?xb.friendsOnline:fr.length,col=['#7a4bd1','#d1584b','#2c8a55','#c98a2b'];
@@ -10600,6 +10600,7 @@ function xbPeek(){const secs=XBC().jumpSecs;if(!secs)return;const cur=window._cu
   if(paused||cur==='live'||cur==='xbox'||window._npPeek||(typeof goalOn!=='undefined'&&goalOn)||($('night')&&$('night').classList.contains('on')))return;
   const P={prev:cur,left:Math.max(8,Math.round(((window._pgEnd||0)-Date.now())/1000))};nextPage('xbox',3600);
   clearTimeout(window._xbPeekT);window._xbPeekT=setTimeout(()=>{if(window._curPage!=='xbox')return;if(!P.prev||P.prev==='morn'){nextPage();return}nextPage(P.prev,P.left)},secs*1000)}
+const xbTot=pl=>{const m=pl&&+pl.mins;if(!m||m<1)return '';return m>=600?Math.round(m/60)+' h':m>=60?(Math.round(m/6)/10)+' h':m+' min'};
 const xbN=s=>String(s||'').replace(/[®™©]/g,'').replace(/\s{2,}/g,' ').trim();
 /* playing on Xbox: a bar at the bottom of every page (same spot as the music bar; if music is on too they take turns) */
 const xbPl=()=>XBC().on!==false&&XBC().mini!==false&&!!XB&&!!XB.playing&&Date.now()-xbAt<6*60000;
@@ -10634,7 +10635,7 @@ function renderXb(){const b=$('xbBody');if(!XB){b.innerHTML='<div class="jf-wait
   const on=/online/i.test(XB.state||''),pl=XB.playing;let since='';
   try{const s=JSON.parse(localStorage.getItem('nova-xb-start')||'null');if(pl&&s&&s.name===pl.name){const m=Math.round((Date.now()-s.at)/60000);since=m<1?'just started':'for '+(m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min')}}catch(e){}
   const hero=`<div class="jf-glass xb-hero"><div class="xb-pic" style="background-image:url('${esc(xbImg(XB.pic,208))}')"></div><div style="min-width:0"><h1>${esc(XB.tag)}</h1><div class="xb-gs">🏆 Gamerscore <b>${XB.score!=null?XB.score.toLocaleString():'–'}</b></div></div>
-    <div class="xb-now"><b><span class="xb-dot${on?'':' off'}"></span>${on?'Online':'Offline'}</b>${pl?`<small class="gm">Playing ${esc(xbN(pl.name))}</small>${since?`<small>${since}</small>`:''}`:on?'<small>On the home screen</small>':''}</div></div>`;
+    <div class="xb-now"><b><span class="xb-dot${on?'':' off'}"></span>${on?'Online':'Offline'}</b>${pl?`<small class="gm">Playing ${esc(xbN(pl.name))}</small>${since?`<small>${since}</small>`:''}${xbTot(pl)?`<small>${xbTot(pl)} total in this game</small>`:''}`:on?'<small>On the home screen</small>':''}</div></div>`;
   const wk=(XB.titles||[]).filter(t=>t.last&&Date.now()-new Date(t.last)<7*864e5).length;
   const stats=`<div class="xb-stats"><div class="jf-glass"><b>${XB.weekAch||0}</b><small>achievements this week</small></div><div class="jf-glass"><b>${wk}</b><small>games played this week</small></div><div class="jf-glass"><b>${XB.friendsOnline||0}</b><small>friends online</small></div></div>`;
   const games=(XB.titles||[]).slice(0,4).map(t=>`<div class="jf-glass xb-gm"><div class="xb-art" style="background-image:url('${esc(xbImg(t.img))}')"></div><div><b>${esc(xbN(t.name))}</b><small>${pl&&pl.name===t.name?'Playing now':esc(xbAgo(t.last))}</small>
@@ -12027,7 +12028,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 444';
+document.getElementById('ver').textContent='build nova 445';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
