@@ -8560,14 +8560,14 @@ function kpGuess(ms){const t0=Date.now()-(ms||4500),f=KP.fr.filter(x=>x.t>=t0).m
 /* decide who's talking, once per command */
 function kidJudge(why,cmd){if(KIDC().on===false||Date.now()<KID.lock)return;const g=kpGuess(why==='arm'?2500:4500);if(why==='run')try{fmDiag(`voice: [${String(cmd||'').replace(/["`\\]/g,'').slice(0,60)}] · ${g?g.hz+' Hz ('+g.n+')':'pitch: not enough sound'} · ${g?(g.kid?KIDC().name:g.adult?'grown-up':'not sure'):'?'}${kidOn()?' · Rosemary mode on':''} · meter ${KP.an?(KP.ctx&&KP.ctx.state):'off'}`)}catch(e){}if(!g)return;KID.lastHz=g.hz;
   vLog(`voice ${g.hz} Hz (${g.n}) → ${g.kid?KIDC().name:g.adult?'grown-up':'not sure'}`);
-  if(g.kid&&kidHrs()&&!(typeof JW!=='undefined'&&JW.on)){const was=kidOn();KID.until=Date.now()+KIDC().mins*60000;KID.src='voice';if(!was)kidUI()}
+  if(g.kid&&kvVW()&&kidHrs()&&!(typeof JW!=='undefined'&&JW.on)){const was=kidOn();KID.until=Date.now()+KIDC().mins*60000;KID.src='voice';if(!was)kidUI()}
   else if(g.hz<KIDC().adultBelow&&g.n>=8&&kidOn()&&KID.src==='voice'&&!KV.on){kidEnd()}}
 function kidStart(src){if(!kidHrs())return;const was=kidOn();KID.until=Date.now()+(src==='said'?10:KIDC().mins)*60000;KID.src=src||'said';if(!was)kidUI()}
 function kidEnd(){KID.until=0;KID.scene='';kidUI()}
 function kidUI(){const on=kidOn();document.documentElement.classList.toggle('kidOn',on);if(!on){const el=$('kidTake');if(el)el.className='';kidDanceStop()}}
 setInterval(()=>{try{if(!kidOn()&&document.documentElement.classList.contains('kidOn'))kidUI();const el=$('kidTake');
   if(el&&el.classList.contains('on')){const st=(typeof VOICE!=='undefined'&&VOICE.armed)?'listen':(window._macSpeaking||(window.speechSynthesis&&speechSynthesis.speaking)||Date.now()<KID.talkUntil)?'talk':'';const s=el.querySelector('.kst');if(s&&s.dataset.st!==st){s.dataset.st=st;s.setAttribute('class','kst '+st)}
-    if(!KID.busy&&Date.now()-KID.sceneAt>((KID.scene==='teeth'||KID.scene==='dance')?150000:45000)&&!(typeof VOICE!=='undefined'&&VOICE.armed))el.className=''}}catch(e){}},250);
+    if(!KID.busy&&Date.now()-KID.sceneAt>((KID.scene==='teeth'||KID.scene==='dance')?150000:45000)&&(!(typeof VOICE!=='undefined'&&VOICE.armed)||Date.now()-KID.sceneAt>75000))el.className=''}}catch(e){}},250);
 /* --- the star buddy (SVG for her screen, canvas for the orb) --- */
 function kidStar(sz,cls){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?23:48;p.push((50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1))}const d='M'+p.join(' L')+'Z';
   return `<svg class="kst ${cls||''}" width="${sz}" height="${sz}" viewBox="0 0 100 100"><defs><radialGradient id="ksg" cx="40%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient></defs>
@@ -8695,7 +8695,7 @@ function kidBye(who){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('
 /* Esc on the dashboard Mac's keyboard: Rubble stops, his screen closes, her mode ends */
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(kidOn()||($('kidTake')&&$('kidTake').classList.contains('on')))){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}kidBye('esc')}},true);
 function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
-  {const tt=String(t||'').toLowerCase().replace(/-/g,' ');if(KID_BYE.test(tt)&&tt.split(/\s+/).length<=8)return kidBye('her')}t=String(t||'').toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim();KID.until=Math.max(KID.until,Date.now()+KIDC().mins*60000);
+  {const tt=String(t||'').toLowerCase().replace(/-/g,' ');if((KID_BYE.test(tt)&&tt.split(/\s+/).length<=8)||/\b(bye bye|goodbye|good bye|bye|see you later|talk to you later)\b/.test(tt))return kidBye('her')}t=String(t||'').toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim();KID.until=Math.max(KID.until,Date.now()+KIDC().mins*60000);
   if(!t||/^(um+|uh+|hmm+|ah+|oh|eh|a|the|and|nova|star|rubble)$/.test(t))return kidShow(`<div class="k-hero">${kidStar(380,'')}</div>${kidBubble('Oops, I didn’t hear that! Can you say it again? 👂')}`,'chat','Oops, I didn\'t hear that! Can you say it again?');
   if(/^(stop|stop it|all done|i'?m done|bye|goodbye|bye bye|the end|no more)$/.test(t)){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';return reply(`Bye bye ${KIDC().name}! See you soon!`)}
   if(new RegExp(`^(?:give|add) (?:${KIDC().name.toLowerCase()}|her) .*stars?`).test(t)&&KID.lastHz&&KID.lastHz<KIDC().pitch){kidEnd();KID.lock=Date.now()+60000;KID.fromVoice=0;return handleCommand(t)}
@@ -9086,7 +9086,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
     const tom=has(/\btomorrow\b/),d0=dayStart(new Date()),a=new Date(d0.getTime()+(tom?864e5:0)),b=new Date(a.getTime()+864e5);
     const ev=calEvents.filter(e=>e.start>=a&&e.start<b);
     return reply(ev.length?`${tom?'Tomorrow':'Today'} you have ${ev.length} thing${ev.length>1?'s':''}: `+ev.map(e=>{const r=e.loc?rtGet(e.loc):null;return `${e.title}${e.allDay?'':' at '+fmt(e.start)}${r?`, about ${driveTxt(r.min)} away`:''}`}).join(', ')+'.':`Nothing on your calendar ${tom?'tomorrow':'today'}.`)}
-  if(has(/\b(home|dashboard|main)\b/)){showFor('echo');return reply('Okay.')}
+  if(has(/\b(home|dashboard|main)\b/)){try{if(kidOn()||($('kidTake')&&$('kidTake').classList.contains('on')))kidBye('remote')}catch(e){}showFor('echo');return reply('Okay.')}
   if(has(/\b(back|previous|go back)\b/)){hideOverlays();nextPage(0,paused?0:(CFG.remote&&CFG.remote.holdSecs)||60);return}
   if(has(/\b(next|skip)\b/)){hideOverlays();nextPage(undefined,paused?0:undefined);return}
   if(has(/\btime\b/))return reply(`It's ${fmt(new Date())}.`);
@@ -12028,7 +12028,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 446';
+document.getElementById('ver').textContent='build nova 447';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
