@@ -8554,7 +8554,7 @@ function kpTick(){const an=KP.an;if(!an)return;if(KP.ctx.state==='suspended'){tr
   /* the first strong peak (avoids reading a voice an octave too low) */
   let best=0;for(let L=lo+1;L<hi;L++){if(R[L]>=.9*mx&&R[L]>=R[L-1]&&R[L]>=R[L+1]){best=L;break}}if(!best)return;
   const a=R[best-1],c=R[best+1],d=(a-c)/(2*(a-2*R[best]+c)||1),f0=sr/(best+(isFinite(d)?d:0));
-  if(f0<70||f0>650)return;KP.fr.push({t:Date.now(),f:f0});const cut=Date.now()-12000;while(KP.fr.length&&KP.fr[0].t<cut)KP.fr.shift()}
+  if(f0<70||f0>650)return;KP.fr.push({t:Date.now(),f:f0,r:rms,p:mx});const cut=Date.now()-12000;while(KP.fr.length&&KP.fr[0].t<cut)KP.fr.shift()}
 function kpGuess(ms){const t0=Date.now()-(ms||4500),f=KP.fr.filter(x=>x.t>=t0).map(x=>x.f).sort((a,b)=>a-b);if(f.length<5)return null;
   const hz=Math.round(f[Math.floor(f.length/2)]),C=KIDC();return {hz,n:f.length,kid:hz>=C.pitch,adult:hz<=C.adultBelow}}
 /* decide who's talking, once per command */
@@ -11306,7 +11306,9 @@ function vDeafCheck(music){
   VOICE.kick=now;VOICE.deafGap=Math.min(300000,(VOICE.deafGap||6000)*2);VOICE.kicks=(VOICE.kicks||0)+1;VOICE.deafs=(VOICE.deafs||0)+1;
   let clip=null;try{clip=sttClip()}catch(e){}
   vLog('went deaf, restarting');voiceStart();
-  fmDiag('voice: talking heard but Chrome gave no words, restarted the listener'+(clip?', asking Whisper':''));
+  /* Dec 5: 86 of these in one day with the room empty. Log what the sound was: pitch, how steady it is (a hum barely moves), how loud, how pure */
+  let what='';try{const md=a=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]},F=fr.map(x=>x.f),R=fr.map(x=>x.r||0),Pp=fr.map(x=>x.p||0),h=md(F),sd=Math.sqrt(F.reduce((q,x)=>q+(x-h)*(x-h),0)/F.length);what=` [${fr.length} frames · ${Math.round(h)} Hz ±${Math.round(sd)} · loud ${md(R).toFixed(3)} · pure ${md(Pp).toFixed(2)}]`}catch(e){}
+  fmDiag('voice: talking heard but Chrome gave no words, restarted the listener'+what+(clip?', asking Whisper':''));
   if(!clip||(CFG.voice||{}).rescue===false)return;
   VOICE.rescuing=1;
   sttHearClip(clip).then(txt=>{if(!txt)return;fmDiag(`voice: Whisper heard [${txt.replace(/["`\\[\]]/g,'').slice(0,60)}]`);
@@ -12029,7 +12031,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 448';
+document.getElementById('ver').textContent='build nova 449';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
