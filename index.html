@@ -11296,6 +11296,10 @@ function vDeafCheck(music){
   if((STT.capUntil||0)>Date.now())return;   /* Whisper's used up for today: restarting the mic would only cost the screen a stutter */
   const now=Date.now(),fr=KP.fr.filter(f=>now-f.t<4000);if(fr.length<10)return;
   const st=fr[0].t;if(now-st<2500)return;
+  /* Dec 5: real commands measure 0.11-0.15 at the mic (even from across the room); the false alarms were mostly 0.016-0.06 (kids and voices upstairs, through the ceiling).
+     Anything quieter than 0.07 is not someone talking to Nova: no restart, no Whisper. Chrome's normal listening is unaffected; this only skips the rescue. */
+  {const Rr=fr.map(x=>x.r||0).sort((x,y)=>x-y),med=Rr[Math.floor(Rr.length/2)];
+   if(med<0.07){if(now-(VOICE.quietLog||0)>600000){VOICE.quietLog=now;try{fmDiag(`voice: quiet sound ignored [${fr.length} frames · loud ${med.toFixed(3)}]`)}catch(e){}}return}}
   /* Dec 5: 86 false "went deaf" restarts in one day with the room empty (a fan, ambient hum). A steady tone that barely changes pitch is not a person
      talking (speech moves 10+ Hz), so don't restart the mic or call Whisper for it. Logged at most every 10 minutes. */
   {const F=fr.map(x=>x.f),mean=F.reduce((q,x)=>q+x,0)/F.length,sd=Math.sqrt(F.reduce((q,x)=>q+(x-mean)*(x-mean),0)/F.length);
@@ -12035,7 +12039,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 451';
+document.getElementById('ver').textContent='build nova 452';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
