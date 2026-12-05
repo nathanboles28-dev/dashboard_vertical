@@ -8558,7 +8558,7 @@ function kpTick(){const an=KP.an;if(!an)return;if(KP.ctx.state==='suspended'){tr
 function kpGuess(ms){const t0=Date.now()-(ms||4500),f=KP.fr.filter(x=>x.t>=t0).map(x=>x.f).sort((a,b)=>a-b);if(f.length<5)return null;
   const hz=Math.round(f[Math.floor(f.length/2)]),C=KIDC();return {hz,n:f.length,kid:hz>=C.pitch,adult:hz<=C.adultBelow}}
 /* decide who's talking, once per command */
-function kidJudge(why,cmd){if(KIDC().on===false||Date.now()<KID.lock)return;const g=kpGuess(why==='arm'?2500:4500);if(why==='run')try{fmDiag(`voice: [${String(cmd||'').replace(/["`\\]/g,'').slice(0,60)}] · ${g?g.hz+' Hz ('+g.n+')':'pitch: not enough sound'} · ${g?(g.kid?KIDC().name:g.adult?'grown-up':'not sure'):'?'}${kidOn()?' · Rosemary mode on':''} · meter ${KP.an?(KP.ctx&&KP.ctx.state):'off'}`)}catch(e){}if(!g)return;KID.lastHz=g.hz;
+function kidJudge(why,cmd){if(KIDC().on===false||Date.now()<KID.lock)return;const g=kpGuess(why==='arm'?2500:4500);if(why==='run')try{fmDiag(`voice: [${String(cmd||'').replace(/["`\\]/g,'').slice(0,60)}] · ${g?g.hz+' Hz ('+g.n+')':'pitch: not enough sound'} · ${g?(g.kid?KIDC().name:g.adult?'grown-up':'not sure'):'?'}${(()=>{try{const t0=Date.now()-(why==='arm'?2500:4500),R=KP.fr.filter(x=>x.t>=t0&&x.r).map(x=>x.r).sort((x,y)=>x-y);return R.length?' · loud '+R[Math.floor(R.length/2)].toFixed(3):''}catch(e){return ''}})()}${kidOn()?' · Rosemary mode on':''} · meter ${KP.an?(KP.ctx&&KP.ctx.state):'off'}`)}catch(e){}if(!g)return;KID.lastHz=g.hz;
   vLog(`voice ${g.hz} Hz (${g.n}) → ${g.kid?KIDC().name:g.adult?'grown-up':'not sure'}`);
   if(g.kid&&kvVW()&&kidHrs()&&!(typeof JW!=='undefined'&&JW.on)){const was=kidOn();KID.until=Date.now()+KIDC().mins*60000;KID.src='voice';if(!was)kidUI()}
   else if(g.hz<KIDC().adultBelow&&g.n>=8&&kidOn()&&KID.src==='voice'&&!KV.on){kidEnd()}}
@@ -12035,7 +12035,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 450';
+document.getElementById('ver').textContent='build nova 451';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
