@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs nova-ear on this Mac (the one with the Razer mic). Safe to run again: it updates the program and keeps your settings.
-# Before running: copy the address of the Nova dashboard page (click its address bar, Cmd+L then Cmd+C) so it can find your channel name.
+# It finds your channel name from the Nova dashboard page open in Chrome (or from the clipboard if you copied the page's address).
 # It starts in SHADOW mode: it only logs what it would do and sends nothing to the dashboard.
 set -e
 D="$HOME/nova-ear"; RAW="https://raw.githubusercontent.com/nathanboles28-dev/dashboard_vertical/main/mac"
@@ -10,7 +10,9 @@ step(){ echo; echo "== $*"; }
 step "settings"
 if [ ! -f nova-ear.env ]; then
   T=$(pbpaste | sed -n 's/.*[#&?]topic=\([^&[:space:]]*\).*/\1/p' | head -1)
-  if [ -z "$T" ]; then echo "I could not find your channel name on the clipboard."; echo "Click the dashboard's address bar, press Cmd+L then Cmd+C, and run this again."; exit 1; fi
+  # the kiosk hides Chrome's address bar, so if the clipboard has nothing, ask Chrome for its open pages (macOS may ask you to allow this: click OK)
+  [ -n "$T" ] || T=$(osascript -e 'tell application "Google Chrome" to get URL of every tab of every window' 2>/dev/null | tr ',' '\n' | sed -n 's/.*[#&?]topic=\([^&[:space:]]*\).*/\1/p' | head -1)
+  if [ -z "$T" ]; then echo "I could not find your channel name (is the Nova dashboard open in Chrome?)."; echo "Open it, or copy its address, and run this again."; exit 1; fi
   printf 'NOVA_TOPIC=%s\nEAR_LIVE=0\nEAR_MIC=Seiren\n' "$T" > nova-ear.env; chmod 600 nova-ear.env
   echo "saved your channel name (not shown) in ~/nova-ear/nova-ear.env"
 else echo "keeping your existing settings"; fi
