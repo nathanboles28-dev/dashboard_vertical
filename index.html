@@ -2990,6 +2990,22 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* ---- Xbox playtime by day (build 455): today's total + playing now on top, then a day-by-day list ---- */
+#pXbPlay{--acc:#e8a45c;--ico:'🎮'}
+#xpBody{position:absolute;left:5%;right:5%;top:calc(11*var(--u));bottom:calc(4*var(--u));display:flex;flex-direction:column;gap:calc(1.8*var(--u));overflow:hidden}
+body.npBar #xpBody{bottom:calc(2*var(--u))}
+.xp-hero{padding:calc(2.6*var(--u))!important;display:flex;flex-direction:column;gap:calc(1.1*var(--u));flex:0 0 auto}
+.xp-k{font-size:calc(2.2*var(--u));color:var(--dim);letter-spacing:.04em}
+.xp-big{font-size:calc(8*var(--u));font-weight:700;color:#e8a45c;line-height:1.05}
+.xp-now{align-self:flex-start;background:rgba(232,164,92,.16);color:#f3c88f;border-radius:999px;padding:calc(.7*var(--u)) calc(1.8*var(--u));font-size:calc(2.3*var(--u));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-list{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(1.6*var(--u))}
+.xp-day{padding:calc(1.8*var(--u)) calc(2.4*var(--u))!important;flex:0 0 auto}
+.xp-dh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:calc(.8*var(--u));margin-bottom:calc(.8*var(--u))}
+.xp-dh b{font-size:calc(2.8*var(--u));font-weight:600}.xp-dh em{font-style:normal;color:#e8a45c;font-size:calc(2.8*var(--u));font-weight:600}
+.xp-g{display:flex;justify-content:space-between;gap:calc(2*var(--u));font-size:calc(2.5*var(--u));padding:calc(.5*var(--u)) 0}
+.xp-g span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xp-g span:last-child{color:var(--dim);white-space:nowrap}
+.xp-none{font-size:calc(2.2*var(--u));color:var(--dim)}
+.xp-foot{flex:0 0 auto;font-size:calc(2*var(--u));color:var(--dim);padding:0 calc(1*var(--u))}
 /* Dec 4: tall hallway camera shows from the top of the picture (stairs, top of the door) instead of the middle */
 #hall.tall .hl-img{object-position:50% 0%}#npMini.jfw{background:linear-gradient(100deg,rgba(18,40,78,.96),rgba(30,82,146,.92))}#npMini.jfw .mn-a{background-color:#0b1a33}#npMini.jfw .np-eq i{background:#9fc8ff!important}
 #pEcho .em-pw{font-size:2.3vw;font-weight:500;color:#c3c7d0;margin-top:.8vw;white-space:nowrap}#pEcho .em-pw i{font-style:normal;margin-right:.8vw}#pEcho .em-pw b{font-weight:600;color:#fff}
@@ -3913,6 +3929,7 @@ html.th-ap #hall.game .hl-feed{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!
 <section id="pMorn" class="page"><div id="mmBody"></div></section>
 <section id="pHome" class="page"><div class="jf-title">Home</div><div id="hmBody"></div></section>
 <section id="pXbox" class="page"><div class="jf-title">Xbox</div><div id="xbBody"></div></section>
+<section id="pXbPlay" class="page"><div class="jf-title">Xbox playtime</div><div id="xpBody"></div></section>
 <section id="pTx" class="page"><div class="jf-title">Trades &amp; signings</div><div id="txBody"></div></section>
 <section id="pNP" class="page"><div class="np-bg" id="npBg"></div><div id="npBody"></div><div id="npV"></div></section>
 <div id="npMini"></div>
@@ -4726,7 +4743,7 @@ function renderGames(){
 setInterval(()=>{if($('pGames').classList.contains('on'))renderGames()},5000);
 
 /* ---------- Page rotation ---------- */
-const PAGE_EL={jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',maps:'pRLoop',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
+const PAGE_EL={jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',xbplay:'pXbPlay',maps:'pRLoop',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
 let paused=false;
 let pIdx=-1,pTimer;
 /* bottom page bar: the current page's segment fills left to right, then drains left to right as its time runs out */
@@ -4805,6 +4822,7 @@ function nextPage(force,hold){
   if(p.type==='home'){renderHome();hmLoad()}
   if(typeof hmBadge==='function')setTimeout(hmBadge,50);
   if(p.type==='xbox'){renderXb();if(Date.now()-xbAt>60000)loadXb()}
+  if(p.type==='xbplay'){renderXp();if(Date.now()-xpAt>45000)loadXp()}
   if(p.type==='tx'){txSig='';renderTx();if(Date.now()-txAt>1800e3)loadTx()}
   window._curPage=p.type;
   if(p.type==='tech'){tsVisit++;renderTech();if(Date.now()-tsAt>60000)loadTech()}
@@ -5330,7 +5348,7 @@ function monthHTML(){
     <div class="mgrid">${['S','M','T','W','T','F','S'].map(x=>`<div class="mh">${x}</div>`).join('')}${cells}</div></div>`;
 }
 let comSig='';
-const PG_NAMES={jw:'Watching',echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',car:'Car',morn:'Morning'};
+const PG_NAMES={jw:'Watching',echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',xbplay:'Xbox playtime',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',car:'Car',morn:'Morning'};
 function n2AlignClock(){const m=$('mini'),t=document.body.classList.contains('cooking')?document.querySelector('#cook.on .ck-title'):document.querySelector('.page.on :is(.jf-title,.ptitle),#pNP.on.npv .npv-logo');if(!m)return;if(!t||!t.offsetHeight){m.style.top='';return}
   const r=t.getBoundingClientRect(),mh=m.getBoundingClientRect().height;if(r.top<0||r.top>window.innerHeight*.3)return;m.style.top=Math.round(r.top+r.height/2-mh/2)+'px'}
 function n2FitTitles(){setTimeout(n2AlignClock,900);n2AlignClock();document.querySelectorAll('.page.on :is(.jf-title,.ptitle),#cook.on .ck-title').forEach(t=>{t.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(t).fontSize),n=0;
@@ -9021,6 +9039,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(planes?|flights?|airplanes?|aircraft|radar)\b/)){if(tripPgOn())showFor('trip');return reply(planesSay())}
   if(has(/\b(satellite|clouds?|storm track)\b/)){showFor('sat');return reply('Here\'s the live satellite view of the Great Lakes.')}
   if(has(/\b(cams?|webcams?|cameras?|traffic cams?)\b/)){showFor('cams');return reply('Here are the traffic cams.')}
+  if(has(/\bhow (long|much|many hours?)\b.*\b(play|gam)|\b(play ?time|time played|gaming (time|history|hours)|hours played|games? (that )?i('?ve| have)? ?(been )?played|what (have )?i('?ve| have)? ?been playing)\b/)){showFor('xbplay');const sx=xpSay(/\byesterday\b/.test(t));loadXp();return reply(sx||"Here's your Xbox playtime.")}
   if(has(/\b(xbox|gamerscore|achievements?)\b/)){showFor('xbox');return reply(XB&&XB.tag?`${XB.tag}: ${(XB.score||0).toLocaleString()} Gamerscore`:'Xbox isn\'t set up yet')}
   if(has(/\b(trades?|signings?|signed|free agen(t|ts|cy)|hot stove|transactions?)\b/)){showFor('tx');const x=TX&&(TX.mine[0]||TX.nhl[0]||TX.mlb[0]);return reply(x?(x.kind==='trade'?`Latest: the ${x.nameA} get ${x.aGets||'something'}, the ${x.nameB} get ${x.bGets||'something'}.`:`Latest: the ${x.team} signed ${x.who}.`):'No trades or signings lately.')}
   if(has(/\b(now playing|what song|this song|apple music|the music|what'?s this song)\b/)){const st=npState();if(st)showFor('np');return reply(st?(npYT(st)?`${st.title}, on YouTube`:`${st.title} by ${st.artist}`):'Nothing is playing right now.')}
@@ -10537,7 +10556,7 @@ const npSkip=new Set();
 /* boxes on the page whose content no longer fits (cut off) */
 function npClipped(pe){let n=0;pe.querySelectorAll('*').forEach(e=>{if(e.clientHeight<40)return;const o=getComputedStyle(e).overflowY;if((o==='hidden'||o==='clip')&&e.scrollHeight>e.clientHeight+6)n++});return n}
 function npApply(){const s=npState(),C=NPC(),pg=window._curPage||'';
-  const want=(!!s&&C.mini!==false||xbPl()||!!jfWPl())&&pg!=='np'&&pg!=='dashboard'&&pg!=='xbox'&&!npSkip.has(pg);
+  const want=(!!s&&C.mini!==false||xbPl()||!!jfWPl())&&pg!=='np'&&pg!=='dashboard'&&pg!=='xbox'&&pg!=='xbplay'&&!npSkip.has(pg);
   document.body.classList.toggle('npBar',want);
   /* safety net: if the mini player makes this page cut anything off, hide it on this page instead */
   clearTimeout(window._npFitT);if(want)window._npFitT=setTimeout(()=>{const pe=$(PAGE_EL[window._curPage]);if(!pe||window._curPage!==pg||!document.body.classList.contains('npBar'))return;
@@ -10593,6 +10612,32 @@ async function loadXb(){const C=XBC();if(C.on===false||!CFG.relay||!SECRETS.calk
     XB=j;if(now&&now!==was&&!xbFirst)xbPeek();xbFirst=false;xbTrack(now);
     if($('pXbox').classList.contains('on'))renderXb()}catch(e){console.warn('xbox',e)}}
 setInterval(()=>{if(XBC().on!==false)loadXb()},120000);
+/* ---- Xbox playtime by day: the relay writes a log every 5 minutes (relay /xboxplay); this shows it ---- */
+let XP=null,xpAt=0,xpErr='';
+const xpHM=m=>{m=Math.round(m);return m<=0?'0 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0')+' min':'')};
+const xpSP=m=>{m=Math.round(m);if(m<1)return 'less than a minute';const h=Math.floor(m/60),r=m%60;return (h?h+(h>1?' hours':' hour'):'')+(h&&r?' and ':'')+(r?r+(r>1?' minutes':' minute'):'')};
+const xpLabel=(d,i)=>i===0?'Today':i===1?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+async function loadXp(){if(!CFG.relay||!SECRETS.calkey)return;xpAt=Date.now();
+  try{const j=await (await tfetch(relayBase()+'/xboxplay?key='+encodeURIComponent(SECRETS.calkey)+'&days=7',15000)).json();
+    if(j.error){xpErr='The playtime log said: '+j.error}else{XP=j;xpErr=''}}catch(e){xpErr="The relay didn't answer"}
+  if($('pXbPlay')&&$('pXbPlay').classList.contains('on'))renderXp()}
+function renderXp(){const b=$('xpBody');if(!b)return;
+  if(!XP){b.innerHTML=`<div class="jf-wait">${xpErr?esc(xpErr):'Loading your playtime…'}</div>`;return}
+  const D=(XP.days||[]).filter(x=>!XP.since||x.date>=XP.since),td=D[0]||{total:0,games:[]},wk=D.reduce((a,x)=>a+x.total,0),pl=XP.playing,part=!!XP.since&&D.length<7;
+  let since='';if(pl&&pl.since){const m=Math.round((Date.now()-pl.since)/60000);since=m<1?'just started':'for '+xpHM(m)}
+  const hero=`<div class="jf-glass xp-hero"><div class="xp-k">Today so far</div><div class="xp-big">${td.total?xpHM(td.total):'Nothing yet'}</div>${pl?`<div class="xp-now">Playing now: ${esc(xbN(pl.name))}${since?' · '+since:''}</div>`:''}<div class="xp-k">${part?'Since '+esc(xpLabel(XP.since,9)):'Last 7 days'}: ${xpHM(wk)}</div></div>`;
+  const days=D.map((x,i)=>{const g=x.games,more=g.length>3?g.length-3:0;
+    return `<div class="jf-glass xp-day"><div class="xp-dh"><b>${esc(xpLabel(x.date,i))}</b><em>${xpHM(x.total)}</em></div>${g.length?g.slice(0,3).map(q=>`<div class="xp-g"><span>${esc(xbN(q.name))}</span><span>${xpHM(q.mins)}</span></div>`).join('')+(more?`<div class="xp-none">+ ${more} more</div>`:''):'<div class="xp-none">No games</div>'}</div>`}).join('');
+  const foot=part||xpErr?`<div class="xp-foot">${part?"Nova started counting "+esc(xpLabel(XP.since,9))+". Xbox doesn't keep past days, so earlier ones can't be filled in.":''}${xpErr?' ('+esc(xpErr)+')':''}</div>`:'';
+  b.innerHTML=hero+`<div class="xp-list">${days}</div>`+foot;
+  const L=b.querySelector('.xp-list');while(L&&L.scrollHeight>L.clientHeight+1&&L.children.length>1)L.lastElementChild.remove()}
+function xpSay(yest){if(!XP||!XP.days||!XP.days.length)return null;const t=XP.days[0],y=XP.days[1],pl=XP.playing;
+  if(yest&&y)return y.total?`Yesterday you played ${xpSP(y.total)}. ${y.games.slice(0,3).map(g=>`${xbN(g.name)}, ${xpSP(g.mins)}`).join('. ')}.`:"You didn't play anything yesterday.";
+  let s=t.total?`Today you've played ${xpSP(t.total)}. ${t.games.slice(0,3).map(g=>`${xbN(g.name)}, ${xpSP(g.mins)}`).join('. ')}.`:"You haven't played anything today yet.";
+  if(y&&y.total)s+=` Yesterday was ${xpSP(y.total)}.`;
+  if(pl)s=`You're playing ${xbN(pl.name)} right now. `+s;return s}
+setInterval(()=>{if(XBC().on!==false&&Date.now()-xpAt>540000)loadXp()},600000);
+setTimeout(()=>{if(XBC().on!==false)loadXp()},20000);
 /* time played: Nova adds up the minutes it sees you in each game (it checks every 2 min), per week. Kept on this screen. */
 const xbWeek=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toDateString()};   /* weeks start Monday */
 function xbTime(){try{const o=JSON.parse(localStorage.getItem('nova-xb-time')||'null');if(o&&o.week===xbWeek())return o}catch(e){}return {week:xbWeek(),games:{},last:0}}
@@ -12043,7 +12088,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 454';
+document.getElementById('ver').textContent='build nova 455';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
