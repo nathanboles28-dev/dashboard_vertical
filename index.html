@@ -2990,6 +2990,23 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* ---- Amazon orders (build 458): arriving-today card, orders on the way with a 4-step bar, last few delivered ---- */
+#pAmazon{--acc:#e8a45c;--ico:'📦'}
+#amBody{position:absolute;left:5%;right:5%;top:calc(11*var(--u));bottom:calc(4*var(--u));display:flex;flex-direction:column;gap:calc(1.8*var(--u));overflow:hidden}
+body.npBar #amBody{bottom:calc(2*var(--u))}
+.am-hero{padding:calc(2.6*var(--u))!important;display:flex;flex-direction:column;gap:calc(1.1*var(--u));flex:0 0 auto}
+.am-k{font-size:calc(2.2*var(--u));color:var(--dim);letter-spacing:.04em}
+.am-big{font-size:calc(5.2*var(--u));font-weight:700;color:#e8a45c;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-st{display:flex;gap:calc(.8*var(--u))}.am-st i{flex:1;height:calc(.9*var(--u));border-radius:99px;background:rgba(255,255,255,.14)}.am-st i.on{background:#e8a45c}
+.am-sl{display:flex;justify-content:space-between;font-size:calc(1.9*var(--u));color:var(--dim)}
+.am-h{font-size:calc(2.3*var(--u));font-weight:600;color:#e8a45c;letter-spacing:.04em;flex:0 0 auto}
+.am-list{flex:0 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(1.4*var(--u))}
+.am-row{padding:calc(1.6*var(--u)) calc(2.4*var(--u))!important;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:calc(2*var(--u))}
+.am-row b{font-size:calc(2.7*var(--u));font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-row small{font-size:calc(2.2*var(--u));color:var(--dim)}
+.am-row .am-st{width:calc(11*var(--u));flex:0 0 auto}
+.am-row>div:first-child{min-width:0;flex:1 1 auto}
+.am-d{font-size:calc(2.3*var(--u));color:var(--dim);white-space:nowrap}
 /* ---- gaming mode: slim playtime strip under the bottom tiles (build 456) ---- */
 #hall .gx-p{left:3.333vw!important;top:167.8vw!important;width:93.333vw!important;height:6.6vw!important;display:flex;align-items:center;justify-content:space-around;background:rgba(14,12,30,.72);backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.12);font-size:2.9vw;white-space:nowrap;padding:0 2vw}
 #hall .gx-p i{font-style:normal;opacity:.75}#hall .gx-p b{font-weight:700}#hall .gx-p span:first-child b{color:#e8a45c}
@@ -3932,6 +3949,7 @@ html.th-ap #hall.game .hl-feed{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!
 <section id="pMorn" class="page"><div id="mmBody"></div></section>
 <section id="pHome" class="page"><div class="jf-title">Home</div><div id="hmBody"></div></section>
 <section id="pXbox" class="page"><div class="jf-title">Xbox</div><div id="xbBody"></div></section>
+<section id="pAmazon" class="page"><div class="jf-title">Amazon</div><div id="amBody"></div></section>
 <section id="pXbPlay" class="page"><div class="jf-title">Xbox playtime</div><div id="xpBody"></div></section>
 <section id="pTx" class="page"><div class="jf-title">Trades &amp; signings</div><div id="txBody"></div></section>
 <section id="pNP" class="page"><div class="np-bg" id="npBg"></div><div id="npBody"></div><div id="npV"></div></section>
@@ -4033,6 +4051,7 @@ const CFG={
     {type:'world',     secs:30},   // North America: top stories, with BREAKING when something major happens
     {type:'tx',        secs:35},
     {type:'home',      secs:30},   // Home: your lights, plugs and Rokus from Homebridge (needs the nova-home helper on this Mac)
+    {type:'amazon',    secs:25},   // Amazon orders from your Outlook (needs the Pipedream forward set up)
     {type:'xbox',      secs:30},   // Xbox: you, recent games, achievements, friends online (needs XBL_KEY on the relay)   // trades & signings (NHL trades, MLB trades + free agents, your teams first) - last 30 days
     // sports (game day / live / World Series only show when they're on)
     {type:'recap',     secs:40},   // morning after your team's game, until noon
@@ -4746,7 +4765,7 @@ function renderGames(){
 setInterval(()=>{if($('pGames').classList.contains('on'))renderGames()},5000);
 
 /* ---------- Page rotation ---------- */
-const PAGE_EL={jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',xbplay:'pXbPlay',maps:'pRLoop',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
+const PAGE_EL={amazon:'pAmazon',jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',xbplay:'pXbPlay',maps:'pRLoop',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
 let paused=false;
 let pIdx=-1,pTimer;
 /* bottom page bar: the current page's segment fills left to right, then drains left to right as its time runs out */
@@ -4760,7 +4779,7 @@ function pgBar(fresh){try{const i=$('dots').querySelector('i.on');if(!i)return;l
 function pgFreeze(){window._pgEnd=Infinity;pgBar(false);try{if(paused)NM.set('pgPause',{p:window._curPage||'',at:Date.now()})}catch(e){}}
 /* a paused page stays paused through an update or reload (for up to 6 hours) */
 setTimeout(()=>{try{const z=NM.get('pgPause',null);if(z&&z.p==='jw'){NM.set('pgPause',null);const w=NM.get('jwNow',null);if(w&&Date.now()-w.at<15*60000){fmDiag('jellyfin: picking the movie back up after a reload');jwPlay('').then(x=>fmDiag('jellyfin: '+x))}return}if(z&&z.p&&Date.now()-z.at<6*3600e3&&!paused){nextPage(z.p,0);paused=true;clearTimeout(pTimer);pgFreeze();fmDiag('page pause kept through the reload: '+z.p)}}catch(e){}},6000);
-const canShow=p=>!!PAGE_EL[p.type]&&(p.type!=='jw'||JW.on)&&(p.type!=='wall'||wlOn())&&(p.type!=='obs'||obsOn())&&(p.type!=='radio'||radioOn())&&(p.type!=='nwrap'||nwShow())&&(p.type!=='trip'||tripPgOn())&&(p.type!=='world'||!!worldBig())&&(p.type!=='townnews'||!!(CFG.newsFeed&&CFG.newsFeed.local&&CFG.relay&&TOWN.length))&&(p.type!=='home'||(typeof hmOn==='function'&&hmOn()))&&(p.type!=='tx'||(typeof txOn==='function'&&txOn()))&&(p.type!=='xbox'||(typeof xbOn==='function'&&xbOn()))&&(p.type!=='np'||(typeof npOn==='function'&&npOn()&&NPC().page!==false))&&(p.type!=='photos'||photosOn())&&(p.type!=='jellyfin'||jfOn())&&(p.type!=='gameday'||gdToday())&&(p.type!=='kgameday'||kgdToday())&&(p.type!=='local'||locOn())&&(p.type!=='live'||liveOn())&&(p.type!=='hub'||hubOn())&&(p.type!=='ws'||wsShow())&&(p.type!=='recap'||recapOn())&&(p.type!=='khub'||khOn())&&(p.type!=='week'||weekOn())&&(p.type!=='review'||reviewOn())&&(p.type!=='radar'||rdOn())&&(p.type!=='sat'||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='rloop'||!(CFG.radarLoop&&CFG.radarLoop.on===false))&&(p.type!=='maps'||!(CFG.radarLoop&&CFG.radarLoop.on===false)||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='cams'||(CFG.cams&&CFG.cams.on!==false&&camsList().length>0))&&(p.type!=='watch'||wtOn())&&(p.type!=='tech'||tsOn())&&(p.type!=='wrapped'||(jfOn()&&!(CFG.wrapped&&CFG.wrapped.on===false)&&new Date().getDate()<=((CFG.wrapped&&CFG.wrapped.days)||7)));
+const canShow=p=>!!PAGE_EL[p.type]&&(p.type!=='amazon'||(typeof amzOn==='function'&&amzOn()))&&(p.type!=='jw'||JW.on)&&(p.type!=='wall'||wlOn())&&(p.type!=='obs'||obsOn())&&(p.type!=='radio'||radioOn())&&(p.type!=='nwrap'||nwShow())&&(p.type!=='trip'||tripPgOn())&&(p.type!=='world'||!!worldBig())&&(p.type!=='townnews'||!!(CFG.newsFeed&&CFG.newsFeed.local&&CFG.relay&&TOWN.length))&&(p.type!=='home'||(typeof hmOn==='function'&&hmOn()))&&(p.type!=='tx'||(typeof txOn==='function'&&txOn()))&&(p.type!=='xbox'||(typeof xbOn==='function'&&xbOn()))&&(p.type!=='np'||(typeof npOn==='function'&&npOn()&&NPC().page!==false))&&(p.type!=='photos'||photosOn())&&(p.type!=='jellyfin'||jfOn())&&(p.type!=='gameday'||gdToday())&&(p.type!=='kgameday'||kgdToday())&&(p.type!=='local'||locOn())&&(p.type!=='live'||liveOn())&&(p.type!=='hub'||hubOn())&&(p.type!=='ws'||wsShow())&&(p.type!=='recap'||recapOn())&&(p.type!=='khub'||khOn())&&(p.type!=='week'||weekOn())&&(p.type!=='review'||reviewOn())&&(p.type!=='radar'||rdOn())&&(p.type!=='sat'||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='rloop'||!(CFG.radarLoop&&CFG.radarLoop.on===false))&&(p.type!=='maps'||!(CFG.radarLoop&&CFG.radarLoop.on===false)||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='cams'||(CFG.cams&&CFG.cams.on!==false&&camsList().length>0))&&(p.type!=='watch'||wtOn())&&(p.type!=='tech'||tsOn())&&(p.type!=='wrapped'||(jfOn()&&!(CFG.wrapped&&CFG.wrapped.on===false)&&new Date().getDate()<=((CFG.wrapped&&CFG.wrapped.days)||7)));
 const goals={};const r_key=(L,g)=>L.label+g.id;
 function goalAlert(key,team,mine){
   const G=CFG.goalAlert||{};if(G.on===false)return;if(typeof focusOn==='function'&&focusOn()){focusHold('🚨 '+team+' goal');return}
@@ -4825,6 +4844,7 @@ function nextPage(force,hold){
   if(p.type==='home'){renderHome();hmLoad()}
   if(typeof hmBadge==='function')setTimeout(hmBadge,50);
   if(p.type==='xbox'){renderXb();if(Date.now()-xbAt>60000)loadXb()}
+  if(p.type==='amazon'){renderAmz();if(Date.now()-amAt>45000)loadAmz()}
   if(p.type==='xbplay'){renderXp();if(Date.now()-xpAt>45000)loadXp()}
   if(p.type==='tx'){txSig='';renderTx();if(Date.now()-txAt>1800e3)loadTx()}
   window._curPage=p.type;
@@ -5351,7 +5371,7 @@ function monthHTML(){
     <div class="mgrid">${['S','M','T','W','T','F','S'].map(x=>`<div class="mh">${x}</div>`).join('')}${cells}</div></div>`;
 }
 let comSig='';
-const PG_NAMES={jw:'Watching',echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',xbplay:'Xbox playtime',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',car:'Car',morn:'Morning'};
+const PG_NAMES={amazon:'Amazon',jw:'Watching',echo:'Main',wall:'Wallpaper',cost:'What Nova costs',review:'Week in review',obs:'Observatory',world:'Breaking news',radio:'On the radio',trip:'Flight',nwrap:'Nova Wrapped',townnews:'Around here',dashboard:'Main',np:'Now playing',forecast:'Forecast',coming:'Coming up',week:'Week ahead',maps:'Weather maps',radar:'Flights',sat:'Satellite',rloop:'Radar',cams:'Live cams',news:'Team news',tx:'Trades',home:'Home',xbox:'Xbox',xbplay:'Xbox playtime',recap:'Recap',ws:'World Series',gameday:'Game day',kgameday:'Knights game day',live:'Live',hub:'Leafs hub',khub:'Knights hub',standings:'Standings',jellyfin:'Jellyfin',wrapped:'Wrapped',watch:'Watch next',photos:'Photos',tech:'Home tech',games:'Tonight',car:'Car',morn:'Morning'};
 function n2AlignClock(){const m=$('mini'),t=document.body.classList.contains('cooking')?document.querySelector('#cook.on .ck-title'):document.querySelector('.page.on :is(.jf-title,.ptitle),#pNP.on.npv .npv-logo');if(!m)return;if(!t||!t.offsetHeight){m.style.top='';return}
   const r=t.getBoundingClientRect(),mh=m.getBoundingClientRect().height;if(r.top<0||r.top>window.innerHeight*.3)return;m.style.top=Math.round(r.top+r.height/2-mh/2)+'px'}
 function n2FitTitles(){setTimeout(n2AlignClock,900);n2AlignClock();document.querySelectorAll('.page.on :is(.jf-title,.ptitle),#cook.on .ck-title').forEach(t=>{t.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(t).fontSize),n=0;
@@ -9048,6 +9068,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(planes?|flights?|airplanes?|aircraft|radar)\b/)){if(tripPgOn())showFor('trip');return reply(planesSay())}
   if(has(/\b(satellite|clouds?|storm track)\b/)){showFor('sat');return reply('Here\'s the live satellite view of the Great Lakes.')}
   if(has(/\b(cams?|webcams?|cameras?|traffic cams?)\b/)){showFor('cams');return reply('Here are the traffic cams.')}
+  if(has(/\b(amazon|my packages?|my orders?|(where'?s|where is) my (package|order|delivery))\b/)){showFor('amazon');loadAmz();return reply(amzSay())}
   if(has(/\bhow (long|much|many hours?)\b.*\b(play|gam)|\b(play ?time|time played|gaming (time|history|hours)|hours played|games? (that )?i('?ve| have)? ?(been )?played|what (have )?i('?ve| have)? ?been playing)\b/)){showFor('xbplay');const sx=xpSay(/\byesterday\b/.test(t));loadXp();return reply(sx||"Here's your Xbox playtime.")}
   if(has(/\b(xbox|gamerscore|achievements?)\b/)){showFor('xbox');return reply(XB&&XB.tag?`${XB.tag}: ${(XB.score||0).toLocaleString()} Gamerscore`:'Xbox isn\'t set up yet')}
   if(has(/\b(trades?|signings?|signed|free agen(t|ts|cy)|hot stove|transactions?)\b/)){showFor('tx');const x=TX&&(TX.mine[0]||TX.nhl[0]||TX.mlb[0]);return reply(x?(x.kind==='trade'?`Latest: the ${x.nameA} get ${x.aGets||'something'}, the ${x.nameB} get ${x.bGets||'something'}.`:`Latest: the ${x.team} signed ${x.who}.`):'No trades or signings lately.')}
@@ -10622,6 +10643,31 @@ async function loadXb(){const C=XBC();if(C.on===false||!CFG.relay||!SECRETS.calk
     if($('pXbox').classList.contains('on'))renderXb()}catch(e){console.warn('xbox',e)}}
 setInterval(()=>{if(XBC().on!==false)loadXb()},120000);
 /* ---- Xbox playtime by day: the relay writes a log every 5 minutes (relay /xboxplay); this shows it ---- */
+let AMZ=null,amAt=0,amErr='';
+const amzOn=()=>!!(AMZ&&(AMZ.today||(AMZ.active&&AMZ.active.length)));
+const AM_RANK={ordered:1,shipped:2,out:3,delivered:4},AM_TXT={ordered:'Ordered',shipped:'Shipped',out:'Out for delivery',delivered:'Delivered'};
+const amSteps=st=>`<div class="am-st">${[1,2,3,4].map(n=>`<i class="${n<=(AM_RANK[st]||1)?'on':''}"></i>`).join('')}</div>`;
+const amDay=t=>t?new Date(t).toLocaleDateString([],{month:'short',day:'numeric'}):'';
+async function loadAmz(){if(!CFG.relay||!SECRETS.calkey)return;amAt=Date.now();
+  try{const j=await (await tfetch(relayBase()+'/amazon?key='+encodeURIComponent(SECRETS.calkey),15000)).json();
+    if(j.error){amErr='The relay said: '+j.error}else{AMZ=j;amErr=''}}catch(e){amErr="The relay didn't answer"}
+  if($('pAmazon')&&$('pAmazon').classList.contains('on'))renderAmz()}
+function renderAmz(){const b=$('amBody');if(!b)return;
+  if(!AMZ){b.innerHTML=`<div class="jf-wait">${amErr?esc(amErr):'Loading your orders…'}</div>`;return}
+  const t=AMZ.today,act=AMZ.active||[],rec=AMZ.recent||[];
+  if(!t&&!act.length&&!rec.length){b.innerHTML='<div class="jf-wait">No Amazon orders yet. Once Amazon emails reach Nova, they show up here.</div>';return}
+  const n=act.length+(t?1:0);
+  const hero=t?`<div class="jf-glass am-hero"><div class="am-k">${/today/i.test(t.arrive||'')||t.status==='out'?'Arriving today':'Next up'} · ${n} active</div><div class="am-big">${esc(t.name)}</div>${amSteps(t.status)}<div class="am-sl"><span>${AM_TXT[t.status]}</span><span>${esc(t.arrive||'')}</span></div></div>`:'';
+  const rows=act.map(x=>`<div class="jf-glass am-row"><div><b>${esc(x.name)}</b><small>${AM_TXT[x.status]}${x.arrive?' · Arrives '+esc(x.arrive):''}</small></div>${amSteps(x.status)}</div>`).join('');
+  const old=rec.map(x=>`<div class="jf-glass am-row"><div><b>${esc(x.name)}</b></div><span class="am-d">Delivered ${amDay(x.t)}</span></div>`).join('');
+  b.innerHTML=hero+(rows?`<div class="am-h">On the way</div><div class="am-list">${rows}</div>`:'')+(old?`<div class="am-h">Recent orders</div><div class="am-list">${old}</div>`:'')+(amErr?`<div class="xp-foot">(${esc(amErr)})</div>`:'');
+  const L=[...b.querySelectorAll('.am-list')].pop();while(L&&b.scrollHeight>b.clientHeight+1&&L.children.length>1)L.lastElementChild.remove()}
+function amzSay(){if(!AMZ)return "I'm checking your Amazon orders.";const t=AMZ.today,a=AMZ.active||[];
+  if(!t&&!a.length)return "You've got nothing on the way from Amazon.";
+  const f=t||a[0];let s=t&&(t.status==='out'||/today/i.test(t.arrive||''))?`${f.name} is arriving today.`:`${f.name} is ${AM_TXT[f.status].toLowerCase()}${f.arrive?', arriving '+f.arrive:''}.`;
+  const more=a.length+(t?1:0)-1;if(more>0)s+=` Plus ${more} more on the way.`;return s}
+setInterval(()=>{if(CFG.relay&&SECRETS.calkey&&Date.now()-amAt>(AMZ&&amzOn()?600000:1800000))loadAmz()},120000);
+setTimeout(()=>{try{loadAmz()}catch(e){}},8000);
 let XP=null,xpAt=0,xpErr='';
 const xpHM=m=>{m=Math.round(m);return m<=0?'0 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0')+' min':'')};
 const xpSP=m=>{m=Math.round(m);if(m<1)return 'less than a minute';const h=Math.floor(m/60),r=m%60;return (h?h+(h>1?' hours':' hour'):'')+(h&&r?' and ':'')+(r?r+(r>1?' minutes':' minute'):'')};
@@ -12101,7 +12147,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 457';
+document.getElementById('ver').textContent='build nova 458';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
