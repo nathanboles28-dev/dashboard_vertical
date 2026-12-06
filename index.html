@@ -3969,7 +3969,7 @@ if(NOVA_VIEW){try{
 }catch(e){}}
 /* ===== SETTINGS: edit these ===== */
 const CFG={
-  kid:{on:true,name:'Rosemary',pitch:310,adultBelow:240,goal:7,mins:4,birthday:''},
+  kid:{on:true,name:'Rosemary',pitch:310,adultBelow:240,ignoreAbove:290,goal:7,mins:4,birthday:''},
   city:'Home', lat:0, lon:0,   // your town comes from your relay's private settings
   clock24:false,
   // Colour theme: 'glass' (dark, frosted glass over your blurred photos), 'aurora' (blue, purple, pink), 'dusk' (warm amber and rose), 'graphite' (neutral dark), 'forest' (green), 'midnight' (the original blue and violet)
@@ -8459,7 +8459,7 @@ async function storyFetch(s){if(!s||!s.title||!CFG.relay||!SECRETS.calkey)return
 function storyMaybe(s){if(!s||!s.title||!storyPick(s))return;const C=NM.get('fmfsong',{})[fmFeatKey(s)];if(C&&C.story!==undefined)return;if(typeof fmFeatCapOk==='function'&&!fmFeatCapOk())return;try{fmFeatCapUse()}catch(e){}storyFetch(s).then(()=>{try{fmFeatStep(true)}catch(e){}})}
 
 /* ===== Rosemary mode: Nova hears a little voice (pitch), or "it's Rosemary". The orb turns into the star buddy, she gets her own screen, and Nova talks to her like a friendly 4-year-old's friend ===== */
-const KIDC=()=>{const k=Object.assign({on:true,buddy:'Rubble',name:'Rosemary',pitch:310,adultBelow:240,goal:7,mins:4,birthday:''},CFG.kid||{});if(!k.birthday)try{k.birthday=localStorage.getItem('nova-kidbday')||''}catch(e){}return k};
+const KIDC=()=>{const k=Object.assign({on:true,buddy:'Rubble',name:'Rosemary',pitch:310,adultBelow:240,ignoreAbove:290,goal:7,mins:4,birthday:''},CFG.kid||{});if(!k.birthday)try{k.birthday=localStorage.getItem('nova-kidbday')||''}catch(e){}return k};
 const KID={until:0,src:'',lock:0,lastHz:0,scene:'',sceneAt:0,t:null,dance:null,hist:[]};
 /* Rosemary mode only runs 10 AM to 4 PM (CFG.kid.hours=[from,to] changes it); outside that Rubble is asleep and nothing starts it */
 const kidHrs=()=>{const H=KIDC().hours||[10,16],h=new Date().getHours();return h>=H[0]&&h<H[1]};
@@ -8715,6 +8715,8 @@ function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
   return kidChat(q,false)}
 /* voice hooks: judge the voice when Nova lights up, and again for the whole command */
 (()=>{try{const _a=voiceArm;voiceArm=function(follow){try{kidJudge('arm')}catch(e){}try{if(/(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/i.test(String(VOICE.live||''))&&KIDC().on!==false&&kvVW()&&kidHrs()){KID.lock=0;kidStart('said')}}catch(e){}const r=_a.apply(this,arguments);if(follow&&kidOn()){clearTimeout(VOICE.armT);VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),12000)}return r};const _r=voiceRun;voiceRun=function(c){try{kidJudge('run',c)}catch(e){}KID.fromVoice=Date.now();
+  /* Dec 6: a child's voice does nothing unless Rosemary mode is on (CFG.kid.ignoreAbove, in Hz; 0 turns this off) */
+  try{const g=kpGuess(4000),lim=Number(KIDC().ignoreAbove)||0;if(lim&&KIDC().on!==false&&!kidOn()&&g&&g.n>=8&&g.hz>=lim&&String(c||'').trim()){try{fmDiag(`voice: child voice ignored [${g.hz} Hz (${g.n})] [${String(c).replace(/["`\\]/g,'').slice(0,40)}]`)}catch(e){}return}}catch(e){}
   if(kidOn()){const g=kpGuess(4000);
     if((g&&g.hz<180&&g.n>=5)||/^(?:no,? )?(?:this is|it'?s|i'?m) (?:dad|daddy|nathan|mom|mommy)\b/i.test(String(c||''))){KID.lock=Date.now()+30000;kidEnd();KID.fromVoice=0;
       if(!String(c||'').trim()&&STT.ok&&STT.ring){const self=this;STT.busy=1;sttHear().then(t=>{STT.busy=0;_r.call(self,String(t||'').replace(/^(?:hey|hi|okay|ok)?[,.\s]*(?:nova|noah)\b[,.!?\s]*/i,'').replace(/[.!?]+$/,''))}).catch(()=>{STT.busy=0;_r.call(self,'')});return}
@@ -12041,7 +12043,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 453';
+document.getElementById('ver').textContent='build nova 454';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
