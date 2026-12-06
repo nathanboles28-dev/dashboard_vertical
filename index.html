@@ -2990,6 +2990,9 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* ---- gaming mode: slim playtime strip under the bottom tiles (build 456) ---- */
+#hall .gx-p{left:3.333vw!important;top:167.8vw!important;width:93.333vw!important;height:6.6vw!important;display:flex;align-items:center;justify-content:space-around;background:rgba(14,12,30,.72);backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.12);font-size:2.9vw;white-space:nowrap;padding:0 2vw}
+#hall .gx-p i{font-style:normal;opacity:.75}#hall .gx-p b{font-weight:700}#hall .gx-p span:first-child b{color:#e8a45c}
 /* ---- Xbox playtime by day (build 455): today's total + playing now on top, then a day-by-day list ---- */
 #pXbPlay{--acc:#e8a45c;--ico:'🎮'}
 #xpBody{position:absolute;left:5%;right:5%;top:calc(11*var(--u));bottom:calc(4*var(--u));display:flex;flex-direction:column;gap:calc(1.8*var(--u));overflow:hidden}
@@ -7529,6 +7532,11 @@ function gxSide(){const ic=L=>L&&L.league==='mlb'?'⚾':'🏒';
   try{if(typeof XB!=='undefined'&&XB&&XB.tag&&XB.score){const sc=+XB.score,st=sc>=100000?10000:5000,goal=Math.floor(sc/st)*st+st;
     return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🏆</div><div class="gx-gt">${sc.toLocaleString()} G</div><div class="gx-gs">${(goal-sc).toLocaleString()} to ${goal.toLocaleString()}</div></div>`}}catch(e){}
   return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🎮</div><div class="gx-gt">Game on</div><div class="gx-gs">Good luck out there</div></div>`}
+function gxPlayed(){const X=typeof XP!=='undefined'?XP:null;if(!X||!X.days)return '';
+  const D=X.days.filter(d=>!X.since||d.date>=X.since),sh=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0')+'m':'')};
+  const ch=D.slice(0,3).map((d,i)=>({l:i===0?'Today':i===1?'Yesterday':new Date(d.date+'T12:00:00').toLocaleDateString([],{weekday:'short'}),m:d.total,i})).filter(c=>c.m>0||c.i===0);
+  if(!ch.length||ch.every(c=>c.m<=0))return '';
+  return `<div class="gx-t gx-p" data-gx="p">${ch.map(c=>`<span><i>${esc(c.l)}</i> <b>${sh(c.m)}</b></span>`).join('')}</div>`}
 function gxPut(b,k,html){const cur=b.querySelector('[data-gx="'+k+'"]'),sig=html.replace(/width:[\d.]+%/g,'');
   if(!cur){b.insertAdjacentHTML('beforeend',html);GX.sigs[k]=sig;return}
   if(GX.sigs[k]===sig)return;GX.sigs[k]=sig;cur.outerHTML=html}
@@ -7546,7 +7554,8 @@ async function gxBg(){if(GX.busy)return;GX.busy=true;
 function gxRender(el){const b=el.querySelector('.hl-body');if(!b)return;
   if(Date.now()-GX.x>150000){GX.x=Date.now();try{if(typeof loadXb==='function')loadXb()}catch(e){}}
   
-  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'m',gxMusic());gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide());
+  if(typeof loadXp==='function'&&Date.now()-xpAt>300000){try{loadXp()}catch(e){}}
+  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'m',gxMusic());gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide());gxPut(b,'p',gxPlayed());
   const s=typeof npState==='function'?npState():null,bar=b.querySelector('.gx-bar i');if(bar&&s)bar.style.width=gxPct(s).toFixed(1)+'%'}
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
   try{const j=await hlFetch('history',{ms:4000});if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
@@ -12088,7 +12097,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 455';
+document.getElementById('ver').textContent='build nova 456';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
