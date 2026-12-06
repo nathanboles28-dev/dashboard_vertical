@@ -5884,7 +5884,7 @@ const audDur=t=>{const m=t.match(/\bfor (?:the next )?(\d+|an?|one|two|three|hal
 /* voice: returns a reply, a promise of one, or null when it isn't a player thing */
 function audCmd(t){t=String(t||'').toLowerCase().replace(/[.!?]+$/,'').trim();
   if(AUD.kind&&!(typeof tkRing!=='undefined'&&tkRing.length)){
-    if(/^(?:stop|pause|turn (?:it|that) off|shut (?:it|that) off|off|that'?s enough|enough|quiet|silence|stop (?:the |that )?(?:radio|podcast|music|sound|sounds|noise|rain|ocean|waves|fan|fireplace|playing|station))(?: please)?$|^(?:turn|switch) off (?:the )?(?:radio|podcast|rain|ocean|waves|fan|fireplace|sound|sounds|noise|white noise)$/.test(t)){if(AUD.amb&&typeof AMB!=='undefined'&&AMB.on){ambOff();return 'Back to the dashboard.'}return audStop()}
+    if(/^(?:stop|pause|turn (?:it|that) off|shut (?:it|that) off|off|that'?s enough|enough|quiet|silence|stop (?:the |that )?(?:radio|podcast|music|sound|sounds|noise|rain|ocean|waves|fan|fireplace|playing|station))(?: please)?$|^(?:turn|switch) off (?:the )?(?:radio|podcast|rain|ocean|waves|fan|fireplace|sound|sounds|noise|white noise)$|^(?:please )?(?:stop|turn off|switch off|shut off|cancel|end|kill|pause)(?: playing)?(?: (?:the|that|this|my|all))?(?: (?:rain|thunderstorm|thunder|storm|ocean|waves?|stream|brook|fan|fireplace|fire|white|pink|brown|radio|podcast|music|sleep|nature|ambient))+(?: (?:sounds?|noise))?(?: please)?$|^(?:please )?(?:turn|switch|shut) (?:the |that |this )?(?:(?:rain|thunderstorm|thunder|storm|ocean|waves?|stream|brook|fan|fireplace|fire|white|pink|brown|radio|podcast|music|sleep|nature|ambient))(?: (?:sounds?|noise))* off(?: please)?$/.test(t)){if(AUD.amb&&typeof AMB!=='undefined'&&AMB.on){ambOff();return 'Back to the dashboard.'}return audStop()}
     if(/\b(?:turn (?:it|that|the (?:radio|podcast|sound|volume)) up|louder|volume up|crank it|a (?:bit|little) louder)\b/.test(t)){AUD.vol=Math.min(1,AUD.vol+.12);audSave();audLevel();audPill();return `Volume ${Math.round(AUD.vol*100)}.`}
     if(/\b(?:turn (?:it|that|the (?:radio|podcast|sound|volume)) down|quieter|softer|volume down|a (?:bit|little) quieter)\b/.test(t)){AUD.vol=Math.max(.05,AUD.vol-.12);audSave();audLevel();audPill();return `Volume ${Math.round(AUD.vol*100)}.`}
     const vm=t.match(/^(?:set (?:the )?)?volume (?:to |at )?(\d{1,3})(?: percent)?$/);if(vm){AUD.vol=Math.max(.05,Math.min(1,+vm[1]/100));audSave();audLevel();audPill();return `Volume ${Math.round(AUD.vol*100)}.`}
@@ -9068,6 +9068,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   const team=teamIn(t);
   if(has(/\b(when|next)\b/)&&has(/\b(play|playing|game|games|match)\b/)){showFor('games');const now=team?gameSay(team):'';return reply(now&&!/^Final/.test(now)?now:nextSay(team))}
   if(aiOn()&&/\b(?:weather|forecast|temperature|cold|warm|hot|rain|snow)\b.*\b(?:in|for|at) (?!the (?:morning|afternoon|evening)|woodstock\b)[a-z]{3,}/.test(t))return askNova(t);
+  /* Dec 6: "stop the rain sounds" opened the forecast because it has the word rain in it; a stop/turn-off for a sound is never a weather question */
+  if(/^(?:please )?(?:stop|turn off|switch off|shut off|cancel)\b/.test(t)&&/\b(?:rain|storm|thunder|ocean|waves?|stream|fan|fireplace|noise|sounds?)\b/.test(t))return reply('Nothing is playing right now.');
   if(has(/\b(weather|forecast|temperature|outside|rain|raining|snow|snowing|cold|warm|hot|umbrella|jacket|degrees)\b/)){showFor('forecast');return reply(wxSay(has(/\btomorrow\b/)))}
   if(has(/\b(score|scores|game|games|playing|hockey|baseball|leafs|knights|jays)\b/)){if(liveOn()){showFor('live');return reply(liveSay())}showFor('games');return reply(gameSay(team)||(team?nextSay(team):'None of your teams play today. '+nextSay('')))}
   if(has(/\b(what should we watch|movie night|watch next|something to watch|recommend\w*|new on jellyfin)\b/)){showFor('watch');const k=WT&&(WT.picks||[])[wtVisit%Math.max(1,(WT.picks||[]).length)];return reply(k?`How about ${k.title}${k.year?' from '+k.year:''}? ${k.why||''}.`:'Let me look through the library.')}
@@ -12039,7 +12041,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 452';
+document.getElementById('ver').textContent='build nova 453';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
