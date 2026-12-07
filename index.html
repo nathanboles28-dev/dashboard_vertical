@@ -3939,7 +3939,6 @@ html.th-ap #hall.game .hl-feed{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!
 html.nv2.nvx.th-ap.th-pro body #pHub:not(#nvA):not(#nvB){--hc:77,139,255;--hcs:#7fb2ff}html.nv2.nvx.th-ap.th-pro body #pKHub:not(#nvA):not(#nvB){--hc:63,191,111;--hcs:#7fe0a3}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .gd-card>h2{color:var(--hcs)!important;opacity:1!important}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-hd{background:linear-gradient(135deg,rgba(var(--hc),.30),rgba(var(--hc),.07) 65%)!important;box-shadow:inset 0 0 0 1.5px rgba(var(--hc),.45)!important}
-html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-logo{box-shadow:0 0 0 3px rgba(var(--hc),.65)!important}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-chip.b{background:rgba(var(--hc),.35)!important;color:#fff!important}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ng>div.on{background:rgba(var(--hc),.24)!important;box-shadow:inset 0 0 0 2px rgba(var(--hc),.7)!important}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ld>div{box-shadow:inset 0 3px 0 rgba(var(--hc),.7)}
@@ -3948,6 +3947,11 @@ html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-rk em.mid{background:rgba(255,184,77,.22)!important;color:#ffd08a!important}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-rk em:not(.top):not(.mid){background:rgba(255,107,107,.24)!important;color:#ff9a9a!important}
 html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-stars>div>i{color:#ffd84a!important}
+html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ng>div{padding:calc(2*var(--u)) calc(.8*var(--u)) calc(1.8*var(--u))!important;display:flex;flex-direction:column;align-items:center;gap:calc(.7*var(--u))}
+html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ng b{font-size:calc(2.5*var(--u))!important}
+html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ng span{font-size:calc(1.9*var(--u))!important}
+html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ng span.hb2-w{color:#fff!important;font-weight:600}
+html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .hb2-ng em{font-size:calc(1.7*var(--u))!important;margin-top:calc(.3*var(--u))}
 </style>
 </head>
 <body>
@@ -10249,7 +10253,7 @@ function drawHub(HUB,o){
       <div class="hb2-chips">${HUB.divRank?`<span class="hb2-chip b">${ord(HUB.divRank)} in ${esc(HUB.divName||'division')}</span>`:''}${HUB.confRank?`<span class="hb2-chip">${ord(HUB.confRank)} in ${esc((HUB.confName||'conference').replace(/ern$/,''))}</span>`:''}
         ${HUB.streak?`<span class="hb2-chip ${/^W/.test(HUB.streak)?'g':/^L/.test(HUB.streak)?'r':''}">${esc(HUB.streak)} streak</span>`:''}${HUB.l10?`<span class="hb2-chip">Last 10: ${esc(HUB.l10)}</span>`:''}</div></div></div>`;
   const ng=(HUB.next||[]).length?`<div class="jf-glass gd-card"><h2>Next ${HUB.next.length} games</h2><div class="hb2-ng">${HUB.next.map((g,i)=>{const d=new Date(g.start),n=daysUntil(d);
-      return `<div class="${i===0?'on':''}">${lgo(g.logo,g.opp,'hb2-ol')}<b>${g.live?'LIVE':n===0?(d.getHours()>=17?'Tonight':'Today'):n===1?'Tomorrow':d.toLocaleDateString([],{weekday:'short',day:'numeric'})}</b><span>${g.home?'vs':'at'} ${esc(g.opp)} · ${fmt(d).replace(':00','')}</span><em>${g.nets&&g.nets.length?esc(g.nets.join(', ')):'TBA'}</em></div>`}).join('')}</div></div>`:'';
+      return `<div class="${i===0?'on':''}">${lgo(g.logo,g.opp,'hb2-ol')}<b>${g.live?'LIVE':n===0?(d.getHours()>=17?'Tonight':'Today'):n===1?'Tomorrow':d.toLocaleDateString([],{weekday:'short',day:'numeric'})}</b><span class="hb2-w">${g.home?'vs':'at'} ${esc(g.opp)}</span><span>${fmt(d).replace(':00','')}</span><em>${g.nets&&g.nets.length?esc(g.nets[0]):'TBA'}</em></div>`}).join('')}</div></div>`:'';
   const L=HUB.last,vs=HUB.videos||[];
   const last=L?`<div class="jf-glass gd-card"><h2>Last game <em>${new Date(L.date).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}</em></h2>
      <div class="hb2-lg${vs.length?'':' nov'}"><div>
@@ -12238,7 +12242,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 468';
+document.getElementById('ver').textContent='build nova 469';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
