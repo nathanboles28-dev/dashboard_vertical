@@ -3046,6 +3046,12 @@ html body #hall.help .gx-wi,html body #hall.help .gx-gi{top:2vw!important;font-s
 html body #hall.help .gx-wt{top:.7vw!important;font-size:3.4vw!important}html body #hall.help .gx-ws{top:4.8vw!important;font-size:1.9vw!important}
 html body #hall.help .gx-gt,html body #hall.help .gx-gt.am{top:.8vw!important;font-size:3vw!important}html body #hall.help .gx-gs{top:4.8vw!important;font-size:1.9vw!important}
 html body #hall .gx-p{font-size:2.3vw!important}
+html body #hall .gx-xt{padding-bottom:.6vw!important;box-sizing:content-box!important}
+html body #hall .gx-xa{position:absolute;left:2.593vw;top:6.2vw;width:11.5vw;height:11.5vw;border-radius:2vw;background:#2a2f3a center/cover;box-shadow:0 .5vw 1.5vw rgba(0,0,0,.4)}
+html body #hall .gx-x.ha .gx-xt{left:15.6vw!important;width:18.6vw!important;line-height:1!important;max-height:11.6vw!important;-webkit-line-clamp:4!important}
+html body #hall .gx-x.ha .gx-xt.s1,html body #hall .gx-x.ha .gx-xt.s2,html body #hall .gx-x.ha .gx-xt.s3{font-size:2.8vw!important;-webkit-line-clamp:4!important;max-height:11.6vw!important}
+html body #hall .gx-xa.sm{top:20.6vw;width:8.2vw;height:8.2vw;border-radius:1.5vw}
+html body #hall .gx-xl.l2.ha2{left:13vw!important;top:21.4vw!important;width:19.5vw!important}
 
 /* ---- Pro look (build 459): the Apple look with one amber accent, warm quiet cards, no emoji line. Say "pro look" / "apple look". ---- */
 html.nv2.nvx.th-ap.th-pro{--xor:#e8a45c;--acc:#e8a45c;--o2:#e8a45c;--p2:#e8a45c;--apcard:rgba(255,238,214,.075);--apcard2:rgba(255,238,214,.05)}
@@ -7679,10 +7685,10 @@ function gxSince(pl){try{const s=JSON.parse(localStorage.getItem('nova-xb-start'
 function gxXbox(){const xb=typeof XB!=='undefined'?XB:null;
   if(!xb||(xb.broken&&!xb.tag))return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox</div><div class="gx-xt s2">Not connected</div></div>`;
   const pl=xb.playing,on=/online/i.test(xb.state||'');
-  if(pl){const nm=xbN(pl.name),w=Math.max(...nm.split(/\s+/).map(x=>x.length)),cls=(w<=7&&nm.length<=14)?'s1':(w<=12&&nm.length<=30)?'s2':'s3',m=gxSince(pl);
-    return `<div class="gx-t gx-x" data-gx="x"><div class="gx-k">● Playing now</div><div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}${xbTot(pl)?' · '+xbTot(pl)+' total':''}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
+  if(pl){const nm=xbN(pl.name),w=Math.max(...nm.split(/\s+/).map(x=>x.length)),cls=(w<=7&&nm.length<=14)?'s1':(w<=12&&nm.length<=30)?'s2':'s3',m=gxSince(pl),tt=(xb.titles||[]).find(x=>String(x.id)===String(pl.id)||x.name===pl.name),art=tt&&tt.img?esc(xbImg(tt.img,200)).replace(/'/g,'%27'):'';
+    return `<div class="gx-t gx-x${art?' ha':''}" data-gx="x"><div class="gx-k">● Playing now</div>${art?`<div class="gx-xa" style="background-image:url('${art}')"></div>`:''}<div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}${xbTot(pl)?' · '+xbTot(pl)+' total':''}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
   const last=(xb.titles||[])[0];
-  return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last?`<div class="gx-xl l2">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
+  return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last&&last.img?`<div class="gx-xa sm" style="background-image:url('${esc(xbImg(last.img,160)).replace(/'/g,'%27')}')"></div>`:''}${last?`<div class="gx-xl l2${last.img?' ha2':''}">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
 function gxFriends(){const xb=typeof XB!=='undefined'?XB:null,fr=((xb&&xb.friends)||[]).filter(f=>f&&f.tag).slice(0,3),n=xb&&xb.friendsOnline!=null?xb.friendsOnline:fr.length,col=['#7a4bd1','#d1584b','#2c8a55','#c98a2b'];
   return `<div class="gx-t gx-f" data-gx="f"><div class="gx-k">Friends online · ${n}</div>${fr.length?`<div class="gx-fl">${fr.map((f,i)=>`<div class="gx-fr"><div class="gx-av" style="background-color:${col[i%4]}${f.pic?`;background-image:url('${esc(xbImg(f.pic,64)).replace(/'/g,'%27')}')`:''}">${f.pic?'':esc(String(f.tag).charAt(0).toUpperCase())}</div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing||''))}</small></div></div>`).join('')}</div>`:`<div class="gx-fe">${xb?'Nobody is online right now':'Xbox isn’t connected yet'}</div>`}</div>`}
 const gxPct=s=>{if(!s||!s.dur)return 0;const el=s.state==='playing'?Math.max(0,Date.now()/1000-(s.at||Date.now()/1000)):0;return Math.max(0,Math.min(100,((+s.pos||0)+el)/s.dur*100))};
@@ -12353,7 +12359,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 470';
+document.getElementById('ver').textContent='build nova 471';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
