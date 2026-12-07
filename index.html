@@ -12011,7 +12011,7 @@ function renderTech(){
   const mHTML=list.map(m=>{const d=m.d;if(!d)return `<div class="jf-glass ts-m off"><div class="ts-mh"><i>${m.icon||'💻'}</i><b>${esc(m.name)}</b><span class="ts-st off">Not set up yet</span></div></div>`;
     const age=(Date.now()-(d.received||0))/1000,online=age<1500;
     const w=d.wifi,wq=w?(w.signal>=-60?4:w.signal>=-67?3:w.signal>=-75?2:1):0;
-    const drives=tsDrv(m.name,d.drives).filter(x=>x.total>=2e9).map(x=>{const used=x.total?Math.round((1-x.free/x.total)*100):0;return `<div class="ts-dr"><span>💾 ${esc(x.name)}</span><div><i style="width:${used}%;background:${used>=90?'#ff5c6c':used>=75?'#ffb84d':'#7fb0ff'}"></i></div><em><b>${fmtB(x.free)}</b> free of ${fmtB(x.total)}</em></div>`}).join('');
+    const drives=tsDrv(m.name,d.drives).filter(x=>x.total>=2e9).map(x=>{const used=x.total?Math.round((1-x.free/x.total)*100):0;return `<div class="ts-dr${/jellyfin|media/i.test(m.name)&&x.name!=='Macintosh HD'?' ts-key':''}"><span>💾 ${esc(x.name)}</span><div><i style="width:${used}%;background:${used>=90?'#ff5c6c':used>=75?'#ffb84d':'#7fb0ff'}"></i></div><em><b>${fmtB(x.free)}</b> free of ${fmtB(x.total)}</em></div>`}).join('');
     return `<div class="jf-glass ts-m${online?'':' off'}"><div class="ts-mh"><i>${m.icon||'💻'}</i><b>${esc(m.name)}</b><span class="ts-st ${online?'on':'off'}">${online?'● Online':'Offline · seen '+agoS((d.received||0)/1000)}</span>${d.up?`<em>Up ${upTxt(d.up+((Date.now()/1000)-(d.at||Date.now()/1000)))}</em>`:''}</div>
       <div class="ts-stats">${bar('CPU',d.cpu)}${bar('Memory',d.mem,d.memgb?` <small>of ${d.memgb} GB</small>`:'')}${w?`<div class="ts-wifi"><span>Wi-Fi</span><span class="ts-wq">${[1,2,3,4].map(k=>`<i class="${k<=wq?'on':''}"></i>`).join('')}</span><em>${esc(String(w.channel||'').match(/\d+GHz/)?String(w.channel).match(/[\d.]+GHz/)[0].replace('GHz',' GHz'):'')} · ${w.signal} dBm</em></div>`:''}</div>
       ${drives?`<div class="ts-drs">${drives}</div>`:''}${(()=>{const a=tsDrvAge[m.name];return a>0&&Date.now()-a>2*3600e3?`<div class="ts-dn">Drive sizes as of ${esc(new Date(a).toLocaleDateString([],{month:'short',day:'numeric'}))}. This Mac isn't sending drive info right now.</div>`:a===-1&&/jellyfin|media/i.test(m.name)?`<div class="ts-dn">No drive info is coming from this Mac.</div>`:''})()}</div>`}).join('');
@@ -12027,7 +12027,7 @@ function renderTech(){
   const html=`<div class="jf-title">Home tech</div><div class="ts-body">${netHTML}${bkHTML}${mHTML}${sysHTML}${fun}<div class="ts-stkw"><div class="ts-stk" id="tsStk"></div></div></div>`;
   if(html!==tsSig){tsSig=html;b.innerHTML=html}
   const sk=$('tsStk');if(sk)drawSticker(sk);
-  const x=b.querySelector('.ts-body');if(x){const over=()=>x.scrollHeight>x.clientHeight+2;if(over()){const s=x.querySelector('.ts-stkw');if(s)s.remove()}if(over()){const s=x.querySelector('.ts-lib');if(s)s.remove()}for(let g=0;g<6&&over();g++){const r=x.querySelectorAll('.ts-dr');if(r.length>3)r[r.length-1].remove();else break}if(over()){const s=x.querySelector('.ts-sys');if(s)s.remove()}}
+  const x=b.querySelector('.ts-body');if(x){const over=()=>x.scrollHeight>x.clientHeight+2;if(over()){const s=x.querySelector('.ts-stkw');if(s)s.remove()}if(over()){const s=x.querySelector('.ts-lib');if(s)s.remove()}for(let g=0;g<12&&over();g++){const r=[...x.querySelectorAll('.ts-dr:not(.ts-key)')];if(r.length)r[r.length-1].remove();else break}if(over()){const s=x.querySelector('.ts-sys');if(s)s.remove()}}
 }
 /* the stickers: one picture with 30 of them, 6 across and 5 down (stickers.webp next to index.html) */
 const STK={n:30,cols:6,rows:5};
@@ -12208,7 +12208,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 463';
+document.getElementById('ver').textContent='build nova 464';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
