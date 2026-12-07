@@ -7096,7 +7096,7 @@ setInterval(remTick,15000);
 function nmWatch(){const h=new Date().getHours();if(h<9||h>=22||REM_UP)return;
   const seen=NM.get('alerted',{}),today=new Date().toDateString(),fire=(k,text,sub)=>{if(seen[k]===today)return false;seen[k]=today;NM.set('alerted',seen);remShow({kind:'alert',text,sub});return true};
   /* (drives filling up: no reminders. They're on the Home tech page.) */
-  try{const bd=backupDue();if(bd!=null&&fire('backup',`The ${TC().backup} hasn't been backed up in ${bd} days`,'Say "backed up" when it\'s done'))return}catch(e){}}
+  /* (backup overdue: no pop-up either, Dec 7. The Home tech page still shows the last backup.) */}
 /* memory */
 const NM_STOP=new Set('a an the my your our is are was were in on at to of for it its i me we you where what whats when who how did do does put left keep kept that this there here and or with from by up down be been have has had about please nova remember tell know thing things stuff'.split(' '));
 const nmWords=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).map(w=>w.replace(/'s$/,'').replace(/s$/,'')).filter(w=>w.length>1&&!NM_STOP.has(w));
@@ -12011,7 +12011,6 @@ let ntSig='',ntNext=null;
 function ntItems(){const SKYT=[];try{const p=skyNext(12);if(p)SKYT.push(`<span class="nt-k a">🛰 SPACE STATION</span> <b>${tripT(p.vs)}</b> ${skyWhen(p.vs)} · look ${compass(p.azS)}`);if(SKY.aur)SKYT.push(`<span class="nt-k a">🌌 NORTHERN LIGHTS</span> possible ${skyWhen(SKY.aur.t)} after <b>${tripT(SKY.aur.t)}</b>`)}catch(e){}
   const out=[],tag=(t,c)=>`<span class="nt-k ${c||''}">${esc(t)}</span>`;
   out.push(...SKYT);
-  try{const bd=backupDue();if(bd!=null)out.push(`${tag('💾 BACKUP','a')} <b>${esc(TC().backup)}</b> last backed up ${bd} days ago · tap Backed up on the remote when done`)}catch(e){}
   try{const R=CFG.recycling||{},k=recycleIn(),h=new Date().getHours();if(k===1&&h>=(R.eveningFrom??16))out.push(`${tag('♻️ TOMORROW','k')} <b>Recycling day</b> · put it out tonight or by 7 AM`);else if(k===0&&h<12)out.push(`${tag('♻️ TODAY','k')} <b>Recycling day</b>`)}catch(e){}
   /* your teams first: live, today, last result */
   try{lastRes.forEach(r=>r.games.forEach(g=>{if(!isFav(r.L,g))return;const d=g.date,today=d.toDateString()===new Date().toDateString();
@@ -12359,7 +12358,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 471';
+document.getElementById('ver').textContent='build nova 472';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
