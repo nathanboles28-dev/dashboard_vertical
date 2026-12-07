@@ -4837,7 +4837,21 @@ function pgBar(fresh){try{const i=$('dots').querySelector('i.on');if(!i)return;l
 function pgFreeze(){window._pgEnd=Infinity;pgBar(false);try{if(paused)NM.set('pgPause',{p:window._curPage||'',at:Date.now()})}catch(e){}}
 /* a paused page stays paused through an update or reload (for up to 6 hours) */
 setTimeout(()=>{try{const z=NM.get('pgPause',null);if(z&&z.p==='jw'){NM.set('pgPause',null);const w=NM.get('jwNow',null);if(w&&Date.now()-w.at<15*60000){fmDiag('jellyfin: picking the movie back up after a reload');jwPlay('').then(x=>fmDiag('jellyfin: '+x))}return}if(z&&z.p&&Date.now()-z.at<6*3600e3&&!paused){nextPage(z.p,0);paused=true;clearTimeout(pTimer);pgFreeze();fmDiag('page pause kept through the reload: '+z.p)}}catch(e){}},6000);
-const canShow=p=>!!PAGE_EL[p.type]&&(p.type!=='amazon'||(typeof amzOn==='function'&&amzOn()))&&(p.type!=='jw'||JW.on)&&(p.type!=='wall'||wlOn())&&(p.type!=='obs'||obsOn())&&(p.type!=='radio'||radioOn())&&(p.type!=='nwrap'||nwShow())&&(p.type!=='trip'||tripPgOn())&&(p.type!=='world'||!!worldBig())&&(p.type!=='townnews'||!!(CFG.newsFeed&&CFG.newsFeed.local&&CFG.relay&&TOWN.length))&&(p.type!=='home'||(typeof hmOn==='function'&&hmOn()))&&(p.type!=='tx'||(typeof txOn==='function'&&txOn()))&&(p.type!=='xbox'||(typeof xbOn==='function'&&xbOn()))&&(p.type!=='np'||(typeof npOn==='function'&&npOn()&&NPC().page!==false))&&(p.type!=='photos'||photosOn())&&(p.type!=='jellyfin'||jfOn())&&(p.type!=='gameday'||gdToday())&&(p.type!=='kgameday'||kgdToday())&&(p.type!=='local'||locOn())&&(p.type!=='live'||liveOn())&&(p.type!=='hub'||hubOn())&&(p.type!=='ws'||wsShow())&&(p.type!=='recap'||recapOn())&&(p.type!=='khub'||khOn())&&(p.type!=='week'||weekOn())&&(p.type!=='review'||reviewOn())&&(p.type!=='radar'||rdOn())&&(p.type!=='sat'||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='rloop'||!(CFG.radarLoop&&CFG.radarLoop.on===false))&&(p.type!=='maps'||!(CFG.radarLoop&&CFG.radarLoop.on===false)||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='cams'||(CFG.cams&&CFG.cams.on!==false&&camsList().length>0))&&(p.type!=='watch'||wtOn())&&(p.type!=='tech'||tsOn())&&(p.type!=='wrapped'||(jfOn()&&!(CFG.wrapped&&CFG.wrapped.on===false)&&new Date().getDate()<=((CFG.wrapped&&CFG.wrapped.days)||7)));
+const canShow0=p=>!!PAGE_EL[p.type]&&(p.type!=='amazon'||(typeof amzOn==='function'&&amzOn()))&&(p.type!=='jw'||JW.on)&&(p.type!=='wall'||wlOn())&&(p.type!=='obs'||obsOn())&&(p.type!=='radio'||radioOn())&&(p.type!=='nwrap'||nwShow())&&(p.type!=='trip'||tripPgOn())&&(p.type!=='world'||!!worldBig())&&(p.type!=='townnews'||!!(CFG.newsFeed&&CFG.newsFeed.local&&CFG.relay&&TOWN.length))&&(p.type!=='home'||(typeof hmOn==='function'&&hmOn()))&&(p.type!=='tx'||(typeof txOn==='function'&&txOn()))&&(p.type!=='xbox'||(typeof xbOn==='function'&&xbOn()))&&(p.type!=='np'||(typeof npOn==='function'&&npOn()&&NPC().page!==false))&&(p.type!=='photos'||photosOn())&&(p.type!=='jellyfin'||jfOn())&&(p.type!=='gameday'||gdToday())&&(p.type!=='kgameday'||kgdToday())&&(p.type!=='local'||locOn())&&(p.type!=='live'||liveOn())&&(p.type!=='hub'||hubOn())&&(p.type!=='ws'||wsShow())&&(p.type!=='recap'||recapOn())&&(p.type!=='khub'||khOn())&&(p.type!=='week'||weekOn())&&(p.type!=='review'||reviewOn())&&(p.type!=='radar'||rdOn())&&(p.type!=='sat'||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='rloop'||!(CFG.radarLoop&&CFG.radarLoop.on===false))&&(p.type!=='maps'||!(CFG.radarLoop&&CFG.radarLoop.on===false)||(CFG.satellite&&CFG.satellite.on!==false))&&(p.type!=='cams'||(CFG.cams&&CFG.cams.on!==false&&camsList().length>0))&&(p.type!=='watch'||wtOn())&&(p.type!=='tech'||tsOn())&&(p.type!=='wrapped'||(jfOn()&&!(CFG.wrapped&&CFG.wrapped.on===false)&&new Date().getDate()<=((CFG.wrapped&&CFG.wrapped.days)||7)));
+/* Smart rotation: Wallpaper, Main and Forecast always come round. Pages that carry their own "only when it's on" rule (games, music, flights, shows) keep it.
+   The rest appear when there is a reason, otherwise at most once every so many minutes. Say "show everything" to turn it off. */
+const SMART_EVERY={coming:20,news:25,townnews:40,tx:60,home:45,xbox:45,watch:45,photos:30,local:40,cams:40,maps:45,sat:60,rloop:30,radar:60,tech:90,standings:45,hub:45,khub:45,obs:90,jellyfin:30,wrapped:60};
+const smartOff=()=>{try{return localStorage.getItem('nova-smart')==='off'}catch(e){return false}};
+function smartWhy(t){try{
+  if(t==='tech'){const C=TC(),M=(TS&&TS.machines)||{};return C.machines.some(m=>{const d=M[m.name];if(!d)return false;if(d.received&&Date.now()-d.received>20*60000)return true;return (d.drives||[]).some(x=>x.total>=2e9&&x.name!=='Macintosh HD'&&x.free/x.total<.1)})||!!(typeof backupDue==='function'&&backupDue())}
+  if(t==='maps'||t==='sat'||t==='rloop'||t==='radar')return wxShown().length>0;
+  if(t==='hub'||t==='standings')return !!gdToday();
+  if(t==='khub')return !!kgdToday();
+  if(t==='xbox')return !!(typeof XB!=='undefined'&&XB&&XB.playing);
+}catch(e){}return false}
+function smartOk(p){if(smartOff())return true;const ev=SMART_EVERY[p.type];if(!ev)return true;
+  const last=(window._pgLast||{})[p.type];if(!last||Date.now()-last>ev*60000)return true;return smartWhy(p.type)}
+const canShow=p=>canShow0(p)&&smartOk(p);
 const goals={};const r_key=(L,g)=>L.label+g.id;
 function goalAlert(key,team,mine){
   const G=CFG.goalAlert||{};if(G.on===false)return;if(typeof focusOn==='function'&&focusOn()){focusHold('🚨 '+team+' goal');return}
@@ -4861,6 +4875,7 @@ function nextPage(force,hold){
   if(force){const i=list.findIndex(q=>q.type===force);if(i>=0)pIdx=i;p=i>=0?list[i]:{type:force}}
   else if(force===0){for(let n=0;n<list.length;n++){pIdx=(pIdx-1+list.length)%list.length;if(canShow(list[pIdx]))break}p=list[pIdx]}
   else{for(let n=0;n<list.length;n++){pIdx=(pIdx+1)%list.length;if(canShow(list[pIdx]))break}p=list[pIdx]}
+  (window._pgLast=window._pgLast||{})[p.type]=Date.now();
   if(p.type==='photos'){showPhoto();loadPhotos()}
   if(p.type==='games')renderGames();
   if(p.type==='news'){newsVisit++;renderNews()}
@@ -9133,6 +9148,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(xbox|gamerscore|achievements?)\b/)){showFor('xbox');return reply(XB&&XB.tag?`${XB.tag}: ${(XB.score||0).toLocaleString()} Gamerscore`:'Xbox isn\'t set up yet')}
   if(has(/\b(trades?|signings?|signed|free agen(t|ts|cy)|hot stove|transactions?)\b/)){showFor('tx');const x=TX&&(TX.mine[0]||TX.nhl[0]||TX.mlb[0]);return reply(x?(x.kind==='trade'?`Latest: the ${x.nameA} get ${x.aGets||'something'}, the ${x.nameB} get ${x.bGets||'something'}.`:`Latest: the ${x.team} signed ${x.who}.`):'No trades or signings lately.')}
   if(has(/\b(now playing|what song|this song|apple music|the music|what'?s this song)\b/)){const st=npState();if(st)showFor('np');return reply(st?(npYT(st)?`${st.title}, on YouTube`:`${st.title} by ${st.artist}`):'Nothing is playing right now.')}
+  if(/^(show|play) (me )?(everything|all (the )?pages)$/.test(t)||/^smart rotation off$/.test(t)){try{localStorage.setItem('nova-smart','off')}catch(e){}return reply('Okay, every page is back in the rotation.')}
+  if(/^(smart rotation( on)?|only show what.?s relevant|hide pages you don.?t need)$/.test(t)){try{localStorage.removeItem('nova-smart')}catch(e){}return reply('Okay, Nova will only show pages when they matter.')}
   if(has(/\b(home tech|tech page|(my|the) computers|disk space|storage space|hard drives?)\b/)){showFor('tech');return reply('Here is Home tech.')}
   if(has(/\b(backed up|backup (is )?done|did (a|the) backup|log (a|the) backup)\b/)){showFor('tech');markBackup();return reply('Got it, the '+TC().backup+' backup is logged for today.')}
   if(has(/\b(exit|close|stop|leave|end)( the)? (hud|command cent(er|re))\b|\b(normal mode|back to normal|hud off)\b/)){hudSet(false);return reply('Back to the normal pages.')}
@@ -12208,7 +12225,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 464';
+document.getElementById('ver').textContent='build nova 465';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
