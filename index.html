@@ -10827,7 +10827,7 @@ function renderXb(){const b=$('xbBody');if(!XB){b.innerHTML='<div class="jf-wait
   const games=(XB.titles||[]).slice(0,4).map(t=>`<div class="jf-glass xb-gm"><div class="xb-art" style="background-image:url('${esc(xbImg(t.img))}')"></div><div><b>${esc(xbN(t.name))}</b><small>${pl&&pl.name===t.name?'Playing now':esc(xbAgo(t.last))}</small>
     ${(t.total||t.gsTotal)?`<div class="xb-bar"><i style="width:${Math.max(2,Math.min(100,t.pct!=null?t.pct:t.total?t.got/t.total*100:t.gs/t.gsTotal*100))}%"></i></div><small>${t.total?`${t.got} / ${t.total} achievements`:`${t.got||0} achievements`}${t.gs!=null?' · '+t.gs.toLocaleString()+(t.gsTotal?' / '+t.gsTotal.toLocaleString():'')+' G':''}</small>`:'<small>No achievements</small>'}</div></div>`).join('');
   const ach=(XB.ach||[]).slice(0,3).map(a=>`<div class="xb-a"><div class="xb-ai" style="background-image:url('${esc(xbImg(a.icon))}')"></div><div><b>${esc(a.name)}</b><small>${esc(xbN(a.game))}${a.at?' · '+esc(xbAgo(a.at)):''}</small></div>${a.gs?`<em>+${a.gs} G</em>`:''}</div>`).join('');
-  const fr=(XB.friends||[]).slice(0,6).map(f=>`<div class="xb-f"><div class="xb-fp" style="background-image:url('${esc(xbImg(f.pic,64))}')"></div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing))}</small></div></div>`).join('');
+  const fr=(XB.friends||[]).slice(0,16).map(f=>`<div class="xb-f"><div class="xb-fp" style="background-image:url('${esc(xbImg(f.pic,64))}')"></div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing))}</small></div></div>`).join('');
   /* next Gamerscore milestone (every 5,000) */
   const sc=XB.score||0,step=sc>=100000?10000:5000,goal=Math.floor(sc/step)*step+step,from=goal-step,mpct=Math.round((sc-from)/step*100);
   const ms=`<div class="jf-glass xb-ms"><div class="xb-h">NEXT MILESTONE</div><div class="xb-msn"><b>${sc.toLocaleString()}</b><span>→ ${goal.toLocaleString()} G</span></div>
@@ -10846,13 +10846,11 @@ function renderXb(){const b=$('xbBody');if(!XB){b.innerHTML='<div class="jf-wait
     (fr?`<div class="jf-glass xb-fr"><div class="xb-h">FRIENDS ONLINE</div><div class="xb-frs">${fr}</div></div>`:'')+
     `<div class="xb-two">${ms}${hrs}</div>`+gp;
   if(html!==xbSig){xbSig=html;b.innerHTML=html}
-  /* too tall for the screen? drop friends past 4, then achievements past 2, then the friends card */
+  /* too tall for the screen? friends online matter most, so everything else shrinks first: achievements, the rarest card, hours, games, Game Pass, then friends past 8, then the milestone row, and only last friends past 4 */
   const over=()=>b.scrollHeight>b.clientHeight+2;
-  const cut=(sel,keep)=>{for(let g=0;g<8&&over();g++){const n=b.querySelectorAll(sel);if(n.length>keep)n[n.length-1].remove();else break}};
-  cut('.xb-a',2);cut('.xb-f',4);cut('.xb-f',2);
-  if(over()){const x=b.querySelector('.xb-rare');if(x)x.remove()}
-  cut('.xb-hr',2);cut('.xb-gm',2);
-  for(const s of ['.xb-fr','.xb-gpc','.xb-ach','.xb-two'])if(over()){const x=b.querySelector(s);if(x)x.remove()}
+  const cut=(sel,keep)=>{for(let g=0;g<16&&over();g++){const n=b.querySelectorAll(sel);if(n.length>keep)n[n.length-1].remove();else break}};
+  const drop=sel=>{if(over()){const x=b.querySelector(sel);if(x)x.remove()}};
+  cut('.xb-a',2);drop('.xb-rare');cut('.xb-hr',2);cut('.xb-gm',2);drop('.xb-gpc');drop('.xb-ach');cut('.xb-f',8);drop('.xb-two');cut('.xb-f',4);cut('.xb-f',2);
   for(let g=0;g<2&&over();g++){const n=b.querySelectorAll('.xb-a');if(n.length>2)n[n.length-1].remove();else break}
   if(over()){const f=b.querySelector('.xb-fr');if(f)f.remove()}}
 const txOn=()=>TXC().on!==false&&!!TX&&(TX.mine.length+TX.nhl.length+TX.mlb.length)>0;
@@ -12225,7 +12223,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 466';
+document.getElementById('ver').textContent='build nova 467';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
