@@ -2990,6 +2990,63 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* ---- Gaming mode, Dec 7 (build below): neater smaller text, clock + chip centred, achievements tile, idle band (next game + week chart), help card ---- */
+html body #hall.game .hl-ck{top:3.6vw!important;right:3.704vw!important}
+html body #hall.game .hl-t{font-size:8.2vw!important}html body #hall.game .hl-t small{font-size:2.9vw!important;margin-left:.7vw!important}
+html body #hall.game .hl-d{font-size:2.3vw!important;margin-top:.4vw!important}
+html body #hall.game .hl-mode{font-size:2.5vw!important;padding:.9vw 2.2vw!important;top:6.9vw!important}
+html body #hall.game .hl-tag{font-size:2.1vw!important}html body #hall.game .hl-pill{font-size:1.7vw!important;padding:.7vw 1.5vw!important}
+html body #hall .gx-x{height:35.185vw!important}
+html body #hall .gx-xt{top:6.1vw!important;max-height:10.4vw!important}
+html body #hall .gx-xt.s1{font-size:4.4vw!important}html body #hall .gx-xt.s2{font-size:3.6vw!important;-webkit-line-clamp:2!important;max-height:8.4vw!important}html body #hall .gx-xt.s3{font-size:3.1vw!important;-webkit-line-clamp:3!important;max-height:10.6vw!important}
+html body #hall .gx-xg{top:18.4vw!important;font-size:2.2vw!important}
+html body #hall .gx-xn{top:22.2vw!important;font-size:5.2vw!important}
+html body #hall .gx-xl{top:29.4vw!important;font-size:1.9vw!important}html body #hall .gx-xl.l2{top:22vw!important}html body #hall .gx-xl.l2 b{font-size:2.5vw!important}
+html body #hall .gx-f{top:56.111vw!important;height:31.111vw!important}
+html body #hall .gx-fl{top:7vw!important}html body #hall .gx-fr{margin-bottom:2vw!important;gap:1.4vw!important}
+html body #hall .gx-av{width:5.2vw!important;height:5.2vw!important;font-size:2.3vw!important}
+html body #hall .gx-fr b{font-size:2.6vw!important}html body #hall .gx-fr small{font-size:1.85vw!important}html body #hall .gx-fe{font-size:2.3vw!important}
+html body #hall .gx-ac,html body #hall .gx-sp,html body #hall .gx-ch,html body #hall .gx-hp{background:rgba(150,172,215,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+html body #hall .gx-ac{left:61.111vw;top:89.63vw;width:35.556vw;height:27.593vw}
+html body #hall .gx-ac .gx-k,html body #hall .gx-sp .gx-k,html body #hall .gx-ch .gx-k,html body #hall .gx-hp .gx-k{color:#c3c7d0;font-size:2.1vw}
+html body #hall .gx-al{position:absolute;left:2.593vw;top:7vw;width:30.4vw}
+html body #hall .gx-ar{display:flex;align-items:center;gap:1.7vw;margin-bottom:1.6vw}
+html body #hall .gx-ai{flex:none;width:5.2vw;height:5.2vw;border-radius:1.2vw;background:#c98a2b center/cover;display:flex;align-items:center;justify-content:center;font-size:2.8vw}
+html body #hall .gx-ar>div:last-child{min-width:0}
+html body #hall .gx-ar b{display:block;font:700 2.4vw/1.15 'NovaSans','Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #hall .gx-ar small{display:block;font-size:1.8vw;color:#c3c7d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #hall .gx-ar small em{font-style:normal;color:#e8c46a;font-weight:700}
+html body #hall .gx-af{position:absolute;left:2.593vw;right:2.593vw;bottom:1.9vw;font-size:1.9vw;color:#c3c7d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #hall .gx-af em{font-style:normal;color:#e8c46a;font-weight:700}
+html body #hall .gx-sp,html body #hall .gx-ch{top:120vw;width:45.556vw;height:27.778vw}
+html body #hall .gx-sp{left:3.333vw}html body #hall .gx-ch{left:51.111vw}
+html body #hall .gx-spn{position:absolute;left:3vw;right:2.6vw;top:7.6vw;font:700 3.3vw/1.1 'NovaSans','Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #hall .gx-sps{position:absolute;left:3vw;right:2.6vw;top:12.6vw;font-size:2.2vw;color:#c3c7d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #hall .gx-spc{position:absolute;left:3vw;right:2.6vw;top:17.4vw;font:700 4.6vw/1 'NovaSans','Inter',sans-serif;color:#6cb8ff;white-space:nowrap}
+html body #hall .gx-ch .gx-chs{position:absolute;right:2.6vw;top:2.4vw;font-size:2.2vw;font-weight:700}
+html body #hall .gx-cb{position:absolute;left:2.6vw;right:2.6vw;top:8.6vw;bottom:1.8vw;display:flex;align-items:flex-end;gap:1.1vw}
+html body #hall .gx-cc{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+html body #hall .gx-cc i{display:block;width:100%;border-radius:.9vw;background:rgba(150,172,215,.55);min-height:.5vw}
+html body #hall .gx-cc.td i{background:#6cb8ff}
+html body #hall .gx-cc u{text-decoration:none;font-size:1.6vw;color:#c3c7d0;margin-bottom:.4vw;white-space:nowrap}
+html body #hall .gx-cc s{text-decoration:none;font-size:1.8vw;color:#c3c7d0;margin-top:.7vw}
+html body #hall .gx-hp{left:3.333vw;top:120vw;width:93.333vw;height:37.04vw;background:rgba(108,184,255,.16);box-shadow:inset 0 0 0 2px rgba(108,184,255,.5)}
+html body #hall .gx-hp .gx-k{color:#6cb8ff;font-size:2vw}
+html body #hall .gx-hq{position:absolute;left:2.8vw;right:2.8vw;top:6vw;font-size:2.1vw;color:#c3c7d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #hall .gx-hl{position:absolute;left:2.8vw;right:2.8vw;top:10.6vw;list-style:none}
+html body #hall .gx-hl li{position:relative;padding-left:2.4vw;font-size:2.8vw;line-height:1.28;margin-bottom:1.1vw;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body #hall .gx-hl li::before{content:'';position:absolute;left:.2vw;top:1.1vw;width:.9vw;height:.9vw;border-radius:50%;background:#6cb8ff}
+html body #hall .gx-hl li.w{list-style:none;color:#c3c7d0}html body #hall .gx-hl li.w::before{display:none}html body #hall .gx-hl li.w{padding-left:0}
+html body #hall .gx-hf{position:absolute;left:2.8vw;right:2.8vw;bottom:1.8vw;font-size:1.8vw;color:#c3c7d0}
+html body #hall .gx-m{height:27.778vw!important}
+html body #hall .gx-mt{font-size:3.7vw!important}html body #hall .gx-ms{font-size:2.3vw!important}html body #hall .gx-m .gx-k{font-size:2.1vw!important}html body #hall .gx-m.idle .gx-mt{font-size:3.3vw!important}
+html body #hall .gx-wt{font-size:4.2vw!important}html body #hall .gx-ws{font-size:2.1vw!important}
+html body #hall .gx-gt{font-size:3.1vw!important}html body #hall .gx-gt.am{font-size:3.6vw!important}html body #hall .gx-gs{font-size:2.1vw!important}
+html body #hall.help .gx-w,html body #hall.help .gx-g{top:158.6vw!important;height:8.4vw!important}
+html body #hall.help .gx-wi,html body #hall.help .gx-gi{top:2vw!important;font-size:4vw!important}
+html body #hall.help .gx-wt{top:.7vw!important;font-size:3.4vw!important}html body #hall.help .gx-ws{top:4.8vw!important;font-size:1.9vw!important}
+html body #hall.help .gx-gt,html body #hall.help .gx-gt.am{top:.8vw!important;font-size:3vw!important}html body #hall.help .gx-gs{top:4.8vw!important;font-size:1.9vw!important}
+html body #hall .gx-p{font-size:2.3vw!important}
+
 /* ---- Pro look (build 459): the Apple look with one amber accent, warm quiet cards, no emoji line. Say "pro look" / "apple look". ---- */
 html.nv2.nvx.th-ap.th-pro{--xor:#e8a45c;--acc:#e8a45c;--o2:#e8a45c;--p2:#e8a45c;--apcard:rgba(255,238,214,.075);--apcard2:rgba(255,238,214,.05)}
 html.nv2.nvx.th-ap.th-pro :is(body,#_ap) .page:not(#pHub):not(#pKHub):not(#pGameday):not(#pKgd){--acc:#e8a45c!important}
@@ -7637,10 +7694,10 @@ function gxMusic(){const s=typeof npState==='function'?npState():null;
   return `<div class="gx-t gx-m" data-gx="m"><div class="gx-cv"${u?` style="background-image:url('${esc(u).replace(/'/g,'%27')}')"`:''}>${u?'':'♪'}</div><div class="gx-k">${esc(tag)}${s.state==='paused'?' · Paused':''}</div><div class="gx-mt" style="font-size:${(Math.max(34,Math.min(56,1100/Math.max(1,npLbl(s).length)))/10.8).toFixed(2)}vw">${esc(npLbl(s))}</div><div class="gx-ms">${esc(sub)}</div>${s.dur?`<div class="gx-bar"><i style="width:${gxPct(s).toFixed(1)}%"></i></div>`:''}</div>`}
 function gxWeather(){let t='–',d='',e='🌡️';try{const c=WXD&&WXD.c;if(c){t=Math.round(c.temperature_2m)+'°';d=(WX[c.weather_code]||['',''])[1]||'';e=wxE(c)}}catch(x){}
   return `<div class="gx-t gx-w" data-gx="w"><div class="gx-wi">${e}</div><div class="gx-wt">${esc(t)}</div><div class="gx-ws">${esc(d)}</div></div>`}
-function gxSide(){const ic=L=>L&&L.league==='mlb'?'⚾':'🏒';
+function gxSide(noLive){const ic=L=>L&&L.league==='mlb'?'⚾':'🏒';
   try{const t=(TK.timers||[]).filter(x=>x.end>Date.now()).sort((a,b)=>a.end-b.end)[0];
     if(t)return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">⏱️</div><div class="gx-gt am">${esc(tkClock(t.end-Date.now()))}</div><div class="gx-gs">${esc((t.name||'Timer'))} · ready ${esc(new Date(t.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</div></div>`}catch(e){}
-  try{const lg=liveGames()[0];if(lg){const g=lg.g,homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
+  try{const lg=noLive?null:liveGames()[0];if(lg){const g=lg.g,homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
     return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">${ic(lg.L)}</div><div class="gx-gt">${esc(a)} ${esc(sa)} – ${esc(sb)} ${esc(b)}</div><div class="gx-gs">LIVE · ${esc(g.det||'')}</div></div>`}}catch(e){}
   try{if(typeof XB!=='undefined'&&XB&&XB.tag&&XB.score){const sc=+XB.score,st=sc>=100000?10000:5000,goal=Math.floor(sc/st)*st+st;
     return `<div class="gx-t gx-g" data-gx="g"><div class="gx-gi">🏆</div><div class="gx-gt">${sc.toLocaleString()} G</div><div class="gx-gs">${(goal-sc).toLocaleString()} to ${goal.toLocaleString()}</div></div>`}}catch(e){}
@@ -7653,6 +7710,53 @@ function gxPlayed(){const X=typeof XP!=='undefined'?XP:null;if(!X||!X.days)retur
 function gxPut(b,k,html){const cur=b.querySelector('[data-gx="'+k+'"]'),sig=html.replace(/width:[\d.]+%/g,'');
   if(!cur){b.insertAdjacentHTML('beforeend',html);GX.sigs[k]=sig;return}
   if(GX.sigs[k]===sig)return;GX.sigs[k]=sig;cur.outerHTML=html}
+
+/* ---- Gaming mode, Dec 7: achievements tile, the idle band (next game + this week's playtime) and the help card ---- */
+function gxAch(){const xb=typeof XB!=='undefined'?XB:null;
+  if(!xb||(xb.broken&&!xb.tag))return `<div class="gx-t gx-ac" data-gx="ac"><div class="gx-k">Recent achievements</div><div class="gx-al"><div class="gx-ar"><div><small>Xbox isn't connected</small></div></div></div></div>`;
+  const A=(xb.ach||[]).slice(0,2),pl=xb.playing,T=xb.titles||[],t=T.find(x=>pl&&(String(x.id)===String(pl.id)||x.name===pl.name))||(pl?null:T[0]);
+  const rows=A.map((a,i)=>{const ic=a.icon?` style="background-image:url('${esc(xbImg(a.icon,96)).replace(/'/g,'%27')}')"`:'';
+    return `<div class="gx-ar"><div class="gx-ai"${ic}>${a.icon?'':'🏆'}</div><div><b>${esc(a.name)}</b><small>${a.gs?'<em>+'+a.gs+' G</em> · ':''}${esc(xbAgo(a.at)||xbN(a.game))}</small></div></div>`}).join('')||`<div class="gx-ar"><div><small>No achievements yet</small></div></div>`;
+  const ft=t&&t.total?`${t.got||0} of ${t.total}${t.gsTotal?' · <em>'+(t.gs||0).toLocaleString()+' / '+(+t.gsTotal).toLocaleString()+' G</em>':''}`:'';
+  return `<div class="gx-t gx-ac" data-gx="ac"><div class="gx-k">Recent achievements</div><div class="gx-al">${rows}</div>${ft?`<div class="gx-af">${ft}</div>`:''}</div>`}
+function gxSports(){
+  try{const lg=liveGames()[0];if(lg){const g=lg.g,homeUp=(+g.sH)>(+g.sA),a=homeUp?g.H:g.A,b=homeUp?g.A:g.H,sa=homeUp?g.sH:g.sA,sb=homeUp?g.sA:g.sH;
+    return `<div class="gx-t gx-sp" data-gx="s"><div class="gx-k">${esc(String(lg.L.label||'').toUpperCase())} · LIVE</div><div class="gx-spn">${esc(a)} ${esc(sa)} – ${esc(sb)} ${esc(b)}</div><div class="gx-sps">${esc(g.det||'')}</div></div>`}}catch(e){}
+  const r=(typeof nextRows!=='undefined'&&nextRows||[]).filter(x=>x.date>new Date()).sort((x,y)=>x.date-y.date)[0];
+  if(!r)return `<div class="gx-t gx-sp" data-gx="s"><div class="gx-k">Next game</div><div class="gx-sps" style="top:9vw">No games coming up this week</div></div>`;
+  const ms=r.date-Date.now(),mn=Math.round(ms/60000),cd=mn<60?'in '+Math.max(1,mn)+' min':mn<1440?'in '+Math.floor(mn/60)+'h '+String(mn%60).padStart(2,'0')+'m':'in '+Math.round(mn/1440)+(Math.round(mn/1440)===1?' day':' days');
+  return `<div class="gx-t gx-sp" data-gx="s"><div class="gx-k">Next game · ${esc(r.L.label||'')}</div><div class="gx-spn">${esc(r.me||'')} ${esc(r.at)} ${esc(r.opp)}</div><div class="gx-sps">${esc(nextTime(r.date))}</div><div class="gx-spc">${esc(cd)}</div></div>`}
+function gxChart(){const X=typeof XP!=='undefined'?XP:null;
+  if(!X||!X.days)return `<div class="gx-t gx-ch" data-gx="c"><div class="gx-k">Playtime · this week</div><div class="gx-sps" style="top:9vw;left:3vw">Loading…</div></div>`;
+  const D=xpDays().filter(d=>!X.since||d.date>=X.since).slice(0,7).reverse(),mx=Math.max(60,...D.map(d=>d.total)),tot=D.reduce((a,d)=>a+d.total,0),
+    sh=m=>{m=Math.round(m);return m<=0?'':m<60?m+'m':(Math.round(m/6)/10)+'h'},hm=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+  const cols=D.map((d,i)=>`<div class="gx-cc${i===D.length-1?' td':''}"><u>${sh(d.total)}</u><i style="height:${Math.max(2,Math.round(d.total/mx*100*.68))}%"></i><s>${esc(new Date(d.date+'T12:00:00').toLocaleDateString([],{weekday:'short'}))}</s></div>`).join('');
+  return `<div class="gx-t gx-ch" data-gx="c"><div class="gx-k">Playtime · this week</div><div class="gx-chs">${esc(hm(tot))}</div><div class="gx-cb">${cols}</div></div>`}
+const gxHelpOn=()=>!!(GX.help&&Date.now()<GX.help.until);
+function gxHelp(){const H=GX.help,w=!H.tips;
+  return `<div class="gx-t gx-hp" data-gx="h"><div class="gx-k">NOVA · HELP${H.game?' · '+esc(H.game.toUpperCase()):''}</div><div class="gx-hq">You asked: ${esc(H.q)}</div><ul class="gx-hl">${w?'<li class="w">Looking that up…</li>':H.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="gx-hf">${w?'One moment.':'Say “hey Nova, more detail” or “close”. This goes away on its own.'}</div></div>`}
+GX.help=null;GX.hid=0;
+/* ask for help with the game you're playing: the answer shows on the gaming screen, it isn't spoken (you're mid-game) */
+async function gameHelp(q,opt){opt=opt||{};const xb=typeof XB!=='undefined'?XB:null,pl=xb&&xb.playing,game=pl?xbN(pl.name):((GX.help&&GX.help.game)||'');
+  if(HALL.mode!=='game'){const m=hallOn('game');if(/isn.t set up/i.test(m||''))return askNova(game?q+' (I\'m playing '+game+')':q)}
+  const id=++GX.hid;GX.help={q,game,tips:null,at:Date.now(),until:Date.now()+90000,id};try{gxRender($('hall'))}catch(e){}
+  let tips=null,err='';
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+    const r=await fetch(`${CFG.relay}/ask?key=${encodeURIComponent(SECRETS.calkey)}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:q,game:game||'a video game',more:!!opt.more}),signal:ac.signal}).finally(()=>clearTimeout(to));
+    const j=await r.json().catch(()=>({}));tips=Array.isArray(j.tips)&&j.tips.length?j.tips:null;err=j.error||(j.capped?'limit':'');
+    try{fmDiag(`gamehelp: [${String(q).replace(/["`\\[\]]/g,'').slice(0,60)}] ${game}${opt.more?' · more':''}${j.searched?' · searched the web '+j.searched+'x':''}${err?' · '+String(err).slice(0,80):''}`)}catch(e){}
+  }catch(e){err='no answer'}
+  if(!GX.help||GX.help.id!==id)return;
+  GX.help.tips=tips||[err==='limit'?"I've hit today's question limit. Try again tomorrow.":"Sorry, I couldn't get that just now."];GX.help.until=Date.now()+60000;
+  try{gxRender($('hall'))}catch(e){}}
+/* what you say while gaming mode is up: questions about the game fill the help card; "close" shuts only the card */
+function gameHelpCmd(t){const gm=typeof HALL!=='undefined'&&HALL.mode==='game',xb=typeof XB!=='undefined'?XB:null,on=gxHelpOn();
+  if(on&&/^(?:close|dismiss|got it|thanks|thank you|okay|ok|done|hide(?: it| that)?|go away|clear)$/.test(t)){GX.help=null;try{gxRender($('hall'))}catch(e){}return ''}
+  if(on&&/^(?:more|more detail|more details|tell me more|explain|go on|say more)$/.test(t))return gameHelp(GX.help.q,{more:true});
+  let q=null,m;
+  if((m=t.match(/^(?:game help|help with the game|help me with(?: the)? game)[:,]? ?(.*)$/)))q=m[1]||'Give me general tips for this game';
+  else if(gm&&xb&&xb.playing&&/^(?:how (?:do|can|should|would) (?:i|you|we)\b|how to\b|where (?:do|can|is|are|should) (?:i|we|you|the|a|an)\b|what (?:do|should|can) i (?:do|use)\b|who (?:do|should) i\b|(?:i'?m|im) stuck\b|i can'?t\b|walk me through\b|tips? (?:for|on)\b|help me (?:beat|find|get|win|with)\b|how (?:do|can) (?:i|we) beat\b)/.test(t))q=t;
+  if(q===null)return null;return gameHelp(q)}
 /* the photo behind everything: Pixabay through the relay when it's set up (cities, ocean, winter), NASA space pictures otherwise; a new one every ~9 minutes */
 function gxApplyBg(){const el=$('hall');if(!el||!GX.url)return;const L=el.querySelectorAll('.gx-bg i');if(L.length<2)return;
   const cur=[...L].find(i=>i.classList.contains('on'));if(cur&&cur.dataset.u===GX.url)return;
@@ -7668,7 +7772,12 @@ function gxRender(el){const b=el.querySelector('.hl-body');if(!b)return;
   if(Date.now()-GX.x>150000){GX.x=Date.now();try{if(typeof loadXb==='function')loadXb()}catch(e){}}
   
   if(typeof loadXp==='function'&&Date.now()-xpAt>(XP&&XP.playing?60000:300000)){try{loadXp()}catch(e){}}
-  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'m',gxMusic());gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide());gxPut(b,'p',gxPlayed());
+  const mh=gxMusic(),idleBand=/gx-m idle/.test(mh),help=gxHelpOn(),rm=k=>{const e=b.querySelector('[data-gx="'+k+'"]');if(e)e.remove();delete GX.sigs[k]};
+  el.classList.toggle('help',help);
+  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'ac',gxAch());
+  if(help){rm('m');rm('s');rm('c');gxPut(b,'h',gxHelp())}
+  else{rm('h');if(idleBand){rm('m');gxPut(b,'s',gxSports());gxPut(b,'c',gxChart())}else{rm('s');rm('c');gxPut(b,'m',mh)}}
+  gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide(idleBand&&!help));gxPut(b,'p',gxPlayed());
   const s=typeof npState==='function'?npState():null,bar=b.querySelector('.gx-bar i');if(bar&&s)bar.style.width=gxPct(s).toFixed(1)+'%'}
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
   try{const j=await hlFetch('history',{ms:4000});if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
@@ -8960,6 +9069,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  /* gaming mode help card (Dec 7) */
+  {const gh=gameHelpCmd(t);if(gh!==null)return gh}
   /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
   if(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?HL_CLOSE_GAME:HL_CLOSE).test(t)){const m=HALL.mode;if(m==='motion')HALL.quiet=true;hallOff();return reply(m==='game'?'Gaming mode off.':'Okay.')}
   /* just "hey nova" / "hello nova" on its own = the roundup */
@@ -12242,7 +12353,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 469';
+document.getElementById('ver').textContent='build nova 470';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
