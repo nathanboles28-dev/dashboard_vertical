@@ -2996,6 +2996,14 @@ html.nv2.nvx.th-ap.th-pro :is(body,#_ap) .page:not(#pHub):not(#pKHub):not(#pGame
 html.nv2.nvx.th-ap.th-pro :is(body,#_ap) #miniCal .td b{background:#e8a45c!important;color:#2a1a05!important}
 html.nv2.nvx.th-ap.th-pro :is(body,#_ap) #npMini .np-fill,html.nv2.nvx.th-ap.th-pro :is(body,#_ap) #npMini .np-eq i{background:#e8a45c!important}
 html.th-pro #pEcho .em-pb i,html.th-pro #pEcho .em-gr i.td{background:#e8a45c;color:#2a1a05}
+/* Main page: Coming up fits when a video or song takes the right half */
+html #pEcho .em-none{font-size:2.9vw;line-height:1.25}
+html #pEcho .em-ev{font-size:3.1vw;margin-bottom:1vw}
+html #pEcho .em-ev small{font-size:2.4vw}
+html #pEcho .em-cdr{font-size:2.7vw;height:8.4vw}
+html #pEcho .em-cdr span:last-child{font-size:2.6vw;font-weight:500}
+html #pEcho .em-evs{flex:0 1 auto;min-height:0}
+.ts-dn{margin-top:calc(1*var(--u));font-size:calc(1.8*var(--u));color:#ffb84d}
 html.th-pro #pwrMini{display:none!important}
 /* pro look: cleaner news overlay pages (text-only rows, smaller headlines, no summaries) */
 html.nv2.nvx.th-ap.th-pro body :is(#pTown,#pNews,#pWorld) .nv-th{display:none!important}
@@ -5430,8 +5438,9 @@ setInterval(()=>{if(CFG.style==='nova2')n2FitTitles()},2000);
 function pageName(p){return p.type==='trip'?(tripShow()?'Flight':'Planes'):p.type==='local'?'Around '+(CFG.city||'town'):PG_NAMES[p.type]||p.type}
 /* home tech: the helper sometimes reports no drives for a check; keep showing the last ones we saw (up to a day) */
 function tsDrv(name,list){let C={};try{C=JSON.parse(localStorage.getItem('nova-drives')||'{}')}catch(e){}
-  if(list&&list.length){C[name]={t:Date.now(),l:list};try{localStorage.setItem('nova-drives',JSON.stringify(C))}catch(e){}return list}
-  const c=C[name];return c&&Date.now()-c.t<864e5?c.l:[]}
+  if(list&&list.length){C[name]={t:Date.now(),l:list};try{localStorage.setItem('nova-drives',JSON.stringify(C))}catch(e){}tsDrvAge[name]=0;return list}
+  const c=C[name];if(c&&Date.now()-c.t<30*864e5){tsDrvAge[name]=c.t;return c.l}tsDrvAge[name]=-1;return []}
+const tsDrvAge={};
 function renderComing(){
   const now=new Date(),t0=dayStart(now),t1=new Date(t0.getTime()+864e5);
   const tm=e=>e.allDay?'All day':fmt(e.start);
@@ -12004,7 +12013,7 @@ function renderTech(){
     const drives=tsDrv(m.name,d.drives).map(x=>{const used=x.total?Math.round((1-x.free/x.total)*100):0;return `<div class="ts-dr"><span>💾 ${esc(x.name)}</span><div><i style="width:${used}%;background:${used>=90?'#ff5c6c':used>=75?'#ffb84d':'#7fb0ff'}"></i></div><em><b>${fmtB(x.free)}</b> free of ${fmtB(x.total)}</em></div>`}).join('');
     return `<div class="jf-glass ts-m${online?'':' off'}"><div class="ts-mh"><i>${m.icon||'💻'}</i><b>${esc(m.name)}</b><span class="ts-st ${online?'on':'off'}">${online?'● Online':'Offline · seen '+agoS((d.received||0)/1000)}</span>${d.up?`<em>Up ${upTxt(d.up+((Date.now()/1000)-(d.at||Date.now()/1000)))}</em>`:''}</div>
       <div class="ts-stats">${bar('CPU',d.cpu)}${bar('Memory',d.mem,d.memgb?` <small>of ${d.memgb} GB</small>`:'')}${w?`<div class="ts-wifi"><span>Wi-Fi</span><span class="ts-wq">${[1,2,3,4].map(k=>`<i class="${k<=wq?'on':''}"></i>`).join('')}</span><em>${esc(String(w.channel||'').match(/\d+GHz/)?String(w.channel).match(/[\d.]+GHz/)[0].replace('GHz',' GHz'):'')} · ${w.signal} dBm</em></div>`:''}</div>
-      ${drives?`<div class="ts-drs">${drives}</div>`:''}</div>`}).join('');
+      ${drives?`<div class="ts-drs">${drives}</div>`:''}${(()=>{const a=tsDrvAge[m.name];return a>0&&Date.now()-a>2*3600e3?`<div class="ts-dn">Drive sizes as of ${esc(new Date(a).toLocaleDateString([],{month:'short',day:'numeric'}))}. This Mac isn't sending drive info right now.</div>`:a===-1&&/jellyfin|media/i.test(m.name)?`<div class="ts-dn">No drive info is coming from this Mac.</div>`:''})()}</div>`}).join('');
   /* fun */
   const os=onScreen();
   const fun=`<div class="jf-glass ts-fun"><div><i>📺</i><b>${Math.floor(os/60)}h ${os%60}m</b><small>Nova on screen today</small></div><div><i>🧾</i><b>${tsLines?tsLines.toLocaleString():'…'}</b><small>lines of code in this dashboard</small></div><div><i>🏗️</i><b>${esc(($('ver').textContent||'').replace(/^build nova /,'#'))}</b><small>build${HC.relay&&HC.relay.v?' · relay '+esc(HC.relay.v.replace(/[()]/g,'')):''}</small></div></div>`;
@@ -12198,7 +12207,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 460';
+document.getElementById('ver').textContent='build nova 461';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
