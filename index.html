@@ -10690,10 +10690,10 @@ setInterval(()=>{const M=CFG.morning||{};if(M.on===false)return;const n=new Date
 /* ================= Now playing: Apple Music on the Macbook (its helper posts to the remote's channel + "-music") ================= */
 const NPC=()=>Object.assign({on:true,page:true,mini:true,card:true},CFG.nowPlaying||{});
 let NP=null,npArtCache={},npSig='';
-function npState(){if(NPC().on===false||!NP||!/^(playing|paused)$/.test(NP.state))return null;const now=Date.now()/1000;
+function npState(){if(NPC().on===false||!NP||NP.state!=='playing')return null;   /* paused = nothing shown at all until it plays again */
+  const now=Date.now()/1000;
   const pos=NP.state==='playing'?(NP.pos||0)+(now-(NP.at||now)):(NP.pos||0);
   if(NP.state==='playing'&&NP.dur&&pos>NP.dur+30)return null;   /* the song ended and nothing came after (Mac asleep, Music closed) */
-  if(NP.state==='paused'&&now-(NP.at||0)>600)return null;         /* paused for 10 minutes: tuck it away */
   return rgView({...NP,cur:Math.max(0,NP.dur?Math.min(pos,NP.dur):pos)})}
 const npOn=()=>{const s=npState();return !!s&&s.state==='playing'};
 const npT=x=>{x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
@@ -12363,7 +12363,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 475';
+document.getElementById('ver').textContent='build nova 476';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
