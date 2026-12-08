@@ -7685,10 +7685,10 @@ function gxSince(pl){try{const s=JSON.parse(localStorage.getItem('nova-xb-start'
 function gxXbox(){const xb=typeof XB!=='undefined'?XB:null;
   if(!xb||(xb.broken&&!xb.tag))return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox</div><div class="gx-xt s2">Not connected</div></div>`;
   const pl=xb.playing,on=/online/i.test(xb.state||'');
-  if(pl){const nm=xbN(pl.name),w=Math.max(...nm.split(/\s+/).map(x=>x.length)),cls=(w<=7&&nm.length<=14)?'s1':(w<=12&&nm.length<=30)?'s2':'s3',m=gxSince(pl),tt=(xb.titles||[]).find(x=>String(x.id)===String(pl.id)||x.name===pl.name),art=tt&&tt.img?esc(xbImg(tt.img,200)).replace(/'/g,'%27'):'';
+  if(pl){const nm=xbN(pl.name),w=Math.max(...nm.split(/\s+/).map(x=>x.length)),cls=(w<=7&&nm.length<=14)?'s1':(w<=12&&nm.length<=30)?'s2':'s3',m=gxSince(pl),tt=(xb.titles||[]).find(x=>String(x.id)===String(pl.id)||x.name===pl.name),art=tt&&tt.img?esc(xbImg(tt.img)).replace(/'/g,'%27'):'';
     return `<div class="gx-t gx-x${art?' ha':''}" data-gx="x"><div class="gx-k">● Playing now</div>${art?`<div class="gx-xa" style="background-image:url('${art}')"></div>`:''}<div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}${xbTot(pl)?' · '+xbTot(pl)+' total':''}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
   const last=(xb.titles||[])[0];
-  return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last&&last.img?`<div class="gx-xa sm" style="background-image:url('${esc(xbImg(last.img,160)).replace(/'/g,'%27')}')"></div>`:''}${last?`<div class="gx-xl l2${last.img?' ha2':''}">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
+  return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last&&last.img?`<div class="gx-xa sm" style="background-image:url('${esc(xbImg(last.img)).replace(/'/g,'%27')}')"></div>`:''}${last?`<div class="gx-xl l2${last.img?' ha2':''}">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
 function gxFriends(){const xb=typeof XB!=='undefined'?XB:null,fr=((xb&&xb.friends)||[]).filter(f=>f&&f.tag).slice(0,3),n=xb&&xb.friendsOnline!=null?xb.friendsOnline:fr.length,col=['#7a4bd1','#d1584b','#2c8a55','#c98a2b'];
   return `<div class="gx-t gx-f" data-gx="f"><div class="gx-k">Friends online · ${n}</div>${fr.length?`<div class="gx-fl">${fr.map((f,i)=>`<div class="gx-fr"><div class="gx-av" style="background-color:${col[i%4]}${f.pic?`;background-image:url('${esc(xbImg(f.pic,64)).replace(/'/g,'%27')}')`:''}">${f.pic?'':esc(String(f.tag).charAt(0).toUpperCase())}</div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing||''))}</small></div></div>`).join('')}</div>`:`<div class="gx-fe">${xb?'Nobody is online right now':'Xbox isn’t connected yet'}</div>`}</div>`}
 const gxPct=s=>{if(!s||!s.dur)return 0;const el=s.state==='playing'?Math.max(0,Date.now()/1000-(s.at||Date.now()/1000)):0;return Math.max(0,Math.min(100,((+s.pos||0)+el)/s.dur*100))};
@@ -7720,8 +7720,8 @@ function gxPut(b,k,html){const cur=b.querySelector('[data-gx="'+k+'"]'),sig=html
 /* ---- Gaming mode, Dec 7: achievements tile, the idle band (next game + this week's playtime) and the help card ---- */
 function gxAch(){const xb=typeof XB!=='undefined'?XB:null;
   if(!xb||(xb.broken&&!xb.tag))return `<div class="gx-t gx-ac" data-gx="ac"><div class="gx-k">Recent achievements</div><div class="gx-al"><div class="gx-ar"><div><small>Xbox isn't connected</small></div></div></div></div>`;
-  const A=(xb.ach||[]).slice(0,2),pl=xb.playing,T=xb.titles||[],t=T.find(x=>pl&&(String(x.id)===String(pl.id)||x.name===pl.name))||(pl?null:T[0]);
-  const rows=A.map((a,i)=>{const ic=a.icon?` style="background-image:url('${esc(xbImg(a.icon,96)).replace(/'/g,'%27')}')"`:'';
+  const A=(xb.ach||[]).slice(0,2),pl=xb.playing,T=xb.titles||[],t=T.find(x=>pl&&(String(x.id)===String(pl.id)||x.name===pl.name))||T.find(x=>pl&&x.name&&pl.name&&(x.name.startsWith(pl.name)||pl.name.startsWith(x.name)))||T[0];
+  const rows=A.map((a,i)=>{const ic=a.icon?` style="background-image:url('${esc(xbImg(a.icon)).replace(/'/g,'%27')}')"`:'';
     return `<div class="gx-ar"><div class="gx-ai"${ic}>${a.icon?'':'🏆'}</div><div><b>${esc(a.name)}</b><small>${a.gs?'<em>+'+a.gs+' G</em> · ':''}${esc(xbAgo(a.at)||xbN(a.game))}</small></div></div>`}).join('')||`<div class="gx-ar"><div><small>No achievements yet</small></div></div>`;
   const ft=t&&t.total?`${t.got||0} of ${t.total}${t.gsTotal?' · <em>'+(t.gs||0).toLocaleString()+' / '+(+t.gsTotal).toLocaleString()+' G</em>':''}`:'';
   return `<div class="gx-t gx-ac" data-gx="ac"><div class="gx-k">Recent achievements</div><div class="gx-al">${rows}</div>${ft?`<div class="gx-af">${ft}</div>`:''}</div>`}
@@ -12358,7 +12358,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 472';
+document.getElementById('ver').textContent='build nova 473';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
