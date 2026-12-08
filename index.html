@@ -10891,7 +10891,7 @@ let XP=null,xpAt=0,xpErr='';
 const xpHM=m=>{m=Math.round(m);return m<=0?'0 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0')+' min':'')};
 const xpSP=m=>{m=Math.round(m);if(m<1)return 'less than a minute';const h=Math.floor(m/60),r=m%60;return (h?h+(h>1?' hours':' hour'):'')+(h&&r?' and ':'')+(r?r+(r>1?' minutes':' minute'):'')};
 /* the relay's log updates every 5 minutes; between checks, count up today's time (and the game being played) from the moment of the last check */
-function xpDays(){const X=typeof XP!=='undefined'?XP:null;if(!X||!X.days)return [];const pl=X.playing,ex=pl&&pl.t?Math.max(0,Math.min(12,(Date.now()-pl.t)/60000)):0;
+function xpDays(){const X=typeof XP!=='undefined'?XP:null;if(!X||!X.days)return [];const pl=X.playing,m0=new Date();m0.setHours(0,0,0,0);const ex=pl&&pl.t?Math.max(0,Math.min(12,(Date.now()-Math.max(pl.t,m0.getTime()))/60000)):0;   /* only count time since local midnight, so a check from before midnight never lands on today */
   return X.days.map((d,i)=>{if(i||!ex)return d;const games=d.games.map(g=>({...g}));const g=games.find(x=>x.name===pl.name);if(g)g.mins+=ex;else games.push({name:pl.name,mins:ex});games.sort((a,b)=>b.mins-a.mins);return {...d,total:d.total+ex,games}})}
 const xpLabel=(d,i)=>i===0?'Today':i===1?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 async function loadXp(){if(!CFG.relay||!SECRETS.calkey)return;xpAt=Date.now();
@@ -12363,7 +12363,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 474';
+document.getElementById('ver').textContent='build nova 475';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
