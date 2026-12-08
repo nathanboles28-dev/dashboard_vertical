@@ -7645,10 +7645,14 @@ async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN
   HALL.pt=setTimeout(hlPoll,next)}
 function hlMotion(j){const act=!!j.active,S=CFG.sentinel||{};
   if(!act)HALL.quiet=false;
-  if(act){HALL.clearAt=0;if(!HALL.mode&&!HALL.quiet&&S.popup===true&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
+  if(act){HALL.clearAt=0;if(S.xboxAlert!==false)try{xbAlert()}catch(e){}if(!HALL.mode&&!HALL.quiet&&S.popup===true&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
   else if(!HALL.clearAt)HALL.clearAt=Date.now();
   if(HALL.mode==='motion'&&(hlBusy()||hlMuted()||(!act&&HALL.clearAt&&Date.now()-HALL.clearAt>(S.holdSecs||10)*1000))){hallOff();return}
   if(HALL.mode)hlDraw()}
+/* motion while you're playing: a message from Nova's own Xbox account pops up on the console (and in the headset); at most one every 2 minutes, never while alerts are muted */
+function xbAlert(test){if(!test&&(hlMuted()||!(typeof XB!=='undefined'&&XB&&XB.playing)))return Promise.resolve(null);
+  if(!test){if(Date.now()-(HALL.xbAt||0)<120000)return Promise.resolve(null);HALL.xbAt=Date.now()}
+  return fetch(relayBase()+'/xbnotify?key='+encodeURIComponent(SECRETS.calkey),{method:'POST',body:JSON.stringify({text:test?'Nova test: this is a test alert':'Nova: motion in the hallway'})}).then(r=>r.json().catch(()=>({}))).then(j=>{try{fmDiag('xbox alert: '+(j.ok?'sent':'not sent')+(j.status?' · '+j.status:'')+(j.error?' · '+String(j.error).slice(0,80):'')+(j.skipped?' · '+j.skipped:'')+(j.answer&&!j.ok?' · '+String(j.answer).replace(/[|\n]/g,' ').slice(0,100):''))}catch(e){}return j}).catch(e=>({error:'no answer'}))}
 function hlDraw(){const el=$('hall');if(!el||!HALL.mode)return;const j=HALL.st,muted=hlMuted(),act=!!(j&&j.active)&&!muted;
   el.classList.toggle('mo',act);
   const p=el.querySelector('.hl-pill');
@@ -7759,6 +7763,7 @@ async function gameHelp(q,opt){opt=opt||{};const xb=typeof XB!=='undefined'?XB:n
 function gameHelpCmd(t){const gm=typeof HALL!=='undefined'&&HALL.mode==='game',xb=typeof XB!=='undefined'?XB:null,on=gxHelpOn();
   if(on&&/^(?:close|dismiss|got it|thanks|thank you|okay|ok|done|hide(?: it| that)?|go away|clear)$/.test(t)){GX.help=null;try{gxRender($('hall'))}catch(e){}return ''}
   if(on&&/^(?:more|more detail|more details|tell me more|explain|go on|say more)$/.test(t))return gameHelp(GX.help.q,{more:true});
+  if(/^(?:test|send)(?: an?| the)? (?:xbox )?(?:alert|notification|message)(?: to (?:my )?xbox)?$/.test(t))return xbAlert(true).then(j=>reply(j&&j.ok?'Sent. Check your Xbox.':j&&j.error?'That did not go through: '+j.error+'.':'That did not go through.'));
   let q=null,m;
   if((m=t.match(/^(?:game help|help with the game|help me with(?: the)? game)[:,]? ?(.*)$/)))q=m[1]||'Give me general tips for this game';
   else if(gm&&xb&&xb.playing&&/^(?:how (?:do|can|should|would) (?:i|you|we)\b|how to\b|where (?:do|can|is|are|should) (?:i|we|you|the|a|an)\b|what (?:do|should|can) i (?:do|use)\b|who (?:do|should) i\b|(?:i'?m|im) stuck\b|i can'?t\b|walk me through\b|tips? (?:for|on)\b|help me (?:beat|find|get|win|with)\b|how (?:do|can) (?:i|we) beat\b)/.test(t))q=t;
@@ -12358,7 +12363,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 473';
+document.getElementById('ver').textContent='build nova 474';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
