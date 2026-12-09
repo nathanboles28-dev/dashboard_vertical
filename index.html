@@ -2990,6 +2990,15 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+#vidTrain{position:fixed;inset:0;z-index:99990;background:#14110e;color:#f1e9df;display:none;flex-direction:column;padding:120px 90px 0;box-sizing:border-box}
+#vidTrain.on{display:flex}
+#vidTrain .vt-k{font-size:34px;color:#8a8178}#vidTrain .vt-h{font-size:64px;margin-top:20px}#vidTrain .vt-s{font-size:34px;color:#a99f94;margin-top:16px;line-height:1.35}
+#vidTrain .vt-sp{flex:1}
+#vidTrain .vt-card{background:#221c16;border:2px solid #e8a45c;border-radius:28px;padding:56px 48px;text-align:center}
+#vidTrain .vt-c{font-size:30px;color:#e8a45c;margin-bottom:18px}#vidTrain .vt-p{font-size:54px;line-height:1.3}
+#vidTrain .vt-dots{display:flex;justify-content:center;gap:22px;margin-top:70px}#vidTrain .vt-dots i{width:26px;height:26px;border-radius:50%;background:#3a322a}#vidTrain .vt-dots i.d{background:#e8a45c}
+#vidTrain .vt-n{text-align:center;font-size:30px;color:#8a8178;margin-top:24px;margin-bottom:260px}
+
 /* ---- Gaming mode, Dec 7 (build below): neater smaller text, clock + chip centred, achievements tile, idle band (next game + week chart), help card ---- */
 html body #hall.game .hl-ck{top:3.6vw!important;right:3.704vw!important}
 html body #hall.game .hl-t{font-size:8.2vw!important}html body #hall.game .hl-t small{font-size:2.9vw!important;margin-left:.7vw!important}
@@ -9164,6 +9173,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
   if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode (?:off|done|over|finished|ended|stop|is done|is over)|(?:i'?m |we'?re )?(?:done|finished) (?:gaming|playing)|game over|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
   if(/^(?:show|open|pull up|bring up|let me see|check|show me)(?: me| us)?(?: the)? (?:hallway|hall)(?: (?:camera|cam|feed|view))?$|^(?:who'?s|what'?s|is (?:anyone|someone|somebody)) in the hall(?:way)?$/.test(t))return reply(hallOn('view'));
+  {const _vr=vidCmd(t);if(_vr!=null)return _vr?reply(_vr):undefined}   /* learn / forget voices (Dec 9) */
   /* screensaver */
   if(/^(?:(?:start|turn on|put on|show)(?: the| a)? )?screen ?saver(?: (?:on|mode|please))?$/.test(t))return reply(ssOn());
   if(SS.on&&/^(?:exit|stop|close|done|back|go back|normal|dashboard|wake up|screen ?saver off|turn off (?:the )?screen ?saver|stop (?:the )?screen ?saver)$/.test(t)){ssOff();return reply('Back to the dashboard.')}
@@ -11441,9 +11451,79 @@ const WAKE=/(?:^|\b)(?:(?:hey|hay|hi|hello|ok|okay|yo|a|eh|uh)[,\s]*(?:nova|nova
 function voiceUI(){let el=$('vMic');if(!el){el=document.createElement('div');el.id='vMic';document.body.appendChild(el)}
   el.className=VOICE.armed?'arm':(VOICE.st==='on'||VOICE.st==='restart')?'on':'off';
   let E=$('vEdge');if(!E){E=document.createElement('div');E.id='vEdge';document.body.appendChild(E)}E.classList.toggle('on',!!VOICE.armed);el.innerHTML=VOICE.armed?'<i></i><b>Listening…</b>'+(VOICE.heard?`<small>${esc(VOICE.heard)}</small>`:''):'<i></i>'}
+/* ===== Voice ID (Dec 9, build 479). LEARN MODE ONLY: it learns who you and your wife are, scores every "hey Nova" against those voices and writes the score to the log. It blocks nothing yet.
+   The model is Microsoft's WavLM speaker model (free, runs in this browser, nothing leaves the Mac). "learn my voice" / "learn my wife's voice" starts the 10-sentence training. ===== */
+const VID={m:null,proc:null,loading:null,busy:0,tr:null,lastLog:0,fail:''};
+const VIDC=()=>Object.assign({on:true,mode:'learn',preload:true,owner:'Nathan',url:'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2',model:'Xenova/wavlm-base-plus-sv'},CFG.voiceId||{});
+const vidPeople=()=>{const v=NM.get('vid',{people:[]});return (v&&v.people)||[]};
+function vidNorm(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];s=Math.sqrt(s)||1;const o=new Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/s;return o}
+function vidCos(a,b){let s=0;const n=Math.min(a.length,b.length);for(let i=0;i<n;i++)s+=a[i]*b[i];return s}
+function vidCentroid(E){const n=E[0].length,c=new Array(n).fill(0);E.forEach(e=>{for(let i=0;i<n;i++)c[i]+=e[i]});return vidNorm(c)}
+async function vidLoad(){
+  if(VID.m)return true;if(VID.loading)return VID.loading;const C=VIDC(),t0=Date.now();
+  VID.loading=(async()=>{try{const T=await import(C.url);T.env.allowLocalModels=false;try{T.env.backends.onnx.wasm.numThreads=1}catch(e){}
+      VID.proc=await T.AutoProcessor.from_pretrained(C.model);VID.m=await T.AutoModel.from_pretrained(C.model);VID.fail='';
+      fmDiag(`voiceid: model ready in ${((Date.now()-t0)/1000).toFixed(1)} s`);return true}
+    catch(e){VID.fail=String(e&&e.message||e).slice(0,120);fmDiag(`voiceid: model would not load: ${VID.fail}`);return false}
+    finally{VID.loading=null}})();
+  return VID.loading}
+function vidFree(){try{VID.m&&VID.m.dispose&&VID.m.dispose()}catch(e){}VID.m=null;VID.proc=null}
+async function vidEmbed(f32){const inputs=await VID.proc(f32);const out=await VID.m(inputs);return vidNorm(Array.from(out.embeddings.data))}
+/* the last stretch of speech from the mic ring: Float32 at 16 kHz. needQuiet = it must already have been quiet this long (a finished sentence) */
+function vidClip(maxMs,needQuiet){if(!STT.ring||!STT.act.length)return null;const now=Date.now(),A=STT.act,end=A[A.length-1];if(now-end<(needQuiet||0)||now-end>9000)return null;let st=end;
+  for(let i=A.length-1;i>0;i--){if(A[i]-A[i-1]>900)break;st=A[i-1];if(end-st>maxMs)break}
+  const ms=Math.min(maxMs,end-st+300),n=Math.min(STT.filled,Math.round(ms/1000*STT.sr));if(n<STT.sr*.9)return null;
+  const R=STT.ring,N=R.length,back=Math.round((now-end)/1000*STT.sr),out=new Float32Array(n);
+  for(let i=0;i<n;i++)out[i]=R[(STT.w-back-n+i+N*2)%N]/32768;return {f:out,ms:Math.round(n/STT.sr*1000),end}}
+/* learn mode: score the speech that just woke Nova against the voices she knows, and log it */
+function vidLog(kind,txt){try{const C=VIDC();if(!NOVA_MAIN||C.on===false)return;const P=vidPeople();if(!P.length||!VID.m||VID.busy||VID.tr)return;if(Date.now()-VID.lastLog<3000)return;
+  const c=vidClip(6000,0);if(!c)return;VID.lastLog=Date.now();VID.busy=1;const t0=Date.now(),media=(typeof nvMediaOn==='function'&&nvMediaOn())||'';
+  vidEmbed(c.f).then(e=>{const sc=P.map(p=>({n:p.name,s:vidCos(e,p.c),m:Math.max(...p.embs.map(x=>vidCos(e,x)))})).sort((a,b)=>b.s-a.s);
+    fmDiag(`voiceid: ${kind} [${String(txt||'').replace(/[\[\]|]/g,'').slice(0,40)}] → ${sc.map(x=>`${x.n} ${x.s.toFixed(2)}/${x.m.toFixed(2)}`).join(', ')} · ${(c.ms/1000).toFixed(1)} s of audio · ${Date.now()-t0} ms${media?' · '+media+' on':''}`)})
+    .catch(e=>fmDiag('voiceid: scoring failed: '+String(e&&e.message||e).slice(0,80))).finally(()=>{VID.busy=0})}catch(e){}}
+async function vidSelfTest(){if(!await vidLoad())return false;try{const f=new Float32Array(32000);for(let i=0;i<f.length;i++)f[i]=Math.sin(i/9)*.2*(Math.random()*.2+.9);const t1=Date.now(),e=await vidEmbed(f);
+  fmDiag(`voiceid: self-test ok, ${e.length} numbers, ${Date.now()-t1} ms for 2 s of audio`);return true}catch(e){fmDiag('voiceid: self-test failed: '+String(e&&e.message||e).slice(0,100));return false}}
+const VID_PROMPTS=["The quick brown fox jumps over the lazy dog.","I think it might rain later this afternoon.","Please add milk and bread to the list.","What time does the game start tonight?","My favourite part of the day is the morning.","Turn the volume down a little bit.","We should leave for the rink around six.","Can you tell me what's on tomorrow?","It's cold outside but the sun is out.","Thanks, that's all I needed for now."];
+function vidUI(){let el=$('vidTrain');if(!VID.tr){if(el)el.className='';return}
+  if(!el){el=document.createElement('div');el.id='vidTrain';document.body.appendChild(el)}
+  const T=VID.tr;el.className='on';el.innerHTML=`<div class="vt-k">Voice training</div><div class="vt-h">Learning ${esc(T.name)}'s voice</div><div class="vt-s">${esc(T.sub||'')}</div><div class="vt-sp"></div>${T.phrase?`<div class="vt-card"><div class="vt-c">${T.listening?'Listening…':'Say this'}</div><div class="vt-p">“${esc(T.phrase)}”</div></div>`:''}<div class="vt-dots">${VID_PROMPTS.map((_,i)=>`<i class="${i<T.embs.length?'d':''}"></i>`).join('')}</div><div class="vt-n">${T.embs.length} of ${VID_PROMPTS.length}</div>`}
+function vidEnd(msg,ok){const had=VID.tr;VID.tr=null;window._vidTrain=0;vidUI();if(msg){try{speak(msg)}catch(e){}if(!ok){try{reply(msg)}catch(e){}}}if(had&&!ok)fmDiag('voiceid: training ended: '+msg)}
+function vidDone(T){const E=T.embs,c=vidCentroid(E),sims=E.map(e=>vidCos(e,c)),avg=sims.reduce((a,b)=>a+b,0)/sims.length,min=Math.min(...sims),r4=a=>a.map(x=>Math.round(x*1e4)/1e4);
+  const keep=vidPeople().filter(p=>p.name.toLowerCase()!==T.name.toLowerCase());keep.push({name:T.name,c:r4(c),embs:E.map(r4),at:Date.now()});NM.set('vid',{v:1,people:keep});
+  fmDiag(`voiceid: learned ${T.name} (${E.length} clips, how alike they are: average ${avg.toFixed(2)}, lowest ${min.toFixed(2)})`);vidEnd(`Got it. I've learned ${T.name}'s voice.`,true)}
+function vidTrain(name){if(VID.tr)return 'I am already learning a voice.';if(!NOVA_MAIN)return '';if(!STT.ring)return "I can't hear the microphone yet.";
+  const T=VID.tr={name,embs:[],phrase:'',sub:'Getting ready…',t0:Date.now()};window._vidTrain=1;vidUI();
+  (async()=>{try{if(!await vidLoad()){vidEnd("I couldn't load the voice model, so I can't learn voices yet.");return}
+    for(let i=0;i<VID_PROMPTS.length&&VID.tr===T;i++){T.phrase=VID_PROMPTS[i];T.sub='Say it like you normally would, from where you usually stand.';T.listening=1;vidUI();
+      const shown=Date.now();let got=null;
+      while(VID.tr===T&&!got&&Date.now()-shown<30000&&Date.now()-T.t0<360000){await new Promise(r=>setTimeout(r,250));const c=vidClip(7000,1000);if(c&&c.end>shown+200&&c.ms>=1200)got=c}
+      if(VID.tr!==T)return;
+      if(!got){vidEnd("I didn't hear anything, so I stopped. Say learn my voice to try again.");return}
+      T.listening=0;T.sub='Got it…';vidUI();
+      try{T.embs.push(await vidEmbed(got.f))}catch(e){vidEnd('Something went wrong reading that.');fmDiag('voiceid: training clip failed: '+String(e&&e.message||e).slice(0,80));return}
+      vidUI();await new Promise(r=>setTimeout(r,500))}
+    if(VID.tr===T)vidDone(T)}catch(e){vidEnd('Voice training stopped.');fmDiag('voiceid: training error: '+String(e&&e.message||e).slice(0,80))}})();
+  return ''}
+const vidCap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+/* spoken commands. Returns the words to say, '' for "handled, say nothing", or null when it isn't a voice-id command */
+function vidCmd(t){let m;const own=VIDC().owner;
+  if(/^(?:please )?(?:voice id test|test (?:the )?voice id|test voice recognition)$/.test(t)){vidSelfTest().then(ok=>reply(ok?'The voice model works on this Mac.':"The voice model didn't load. "+(VID.fail||'')));return 'Testing the voice model.'}
+  if(/^(?:who|which voices|what voices) (?:do you|have you) (?:know|learned|learnt)$|^voice id status$/.test(t)){const P=vidPeople();return P.length?`I know ${P.map(p=>p.name+"'s voice").join(' and ')}. ${VIDC().mode==='learn'?"I'm only watching for now, nothing is blocked.":''}`.trim():"I haven't learned any voices yet. Say learn my voice."}
+  if(/^forget (?:all|every|all the|all of the) voices?$/.test(t)){NM.set('vid',{v:1,people:[]});return 'Okay, I forgot all the voices.'}
+  if(m=t.match(/^forget (?:my |her |his )?(?:(wife|husband|partner|girlfriend|boyfriend)|([a-z]{2,15}?))(?:'s|s)? voice$/)){const nm=vidCap(m[1]||m[2]||'').toLowerCase(),P=vidPeople(),k=P.filter(p=>p.name.toLowerCase()!==nm);if(k.length===P.length)return `I don't know a voice called ${vidCap(nm)}.`;NM.set('vid',{v:1,people:k});return `Okay, I forgot ${vidCap(nm)}'s voice.`}
+  if(/^(?:please )?(?:learn|train|record|save|enroll)(?: (?:my|me|my own))? voice$/.test(t))return vidTrain(own);
+  if(m=t.match(/^(?:please )?(?:learn|train|record|save|enroll) (?:my )?(wife|husband|partner|girlfriend|boyfriend|mom|dad|mother|father)(?:'s|s)? voice$/))return vidTrain(vidCap(m[1]));
+  if(/^(?:please )?(?:learn|train|record|save|enroll) (?:her|hers) voice$/.test(t))return vidTrain('Wife');
+  if(/^(?:please )?(?:learn|train|record|save|enroll) (?:his) voice$/.test(t))return vidTrain('Husband');
+  if(/^(?:please )?(?:learn|train|record|save|enroll) (?:a new|another|new) voice$/.test(t))return vidTrain('Voice '+(vidPeople().length+1));
+  if(m=t.match(/^(?:please )?(?:learn|train|record|save|enroll) ([a-z]{2,15}?)(?:'s|s)? voice$/)){if(!/^(?:my|the|your|new|a|an|our)$/.test(m[1]))return vidTrain(vidCap(m[1]))}
+  return null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VID.tr)vidEnd('Okay, stopped.')});
+/* once per start: check the model loads on this Mac (and how fast), then free its memory again unless voices are learned */
+setTimeout(async()=>{try{if(!NOVA_MAIN||VIDC().on===false)return;if(vidPeople().length){await vidLoad();return}if(VIDC().preload===false)return;const ok=await vidSelfTest();if(ok)vidFree()}catch(e){}},90000);
 function voiceChime(up){try{const A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[up?660:880,up?990:660].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g).connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)});setTimeout(()=>A.close(),900)}catch(e){}}
-function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(()=>voiceHush(false),4000);try{const L=window._lastSpoke,c=String(cmd||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function voiceRun(cmd){if(window._vidTrain)return;voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(()=>voiceHush(false),4000);try{const L=window._lastSpoke,c=String(cmd||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
   /* Dec 9: a long answer (the flight to Florida) was still playing when the mic heard its own tail end, took it for a follow-up and answered it, cutting itself off. The old check below only caught short exact matches within 25 s. This one catches a rough copy of any length for 90 s: if most of the real words (3+ letters, no filler) of what was heard are in what Nova just said, it was Nova. */
   try{if(L&&c&&Date.now()-L.at<90000){const SW=/^(?:the|and|for|you|your|are|was|were|that|this|with|from|but|not|what|how|who|when|where|why|which|can|could|would|will|should|there|they|them|his|her|its|it's|about|just|yes|has|have|had|get|got|all|any|out|too|very)$/,ew=s=>s.replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!SW.test(w)),cw=ew(c);
     if(cw.length>=3){const sw=new Set(ew(L.t)),hit=cw.filter(w=>sw.has(w)).length;
@@ -11565,19 +11645,21 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
   rec.onstart=()=>{VOICE.started=Date.now();VOICE.st='on';VOICE.err='';voiceUI();vLog('listening')};
   rec.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const R=ev.results[i],txt=R[0].transcript.trim(),fin=R.isFinal;VOICE.at=Date.now();if(fin){VOICE.res=(VOICE.res||[]).filter(t=>Date.now()-t<600000);VOICE.res.push(Date.now())}VOICE.live=txt;VOICE.fails=0;if(VOICE.test){if(fin)vLog('heard: "'+txt+'"');voiceTestUI()}
     const ru=typeof NovaRoundup!=='undefined'&&NovaRoundup.busy();
+    if(window._vidTrain){if(fin&&VID.tr&&/\b(cancel|stop|never ?mind|quit)\b/i.test(txt))vidEnd('Okay, stopped.');continue}   // voice training: the practice sentences must not run as commands
     if(ru||VOICE.paused)continue;   // never act on its own voice
     if(!VOICE.armed&&typeof FM!=='undefined'&&(FM.air||Date.now()-(FM.airEnd||0)<5000))continue;   // Nova FM is on air: that's her own voice saying "Nova"
     if(VOICE.armed){const w=txt.match(WAKE),c=w?(w[1]||'').trim():txt,vF=VOICE.follow?vFillF:vFill;VOICE.heard=vF(c)?'':c;voiceUI();
       /* while you're talking, keep listening: the window restarts so it's 3 seconds after your last word */
       if(!vF(c)){clearTimeout(VOICE.armT);VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),3000)}
-      if(fin){VOICE.pre=0;if(!vF(c))voiceRun(c)}continue}
+      if(fin){VOICE.pre=0;if(!vF(c)){vidLog('follow-up',c);voiceRun(c)}}continue}
     let m=null;
     /* during a show only a clear "hey Nova" / "okay Nova" at the very start counts, so the TV can't set it off */
     if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i)||(typeof HALL!=='undefined'&&HALL.mode==='game'?(R[a].transcript||'').trim().match(/^nova\b[,.!?\s]*(.*)$/i):null)||(/^(?:music|YouTube)$/.test(nvMediaOn())?(R[a].transcript||'').trim().match(/^(?:hay|hi|ay|a|eh|hey a)[,\s]+nova\b[,.!?\s]*(.*)$/i):null);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
     else for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(WAKE);
-    if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
+    if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();vidLog('near-miss',txt);fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
     if(!m)continue;
     voiceHush(true);   /* the moment "hey Nova" is heard, turn everything down */
+    if(fin)vidLog('wake',txt);
     if(fin){VOICE.fails=0;VOICE.pre=0;!vFill(m[1])?(VOICE.armed||voiceChime(true),voiceRun(m[1])):(VOICE.armed?null:voiceArm())}
     else if(!VOICE.pre&&vFill(m[1])){VOICE.pre=1;voiceArm()}   // light up as soon as "hey nova" is heard, not after the pause
   }};
@@ -12369,7 +12451,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 478';
+document.getElementById('ver').textContent='build nova 479';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
