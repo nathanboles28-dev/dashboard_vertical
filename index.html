@@ -12537,7 +12537,20 @@ function insApply(){try{const m=NM.get('insMode','auto'),H=document.documentElem
   if(m==='auto'){const p=s=>{const x=String(s||'').match(/(\d+):(\d+)\s*([AP]M)?/i);if(!x)return null;let h=+x[1]%12;if(/p/i.test(x[3]||''))h+=12;return h*60+ +x[2]},n=new Date(),now=n.getHours()*60+n.getMinutes(),el=i=>document.getElementById(i),sr=p(el('sunrise')&&el('sunrise').textContent),ss=p(el('sunset')&&el('sunset').textContent),a=sr==null?420:sr,b=ss==null?1080:ss;dark=!(now>=a&&now<b)}
   H.classList.toggle('th-ins',m!=='off');H.classList.toggle('ins-dark',dark&&m!=='off')}catch(e){}}
 setInterval(insApply,60000);setTimeout(insApply,1500);insApply();
-document.getElementById('ver').textContent='build nova 487';
+/* Instrument light mode: any white / see-through-white fill, border or text on the showing page is swapped for ink tints so nothing washes out on the cream cards */
+function insTint(){try{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const pg=document.querySelector('.page.on');if(!pg)return;
+  const dark=H.classList.contains('ins-dark');
+  if(dark){pg.querySelectorAll('[data-insw]').forEach(e=>{e.style.removeProperty('background-color');e.style.removeProperty('border-color');e.style.removeProperty('color');e.removeAttribute('data-insw')});return}
+  const pr=c=>{const m=c&&c.match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/);return m?{r:+m[1],g:+m[2],b:+m[3],a:m[4]==null?1:+m[4]}:null};
+  const wh=c=>c&&c.r>215&&c.g>215&&c.b>215&&c.a>0.01&&c.a<0.99;
+  const lum=c=>(0.299*c.r+0.587*c.g+0.114*c.b)/255;
+  const bgOf=e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){const cs=getComputedStyle(n);if(cs.backgroundImage!=='none'&&!/^rgba\(255, 255, 255/.test(cs.backgroundImage))return null;const c=pr(cs.backgroundColor);if(c&&c.a>0.6)return c}return {r:221,g:216,b:208,a:1}};
+  pg.querySelectorAll('*').forEach(e=>{if(e.closest('svg')&&e.tagName!=='svg')return;const r=e.getBoundingClientRect();if(r.width<6||r.height<6)return;const cs=getComputedStyle(e);
+    const bg=pr(cs.backgroundColor);if(wh(bg)){e.style.setProperty('background-color',bg.a>=0.3?'var(--inscard2)':`rgba(26,26,23,${(bg.a*0.55).toFixed(3)})`,'important');e.setAttribute('data-insw','1')}
+    if(parseFloat(cs.borderTopWidth)>0){const bd=pr(cs.borderTopColor);if(wh(bd)){e.style.setProperty('border-color','rgba(26,26,23,.22)','important');e.setAttribute('data-insw','1')}}
+    const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
+setInterval(insTint,1200);
+document.getElementById('ver').textContent='build nova 488';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
