@@ -6887,8 +6887,8 @@ async function whatPlane(){
     if(!P.length)return reply("I don't see any planes close by right now.");
     const p=P.slice().sort((a,b)=>(a.dist+a.alt/2000)-(b.dist+b.alt/2000))[0],air=/^[A-Z]{3}\d/.test(p.cs||''),num=String(p.cs||'').replace(/^[A-Z]{3}/,'');
     const who=air&&p.airline?`${p.airline} ${num}`:p.cs?p.cs:'a private plane';
-    const ty=p.desc?String(p.desc).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bA-(\d{3})/,'A$1'):'';
-    const route=p.from&&p.to&&p.from.city&&p.to.city?` from ${p.from.city} to ${p.to.city}`:'';
+    const ty=p.desc?String(p.desc).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bA-(\d{3})/,'A$1').replace(/\b(Erj|Crj|Dhc|Atr|Bae|Cl|Md|Dc)\b/g,m=>m.toUpperCase().split('').join(' ')).replace(/(\b[A-Z]( [A-Z])*)-(\d)/g,'$1 $3'):'';
+    const apn=x=>x?(x.city||(TRIP_AP[x.code]&&TRIP_AP[x.code][2])||''):'',fc=apn(p.from),tc=apn(p.to),route=fc&&tc?` from ${fc} to ${tc}`:tc?` heading to ${tc}`:fc?` that came from ${fc}`:'';
     let land='';const ap=p.to&&TRIP_AP[p.to.code];
     if(ap&&p.vs<-300&&p.kt>60){const br=(p.brg||0)*Math.PI/180,pla=CFG.lat+p.dist*Math.cos(br)/111.2,plo=CFG.lon+p.dist*Math.sin(br)/(111.2*Math.cos(CFG.lat*Math.PI/180)),km=gcKm(pla,plo,ap[0],ap[1]);
       if(km<160)land=` It's coming down into ${ap[2].replace(/, Ontario$/,'')}, landing in about ${Math.max(2,Math.round(km/(p.kt*1.852)*60+4))} minutes.`}
@@ -9286,7 +9286,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(xOn('car')&&has(/\b(car|the ev|car battery|charging)\b/)){showFor('car');return reply(carSay())}
   if(has(/\b(weather maps?|maps)\b/)){showFor('maps');return reply(rlSay())}
   if(has(/\b(radar loop|rain (radar|loop|map)|snow (radar|map)|precip\w*|is it (going to )?(rain|snow)\w* nearby)\b/)){showFor('rloop');return reply(rlSay())}
-  if(has(/\bwhat('?s| is) (that|this) (plane|jet|aircraft|flight|airplane)\b|\bwhat plane is (that|this)\b|\bwhat'?s flying (over|overhead|above)\b|\bwhich plane is (that|this|overhead)\b|\bwhose plane\b/)){whatPlane();return}
+  if(has(/\bwhat('?s| is) (that|this) (plane|jet|aircraft|flight|airplane)\b|\bwhat plane is (that|this)\b|\bwhat'?s flying (over|overhead|above)\b|\bwhich plane is (that|this|overhead)\b|\bwhose plane\b|\b(?:plane|jet|airplane|aircraft)\b.{0,12}\b(?:is )?(?:that|this)\b|\b(?:that|this|the) (?:plane|jet|airplane|aircraft)\b|\bwhat(?:'?s| is)? (?:that )?(?:plane|jet|airplane|aircraft)\b/)){whatPlane();return}
   if(/\bobservatory\b/.test(t))return reply('The Observatory page has been taken out of Nova.');
   if(has(/\b(space station|iss)\b/)){if(!SKY.tle)skyLoad();return reply(skyNext(36)?skyPassSay(skyNext(36)):"There's no visible space station pass in the next day or so.")}
   if(has(/\b(northern lights|aurora)\b/)){return reply(SKY.aur?`Northern lights are possible ${skyWhen(SKY.aur.t)} after ${tripT(SKY.aur.t)}. It's a ${skyStorm(SKY.aur.kp)} geomagnetic storm, so look north, away from town lights.`:"No real chance of northern lights around here in the next day.")}
@@ -11527,8 +11527,8 @@ function voiceRun(cmd){if(window._vidTrain)return;voiceHush(true);clearTimeout(H
   /* Dec 9: a long answer (the flight to Florida) was still playing when the mic heard its own tail end, took it for a follow-up and answered it, cutting itself off. The old check below only caught short exact matches within 25 s. This one catches a rough copy of any length for 90 s: if most of the real words (3+ letters, no filler) of what was heard are in what Nova just said, it was Nova. */
   try{if(L&&c&&Date.now()-L.at<90000){const SW=/^(?:the|and|for|you|your|are|was|were|that|this|with|from|but|not|what|how|who|when|where|why|which|can|could|would|will|should|there|they|them|his|her|its|it's|about|just|yes|has|have|had|get|got|all|any|out|too|very)$/,ew=s=>s.replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!SW.test(w)),cw=ew(c);
     if(cw.length>=3){const sw=new Set(ew(L.t)),hit=cw.filter(w=>sw.has(w)).length;
-      if(hit/cw.length>=.75&&!/^(?:stop|pause|next|skip|cancel|louder|quieter|repeat)\b/.test(c)){fmDiag(`voice: ignored [${c.slice(0,50)}], that was me talking (${hit}/${cw.length} words match what I just said)`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}}}catch(e){}
-  if(L&&c&&Date.now()-L.at<25000&&c.split(' ').length<=6&&!/^(?:stop|pause|next|skip|yes|yeah|yep|no|nope|done|snooze|okay|ok|thanks|thank you|cancel|louder|quieter|go back|repeat)$/.test(c)&&L.t.replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').includes(c)){fmDiag(`voice: ignored [${c}], that was me talking`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}catch(e){}
+      if(hit/cw.length>=.75&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|cancel|louder|quieter|repeat)\b/.test(c)){fmDiag(`voice: ignored [${c.slice(0,50)}], that was me talking (${hit}/${cw.length} words match what I just said)`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}}}catch(e){}
+  if(L&&c&&Date.now()-L.at<25000&&c.split(' ').length<=6&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|yes|yeah|yep|no|nope|done|snooze|okay|ok|thanks|thank you|cancel|louder|quieter|go back|repeat)$/.test(c)&&L.t.replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').includes(c)){fmDiag(`voice: ignored [${c}], that was me talking`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}catch(e){}
   try{if(cmd&&!/\b(command cent(er|re)|hud|away mode)\b/i.test(cmd))hudSeen('voice')}catch(e){}const fol=VOICE.follow;VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();
   cmd=(cmd||'').trim();
   /* a follow-up in a conversation: silence or "thanks" just ends it */
@@ -12451,7 +12451,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 480';
+document.getElementById('ver').textContent='build nova 481';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
