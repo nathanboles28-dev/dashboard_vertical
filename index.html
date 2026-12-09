@@ -4196,7 +4196,7 @@ const CFG={
     {type:'maps',      secs:60},
     {type:'cams',      secs:40},
     {type:'news',      secs:40},   // team news: a featured story to read + more headlines
-    {type:'townnews',  secs:30},   // Around here: local headlines
+    // Around here (townnews) taken out of the rotation Dec 9
     {type:'world',     secs:30},   // North America: top stories, with BREAKING when something major happens
     {type:'tx',        secs:35},
     {type:'home',      secs:30},   // Home: your lights, plugs and Rokus from Homebridge (needs the nova-home helper on this Mac)
@@ -12451,7 +12451,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 479';
+document.getElementById('ver').textContent='build nova 480';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
