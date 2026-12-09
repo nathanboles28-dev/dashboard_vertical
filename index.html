@@ -11444,6 +11444,10 @@ function voiceUI(){let el=$('vMic');if(!el){el=document.createElement('div');el.
 function voiceChime(up){try{const A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[up?660:880,up?990:660].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g).connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)});setTimeout(()=>A.close(),900)}catch(e){}}
 function voiceRun(cmd){voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(()=>voiceHush(false),4000);try{const L=window._lastSpoke,c=String(cmd||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+  /* Dec 9: a long answer (the flight to Florida) was still playing when the mic heard its own tail end, took it for a follow-up and answered it, cutting itself off. The old check below only caught short exact matches within 25 s. This one catches a rough copy of any length for 90 s: if most of the real words (3+ letters, no filler) of what was heard are in what Nova just said, it was Nova. */
+  try{if(L&&c&&Date.now()-L.at<90000){const SW=/^(?:the|and|for|you|your|are|was|were|that|this|with|from|but|not|what|how|who|when|where|why|which|can|could|would|will|should|there|they|them|his|her|its|it's|about|just|yes|has|have|had|get|got|all|any|out|too|very)$/,ew=s=>s.replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!SW.test(w)),cw=ew(c);
+    if(cw.length>=3){const sw=new Set(ew(L.t)),hit=cw.filter(w=>sw.has(w)).length;
+      if(hit/cw.length>=.75&&!/^(?:stop|pause|next|skip|cancel|louder|quieter|repeat)\b/.test(c)){fmDiag(`voice: ignored [${c.slice(0,50)}], that was me talking (${hit}/${cw.length} words match what I just said)`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}}}catch(e){}
   if(L&&c&&Date.now()-L.at<25000&&c.split(' ').length<=6&&!/^(?:stop|pause|next|skip|yes|yeah|yep|no|nope|done|snooze|okay|ok|thanks|thank you|cancel|louder|quieter|go back|repeat)$/.test(c)&&L.t.replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').includes(c)){fmDiag(`voice: ignored [${c}], that was me talking`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}catch(e){}
   try{if(cmd&&!/\b(command cent(er|re)|hud|away mode)\b/i.test(cmd))hudSeen('voice')}catch(e){}const fol=VOICE.follow;VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();
   cmd=(cmd||'').trim();
@@ -11596,7 +11600,7 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
   const ru=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||aiBusy||spk||dark,R=VOICE.rec;if(VOICE.test)voiceTestUI();if(!R)return;
   if(ru&&typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())VOICE.pauseRu=1;
   if(ru&&!VOICE.paused){VOICE.paused=1;VOICE.armed=0;clearTimeout(VOICE.armT);voiceUI();try{R.abort()}catch(e){}}
-  else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();const pzWait=VOICE.followNext?250:VOICE.pauseRu?2000:300;/* Dec 1: was 2 s after every reply; the 2 s is only needed after the long roundup */
+  else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();const pzWait=VOICE.followNext?600:VOICE.pauseRu?2000:300;/* Dec 1: was 2 s after every reply; the 2 s is only needed after the long roundup */
     if(Date.now()-VOICE.pz>pzWait){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;VOICE.pauseRu=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,pzWait-(Date.now()-VOICE.pz)+10))}
   if(ru)VOICE.pz=0;
   if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;voiceArm(true)}
@@ -12365,7 +12369,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 477';
+document.getElementById('ver').textContent='build nova 478';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
