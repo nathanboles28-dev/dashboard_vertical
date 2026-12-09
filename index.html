@@ -5384,7 +5384,8 @@ const nfSpec=L=>(L||[]).filter(x=>!x[3]||(()=>{const m=new Date().getMonth();ret
 const nfRx=k=>{const v=((CFG.newsFeed||{}).rules||{})[k];try{return v?new RegExp(v,'i'):null}catch(e){return null}};
 const newsBlock=/\b(india|indian|mumbai|delhi|bengaluru|bangalore|kolkata|chennai|hyderabad|nse|bse|sensex|nifty|rupees?|crore|lakh)\b|₹|\bRs\.? ?\d|\(nse:|\(bse:|dividend|record date|stock price|shares (rise|fall|jump)|earnings call/i;
 const newsSpam=/\b(live ?streams?|stream(ing)? free|watch (it )?(live|online|free)|how to watch|on ?demand|tv channel|nfhs network|varsity|reddit streams?|crackstreams|buffstreams|live score updates?|play[- ]by[- ]play|live free|live\.tv|free (nhl|ohl|hockey|game)|game ons?|full game replay)\b|\(watch\)|^\W*\+\+|\bwatch\b.{0,40}\blive\b|\blive\b.{0,40}\bwatch\b|[\u{1D400}-\u{1D7FF}]|\[s\s*t\s*r\s*e\s*a\s*m|(\b\w\s){5,}/iu;
-const newsOK=n=>{const x=`${n.t||n.title||''} ${n.d||n.sum||''}`;return !newsBlock.test(x)&&!newsSpam.test(x)};
+const newsBet=/promo codes?|bonus codes?|sign[- ]?up bonus|deposit match|bet\s?(?:mgm|rivers|365|365)|draftkings|fanduel|dabble|caesars|betmgm|bet365|prizepicks|underdog fantasy|sportsbook|sports ?betting|\bbetting\b|\bodds\b|\bparlays?\b|\bprops? bets?\b|best bets?|player props?|(?:player|best|expert|our|top|daily|prop) picks?|picks? (?:and|&|,) (?:predictions?|odds|best bets)|predictions?(?:,| and|&)? (?:odds|picks|best bets)|odds.{0,20}predictions?|\bspread\b|over\/under|\bwager|gambl|free bets?|bet \$|\$\d+ (?:bonus|in bonus|deposit)/i;
+const newsOK=n=>{const x=`${n.t||n.title||''} ${n.d||n.sum||''}`;return !newsBlock.test(x)&&!newsSpam.test(x)&&!newsBet.test(x)};
 /* local stories must match your area (rules in your private settings): not somewhere else with the same name */
 const localOK=n=>{if(!newsOK(n))return false;const R=(CFG.newsFeed||{}).rules||{},x=`${n.t} ${n.d||''}`,src=String(n.src||''),rx=v=>{try{return v?new RegExp(v,'i'):null}catch(e){return null}};
   const nh=rx(R.notHere);if(nh&&nh.test(n.t))return false;const T=(R.tags||{})[n.tag];
@@ -5457,7 +5458,7 @@ async function loadNews(){if(CFG.newsFeed){if(await loadNewsFeed())return;clearT
   /* your team named in the headline counts most, then how recent it is */
   const fresh=items.filter(i=>Date.now()-i.date<maxAge),seen=new Set();
   const named=i=>(i.T.words||[]).some(w=>new RegExp('\\b'+w+'\\b','i').test(i.title));
-  const junk=/power rankings?|odds|betting|picks|parlay|prediction|fantasy|free agency tracker|mock draft/i;
+  const junk=/power rankings?|odds|betting|picks|parlay|prediction|fantasy|free agency tracker|mock draft|promo code|bonus code|dabble|draftkings|fanduel|betmgm|sportsbook/i;
   const out=fresh.filter(i=>!(CFG.newsFeed&&(junk.test(i.title)||!named(i)))).filter(i=>{const k=i.title.toLowerCase().slice(0,60);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.date-a.date);
   if(out.length||CFG.newsFeed)newsItems=out;
   if($('pNews').classList.contains('on'))renderNews();
@@ -9705,7 +9706,7 @@ function renderGameday(){
   let pgH='';if(pre){const gs=P&&P.goalies,badge=x=>{const st=String(x&&x.status||'').toLowerCase();return st.startsWith('confirm')?'<i class="pg-b ok">CONFIRMED</i>':/likely|probable|expected/.test(st)?'<i class="pg-b mb">PROBABLE</i>':x?'<i class="pg-b">UNCONFIRMED</i>':''};
     const gk=(x,c,r)=>`<div style="text-align:${r?'right':'left'}"><b style="color:${c}">${x?esc(x.name):'Not posted yet'}</b>${x&&(x.sv||x.gaa)?`<small>${x.sv?'.'+String(x.sv).replace(/^0?\./,'').slice(0,3)+' SV%':''}${x.gaa?' · '+(+x.gaa).toFixed(2)+' GAA':''}</small>`:''}${badge(x)}</div>`;
     pgH=`<div class="jf-glass ng-box ng-wide"><div class="ng-k"><span>Starting goalies</span><span>${esc(g.us.abbr)} · ${esc(g.them.abbr)}</span></div><div class="pg-gk">${gk(gs&&gs.us,cU,0)}${gk(gs&&gs.them,cT,1)}</div></div>`;
-    const N=(P&&P.news)||[];if(N.length)pgH+=`<div class="jf-glass ng-box ng-wide pg-news"><div class="ng-k"><span>Lineup & news</span><span>latest</span></div>${N.slice(0,4).map(n=>`<div class="pg-n"><b>${esc(n.t)}</b><small>${esc(n.src||'')}${n.at?' · '+tAgo(n.at):''}</small></div>`).join('')}</div>`}
+    const N=((P&&P.news)||[]).filter(newsOK);if(N.length)pgH+=`<div class="jf-glass ng-box ng-wide pg-news"><div class="ng-k"><span>Lineup & news</span><span>latest</span></div>${N.slice(0,4).map(n=>`<div class="pg-n"><b>${esc(n.t)}</b><small>${esc(n.src||'')}${n.at?' · '+tAgo(n.at):''}</small></div>`).join('')}</div>`}
   const html=`<div class="jf-title">${pre?'Game night':'Game day'}</div>
    <div class="ng-body gd-body${pre?' pg':''}">
     <div class="jf-glass ng-vs ng-wide">${side(L)}<div class="ng-when"><b>${esc(fmt(st).replace(/ ?[AP]M$/,''))}</b><span>${/PM$/.test(fmt(st))?'PM':/AM$/.test(fmt(st))?'AM':''} ${st.toDateString()===new Date().toDateString()?'tonight':st.toLocaleDateString([],{weekday:'long'})}${g.venue?' · '+esc(g.venue):''}</span><span>Puck drop in <span class="ng-cd" id="gdCd"></span></span>${g.nets&&g.nets.length?`<em>${g.nets.map(n=>esc(netName(n).toUpperCase())).join(' · ')}</em>`:''}</div>${side(R)}</div>
@@ -12586,7 +12587,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 501';
+document.getElementById('ver').textContent='build nova 502';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
