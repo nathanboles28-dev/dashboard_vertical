@@ -5152,6 +5152,10 @@ function hmScene(i){const sc=(CFG.home.scenes||[])[i];if(!sc)return;HM.scene=sc.
 function hmTile(n){const d=hmFind(n);if(!d)return `<div class="jf-glass hm-t gone"><div class="ic">${hmSvg('switch')}</div><div><b>${esc(n)}</b><small>Not found</small></div></div>`;
   const st=!d.reach?(hmKind(d)==='light'||hmKind(d)==='plug'?'Off · no power':'Not responding'):!d.on?'Off':d.type==='light'&&d.bri!=null?`On · ${d.bri}%`:d.type==='fan'&&d.speed?`On · ${d.speed}%`:'On';
   return `<div class="jf-glass hm-t ${d.on&&d.reach?'on':'off'}" style="--lc:${hmColor(d)}" onclick="hmSet('${esc(d.name).replace(/'/g,"\\'")}',{on:${!d.on}})"><div class="ic ${hmKind(d)}">${hmSvg(hmKind(d))}</div><div><b>${esc(d.name)}</b><small>${st}</small></div></div>`}
+/* Home: when the music bar or ticker takes space, scale the content down until the last room fits above it */
+function hmFit(){try{const pg=$('pHome'),b=$('hmBody');if(!pg||!b||!pg.classList.contains('on'))return;const kids=[...b.children];kids.forEach(k=>k.style.zoom='');
+  let z=1;while(b.scrollHeight>b.clientHeight+2&&z>0.55){z-=0.04;kids.forEach(k=>k.style.zoom=z.toFixed(2))}}catch(e){}}
+setInterval(hmFit,1500);
 function renderHome(){const b=$('hmBody');if(!b)return;const H=CFG.home||{};
   if(!HM.devs.length){b.innerHTML=`<div class="hm-msg">${HM.err?esc(HM.err)+'.<br>Run the nova-home setup on this Mac.':'Loading your devices…'}</div>`;return}
   /* the house at a glance: each room lit by whatever is on in it */
@@ -5172,7 +5176,7 @@ function renderHome(){const b=$('hmBody');if(!b)return;const H=CFG.home||{};
   const rooms=(H.rooms||[]).map(r=>{const on=r.devices.filter(n=>{const d=hmFind(n);return d&&d.on&&d.reach}).length;
     return `<div class="hm-room"><h3>${esc(r.name)}<span>${on?on+' on':'All off'}</span></h3><div class="hm-grid" style="grid-template-columns:repeat(${Math.min(4,Math.max(2,r.devices.length))},1fr)">${r.devices.map(hmTile).join('')}</div></div>`}).join('');
   const ago=Math.max(1,Math.round((Date.now()-HM.at)/1000)),ft=`<div class="hm-ft">Updated ${ago<60?ago+'s':Math.round(ago/60)+' min'} ago</div>`;
-  b.innerHTML=`<div class="hm-side">${hero}</div><div class="hm-rooms">${rooms}${ft}</div>`}
+  b.innerHTML=`<div class="hm-side">${hero}</div><div class="hm-rooms">${rooms}${ft}</div>`;hmFit()}
 /* small badge in the corner of every page while the main light (home.hero) is on */
 function hmBadge(){const el=$('hmBadge');if(!el)return;const H=CFG.home,h=H&&H.badge&&hmFind(H.hero);
   if(!h||!h.on||!h.reach||($('pHome')&&$('pHome').classList.contains('on'))){el.style.display='none';return}
@@ -12551,7 +12555,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     if(parseFloat(cs.borderTopWidth)>0){const bd=pr(cs.borderTopColor);if(wh(bd)){e.style.setProperty('border-color','rgba(26,26,23,.22)','important');e.setAttribute('data-insw','1')}}
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 setInterval(insTint,1200);
-document.getElementById('ver').textContent='build nova 489';
+document.getElementById('ver').textContent='build nova 490';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
