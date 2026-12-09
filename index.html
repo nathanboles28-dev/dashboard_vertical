@@ -6130,7 +6130,7 @@ function nvCalParse(s){let rest=' '+s+' ',d=null,m,loc='',dur=0,all=false;const 
 function nvCalSay(x){const d=new Date(x.s),day=d.toDateString()===new Date().toDateString()?'today':d.toDateString()===new Date(Date.now()+864e5).toDateString()?'tomorrow':d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
   return `${day}${x.all?'':' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`}
 function calCmd(t){
-  let m=t.match(/^(?:please |can you |could you )?(?:add|put|schedule|create|make|book|set up|pencil in)\s+(.+?)\s+(?:to|on|in|into) (?:my |the |our )?(?:outlook )?calendar$/)||t.match(/^(?:please |can you |could you )?(?:add|put) (?:to|on|in) (?:my |the |our )?calendar:? (.+)$/)||t.match(/^(?:please |can you |could you )?(?:schedule|book|pencil in) (.+)$/)||t.match(/^(?:add|new) (?:an? )?(?:event|appointment|calendar event):? (.+)$/);
+  let m=t.match(/^(?:please |can you |could you )?(?:add|put|schedule|create|make|book|set up|pencil in)\s+(.+?)\s+(?:to|on|in|into) (?:my |the |our )?(?:outlook )?calendar$/)||t.match(/^(?:please |can you |could you )?(?:add|put) (?:to|on|in) (?:my |the |our )?calendar:? (.+)$/)||t.match(/^(?:please |can you |could you )?(?:schedule|book|pencil in) (?=.*\b(?:at \d|\d{1,2}(?::\d{2})? ?(?:am|pm)|noon|morning|afternoon|evening|tonight)\b)(.+)$/)||t.match(/^(?:add|new) (?:an? )?(?:event|appointment|calendar event):? (.+)$/);
   if(!m){const a=t.match(/^add (.+)$/);if(a&&/\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|tonight|jan(?:uary)?|feb(?:ruary)?|march|april|may|june|july|aug(?:ust)?|sept(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/.test(a[1])&&/\b(?:at \d|\d{1,2}(?::\d{2})? ?(?:am|pm)|noon|morning|afternoon|evening|tonight|the \d{1,2}(?:st|nd|rd|th))\b|\b(?:jan|feb|march|april|may|june|july|aug|sept|oct|nov|dec)\w* \d/.test(a[1])&&!/\b(?:list|reminder|alarm|timer)\b/.test(a[1]))m=a}
   if(!m)return null;
   const x=nvCalParse(m[1]);if(!x)return 'When is it? Try "add dentist Tuesday at 3 to my calendar".';
@@ -6527,11 +6527,11 @@ async function axDrive(q){const m=q.match(/\b(?:how (?:long|far)(?: (?:does|will
     return `## Drive from home to ${d.name||to} (looked up for this question)\n${d.km!=null?d.km+' km, ':''}about ${d.tmin||d.min} min${d.tmin&&d.min&&d.tmin!==d.min?` with traffic right now (${d.min} min normally)`:''}`}catch(e){return ''}}
 async function askExtra(q){try{const r=await Promise.all([axWeather(q),axSports(q.toLowerCase()),axDrive(q)].map(p=>Promise.race([p.catch(()=>''),new Promise(z=>setTimeout(()=>z(''),9000))])));return r.filter(Boolean).join('\n\n')}catch(e){return ''}}
 let aiBusy=false;
-async function askNova(q,opt){opt=opt||{};if(aiBusy)return;aiBusy=true;nsCount('asks');wakeScreen&&wakeScreen();
+async function askNova(q,opt){opt=opt||{};if(aiBusy)return;aiBusy=true;const _t0=Date.now();nsCount('asks');wakeScreen&&wakeScreen();
   $('answer').innerHTML='<small>NOVA</small><p class="ai-think">Thinking<i>.</i><i>.</i><i>.</i></p>';$('answer').classList.add('on');clearTimeout(ansT);
   const who=(PRES&&PRES.last)||'';let a='';const ax=await askExtra(q);
   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),40000);const r=await fetch(`${CFG.relay}/ask?key=${encodeURIComponent(SECRETS.calkey)}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:opt.phone?q+' (This will be sent to my phone as a text: include the useful details like address, phone number, hours or times, up to 4 short sentences.)':q,ctx:(ax?ax+'\n\n':'')+aiContext(),who}),signal:ac.signal}).finally(()=>clearTimeout(to));
-    const j=await r.json().catch(()=>({}));a=j.answer||'';try{fmDiag(`ask: [${String(q).replace(/["`\\[\]]/g,'').slice(0,60)}]${ax?' +lookup':''}${j.searched?' · searched the web '+j.searched+'x':''}${j.searchErr?' · web search unavailable: '+String(j.searchErr).slice(0,80):''}${j.error?' · error '+String(j.error).slice(0,80):''}`)}catch(e){}if(!a){console.warn('ask nova',j.error||r.status);a=/key not set/i.test(j.error||'')?"I'm not hooked up to my brain yet. The AI key still needs adding in Cloudflare.":/credit|balance|billing/i.test(j.error||'')?"I'm out of AI credits. Top up in the Anthropic console and I'll be back.":"Sorry, I couldn't reach my brain just now."}}
+    const j=await r.json().catch(()=>({}));a=j.answer||'';try{fmDiag(`ask: [${String(q).replace(/["`\\[\]]/g,'').slice(0,60)}]${' · '+((Date.now()-_t0)/1000).toFixed(1)+'s'}${ax?' +lookup':''}${j.searched?' · searched the web '+j.searched+'x':''}${j.searchErr?' · web search unavailable: '+String(j.searchErr).slice(0,80):''}${j.error?' · error '+String(j.error).slice(0,80):''}`)}catch(e){}if(!a){console.warn('ask nova',j.error||r.status);a=/key not set/i.test(j.error||'')?"I'm not hooked up to my brain yet. The AI key still needs adding in Cloudflare.":/credit|balance|billing/i.test(j.error||'')?"I'm out of AI credits. Top up in the Anthropic console and I'll be back.":"Sorry, I couldn't reach my brain just now."}}
   catch(e){a="Sorry, I couldn't reach my brain just now."}
   /* run any house actions Claude asked for, and keep the tags out of what's said */
   const acted=/\[\[/.test(a);if(/\[\[(?:song|album|shuffle|playlist|music):/i.test(a))window._musQuiet=Date.now();
@@ -9269,6 +9269,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(/^(?:(?:ok|okay|alright)[, ]+)?(?:stop|stop it|stop that|stop talking|stop listening|that'?s all|that'?s it|that'?s enough|enough|be quiet|quiet)(?: please| now| nova)?$/.test(t)){try{speechSynthesis.cancel()}catch(e){}try{if(typeof VOICE!=='undefined'){VOICE.followNext=0;if(VOICE.armed){VOICE.armed=0;clearTimeout(VOICE.armT);voiceUI()}}}catch(e){}try{hideOverlays(false)}catch(e){}return}
   if(has(/\b(pause|freeze|don'?t move)\b/)||has(/\b(stop|stay|hold)\b.*\b(page|screen|rotating|rotation|rotate|moving|here)\b/)||/^hold (?:on|it|up)$/.test(t)){paused=true;clearTimeout(pTimer);pgFreeze();return reply('Okay, I\'ll stay on this page.')}
   if(/^(close|hide|dismiss|done|ok|okay|never ?mind|thanks|thank you)( it| that| this| status| the status)?$/.test(t)){hideOverlays(!/^(ok|okay|never ?mind|thanks|thank you)\b/.test(t));return reply('Okay.')}
+  /* Dec 9: a long open question ("how long is the flight to florida", "what are the health benefits of oatmeal") opened the planes / cams / status / Home tech page because one word matched. 6+ word questions go to Claude first, unless they are asking about something Nova itself shows. */
+  if(aiOn()&&/^(?:what|whats|what's|who|whos|who's|how|hows|how's|do|does|did|should|shall|is|are|was|were|will|would|can|could|tell me|why|when|where|which)\b/.test(t)&&t.split(/\s+/).length>=6&&!/\b(?:overhead|flying (?:over|above)|above us|that plane|this plane|this song|that song|what'?s playing|status|diagnos\w*|broken|disk|hard drives?|space (?:is )?(?:left|free)|space do (?:i|we)|my (?:car|battery|packages?|orders?)|the (?:traffic )?cams?|webcams?)\b/.test(t))return askNova(t);
   if(has(/\b(status|health|what'?s broken|diagnos\w*)\b/)){if($('hpanel').classList.contains('on')){hideOverlays();return reply('Status closed.')}showHealth(20);return reply(healthSay())}
   const xOn=t=>((CFG.extras||{})[t]||{}).on!==false;
   if(xOn('car')&&has(/\b(car|the ev|car battery|charging)\b/)){showFor('car');return reply(carSay())}
@@ -9292,7 +9294,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(/^(show|play) (me )?(everything|all (the )?pages)$/.test(t)||/^smart rotation off$/.test(t)){try{localStorage.removeItem('nova-smart')}catch(e){}return reply('Okay, every page is back in the rotation.')}
   if(/^(smart rotation( on)?|only show what.?s relevant|hide pages you don.?t need)$/.test(t)){try{localStorage.setItem('nova-smart','on')}catch(e){}return reply('Okay, Nova will only show pages when they matter.')}
   if(has(/\b(home tech|tech page|(my|the) computers|disk space|storage space|hard drives?)\b/)){showFor('tech');return reply('Here is Home tech.')}
-  if(has(/\b(backed up|backup (is )?done|did (a|the) backup|log (a|the) backup)\b/)){showFor('tech');markBackup();return reply('Got it, the '+TC().backup+' backup is logged for today.')}
+  if(has(/\b(backed up|backup (is )?done|did (a|the) backup|log (a|the) backup)\b/)&&!/^(?:what|whats|what's|who|whos|who's|how|hows|how's|why|when|where|which|is|are|was|were|will|would|can|could|should|does|do)\b/.test(t)){showFor('tech');markBackup();return reply('Got it, the '+TC().backup+' backup is logged for today.')}
   if(has(/\b(exit|close|stop|leave|end)( the)? (hud|command cent(er|re))\b|\b(normal mode|back to normal|hud off)\b/)){hudSet(false);return reply('Back to the normal pages.')}
   if(has(/\b(hud|command cent(er|re)|away mode)\b/)){hudSet(true);return reply('Command center is up. Say "normal mode" to go back.')}
   if(has(/\bred alert\b/)&&roundupGo({egg:'red'}))return;
@@ -12363,7 +12365,7 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 /* Keep pixels moving to avoid burn-in */
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
-document.getElementById('ver').textContent='build nova 476';
+document.getElementById('ver').textContent='build nova 477';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
