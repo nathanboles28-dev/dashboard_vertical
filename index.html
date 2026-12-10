@@ -2640,6 +2640,7 @@ html.nv2.nvx #nclk.em .d{margin-top:4vw;font-family:'Barlow Condensed','Inter',s
 .rc-ask .rc-askov span{font-size:1.9vw;color:#c9c4b8;margin-top:.3vw}
 .rc-ask .hl-slot{height:34vw!important;aspect-ratio:auto!important}
 .rc-ask video{width:100%!important;height:100%!important;object-fit:cover}
+
 /* ===== Time to leave (takes over the screen) ===== */
 #lvTake{position:fixed;inset:0;z-index:55;background:#141413;color:#efe9dc;display:none;flex-direction:column;padding:6vw 5vw;gap:0;font-family:'NovaSans','Inter',sans-serif}
 #lvTake.on{display:flex;animation:lvIn .6s ease}
@@ -8470,6 +8471,24 @@ function puPlan(e){const no=puNo(e),P=no?PU.d[no]:null;let land=e.start.getTime(
   const intl=P?P.intl:false,landed=P&&/arrived|landed/i.test(P.status||'');
   const taxi=15,cust=intl?(P&&P.customs!=null?P.customs:25):0,bags=20,ready=land+(taxi+cust+bags)*60000;
   return {no,P,land,ready,intl,landed,src,mins:{taxi,cust,bags},term:(P&&P.term)||''}}
+/* ===== Rain / snow heads-up (Dec 10): says it once when precipitation is about to start ===== */
+const WXS={at:0,said:0};
+function wxSoonCheck(d,now){now=now||Date.now();const m=d&&d.minutely_15;if(!m||!m.time)return '';
+  const T=m.time.map(t=>new Date(t).getTime()),P=m.precipitation||[],S=m.snowfall||[],Tm=m.temperature_2m||[];
+  let i0=T.findIndex(t=>t+15*60000>now);if(i0<0)return '';
+  if((+P[i0]||0)>=.1)return '';                                   /* already wet: nothing to warn about */
+  for(let i=i0+1;i<T.length&&T[i]-now<=60*60000;i++){if((+P[i]||0)>=.2){
+    const mins=Math.max(5,Math.round((T[i]-now)/60000/5)*5),snow=(+S[i]||0)>0||(+Tm[i]<.5),heavy=(+P[i]||0)>=1.5;
+    return `Heads up: ${heavy?'heavy ':''}${snow?'snow':'rain'} should start in about ${mins} minutes.`}}
+  return ''}
+async function wxSoon(){try{const C=CFG.wxSoon||{};if(C.on===false)return;const now=Date.now(),h=new Date().getHours()+new Date().getMinutes()/60;
+  if(now-WXS.at<10*60000)return;WXS.at=now;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${CFG.lat}&longitude=${CFG.lon}&minutely_15=precipitation,snowfall,temperature_2m&forecast_minutely_15=6&past_minutely_15=1&timezone=auto`;
+  const d=await (await fetch(u)).json();const msg=wxSoonCheck(d,now);if(!msg||now-WXS.said<3*3600000)return;WXS.said=now;
+  toast('🌧 <b>'+esc(msg.replace('Heads up: ',''))+'</b>');try{fmDiag('dash wx-soon: '+msg)}catch(e){}
+  const quiet=h<(C.from||8)||h>=(C.to||21.5)||(typeof focusOn==='function'&&focusOn())||(typeof AUD!=='undefined'&&AUD.kind==='sleep');
+  if(!quiet&&CFG.remote&&CFG.remote.speak)speak(msg)}catch(e){}}
+setInterval(wxSoon,60000);setTimeout(wxSoon,20000);
 /* ================= Time to leave =================
    An event on your calendar with an address takes over the screen 30 minutes before you need to go:
    a countdown ring, the drive right now (live traffic when TomTom is set up), what it's like outside, and where.
@@ -12658,7 +12677,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 518';
+document.getElementById('ver').textContent='build nova 519';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
