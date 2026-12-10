@@ -2990,6 +2990,22 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* live game score bug across the top (Dec 9) */
+#sbug{display:none;position:fixed;left:0;right:0;top:0;height:7.4vw;z-index:46;background:#141412;color:#fff;font-family:'NovaSans','Inter',sans-serif;align-items:stretch;box-shadow:0 .4vw 1.2vw rgba(0,0,0,.25)}
+body.hasSbug #sbug{display:flex}body.hasSbug #nticker{display:none!important}
+#sbug .sb-t{flex:1;display:flex;align-items:center;gap:1.6vw;padding:0 2.4vw;background:var(--tc);color:var(--tx);position:relative;min-width:0}
+#sbug .sb-t.h{justify-content:flex-end}
+#sbug .sb-t img{width:5.4vw;height:5.4vw;object-fit:contain;filter:drop-shadow(0 .2vw .4vw rgba(0,0,0,.35))}
+#sbug .sb-t b{font:800 4.4vw/1 'NovaSans','Inter',sans-serif;letter-spacing:.02em}
+#sbug .sb-t small{font:600 1.9vw/1 'NovaSans','Inter',sans-serif;opacity:.85;letter-spacing:.04em}
+#sbug .sb-pp{position:absolute;bottom:0;left:0;right:0;height:1.7vw;background:#ffd23f;color:#141412;font:800 1.35vw/1.7vw 'NovaSans','Inter',sans-serif;text-align:center;letter-spacing:.12em}
+#sbug .sb-s{flex:none;width:10.5vw;display:grid;place-items:center;font:800 5.6vw/1 'NovaSans','Inter',sans-serif;font-variant-numeric:tabular-nums;background:#1f1f1c}
+#sbug .sb-s.up{animation:sbUp 1.2s ease 3}@keyframes sbUp{50%{background:#ffd23f;color:#141412}}
+#sbug .sb-c{flex:none;width:22vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3vw;background:#141412}
+#sbug .sb-c small{font:700 1.8vw/1 'NovaSans','Inter',sans-serif;letter-spacing:.16em;color:#c9c4b8}
+#sbug .sb-c b{font:800 4vw/1 'NovaSans','Inter',sans-serif;font-variant-numeric:tabular-nums}
+#sbug .sb-c.int small{color:#ff8a5c}#sbug .sb-c.int b{color:#ffd9c8}
+
 #pCams .cam-wrap{left:2.8%!important;right:2.8%!important;bottom:calc(6.2*var(--u))!important;top:calc(11.6*var(--u))!important;gap:calc(1.3*var(--u))!important}
 #pCams .cam-card{padding:calc(.7*var(--u))!important;position:relative}
 #pCams .cam-card .cam-cap{position:absolute;left:calc(.7*var(--u));right:calc(.7*var(--u));bottom:calc(.7*var(--u));z-index:4;margin:0!important;padding:calc(3*var(--u)) calc(2*var(--u)) calc(1.3*var(--u));border-radius:0 0 calc(1.6*var(--u)) calc(1.6*var(--u));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.78))}
@@ -4236,7 +4252,7 @@ html.nv2.nvx.th-ap.th-pro body :is(#pHub,#pKHub):not(#nvA):not(#nvB):not(#nvC) .
 <section id="pLocal" class="page"><div id="locBody"></div></section>
 <section id="pJelly" class="page"><div id="jfBg"></div><div id="jfBody"></div></section>
 <section id="pComing" class="page"><div class="pwrap"><div class="ptitle">Coming up</div><div id="comingBody"></div></div></section>
-<div id="alertBar"></div><div id="goalFx"></div><div id="mini"></div><div id="dots"></div><div id="toast"></div><div id="tkMini"></div><div id="tkAlert"><div class="tk-ai"><div class="tk-ring"></div><span></span></div><div class="tk-at"></div><div class="tk-as"></div></div><div id="answer"></div><div id="ticker"><div id="tkScore"></div><div id="tkPlay"></div></div><div id="nticker"><div class="nt-track" id="ntTrack"></div></div><div id="dimmer"></div><div id="hdot" title=""></div><div id="hpanel"></div><div id="intro"></div><div id="celeb"></div><div id="bday"></div><div id="night"></div><div id="morning"></div><div id="lwf"><div class="p">🌺</div><b>Lest we forget</b><span>Two minutes of silence · Remembrance Day</span></div>
+<div id="sbug"></div><div id="alertBar"></div><div id="goalFx"></div><div id="mini"></div><div id="dots"></div><div id="toast"></div><div id="tkMini"></div><div id="tkAlert"><div class="tk-ai"><div class="tk-ring"></div><span></span></div><div class="tk-at"></div><div class="tk-as"></div></div><div id="answer"></div><div id="ticker"><div id="tkScore"></div><div id="tkPlay"></div></div><div id="nticker"><div class="nt-track" id="ntTrack"></div></div><div id="dimmer"></div><div id="hdot" title=""></div><div id="hpanel"></div><div id="intro"></div><div id="celeb"></div><div id="bday"></div><div id="night"></div><div id="morning"></div><div id="lwf"><div class="p">🌺</div><b>Lest we forget</b><span>Two minutes of silence · Remembrance Day</span></div>
 <div id="ver" style="position:fixed;right:1vw;bottom:calc(.5*var(--u));z-index:3;font-size:calc(1.2*var(--u));color:#fff;opacity:.4"></div>
 <script>
 /* Dec 1 ("still super slow"): a freeze meter. Times every timer, animation frame and event handler; anything over 40 ms is
@@ -5880,9 +5896,32 @@ function loadPBP(L,g){
     pbp[k]={list:list||(c&&c.list)||[],at:Date.now(),busy:false};drawTicker();
   })();
 }
+/* score bug: away left, home right, clock in the middle; intermission counts down */
+const SB={live:[],int:{},last:{}};
+function sbDraw(){const el=$('sbug');if(!el)return;const live=(SB.live||[]).filter(x=>x.g&&x.g.state==='in');if(!live.length){document.body.classList.remove('hasSbug');return}
+  const it=live[Math.floor(Date.now()/12000)%live.length],g=it.g,lv=LV&&LV._g&&LV._g.id===g.id&&Date.now()-lvAt<120000?LV:null;
+  const col=ab=>(typeof NGC!=='undefined'&&(NGC[ab]||NGO[ab]))||'#3a3a36',tx=c=>{try{return ngLum(c)>.42?'#141412':'#fff'}catch(e){return '#fff'}};
+  const sA=lv?lv.away.score:g.sA,sH=lv?lv.home.score:g.sH,lgA=(lv&&lv.away.logo)||g.lA||'',lgH=(lv&&lv.home.logo)||g.lH||'';
+  const brk=lv?lv.state==='int':/end of|intermission|\bint\b/i.test((g.live&&g.live.text)||'');
+  const per=((lv&&lv.per)||(g.live&&g.live.per)||'').toUpperCase();let top=per,mid='';
+  if(brk){const k=g.id+'|'+per;let left;
+    if(lv&&lv.clock){const m=String(lv.clock).match(/(\d+):(\d+)/);if(m)left=(+m[1])*60+(+m[2])-Math.floor((Date.now()-lvAt)/1000)}
+    if(left==null){SB.int[k]=SB.int[k]||Date.now();left=18*60-Math.floor((Date.now()-SB.int[k])/1000)}
+    top=(per?per+' ':'')+'INT';mid=left>0?mmss(left):'Soon'}
+  else if(lv&&lv.clock){const m=String(lv.clock).match(/(\d+):(\d+)/);let t=m?(+m[1])*60+(+m[2]):0;if(lv.running)t=Math.max(0,t-Math.floor((Date.now()-lvAt)/1000));mid=mmss(t)}
+  else if(g.live&&g.live.clock!=null&&isFinite(g.live.clock))mid=mmss(Math.max(0,g.live.clock-Math.floor((Date.now()-it.at)/1000)));
+  else mid=esc((g.live&&g.live.text)||'');
+  const pp=lv&&lv.pp&&!brk?lv.pp.s:'',img=u=>u&&/^https?:\/\//.test(u)?`<img src="${esc(u)}" alt="" onerror="this.remove()">`:'';
+  const up=s=>{const k=g.id+s,v=s==='a'?sA:sH,o=SB.last[k];SB.last[k]=v;if(o!=null&&+v>+o)SB.last[k+'t']=Date.now();return Date.now()-(SB.last[k+'t']||0)<3600?' up':''};
+  const cA=col(g.A),cH=col(g.H);
+  const H=`<div class="sb-t a" style="--tc:${cA};--tx:${tx(cA)}">${img(lgA)}<b>${esc(g.A)}</b>${lv?`<small>SOG ${lv.away.sog}</small>`:''}${pp==='a'?'<i class="sb-pp">POWER PLAY</i>':''}</div>`+
+    `<div class="sb-s${up('a')}">${esc(String(sA))}</div><div class="sb-c${brk?' int':''}"><small>${esc(top)}</small><b>${mid}</b></div><div class="sb-s${up('h')}">${esc(String(sH))}</div>`+
+    `<div class="sb-t h" style="--tc:${cH};--tx:${tx(cH)}">${lv?`<small>SOG ${lv.home.sog}</small>`:''}<b>${esc(g.H)}</b>${img(lgH)}${pp==='h'?'<i class="sb-pp">POWER PLAY</i>':''}</div>`;if(H!==SB.html){SB.html=H;el.innerHTML=H}}
+setInterval(()=>{if(document.body.classList.contains('hasSbug')){sbDraw()}},1000);
+setInterval(()=>{if(document.body.classList.contains('hasSbug')&&!$('pLive').classList.contains('on')&&typeof loadLive==='function')loadLive()},20000);
 function drawTicker(){
   const live=[];lastRes.forEach(r=>r.games.forEach(g=>{if(g.state==='in'&&isFav(r.L,g))live.push({L:r.L,g,at:r.at})}));
-  document.body.classList.toggle('hasTicker',live.length>0);
+  document.body.classList.toggle('hasTicker',false);document.body.classList.toggle('hasSbug',live.length>0);SB.live=live;
   if(!live.length)return;
   live.forEach(x=>loadPBP(x.L,x.g));
   const it=live[Math.floor(tkIdx/3)%live.length],L=it.L,g=it.g,plays=(pbp[r_key(L,g)]||{list:[]}).list;
@@ -12618,7 +12657,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 513';
+document.getElementById('ver').textContent='build nova 514';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
