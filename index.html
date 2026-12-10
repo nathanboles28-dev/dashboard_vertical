@@ -4369,7 +4369,7 @@ const CFG={
   // Until both are filled in, the photos page is skipped.
   // Photos come from your Google Drive folder through the relay (Worker secrets DRIVE_KEY + DRIVE_FOLDER), so no key lives in this file
   observatory:{on:true},   // Nova Observatory page in the rotation
-  leave:{on:true, buffer:5},
+  leave:{on:true, buffer:15},
   seasonal:{on:true, snow:false},   // Christmas snowfall + stripe, Halloween / New Year / Canada Day stripes, countdown in the ticker   // "Time to leave": calendar events with an address take over the screen 30 min before you need to go (buffer = minutes early)
   photos:{on:true},
   // Nicer names on the Tonight page (full team name → what to show)
@@ -5404,6 +5404,9 @@ async function alerts(){
       .filter(p=>(!p.expiration_datetime||new Date(p.expiration_datetime)>now)&&!/end|cancel/i.test(String(p.status_en||p.status||'')))
       .filter(p=>{const k=p.alert_name_en||p.alert_short_name_en;if(!k||seen.has(k))return false;seen.add(k);return true})
       .sort((a,b)=>(rank[a.alert_type]??9)-(rank[b.alert_type]??9));
+    try{const ps=NM.get('wxph',{}),nw=Date.now();for(const x in ps)if(nw-ps[x]>3*864e5)delete ps[x];
+      for(const p of wxAlerts){if(!/warning|watch/i.test(p.alert_type||''))continue;const k=(p.alert_name_en||'')+'|'+(p.publication_datetime||'').slice(0,10);if(ps[k])continue;ps[k]=nw;
+        fmPhone(String(p.text_en||p.alert_text_en||p.descrip_en||'').replace(/\s+/g,' ').slice(0,400)||'In effect for Woodstock.',`⚠️ ${p.alert_name_en||'Weather alert'}`,'warning')}NM.set('wxph',ps)}catch(e){}
     try{const live=new Set(wxAlerts.map(wxKey)),d=NM.get('wxdis',[])||[];if(d.some(k=>!live.has(k)))NM.set('wxdis',d.filter(k=>live.has(k)))}catch(e){}
   }catch(e){console.warn('alerts',e)}
   drawAlert();
@@ -7275,7 +7278,7 @@ function nmAgo(t){const d=new Date(t),dd=Math.round((nmDay(Date.now())-nmDay(d))
   return dd===0?(d.getHours()<12?'this morning':d.getHours()<17?'this afternoon':'this evening')+' at '+tm:dd===1?'yesterday at '+tm:d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}
 function remClose(){const el=$('nvRem');if(el)el.className='';REM_UP=null;clearTimeout(REM_T);setTimeout(remTick,1500)}
 function remTick(){if(REM_UP)return;const now=Date.now(),L=remList(),due=L.find(r=>r.at<=now);
-  if(due){remDrop(due.id);if(now-due.at<12*3600e3){remShow(due);if(due.phone)fmPhone(due.text,'Reminder','bell')}return}
+  if(due){remDrop(due.id);if(now-due.at<12*3600e3){remShow(due);fmPhone(due.text,'Reminder','bell')}return}
   nmWatch()}
 setInterval(remTick,15000);
 /* things Nova notices on her own: the backup overdue (once a day, 9 AM to 10 PM) */
@@ -8485,7 +8488,7 @@ async function wxSoon(){try{const C=CFG.wxSoon||{};if(C.on===false)return;const 
   if(now-WXS.at<10*60000)return;WXS.at=now;
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${CFG.lat}&longitude=${CFG.lon}&minutely_15=precipitation,snowfall,temperature_2m&forecast_minutely_15=6&past_minutely_15=1&timezone=auto`;
   const d=await (await fetch(u)).json();const msg=wxSoonCheck(d,now);if(!msg||now-WXS.said<3*3600000)return;WXS.said=now;
-  toast('🌧 <b>'+esc(msg.replace('Heads up: ',''))+'</b>');try{fmDiag('dash wx-soon: '+msg)}catch(e){}
+  toast('🌧 <b>'+esc(msg.replace('Heads up: ',''))+'</b>');if(h>=7&&h<23)fmPhone(msg.replace('Heads up: ',''),'Weather heads-up','umbrella');try{fmDiag('dash wx-soon: '+msg)}catch(e){}
   const quiet=h<(C.from||8)||h>=(C.to||21.5)||(typeof focusOn==='function'&&focusOn())||(typeof AUD!=='undefined'&&AUD.kind==='sleep');
   if(!quiet&&CFG.remote&&CFG.remote.speak)speak(msg)}catch(e){}}
 setInterval(wxSoon,60000);setTimeout(wxSoon,20000);
@@ -8494,7 +8497,7 @@ setInterval(wxSoon,60000);setTimeout(wxSoon,20000);
    a countdown ring, the drive right now (live traffic when TomTom is set up), what it's like outside, and where.
    Tap it (or say "got it") and it stays away for that event. */
 const LVT={k:'',r:null,at:0,dis:new Set()};
-function lvtPick(){if(CFG.leave&&CFG.leave.on===false)return null;if(typeof calOn==='function'&&!calOn())return null;const now=Date.now(),buf=((CFG.leave&&CFG.leave.buffer)||5)*60000;
+function lvtPick(){if(CFG.leave&&CFG.leave.on===false)return null;if(typeof calOn==='function'&&!calOn())return null;const now=Date.now(),buf=((CFG.leave&&CFG.leave.buffer)||15)*60000;
   for(const e0 of calEvents){if(e0.allDay||!(e0.start instanceof Date))continue;
     let e=e0,pu=null;if(puIs(e0)){pu=puPlan(e0);e=Object.assign({},e0,{loc:'Toronto Pearson Airport'+(pu.term?' Terminal '+pu.term.slice(1):''),start:new Date(pu.ready)})}
     if(!e.loc||(typeof mtgIs==='function'&&mtgIs(e)&&!mtgPhysical(e)))continue;const st=e.start.getTime();if(st<now-5*60000||st>now+5*36e5)continue;
@@ -8507,6 +8510,10 @@ function lvtPick(){if(CFG.leave&&CFG.leave.on===false)return null;if(typeof calO
     if(LVT.dis.has(k))continue;
     if(now>=leaveAt-30*60000&&now<st)return {e,k,leaveAt,drive,r:LVT.k===k&&LVT.r?LVT.r:r,pu}}return null}
 /* phone alerts: a heads-up 30 minutes before you need to leave, then "leave now" (each once, even through reloads) */
+function wxAt(ts){try{const H=WXD&&WXD.hr;if(!H||!H.time)return '';let i=H.time.findIndex(t=>new Date(t).getTime()>ts-30*60000);if(i<0)return '';
+  const t=Math.round(H.temperature_2m[i]),k=+H.weather_code[i],pp=(H.precipitation_probability||[])[i],d=String(WXT[k]||'').toLowerCase();
+  const tip=(k>=71&&k<=77)||k===85||k===86?' Dress warm, snow.':(k>=51&&k<=67)||(k>=80&&k<=82)?' Grab an umbrella.':t<=-10?' Very cold, hat and gloves.':'';
+  return `${t}°${d?' and '+d:''}${pp>=30?` (${pp}% chance of precipitation)`:''}.${tip}`}catch(e){return ''}}
 function lvtPhone(e,k,leaveAt,drive,pu,r){try{const now=Date.now(),sent=NM.get('lvsent',{});
   for(const x in sent)if(now-sent[x]>24*36e5)delete sent[x];
   const hd=h=>{const m=Math.round(h);return m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):m+' min'};
@@ -8514,8 +8521,15 @@ function lvtPhone(e,k,leaveAt,drive,pu,r){try{const now=Date.now(),sent=NM.get('
   const traf=r&&r.delay?` (+${r.delay} min traffic)`:'';
   const where=pu?'Pearson'+(pu.term?' Terminal '+pu.term.slice(1):''):e.loc;
   const send=(tag,title,msg)=>{if(sent[k+tag])return;sent[k+tag]=now;NM.set('lvsent',sent);fmPhone(msg,title,'car');fmDiag('leave alert sent: '+title)};
-  if(now>=leaveAt-30*60000&&now<leaveAt-2*60000)send('|30',`Leave by ${fmt(new Date(leaveAt))} · ${e.title}`,`${why}. Drive to ${where} is ${hd(drive)}${traf}. That gets you there ${pu?'15 minutes before they\'re ready':'a few minutes early'}.`);
+  const early=pu?15:((CFG.leave&&CFG.leave.buffer)||15),wxs=wxAt(pu?pu.ready:e.start.getTime());
+  if(now>=leaveAt-150*60000&&now<leaveAt-35*60000)send('|plan',`${e.title} · leave by ${fmt(new Date(leaveAt))}`,`${why[0].toUpperCase()+why.slice(1)} at ${where}. Drive is ${hd(drive)}${traf}. Leave by ${fmt(new Date(leaveAt))} to get there ${early} minutes early.${wxs?' Weather then: '+wxs:''}`);
+  if(now>=leaveAt-30*60000&&now<leaveAt-2*60000)send('|30',`Leave by ${fmt(new Date(leaveAt))} · ${e.title}`,`${why}. Drive to ${where} is ${hd(drive)}${traf}. That gets you there ${pu?'15 minutes before they\'re ready':early+' minutes early'}.${wxs?' '+wxs:''}`);
   if(now>=leaveAt-2*60000&&now<leaveAt+20*60000)send('|now',`Time to leave · ${e.title}`,`${why}. ${hd(drive)} to ${where}${traf}.`)}catch(x){}}
+function calPhone(){try{if(typeof calOn==='function'&&!calOn())return;const now=Date.now(),sent=NM.get('calsent',{});for(const x in sent)if(now-sent[x]>2*864e5)delete sent[x];
+  for(const e of calEvents){if(e.allDay||!(e.start instanceof Date))continue;const st=e.start.getTime(),k=e.title+'|'+st;if(sent[k])continue;
+    if(e.loc&&!(typeof rtSkip==='function'&&rtSkip(e.loc))&&!(typeof mtgIs==='function'&&mtgIs(e)&&!mtgPhysical(e)))continue;  /* has an address: the leave alerts cover it */
+    if(st-now<=16*60000&&st-now>=10*60000){sent[k]=now;NM.set('calsent',sent);fmPhone(`Starts at ${fmt(e.start)}.${e.loc?' '+e.loc+'.':''}`,`In 15 min · ${e.title}`,'calendar')}}}catch(x){}}
+setInterval(calPhone,60000);
 async function lvtTraffic(P){if(LVT.k===P.k&&Date.now()-LVT.at<5*60000)return;LVT.k=P.k;LVT.at=Date.now();
   try{const r=await tfetch(relayBase()+`/route?key=${encodeURIComponent(SECRETS.calkey)}&lat=${CFG.lat}&lon=${CFG.lon}&traffic=1&q=${encodeURIComponent(P.e.loc)}`,20000),d=await r.json();if(!d.error&&!d.none)LVT.r=d}catch(e){}}
 function lvtTick(){let el=$('lvTake');const P=lvtPick();
@@ -12677,7 +12691,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 519';
+document.getElementById('ver').textContent='build nova 520';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
