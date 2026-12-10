@@ -6058,7 +6058,7 @@ function dimmer(){
   const D=CFG.dim||{},lv=+D.level||0,mins=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return h*60+(m||0)};
   const n=new Date(),now=n.getHours()*60+n.getMinutes(),a=mins(D.from),b=mins(D.to);
   const on=lv>0&&(a<b?(now>=a&&now<b):(now>=a||now<b));
-  const dv=on&&!document.body.classList.contains('hasSbug')?Math.min(.85,lv):0;$('dimmer').style.opacity=dv;const nt=$('nticker');if(nt){nt.style.transition='filter 30s linear';nt.style.filter=dv?`brightness(${(1-dv).toFixed(2)})`:''}
+  const dv=on?Math.min(.85,lv):0;$('dimmer').style.opacity=dv;['nticker','sbug','tkMini'].forEach(i=>{const e=$(i);if(e){e.style.transition='filter 30s linear';e.style.filter=dv?`brightness(${(1-dv).toFixed(2)})`:''}})
 }
 setInterval(dimmer,60000);
 
@@ -12658,7 +12658,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 517';
+document.getElementById('ver').textContent='build nova 518';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
