@@ -4429,7 +4429,6 @@ const CFG={
     {type:'trip',      secs:30},   // family flights: the week before (countdown) and live while they fly (set in your relay)   // Now playing: only while Apple Music is playing on the Macbook
     /* Nova Wrapped retired Dec 3 */   // Nova Wrapped: the 1st to 3rd of each month (trivia champ, recipes, questions, flights)
     {type:'week',      secs:45},
-    {type:'review',    secs:45},   // Sunday evening + Monday morning only
     {type:'local',     secs:40},
     {type:'maps',      secs:60},
     {type:'cams',      secs:40},
@@ -5152,7 +5151,7 @@ function renderGames(){
 setInterval(()=>{if($('pGames').classList.contains('on'))renderGames()},5000);
 
 /* ---------- Page rotation ---------- */
-const PAGE_EL={amazon:'pAmazon',jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',review:'pReview',obs:'pObs',world:'pWorld',townnews:'pTown',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',sat:'pSat',rloop:'pRLoop',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',xbplay:'pXbPlay',maps:'pRLoop',car:'pCar',cams:'pCams',radar:'pRadar',trip:'pTrip',radio:'pRadio',nwrap:'pNWrap'};
+const PAGE_EL={amazon:'pAmazon',jw:'pJW',echo:'pEcho',wall:'pWall',cost:'pCost',world:'pWorld',dashboard:'shift',photos:'pPhotos',games:'pGames',forecast:'pFc',news:'pNews',standings:'pStand',coming:'pComing',jellyfin:'pJelly',gameday:'pGameday',kgameday:'pKgd',local:'pLocal',live:'pLive',hub:'pHub',wrapped:'pWrap',ws:'pWS',recap:'pRecap',khub:'pKHub',week:'pWeek',watch:'pWatch',tech:'pTech',morn:'pMorn',np:'pNP',tx:'pTx',home:'pHome',xbox:'pXbox',xbplay:'pXbPlay',maps:'pRLoop',cams:'pCams',trip:'pTrip',radio:'pRadio'};
 let paused=false;
 let pIdx=-1,pTimer;
 /* bottom page bar: the current page's segment fills left to right, then drains left to right as its time runs out */
@@ -9502,7 +9501,6 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* what Nova costs to run */
   if(/\b(what('?s| is| does)? (this|nova|the dash(board)?|it all|everything|all this) cost(ing)?( me| to run)?|cost of (running|nova|the dash(board)?|all this)|(power|energy|electricity|hydro) (page|use|usage|cost|bill)|how much (power|electricity|energy) (do|does|are|is)|what nova costs)\b/.test(t)){showFor('cost');const C=PWRC(),W=pwrWatts(),tw=Object.values(W).reduce((a,v)=>a+v.w,0),m=tw*24/1000*pwrRate(1)/100*30.4;return reply(`Right now it's all drawing about ${Math.round(tw)} watts. That's about $${m.toFixed(2)} a month.`)}
   /* week in review */
-  if(/\b(week in review|weekly review|review (of )?(the|my|this) week|how was (my|the|this) week|recap (of )?(the|this|my) week)\b/.test(t)){showFor('review');return reply('Here\'s your week.')}
   /* song stories */
   if(/\b(story (behind|with|about|of) (this|the|that) song|what'?s the story( with this song| behind this song| here)?|tell me (about|the story of) (this|the) song|tell me more)\b/.test(t)&&typeof NP!=='undefined'&&NP&&NP.title){const s=NP,have=storyGet(s);
     const say=st=>{const C2=NM.get('fmfsong',{}),k=fmFeatKey(s);try{fmFeatStep(true)}catch(e){}return reply(`${st.h}. ${st.b}`)};
@@ -9642,18 +9640,16 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(aiOn()&&/^(?:what|whats|what's|who|whos|who's|how|hows|how's|do|does|did|should|shall|is|are|was|were|will|would|can|could|tell me|why|when|where|which)\b/.test(t)&&t.split(/\s+/).length>=6&&!/\b(?:overhead|flying (?:over|above)|above us|that plane|this plane|this song|that song|what'?s playing|status|diagnos\w*|broken|disk|hard drives?|space (?:is )?(?:left|free)|space do (?:i|we)|my (?:car|battery|packages?|orders?)|the (?:traffic )?cams?|webcams?)\b/.test(t))return askNova(t);
   if(has(/\b(status|health|what'?s broken|diagnos\w*)\b/)){if($('hpanel').classList.contains('on')){hideOverlays();return reply('Status closed.')}showHealth(20);return reply(healthSay())}
   const xOn=t=>((CFG.extras||{})[t]||{}).on!==false;
-  if(xOn('car')&&has(/\b(car|the ev|car battery|charging)\b/)){showFor('car');return reply(carSay())}
   if(has(/\b(weather maps?|maps)\b/)){showFor('maps');return reply(rlSay())}
-  if(has(/\b(radar loop|rain (radar|loop|map)|snow (radar|map)|precip\w*|is it (going to )?(rain|snow)\w* nearby)\b/)){showFor('rloop');return reply(rlSay())}
+  if(has(/\b(radar loop|rain (radar|loop|map)|snow (radar|map)|precip\w*|is it (going to )?(rain|snow)\w* nearby)\b/)){showFor('maps');return reply(rlSay())}
   if(has(/\bwhat('?s| is) (that|this) (plane|jet|aircraft|flight|airplane)\b|\bwhat plane is (that|this)\b|\bwhat'?s flying (over|overhead|above)\b|\bwhich plane is (that|this|overhead)\b|\bwhose plane\b|\b(?:plane|jet|airplane|aircraft)\b.{0,12}\b(?:is )?(?:that|this)\b|\b(?:that|this|the) (?:plane|jet|airplane|aircraft)\b|\bwhat(?:'?s| is)? (?:that )?(?:plane|jet|airplane|aircraft)\b/)){whatPlane();return}
   if(/\bobservatory\b/.test(t))return reply('The Observatory page has been taken out of Nova.');
   if(has(/\b(space station|iss)\b/)){if(!SKY.tle)skyLoad();return reply(skyNext(36)?skyPassSay(skyNext(36)):"There's no visible space station pass in the next day or so.")}
   if(has(/\b(northern lights|aurora)\b/)){return reply(SKY.aur?`Northern lights are possible ${skyWhen(SKY.aur.t)} after ${tripT(SKY.aur.t)}. It's a ${skyStorm(SKY.aur.kp)} geomagnetic storm, so look north, away from town lights.`:"No real chance of northern lights around here in the next day.")}
   if(has(/\b(the sky|sky tonight|anything in the sky|stargazing)\b/)){return reply(skySay())}
-  if(has(/\bnova wrapped\b|\b(monthly recap|month recap|our stats|monthly stats)\b/)){nwForce=Date.now()+5*60e3;showFor('nwrap');return reply(nwSay())}
   if(has(/\btrivia (score|scores|standings|leader)\b|\bwho'?s winning trivia\b/)){return reply(tvBoard()||'No trivia points yet this month.')}
   if(has(/\b(planes?|flights?|airplanes?|aircraft|radar)\b/)){if(tripPgOn())showFor('trip');return reply(planesSay())}
-  if(has(/\b(satellite|clouds?|storm track)\b/)){showFor('sat');return reply('Here\'s the live satellite view of the Great Lakes.')}
+  if(has(/\b(satellite|clouds?|storm track)\b/)){showFor('maps');return reply(rlSay())}
   if(has(/\b(cams?|webcams?|cameras?|traffic cams?)\b/)){showFor('cams');return reply('Here are the traffic cams.')}
   if(has(/\b(amazon|my packages?|my orders?|(where'?s|where is) my (package|order|delivery))\b/)){showFor('amazon');loadAmz();return reply(amzSay())}
   if(has(/\bhow (long|much|many hours?)\b.*\b(play|gam)|\b(play ?time|time played|gaming (time|history|hours)|hours played|games? (that )?i('?ve| have)? ?(been )?played|what (have )?i('?ve| have)? ?been playing)\b/)){showFor('xbplay');const sx=xpSay(/\byesterday\b/.test(t));loadXp();return reply(sx||"Here's your Xbox playtime.")}
@@ -12839,7 +12835,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 523';
+document.getElementById('ver').textContent='build nova 524';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
