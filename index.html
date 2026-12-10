@@ -9662,7 +9662,7 @@ setTimeout(loadKGD,14000);setInterval(loadKGD,10*60000);
 /* ---------- game night: from an hour before puck drop the game day page takes over, with starting goalies and the latest news ---------- */
 let PG={k:'',d:null,at:0};
 const tAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
-function pgActive(){if(CFG.pregame&&CFG.pregame.on===false)return null;const now=Date.now(),win=((CFG.pregame&&CFG.pregame.mins)||60)*60000;
+function pgActive(){if(CFG.pregame&&CFG.pregame.on===false)return null;const now=Date.now(),win=((CFG.pregame&&CFG.pregame.mins)||5)*60000;
   const chk=(X,type)=>{if(!X||!X.game)return null;const st=Date.parse(X.game.start);return now>=st-win&&now<st?{type,X,st}:null};
   return chk(typeof KGD!=='undefined'&&KGD,'kgameday')||chk(GD,'gameday')}
 async function loadPregame(){const pa=pgActive();if(!pa)return;const g=pa.X.game,k=pa.type+g.id;if(PG.k===k&&Date.now()-PG.at<8*60000)return;
@@ -12587,7 +12587,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 502';
+document.getElementById('ver').textContent='build nova 503';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
