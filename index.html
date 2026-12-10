@@ -3035,7 +3035,7 @@ html body #pFc .gl-fi{width:30px;height:30px;flex:0 0 auto}
 /* Home */
 html body #pHome .jf-title{display:none!important}
 html body #pHome #hmBody{left:42px;right:42px;top:36px;bottom:128px;display:flex;flex-direction:column;gap:22px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Inter',sans-serif}
-html body #pHome .gh-card{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:38px;padding:34px;color:#fff;background:linear-gradient(180deg,rgba(33,41,56,.62),rgba(22,28,40,.72));border:1.5px solid rgba(255,255,255,.085);box-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
+html body #pHome .gh-card{flex:0 0 auto;display:flex;flex-direction:column;border-radius:38px;padding:34px;color:#fff;background:linear-gradient(180deg,rgba(33,41,56,.62),rgba(22,28,40,.72));border:1.5px solid rgba(255,255,255,.085);box-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
 html body #pHome .gh-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
 html body #pHome .gh-top h2{margin:0;font-size:38px;font-weight:700;letter-spacing:-.01em;color:#fff;font-family:inherit!important}
 html body #pHome .gh-chips{display:flex;gap:12px}
@@ -5324,10 +5324,9 @@ function renderHome(){const b=$('hmBody');if(!b)return;const H=CFG.home||{};
     const lit=d.on&&d.reach,st=!d.reach?'No power':lit?'On':'Off';
     return `<div class="gh-dv${lit?' on':''}" onclick="hmSet('${esc(d.name).replace(/'/g,"\\'")}',{on:${!d.on}})">${ghS(ghDevIc(d))}<span>${esc(d.name)} <i>· ${st}</i></span><div class="gh-sw"></div></div>`};
   const grps=R.map(r=>`<div><div class="gh-gl">${esc(r.name)}</div>${r.devices.map(dv).join('')}</div>`).join('');
-  const sc=(H.scenes||[]).length?`<div class="gh-sc">${H.scenes.map((s,i)=>`<div class="${HM.scene===s.name?'cur':''}" onclick="hmScene(${i})">${s.icon||'✨'} ${esc(s.name)}</div>`).join('')}</div>`:'';
   const ago=Math.max(1,Math.round((Date.now()-HM.at)/1000));
   b.innerHTML=`<div class="gl-loc" data-apk="1"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(CFG.city||'Home')} · ${fmt(new Date())}</div><div class="gh-card" data-apk="1"><div class="gh-top"><h2>Home</h2><div class="gh-chips">${chip(nL,'bulb','Active Light','Active Lights')}${chip(nT,'tv','TV','TVs')}${chip(nF,'fan','Fan','Fans')}</div></div>
-    <div class="gh-rooms">${tiles}</div><div class="gh-grps">${grps}</div>${sc}<div class="gh-ft">Updated ${ago<60?ago+'s':Math.round(ago/60)+' min'} ago</div></div>`;hmFit()}
+    <div class="gh-rooms">${tiles}</div><div class="gh-grps">${grps}</div><div class="gh-ft">Updated ${ago<60?ago+'s':Math.round(ago/60)+' min'} ago</div></div>`;hmFit()}
 /* small badge in the corner of every page while the main light (home.hero) is on */
 function hmBadge(){const el=$('hmBadge');if(!el)return;const H=CFG.home,h=H&&H.badge&&hmFind(H.hero);
   if(!h||!h.on||!h.reach||($('pHome')&&$('pHome').classList.contains('on'))){el.style.display='none';return}
@@ -12824,7 +12823,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 521';
+document.getElementById('ver').textContent='build nova 522';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
