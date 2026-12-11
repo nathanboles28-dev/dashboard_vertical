@@ -11107,8 +11107,8 @@ const npEq='<span class="np-eq"><i></i><i></i><i></i><i></i></span>';
 let npvSig='',npvAirWas=false;
 const npvHash=t=>{let h=7;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
 /* "Just played": every song that played on any source (Apple Music, Spotify, YouTube, SiriusXM), newest first; Nova FM's own history fills in behind it */
-function npRecentAdd(x){if(!x||!x.title)return;const R=NM.get('nprecent',[]);if(R[0]&&R[0].title===x.title&&R[0].artist===x.artist)return;R.unshift({...x,at:Date.now()});NM.set('nprecent',R.slice(0,12))}
-function npRecent(){const A=NM.get('nprecent',[]).filter(x=>x&&x.title),F=NM.get('fmhist',[]).filter(x=>!x.brk&&x.title),k=x=>String(x.title).toLowerCase()+'|'+String(x.artist||'').toLowerCase(),seen=new Set(A.map(k));return A.concat(F.filter(x=>!seen.has(k(x)))).slice(0,12)}
+function npRecentAdd(x){if(!x||!x.title||(x.src==='youtube'&&!x.ytm))return;const R=NM.get('nprecent',[]);if(R[0]&&R[0].title===x.title&&R[0].artist===x.artist)return;R.unshift({...x,at:Date.now()});NM.set('nprecent',R.slice(0,12))}
+function npRecent(){const A=NM.get('nprecent',[]).filter(x=>x&&x.title&&!(x.src==='youtube'&&!x.ytm)),F=NM.get('fmhist',[]).filter(x=>!x.brk&&x.title),k=x=>String(x.title).toLowerCase()+'|'+String(x.artist||'').toLowerCase(),seen=new Set(A.map(k));return A.concat(F.filter(x=>!seen.has(k(x)))).slice(0,12)}
 function npvArt(x){const k=npKey(x),A=npArtCache[k];return A&&A.url?A.url:''}
 function npvTile(x){const u=npvArt(x),i=npvHash(x.title+x.artist)%360;
   return `<div class="npv-jp"><div class="npv-ja" style="${u?`background-image:url('${esc(u)}')`:`background:linear-gradient(140deg,hsl(${i},60%,55%),hsl(${(i+50)%360},55%,28%))`}">${u?'':`<b>${esc((x.title||'?').charAt(0))}</b>`}</div><div><b>${esc(x.title||'')}</b><small>${esc(x.artist||'')}</small></div></div>`}
@@ -11195,7 +11195,7 @@ function npPeek(){/* off: Nathan doesn't want the song page popping up on every 
       if(Q.prev==='morn'||!Q.prev){nextPage();return}
       nextPage(Q.prev,Q.left)},secs*1000)}}
 function npUpdate(j,fresh){if(fresh&&j&&j.state==='playing')hudSeen('music started');if(j&&j.state==='playing'&&!/^(youtube|siriusxm|spotify)$/.test(j.src||'')&&typeof FM!=='undefined'&&+NM.get('fmlast',0)&&Date.now()-NM.get('fmlast',0)<30*60000)NM.set('fmlast',Date.now());const prev=NP&&[NP.title,NP.artist,NP.state].join('|');NP=j;if(rgListening(j))rgLoad(true);
-  if(j.state==='playing'){const song=(j.title||'')+'|'+(j.artist||'');if(song!==npLastSong){npLastSong=song;if(fresh)try{if(!j.radio)npRecentAdd({title:j.title,artist:j.artist,album:j.album,src:j.src||''});if(!/^(youtube|siriusxm|spotify)$/.test(j.src||'')&&!j.radio)fmLog({title:j.title,artist:j.artist,album:j.album,year:j.year,genre:j.genre,dur:j.dur});fmSong(j)}catch(e){}if(fresh&&!rgListening(j))setTimeout(npPeek,300)}}
+  if(j.state==='playing'){const song=(j.title||'')+'|'+(j.artist||'');if(song!==npLastSong){npLastSong=song;if(fresh)try{if(!j.radio)npRecentAdd({title:j.title,artist:j.artist,album:j.album,src:j.src||'',ytm:!!j.ytm});if(!/^(youtube|siriusxm|spotify)$/.test(j.src||'')&&!j.radio)fmLog({title:j.title,artist:j.artist,album:j.album,year:j.year,genre:j.genre,dur:j.dur});fmSong(j)}catch(e){}if(fresh&&!rgListening(j))setTimeout(npPeek,300)}}
   else if(j.state==='stopped')npLastSong='';
   const s=npState();if(s){npArt(s).then(()=>{npPaint()});renderNPMini();if($('pNP').classList.contains('on'))renderNP()}
   npApply();}
@@ -12836,7 +12836,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 526';
+document.getElementById('ver').textContent='build nova 527';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
