@@ -11420,7 +11420,8 @@ async function loadTx(){const C=TXC();if(C.on===false)return;txAt=Date.now();
   if(CFG.relay&&C.reported!==false)try{const j=await (await tfetch(relayBase()+'/txnews?lg=mlb',20000)).json();
     const last=w=>String(w||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[ ,]+/).filter(Boolean).pop()||'';
     const official=new Set([...mine,...mlb].filter(x=>x.lg==='MLB'&&x.kind==='sign').map(x=>last(x.who)+'|'+x.ab));
-    (j.deals||[]).forEach(r=>{if(!r.who||!r.at||r.at<since||official.has(last(r.who)+'|'+r.ab))return;
+    const notName=w=>/\b(Angels|Astros|Athletics|Blue Jays|Braves|Brewers|Cardinals|Cubs|Diamondbacks|Dodgers|Giants|Guardians|Mariners|Marlins|Mets|Nationals|Orioles|Padres|Phillies|Pirates|Rangers|Rays|Red Sox|Reds|Rockies|Royals|Tigers|Twins|White Sox|Yankees|Milwaukee|Chicago|Boston|Toronto|Detroit|Houston|Atlanta|Seattle|Cleveland|Minnesota|Colorado|Baltimore|Philadelphia|Pittsburgh|Washington|Cincinnati|Kansas City|Miami|Oakland|Arizona|San Diego|San Francisco|St\.? Louis|Texas|Tampa|Los Angeles|New York)\b/i.test(w)||/\b(Immediately|Abruptly|Quietly|Reportedly|Officially|Finally|Suddenly|Forgotten|Agree|Agrees|Nearing)\b/i.test(w)||!/^\p{Lu}[\p{L}.'’-]+(\s+[\p{L}.'’-]+){1,3}$/u.test(String(w).trim());
+    (j.deals||[]).forEach(r=>{if(!r.who||notName(r.who)||!r.at||r.at<since||official.has(last(r.who)+'|'+r.ab))return;
       (r.id===C.mlbTeam?mine:mlb).push({kind:'rep',lg:'MLB',at:new Date(r.at),team:r.team,ab:r.ab,logo:`https://www.mlbstatic.com/team-logos/${r.id}.svg`,who:r.who,how:(r.how?r.how+' deal':'deal agreed')+(r.src?' · via '+r.src:'')})})}catch(e){console.warn('tx reported',e)}
   const by=(a,b)=>b.at-a.at;TX={mine:mine.sort(by),nhl:nhl.sort(by),mlb:mlb.sort(by)};
   if($('pTx').classList.contains('on'))renderTx()}
@@ -12835,7 +12836,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 525';
+document.getElementById('ver').textContent='build nova 526';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
