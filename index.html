@@ -6893,7 +6893,7 @@ function reply(text){
   if(!T)return;
   nbPub(`${T}-reply`,text).catch(()=>{});
 }
-function showFor(type){if(window._inCmd)hideOverlays();else if(COOK.on)cookClose();const X=(CFG.extras||{})[type],h=X&&X.holdMins?X.holdMins*60:X&&X.holdSecs?X.holdSecs:null;nextPage(type,paused?0:(h||(CFG.remote&&CFG.remote.holdSecs)||60))}
+function showFor(type){if(type==='world'&&!worldBig())return;if(window._inCmd)hideOverlays();else if(COOK.on)cookClose();const X=(CFG.extras||{})[type],h=X&&X.holdMins?X.holdMins*60:X&&X.holdSecs?X.holdSecs:null;nextPage(type,paused?0:(h||(CFG.remote&&CFG.remote.holdSecs)||60))}
 const num=x=>Math.round(x);
 function wxSay(tomorrow){
   if(!WXD)return 'Sorry, I don\'t have the weather yet.';
@@ -8956,8 +8956,8 @@ async function worldLoad(){if(!CFG.relay||!SECRETS.calkey||(CFG.world||{}).on===
   try{const j=await (await tfetch(`${relayBase()}/world?key=${encodeURIComponent(SECRETS.calkey)}`,20000)).json();if(j&&j.items){
     const nm=j.major&&j.major.id!==(WORLD.major&&WORLD.major.id)?j.major:null;WORLD={items:j.items,major:j.major||null,at:Date.now()};
     /* a new major story: show the page once (daytime, screen awake, nothing else going on) */
-    if(nm&&!NM.get('wseen',[]).includes(nm.id)){const h=new Date().getHours();if(h>=8&&h<23&&!(typeof ORB!=='undefined'&&ORB.st)&&!(typeof REM_UP!=='undefined'&&REM_UP)&&!(typeof COOK!=='undefined'&&COOK.on))try{showFor('world')}catch(e){}}
-    if($('pWorld')&&$('pWorld').classList.contains('on'))renderWorld()}}catch(e){console.warn('world',e)}}
+    if(nm&&worldBig()&&!NM.get('wseen',[]).includes(nm.id)){const h=new Date().getHours();if(h>=8&&h<23&&!(typeof ORB!=='undefined'&&ORB.st)&&!(typeof REM_UP!=='undefined'&&REM_UP)&&!(typeof COOK!=='undefined'&&COOK.on))try{showFor('world')}catch(e){}}
+    if($('pWorld')&&$('pWorld').classList.contains('on')){if(worldBig())renderWorld();else try{nextPage()}catch(e){}}}}catch(e){console.warn('world',e)}}
 setTimeout(worldLoad,8000);setInterval(worldLoad,10*60000);
 const wnTag=r=>`<span class="wn-t ${r==='CAN'?'can':r==='US'?'us':'wo'}">${r==='CAN'?'Canada':r==='US'?'U.S.':'World'}</span>`;
 /* the breaking story worth a whole page: the relay's "major" one (serious, several outlets, recent), still fresh, and an actual headline */
@@ -12835,7 +12835,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 524';
+document.getElementById('ver').textContent='build nova 525';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
