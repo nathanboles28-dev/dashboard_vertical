@@ -12099,7 +12099,7 @@ function vDeafCheck(music){
     voiceHush(true);if(rest&&!vFill(rest)){voiceChime(true);voiceRun(rest)}else voiceArm()})
   .finally(()=>{VOICE.rescuing=0})}
 /* fresh start every night at 4 AM: picks up new uploads and clears anything that built up (settings and keys are kept) */
-const bootAt=Date.now();setInterval(()=>{const n=new Date();if(n.getHours()===4&&n.getMinutes()<10&&Date.now()-bootAt>3600e3&&!(typeof JW!=='undefined'&&JW.on))location.reload()},60000);
+const bootAt=Date.now();setInterval(()=>{const n=new Date();if(n.getHours()===4&&n.getMinutes()<10&&Date.now()-bootAt>3600e3&&!(typeof JW!=='undefined'&&JW.on)&&!(typeof AUD!=='undefined'&&AUD.kind)&&!(typeof AMB!=='undefined'&&AMB.on)&&!(typeof SS!=='undefined'&&SS.on))location.reload()},60000);
 function healthPanel(){const L=healthList();$('hpanel').innerHTML=`<h3>🩺 Status</h3>${L.map(x=>`<div class="${x.ok?'ok':'bad'}"><i></i><b>${esc(x.name)}</b><span>${x.ok?'OK':esc(x.why||'problem')}</span></div>`).join('')}<small>${esc(HC.relay.v||'')} · ${esc($('ver')?$('ver').textContent:'')}</small>`}
 /* big numbers count up from zero as a page comes in */
 const CU_SEL='.ts-nrow b,.ts-fun b,#temp,#fTemp,.lc-drm,.cdr-n b,.wr-big,.hb2-rec,.hb2-ld b,.sn-big,.wr-facts b,.hb2-race b,.hb2-sc b';
@@ -12836,7 +12836,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 527';
+document.getElementById('ver').textContent='build nova 528';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
