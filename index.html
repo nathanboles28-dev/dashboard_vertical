@@ -6535,7 +6535,7 @@ async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on th
   const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
   if(v.canPlayType('application/vnd.apple.mpegurl')==='probably'){v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
   else{try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
-    const h=new Hls({maxBufferLength:30});JW.hls=h;h.loadSource(j.url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
+    /* Jellyfin 12 refuses the key in the address: send it as a login header instead */const ju=new URL(j.url),jtk=ju.searchParams.get('api_key');ju.searchParams.delete('api_key');const h=new Hls({maxBufferLength:30,xhrSetup:(x)=>{if(jtk)x.setRequestHeader('Authorization','MediaBrowser Token="'+jtk+'"')}});JW.hls=h;h.loadSource(ju.toString());h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
     h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal){fmDiag('jellyfin: playback error '+d.type);if(d.type==='networkError')h.startLoad();else if(d.type==='mediaError')h.recoverMediaError()}})}catch(e){jwStop(true);return "The video player didn't load."}}
   NM.set('jwNow',{t:j.title,at:Date.now()});NM.set('jwLast',{id:j.id,t:j.title,at:Date.now()});v.onended=()=>{if(JW.it&&JW.it.ep){const id=JW.it.id;jwPlay('',id).then(x=>{fmDiag('jellyfin: episode ended -> '+x);if(!JW.on)jwStop()})}else jwStop()};JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
   paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
@@ -12837,7 +12837,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 529';
+document.getElementById('ver').textContent='build nova 530';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
