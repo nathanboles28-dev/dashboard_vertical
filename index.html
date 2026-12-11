@@ -6327,23 +6327,24 @@ const AUD_SLEEP={snow:'Snowy night',evening:'Evening breeze',rain:'Rain',thunder
 function audSleepKind(t){return /thunder|storm/.test(t)?'thunderstorm':/rain/.test(t)?'rain':/ocean|wave|beach|sea/.test(t)?'ocean':/stream|brook|river|creek|water/.test(t)?'stream':/fire|crackl/.test(t)?'fireplace':/\bfan\b/.test(t)?'fan':/white/.test(t)?'white':/pink/.test(t)?'pink':/brown/.test(t)?'brown':/sleep|nature|relax/.test(t)?'rain':''}
 function audSleep(kind,mins,amb){audStop(true);if(!amb)audMusicPause();const A=window.AudioContext||window.webkitAudioContext;if(!A)return "Sound isn't available here.";
   const c=AUD.ctx||(AUD.ctx=new A());if(c.state==='suspended')c.resume();const g=c.createGain();g.gain.value=0;g.connect(c.destination);AUD.g=g;const N=[g];
+  const WB=audNoise(c,'white').buffer,hit=()=>{const x=c.createBufferSource();x.buffer=WB;x.loop=true;return x},tk=(f)=>{const x=c.createBiquadFilter();x.type='bandpass';x.frequency.value=f;x.Q.value=.7;return x};
   const chain=(src,...fs)=>{let x=src;fs.forEach(f=>{x.connect(f);x=f});return x};
   const filt=(type,f,q)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;N.push(x);return x};
   const lfo=(rate,depth,target,base)=>{const o=c.createOscillator(),og=c.createGain();o.frequency.value=rate;og.gain.value=depth;o.connect(og).connect(target);target.value=base;o.start();N.push(o,og)};
   const layer=(noise,vol,...fs)=>{const s=audNoise(c,noise),lg=c.createGain();lg.gain.value=vol;chain(s,...fs).connect(lg);lg.connect(g);s.start();N.push(s,lg);return lg};
   if(kind==='rain'||kind==='thunderstorm'){layer('pink',.9,filt('highpass',500),filt('lowpass',7000));layer('white',.12,filt('bandpass',3500,.6));
-    const dr=()=>{if(!AUD.kind)return;const s=audNoise(c,'white'),e=c.createGain(),f=filt('bandpass',2000+Math.random()*4000,4);e.gain.value=0;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.25*Math.random(),t+.004);e.gain.exponentialRampToValueAtTime(.001,t+.06);s.start(t);s.stop(t+.08)};
+    const dr=()=>{if(!AUD.kind)return;const s=hit(),e=c.createGain(),f=tk(1500+Math.random()*3500);e.gain.value=0;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.14*Math.random(),t+.004);e.gain.exponentialRampToValueAtTime(.001,t+.05);s.start(t,Math.random()*3);s.stop(t+.07)};
     AUD.crk=setInterval(()=>{for(let i=0;i<3;i++)setTimeout(dr,Math.random()*200)},180);
     if(kind==='thunderstorm'){const th=()=>{if(AUD.kind!=='sleep')return;const s=audNoise(c,'brown'),e=c.createGain(),f=filt('lowpass',140);s.connect(f).connect(e).connect(g);const t=c.currentTime,d=3+Math.random()*4;
         e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(1.6,t+.4+Math.random());e.gain.exponentialRampToValueAtTime(.001,t+d);s.start(t);s.stop(t+d+.1);AUD.thT=setTimeout(th,15000+Math.random()*30000)};AUD.thT=setTimeout(th,4000)}}
   else if(kind==='ocean'){const lg=layer('brown',.9,filt('lowpass',700));lfo(.075,.45,lg.gain,.55);const lg2=layer('pink',.25,filt('highpass',800),filt('lowpass',3000));lfo(.075,.22,lg2.gain,.25)}
   else if(kind==='stream'){const lg=layer('white',.35,filt('bandpass',1800,.7),filt('lowpass',5000));lfo(.9,.08,lg.gain,.35);layer('pink',.4,filt('lowpass',900))}
-  else if(kind==='fireplace'){layer('brown',.8,filt('lowpass',400));const cr=()=>{if(!AUD.kind)return;const s=audNoise(c,'white'),e=c.createGain(),f=filt('highpass',1500);s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(.4*Math.random(),t);e.gain.exponentialRampToValueAtTime(.001,t+.02+Math.random()*.05);s.start(t);s.stop(t+.1)};
+  else if(kind==='fireplace'){layer('brown',.8,filt('lowpass',400));const cr=()=>{if(!AUD.kind)return;const s=hit(),e=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1500;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(.4*Math.random(),t);e.gain.exponentialRampToValueAtTime(.001,t+.02+Math.random()*.05);s.start(t,Math.random()*3);s.stop(t+.1)};
     AUD.crk=setInterval(()=>{if(Math.random()<.5)cr();if(Math.random()<.15)setTimeout(cr,60)},120)}
   else if(kind==='snow'){   /* snowy night: low winter wind that gusts, a faint whistle, and a quiet fire crackling inside */
     const w=layer('brown',.7,filt('lowpass',520));lfo(.06,.35,w.gain,.55);
     const wh=layer('pink',.12,filt('bandpass',750,2.5));lfo(.045,.1,wh.gain,.1);
-    const cr=()=>{if(!AUD.kind)return;const s=audNoise(c,'white'),e=c.createGain(),f=filt('highpass',1800);s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(.12*Math.random(),t);e.gain.exponentialRampToValueAtTime(.001,t+.02+Math.random()*.04);s.start(t);s.stop(t+.08)};
+    const cr=()=>{if(!AUD.kind)return;const s=hit(),e=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1800;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(.12*Math.random(),t);e.gain.exponentialRampToValueAtTime(.001,t+.02+Math.random()*.04);s.start(t,Math.random()*3);s.stop(t+.08)};
     AUD.crk=setInterval(()=>{if(Math.random()<.25)cr()},160)}
   else if(kind==='evening'){   /* sunset: a soft breeze and crickets */
     const w=layer('pink',.35,filt('lowpass',900));lfo(.08,.15,w.gain,.3);
@@ -12836,7 +12837,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 528';
+document.getElementById('ver').textContent='build nova 529';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
