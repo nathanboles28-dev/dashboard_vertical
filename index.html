@@ -6466,9 +6466,11 @@ async function wlPro(k){if(WL.pro===false&&Date.now()-WL.proAt<6*36e5)return nul
   const j=await tfetch(relayBase()+`/wall?key=${encodeURIComponent(SECRETS.calkey)}&theme=${k}&seen=${encodeURIComponent(seen)}`,12000).then(r=>r.json()).catch(()=>null);
   if(!j||j.error||(j.none&&!j.empty)){WL.pro=false;WL.proAt=Date.now();return null}WL.pro=true;if(!j.photo)return null;
   const p=j.photo;return {url:p.url,title:p.title.replace(/^\w/,c=>c.toUpperCase()),by:p.by,desc:p.title,key:p.link}}
-const WL_PRO=['nature','animals','winter','cozy','cities','ocean','canada'];
-async function wlFetch(){const th=wlTheme(),k=th==='mix'?wlPick(WL.pro?['art','nature','nature','animals','animals','space','winter','cozy','cities','ocean','canada']:['art','nature','nature','animals','animals','space']):th;
-  for(let n=0;n<5;n++){try{const r=(WL_PRO.includes(k)?await wlPro(k):null)||(k==='art'?await wlArt():k==='space'?await wlSpace():await wlCommons(k==='animals'?WL_ANI:WL_NAT));
+const WL_PRO=['nature','animals','winter','cozy','cities','ocean','canada','christmas'];
+/* Christmas season (Dec 1-26): only Christmas / winter pictures on the Wallpaper and Main pages */
+const xmasOn=()=>document.body.dataset.hol==='christmas';
+async function wlFetch(){const th=wlTheme(),k=xmasOn()?'christmas':th==='mix'?wlPick(WL.pro?['art','nature','nature','animals','animals','space','winter','cozy','cities','ocean','canada']:['art','nature','nature','animals','animals','space']):th;
+  for(let n=0;n<5;n++){try{const r=(WL_PRO.includes(k)?await wlPro(k):null)||(k==='christmas'?(await wlPro('winter')||await wlCommons(['Featured pictures of winter','Featured pictures of snow'])):k==='art'?await wlArt():k==='space'?await wlSpace():await wlCommons(k==='animals'?WL_ANI:WL_NAT));
       if(r){r.theme=k;let dim=null;await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{dim=[im.naturalWidth,im.naturalHeight];ok()};im.onerror=()=>{if(r.fallback&&im.src!==r.fallback){im.src=r.fallback;r.url=r.fallback}else no()};im.src=r.url});
         WL.seen.push(r.key);WL.seen=WL.seen.slice(-120);NM.set('wlseen',WL.seen);
         /* too small to fill the screen without looking blurry: try another */
@@ -6740,7 +6742,7 @@ function ecGame(){const R=(typeof nextRows!=='undefined'&&nextRows)||[];if(!R.le
   return {r:mine,when:(d===0?(mine.date.getHours()>=17?'Tonight':'Today'):d===1?'Tomorrow':mine.date.toLocaleDateString([],{weekday:'long'}))+' '+fmt(mine.date),more:R[1]}}
 /* the Main page photo: its own wide, text-free photos (not the Wallpaper page's), a new one every 15 minutes */
 function ecPhoto(){if(EC.fetching)return;if(EC.img&&Date.now()-(EC.at||0)<15*60000)return;if(!CFG.relay||!SECRETS.calkey)return;EC.fetching=1;
-  const th=wlPick(['nature','nature','animals','winter','ocean','canada']),seen=(EC.seen||[]).slice(-40).join(',');
+  const th=xmasOn()?wlPick(['christmas','christmas','winter']):wlPick(['nature','nature','animals','winter','ocean','canada']),seen=(EC.seen||[]).slice(-40).join(',');
   tfetch(relayBase()+`/wall?key=${encodeURIComponent(SECRETS.calkey)}&orient=wide&theme=${th}&seen=${encodeURIComponent(seen)}`,12000).then(r=>r.json()).then(j=>{
     const p=j&&j.photo;if(!p||!(p.w>=p.h*1.2)){EC.fetching=0;EC.at=Date.now()-14*60000;return}
     const im=new Image();im.onload=()=>{EC.fetching=0;if(im.naturalWidth<im.naturalHeight*1.2){EC.at=Date.now()-14*60000;return}
@@ -12837,7 +12839,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 530';
+document.getElementById('ver').textContent='build nova 531';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
