@@ -11231,6 +11231,7 @@ async function loadXb(){const C=XBC();if(C.on===false||!CFG.relay||!SECRETS.calk
     const was=XB&&XB.playing?XB.playing.name:'',now=j.playing?j.playing.name:'';
     /* remember when this game started, for "for 1 h 12 min" */
     try{let s=JSON.parse(localStorage.getItem('nova-xb-start')||'null');if(!now)s=null;else if(!s||s.name!==now)s={name:now,at:Date.now()};localStorage.setItem('nova-xb-start',JSON.stringify(s))}catch(e){}
+    try{const sg=(j.state||'')+'|'+now+'|'+JSON.stringify(j.errs||{})+(j.stale?'|stale':'');if(sg!==window._xbLg){window._xbLg=sg;fmDiag('xbox: '+(j.state||'?')+' playing='+(now||'none')+(j.stale?' STALE':'')+' errs='+JSON.stringify(j.errs||{})+' pres='+((j.dbg&&j.dbg.pres)||'-')+(j.dbg&&j.dbg.presStale?' (old answer)':''))}}catch(e){}
     XB=j;if(now&&now!==was&&!xbFirst)xbPeek();xbFirst=false;xbTrack(now);
     if($('pXbox').classList.contains('on'))renderXb()}catch(e){console.warn('xbox',e)}}
 setInterval(()=>{if(XBC().on!==false)loadXb()},120000);
@@ -12839,7 +12840,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 532';
+document.getElementById('ver').textContent='build nova 533';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
