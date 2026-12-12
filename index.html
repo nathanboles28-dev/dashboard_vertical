@@ -6018,7 +6018,7 @@ setInterval(()=>{if(document.body.classList.contains('hasSbug')){sbDraw()}},1000
 setInterval(()=>{if(document.body.classList.contains('hasSbug')&&!$('pLive').classList.contains('on')&&typeof loadLive==='function')loadLive()},20000);
 function drawTicker(){
   const live=[];lastRes.forEach(r=>r.games.forEach(g=>{if(g.state==='in'&&isFav(r.L,g))live.push({L:r.L,g,at:r.at})}));
-  document.body.classList.toggle('hasTicker',false);document.body.classList.toggle('hasSbug',live.length>0);SB.live=live;try{dimmer()}catch(e){}
+  document.body.classList.toggle('hasTicker',false);{const was=document.body.classList.contains('hasSbug');document.body.classList.toggle('hasSbug',live.length>0);if(was!==live.length>0){try{npSkip.clear();npApply()}catch(e){}}}SB.live=live;try{dimmer()}catch(e){}
   if(!live.length)return;
   live.forEach(x=>loadPBP(x.L,x.g));
   const it=live[Math.floor(tkIdx/3)%live.length],L=it.L,g=it.g,plays=(pbp[r_key(L,g)]||{list:[]}).list;
@@ -11174,7 +11174,7 @@ function npTick(){const s=npState();if(!s)return;const pc=s.dur?Math.min(100,s.c
 setInterval(npTick,1000);
 /* show or hide the mini player / home card, and leave the Now playing page when the music stops */
 /* pages where the mini player would cut something off (remembered until the TV refreshes) */
-const npSkip=new Set();
+const npSkip=new Set();setInterval(()=>{if(npSkip.size){npSkip.clear();try{npApply()}catch(e){}}},20*60000);   /* a page the bar was hidden on (while a score bug or ad changed the layout) gets another chance */
 /* boxes on the page whose content no longer fits (cut off) */
 function npClipped(pe){let n=0;pe.querySelectorAll('*').forEach(e=>{if(e.clientHeight<40)return;const o=getComputedStyle(e).overflowY;if((o==='hidden'||o==='clip')&&e.scrollHeight>e.clientHeight+6)n++});return n}
 function npApply(){const s=npState(),C=NPC(),pg=window._curPage||'';
@@ -12839,7 +12839,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 531';
+document.getElementById('ver').textContent='build nova 532';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
