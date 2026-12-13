@@ -2991,6 +2991,10 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Main page: a dash of colour on the clock's colon and the date's number (the new dark theme dropped the old Instrument-only rule) */
+#pEcho .em-time .ec-c{color:#e8a45c!important;-webkit-text-fill-color:#e8a45c!important;font-style:normal}
+#pEcho .em-date .ec-dn{color:#e8a45c!important;-webkit-text-fill-color:#e8a45c!important;font-weight:700}
+
 /* Dec 10: Christmas lights on the four screen edges (Dec 1-26 only, same switch as the other holiday themes). Plain CSS, no script and no canvas:
    each edge is one thin strip of flat bulbs drawn with a repeating pattern, and the twinkle is two groups of bulbs fading in turn, which Chrome
    does on the graphics chip without redrawing the page. About 0.8 MB of graphics memory in total. Stays on in the new graphite style too (the other holiday art is hidden there). */
@@ -12860,7 +12864,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 536';
+document.getElementById('ver').textContent='build nova 537';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
