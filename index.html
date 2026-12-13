@@ -6356,8 +6356,26 @@ function audSleep(kind,mins,amb){audStop(true);if(!amb)audMusicPause();const A=w
   AUD.nodes=N;AUD.kind='sleep';AUD.label=AUD_SLEEP[kind]||'Sleep sounds';AUD.sub='sleep sounds';AUD.off=mins?Date.now()+mins*60000:0;audLevel();audPill();try{fmDiag('player: sleep '+kind)}catch(e){}
   return `${AUD.label}${mins?` for ${mins>=60&&mins%60===0?(mins/60)+' hour'+(mins>60?'s':''):mins+' minutes'}`:''}. Say stop when you're done.`}
 const audDur=t=>{const m=t.match(/\bfor (?:the next )?(\d+|an?|one|two|three|half an?)\s*(hours?|hrs?|minutes?|mins?)\b/);if(!m)return 0;const v=/^(an?|one)$/.test(m[1])?1:m[1]==='two'?2:m[1]==='three'?3:/half/.test(m[1])?.5:+m[1];return Math.round(/^h/.test(m[2])?v*60:v)};
+/* sleep timer for anything: "set a sleep timer for 60 minutes", "turn it off in an hour". When it runs out the show / SiriusXM / music / radio fade out and stop,
+   then Nova goes to the night clock (same as "goodnight"). Rain and other sleep sounds keep going unless they're all that's on. "cancel the sleep timer" clears it. */
+const SLPT={at:0};
+function sleepFire(){SLPT.at=0;const w=(CFG.nightClock&&CFG.nightClock.wakeAt)||7,u=new Date();if(u.getHours()>=w)u.setDate(u.getDate()+1);u.setHours(w,0,0,0);
+  try{nightStop()}catch(e){}try{const v=$('jwVid');if(v)v.volume=1}catch(e){}
+  nclkSet(false);NM.set('emnow',u.getTime());NM.set('emskip',0);NM.set('nlate',0);nclkSnooze=0;try{nclkTick()}catch(e){}try{fmDiag('sleep timer: ran out, lights out')}catch(e){}}
+setInterval(()=>{if(!SLPT.at)return;const rem=SLPT.at-Date.now();
+  if(rem<=0){sleepFire();return}
+  if(rem<=20000){try{const v=$('jwVid');if(v&&typeof JW!=='undefined'&&JW.on)v.volume=Math.max(0,Math.min(1,rem/20000))}catch(e){}}},1000);
+function sleepTimerCmd(t){
+  if(/^(?:cancel|clear|stop|turn off|remove)(?: the| my)? sleep timer$/.test(t)){const had=!!SLPT.at;SLPT.at=0;try{const v=$('jwVid');if(v)v.volume=1}catch(e){}return had?'Sleep timer cancelled.':'There is no sleep timer on.'}
+  let m=t.match(/^(?:(?:please |can you |could you )?(?:set|start|put on|make)(?: me)?(?: a| the| my)? )?sleep timer(?: (?:for|in|of|to|after))? (.+)$/)||t.match(/^(?:turn (?:it|that|this|everything) off|shut (?:it|that|everything) off|stop(?: playing)?|go to sleep|good ?night|lights out) (?:in|after) (.+)$/);
+  if(!m)return null;const ms=tkDur(m[1].replace(/\bone\b/,'1'));if(!ms)return null;
+  const jw=typeof JW!=='undefined'&&JW.on,sx=typeof SXM!=='undefined'&&SXM.on,onlySleep=typeof AUD!=='undefined'&&AUD.kind==='sleep'&&!jw&&!sx;
+  if(onlySleep){AUD.off=Date.now()+ms;audPill()}
+  SLPT.at=Date.now()+ms;try{fmDiag('sleep timer: set for '+tkSay(ms))}catch(e){}
+  return onlySleep?`Okay, off in ${tkSay(ms)}.`:`Okay, sleep timer set for ${tkSay(ms)}. Then lights out.`}
 /* voice: returns a reply, a promise of one, or null when it isn't a player thing */
 function audCmd(t){t=String(t||'').toLowerCase().replace(/[.!?]+$/,'').trim();
+  {const sm=sleepTimerCmd(t);if(sm!=null)return sm}
   if(AUD.kind&&!(typeof tkRing!=='undefined'&&tkRing.length)){
     if(/^(?:stop|pause|turn (?:it|that) off|shut (?:it|that) off|off|that'?s enough|enough|quiet|silence|stop (?:the |that )?(?:radio|podcast|music|sound|sounds|noise|rain|ocean|waves|fan|fireplace|playing|station))(?: please)?$|^(?:turn|switch) off (?:the )?(?:radio|podcast|rain|ocean|waves|fan|fireplace|sound|sounds|noise|white noise)$|^(?:please )?(?:stop|turn off|switch off|shut off|cancel|end|kill|pause)(?: playing)?(?: (?:the|that|this|my|all))?(?: (?:rain|thunderstorm|thunder|storm|ocean|waves?|stream|brook|fan|fireplace|fire|white|pink|brown|radio|podcast|music|sleep|nature|ambient))+(?: (?:sounds?|noise))?(?: please)?$|^(?:please )?(?:turn|switch|shut) (?:the |that |this )?(?:(?:rain|thunderstorm|thunder|storm|ocean|waves?|stream|brook|fan|fireplace|fire|white|pink|brown|radio|podcast|music|sleep|nature|ambient))(?: (?:sounds?|noise))* off(?: please)?$/.test(t)){if(AUD.amb&&typeof AMB!=='undefined'&&AMB.on){ambOff();return 'Back to the dashboard.'}return audStop()}
     if(/\b(?:turn (?:it|that|the (?:radio|podcast|sound|volume)) up|louder|volume up|crank it|a (?:bit|little) louder)\b/.test(t)){AUD.vol=Math.min(1,AUD.vol+.12);audSave();audLevel();audPill();return `Volume ${Math.round(AUD.vol*100)}.`}
@@ -6469,7 +6487,7 @@ async function wlPro(k){if(WL.pro===false&&Date.now()-WL.proAt<6*36e5)return nul
   const p=j.photo;return {url:p.url,title:p.title.replace(/^\w/,c=>c.toUpperCase()),by:p.by,desc:p.title,key:p.link}}
 const WL_PRO=['nature','animals','winter','cozy','cities','ocean','canada','christmas'];
 /* Christmas season (Dec 1-26): only Christmas / winter pictures on the Wallpaper and Main pages */
-const xmasOn=()=>document.body.dataset.hol==='christmas';
+const xmasOn=()=>{try{const h=holidayNow();return !!h&&h.k==='christmas'}catch(e){return document.body.dataset.hol==='christmas'}};   /* asks the calendar directly: right after a restart the page's holiday flag isn't set yet, and the first photo came out as plain nature */
 async function wlFetch(){const th=wlTheme(),k=xmasOn()?'christmas':th==='mix'?wlPick(WL.pro?['art','nature','nature','animals','animals','space','winter','cozy','cities','ocean','canada']:['art','nature','nature','animals','animals','space']):th;
   for(let n=0;n<5;n++){try{const r=(WL_PRO.includes(k)?await wlPro(k):null)||(k==='christmas'?(await wlPro('winter')||await wlCommons(['Featured pictures of winter','Featured pictures of snow'])):k==='art'?await wlArt():k==='space'?await wlSpace():await wlCommons(k==='animals'?WL_ANI:WL_NAT));
       if(r){r.theme=k;let dim=null;await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{dim=[im.naturalWidth,im.naturalHeight];ok()};im.onerror=()=>{if(r.fallback&&im.src!==r.fallback){im.src=r.fallback;r.url=r.fallback}else no()};im.src=r.url});
@@ -12842,7 +12860,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 534';
+document.getElementById('ver').textContent='build nova 536';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
