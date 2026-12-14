@@ -11834,6 +11834,10 @@ function vLog(m){VOICE.log.push(new Date().toLocaleTimeString([],{hour:'numeric'
 function voiceTestUI(){let el=$('vTest');if(!VOICE.test||Date.now()>VOICE.test){if(el)el.remove();VOICE.test=0;return}if(!el){el=document.createElement('div');el.id='vTest';document.body.appendChild(el)}
   el.innerHTML=`<b>🎙️ Voice test</b> · mic ${VOICE.st}${VOICE.paused?' (paused)':''} · restarts last min: ${VOICE.ends.filter(t=>Date.now()-t<60000).length}<br><i>${esc(VOICE.live||'…')}</i><small>${VOICE.log.map(esc).join('<br>')}</small>`}
 /* said quickly, "hey nova" often comes back as "hey nova", "heynova", "hanover", "a nova", "hey noah", "innova"... all count */
+/* Dec 13: game audio kept getting through (a game voice woke her as "OK Google", the follow-up window after her replies caught game lines, and
+   the Whisper rescue transcribed game dialogue). Gaming mode alone wasn't enough because it isn't always on, so this is also true whenever the
+   Xbox says he is playing. While true: only a clear "hey/okay Nova" (or "Innova") at the start counts, no early light-up, no follow-up window, no Whisper rescue. */
+const gameNow=()=>{try{return (typeof HALL!=='undefined'&&HALL.mode==='game')||(typeof xbPl==='function'&&!!xbPl())}catch(e){return false}};
 const WAKE=/(?:^|\b)(?:(?:hey|hay|hi|hello|ok|okay|yo|a|eh|uh)[,\s]*(?:nova|novah|nover|noba|nava|novo|noah|nora|noa)|(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)|heynova|hanover|hannover|innova|casanova|^\s*nova|^\s*rubble)\b[,.\s]*(.*)$/i;
 function voiceUI(){let el=$('vMic');if(!el){el=document.createElement('div');el.id='vMic';document.body.appendChild(el)}
   el.className=VOICE.armed?'arm':(VOICE.st==='on'||VOICE.st==='restart')?'on':'off';
@@ -12041,14 +12045,14 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
       if(fin){VOICE.pre=0;if(!vF(c)){vidLog('follow-up',c);voiceRun(c)}}continue}
     let m=null;
     /* during a show only a clear "hey Nova" / "okay Nova" at the very start counts, so the TV can't set it off */
-    if(typeof nvMediaOn==='function'&&nvMediaOn()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i)||(typeof HALL!=='undefined'&&HALL.mode==='game'?(R[a].transcript||'').trim().match(/^nova\b[,.!?\s]*(.*)$/i):null)||(/^(?:music|YouTube)$/.test(nvMediaOn())?(R[a].transcript||'').trim().match(/^(?:hay|hi|ay|a|eh|hey a)[,\s]+nova\b[,.!?\s]*(.*)$/i):null);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()} plays [${txt.slice(0,50)}]`)}
+    if((typeof nvMediaOn==='function'&&nvMediaOn())||gameNow()){for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(/^(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*(.*)$/i)||(gameNow()?(R[a].transcript||'').trim().match(/^(?:nova|inn?ova)\b[,.!?\s]*(.*)$/i):null)||(/^(?:music|YouTube)$/.test(nvMediaOn())?(R[a].transcript||'').trim().match(/^(?:hay|hi|ay|a|eh|hey a)[,\s]+nova\b[,.!?\s]*(.*)$/i):null);if(!m&&fin&&/\bnova\b/i.test(txt))fmDiag(`voice: ignored while ${nvMediaOn()||'a game'} plays [${txt.slice(0,50)}]`)}
     else for(let a=0;a<R.length&&!m;a++)m=(R[a].transcript||'').trim().match(WAKE);
     if(!m&&fin&&/^(?:hey|hay|hi|ok|okay|a|eh)\b|\bno(?:v|b|w)\w*\b/i.test(txt)&&Date.now()-(VOICE.nmAt||0)>20000){VOICE.nmAt=Date.now();vidLog('near-miss',txt);fmDiag(`voice: no wake word in [${txt.slice(0,60)}]${R.length>1?' (also: '+[...R].slice(1,3).map(a=>a.transcript.trim().slice(0,40)).join(' / ')+')':''}`)}
     if(!m)continue;
     voiceHush(true);   /* the moment "hey Nova" is heard, turn everything down */
     if(fin)vidLog('wake',txt);
     if(fin){VOICE.fails=0;VOICE.pre=0;if(!VOICE.armed){try{fmDiag('voice: woke on ['+txt.slice(0,40).replace(/[\[\]]/g,'')+']')}catch(e){}}!vFill(m[1])?(VOICE.armed||voiceChime(true),voiceRun(m[1])):(VOICE.armed?null:voiceArm())}
-    else if(!VOICE.pre&&vFill(m[1])&&!(typeof HALL!=='undefined'&&HALL.mode==='game')&&!(typeof nvMediaOn==='function'&&nvMediaOn())){VOICE.pre=1;try{fmDiag('voice: lit up early on [' +txt.slice(0,40).replace(/[\[\]]/g,'')+']')}catch(e){}voiceArm()}   // light up as soon as "hey nova" is heard, not after the pause (not while gaming or a video plays: wait for the finished sentence)
+    else if(!VOICE.pre&&vFill(m[1])&&!gameNow()&&!(typeof nvMediaOn==='function'&&nvMediaOn())){VOICE.pre=1;try{fmDiag('voice: lit up early on [' +txt.slice(0,40).replace(/[\[\]]/g,'')+']')}catch(e){}voiceArm()}   // light up as soon as "hey nova" is heard, not after the pause (not while gaming or a video plays: wait for the finished sentence)
   }};
   rec.onerror=e=>{vLog('error: '+e.error);if(e.error==='no-speech'||e.error==='aborted')return;VOICE.err=e.error==='not-allowed'||e.error==='service-not-allowed'?'mic blocked: allow the microphone for Chrome':e.error==='audio-capture'?'no microphone found':e.error;VOICE.fails++};
   rec.onend=()=>{VOICE.ends.push(Date.now());VOICE.ends=VOICE.ends.filter(t=>Date.now()-t<120000);VOICE.st=VOICE.err?'err':'restart';voiceUI();vLog('stopped'+(VOICE.paused?' (paused)':''));if(VOICE.paused)return;setTimeout(()=>{try{rec.start()}catch(e){}},Math.min(30000,VOICE.fails?2000*VOICE.fails:300))};   // keeps itself running
@@ -12072,7 +12076,7 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
   else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();const pzWait=VOICE.followNext?600:VOICE.pauseRu?2000:300;/* Dec 1: was 2 s after every reply; the 2 s is only needed after the long roundup */
     if(Date.now()-VOICE.pz>pzWait){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;VOICE.pauseRu=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,pzWait-(Date.now()-VOICE.pz)+10))}
   if(ru)VOICE.pz=0;
-  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;if(typeof HALL!=='undefined'&&HALL.mode==='game'){try{fmDiag('voice: gaming mode, no follow-up window (game voices were getting in)')}catch(e){}}else voiceArm(true)}
+  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;if(gameNow()){try{fmDiag('voice: gaming, no follow-up window (game voices were getting in)')}catch(e){}}else voiceArm(true)}
   if(VOICE.paused){if(!dark){VOICE.ps=VOICE.ps||Date.now();if(Date.now()-VOICE.ps>180000){vLog('paused too long, forcing the mic back on');VOICE.paused=0;VOICE.ps=0;aiBusy=false;voiceStart()}}}
   else if(VOICE.st==='on'){VOICE.off=0;
     /* Chrome's speech recognition can stay "on" but go deaf. If the mic meter hears someone talking and no words have come back for 15 s, start it fresh */
@@ -12112,7 +12116,7 @@ function vDeafCheck(music){
      words every few seconds, so it restarted the listener every 10-20 s all video long and a "hey Nova" landing in a
      restart was lost. Now only a quiet spell (above) or a real "hey Nova" (rescue / wake) starts it over. */
   VOICE.kick=now;VOICE.deafGap=Math.min(300000,(VOICE.deafGap||6000)*2);VOICE.kicks=(VOICE.kicks||0)+1;VOICE.deafs=(VOICE.deafs||0)+1;
-  let clip=null;try{clip=sttClip()}catch(e){}
+  let clip=null;try{clip=gameNow()?null:sttClip()}catch(e){}   /* no Whisper rescue while gaming: it was transcribing the game */
   vLog('went deaf, restarting');voiceStart();
   /* Dec 5: 86 of these in one day with the room empty. Log what the sound was: pitch, how steady it is (a hum barely moves), how loud, how pure */
   let what='';try{const md=a=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]},F=fr.map(x=>x.f),R=fr.map(x=>x.r||0),Pp=fr.map(x=>x.p||0),h=md(F),sd=Math.sqrt(F.reduce((q,x)=>q+(x-h)*(x-h),0)/F.length);what=` [${fr.length} frames · ${Math.round(h)} Hz ±${Math.round(sd)} · loud ${md(R).toFixed(3)} · pure ${md(Pp).toFixed(2)}]`}catch(e){}
@@ -12864,7 +12868,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 541';
+document.getElementById('ver').textContent='build nova 542';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
