@@ -9368,7 +9368,7 @@ function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
 /* voice hooks: judge the voice when Nova lights up, and again for the whole command */
 (()=>{try{const _a=voiceArm;voiceArm=function(follow){try{kidJudge('arm')}catch(e){}try{if(/(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/i.test(String(VOICE.live||''))&&KIDC().on!==false&&kvVW()&&kidHrs()){KID.lock=0;kidStart('said')}}catch(e){}const r=_a.apply(this,arguments);if(follow&&kidOn()){clearTimeout(VOICE.armT);VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),12000)}return r};const _r=voiceRun;voiceRun=function(c){try{kidJudge('run',c)}catch(e){}KID.fromVoice=Date.now();
   /* Dec 6: a child's voice does nothing unless Rosemary mode is on (CFG.kid.ignoreAbove, in Hz; 0 turns this off) */
-  try{const g=kpGuess(4000),lim=Number(KIDC().ignoreAbove)||0;if(lim&&KIDC().on!==false&&!kidOn()&&g&&g.n>=8&&g.hz>=lim&&String(c||'').trim()){try{fmDiag(`voice: child voice ignored [${g.hz} Hz (${g.n})] [${String(c).replace(/["`\\]/g,'').slice(0,40)}]`)}catch(e){}return}}catch(e){}
+  try{const g=kpGuess(4000),lim=Number(KIDC().ignoreAbove)||0;if(lim&&KIDC().on!==false&&!kidOn()&&g&&g.n>=4&&g.hz>=lim&&String(c||'').trim()){try{fmDiag(`voice: child voice ignored [${g.hz} Hz (${g.n})] [${String(c).replace(/["`\\]/g,'').slice(0,40)}]`)}catch(e){}return}}catch(e){}
   if(kidOn()){const g=kpGuess(4000);
     if((g&&g.hz<180&&g.n>=5)||/^(?:no,? )?(?:this is|it'?s|i'?m) (?:dad|daddy|nathan|mom|mommy)\b/i.test(String(c||''))){KID.lock=Date.now()+30000;kidEnd();KID.fromVoice=0;
       if(!String(c||'').trim()&&STT.ok&&STT.ring){const self=this;STT.busy=1;sttHear().then(t=>{STT.busy=0;_r.call(self,String(t||'').replace(/^(?:hey|hi|okay|ok)?[,.\s]*(?:nova|noah)\b[,.!?\s]*/i,'').replace(/[.!?]+$/,''))}).catch(()=>{STT.busy=0;_r.call(self,'')});return}
@@ -12864,7 +12864,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 538';
+document.getElementById('ver').textContent='build nova 539';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
