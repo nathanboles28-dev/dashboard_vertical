@@ -9471,7 +9471,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   {const fs=String(raw||'').match(/^fmstate (on|off)\b(?: (\S+))?/);if(fs){if(fs[1]==='on'&&fs[2]&&!FM.air)try{const w=decodeURIComponent(escape(atob(fs[2]))).trim();if(w)FM.queued={words:w,at:Date.now()}}catch(e){}fmAirUI(fs[1]==='on');if(fs[1]==='on')setTimeout(()=>fmDiag('on air: words '+(FM.airWords||'').split(/\s+/).filter(Boolean).length+', screen '+(!!$('fmOn')&&$('fmOn').classList.contains('on'))+(ORB.st?', orb '+ORB.st:'')+', page '+(window._curPage||'')),800);return}}
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
-  const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
   /* gaming mode help card (Dec 7) */
   {const gh=gameHelpCmd(t);if(gh!==null)return gh}
   /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
@@ -12864,7 +12864,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 537';
+document.getElementById('ver').textContent='build nova 538';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
