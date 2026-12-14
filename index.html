@@ -8008,11 +8008,13 @@ async function hlPoll(){clearTimeout(HALL.pt);const B=hlBase();if(!B||!NOVA_MAIN
   HALL.pt=setTimeout(hlPoll,next)}
 function hlMotion(j){const act=!!j.active,S=CFG.sentinel||{};
   if(!act)HALL.quiet=false;
-  if(act){HALL.clearAt=0;if(S.xboxAlert!==false)try{xbAlert()}catch(e){}if(!HALL.mode&&!HALL.quiet&&S.popup===true&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
+  if(act){HALL.clearAt=0;if(S.xboxAlert!==false&&xbaOn())try{xbAlert()}catch(e){}if(!HALL.mode&&!HALL.quiet&&S.popup===true&&!hlMuted()&&!hlBusy()){hallOn('motion');fmDiag('hallway: motion, showing the camera')}}
   else if(!HALL.clearAt)HALL.clearAt=Date.now();
   if(HALL.mode==='motion'&&(hlBusy()||hlMuted()||(!act&&HALL.clearAt&&Date.now()-HALL.clearAt>(S.holdSecs||10)*1000))){hallOff();return}
   if(HALL.mode)hlDraw()}
 /* motion while you're playing: a message from Nova's own Xbox account pops up on the console (and in the headset); at most one every 2 minutes, never while alerts are muted */
+/* Dec 13: hallway-motion pop-ups on the Xbox are now OFF unless he turns them on ("hey Nova, turn on Xbox notifications"); he plays without a headset */
+const xbaOn=()=>NM.get('xbalert',0)===1;
 function xbAlert(test){if(!test&&(hlMuted()||!(typeof XB!=='undefined'&&XB&&XB.playing)))return Promise.resolve(null);
   if(!test){if(Date.now()-(HALL.xbAt||0)<120000)return Promise.resolve(null);HALL.xbAt=Date.now()}
   return fetch(relayBase()+'/xbnotify?key='+encodeURIComponent(SECRETS.calkey),{method:'POST',body:JSON.stringify({text:test?'Nova test: this is a test alert':'Nova: motion in the hallway'})}).then(r=>r.json().catch(()=>({}))).then(j=>{try{fmDiag('xbox alert: '+(j.ok?'sent':'not sent')+(j.status?' · '+j.status:'')+(j.error?' · '+String(j.error).slice(0,80):'')+(j.skipped?' · '+j.skipped:'')+(j.answer&&!j.ok?' · '+String(j.answer).replace(/[|\n]/g,' ').slice(0,100):''))}catch(e){}return j}).catch(e=>({error:'no answer'}))}
@@ -8126,6 +8128,11 @@ async function gameHelp(q,opt){opt=opt||{};const xb=typeof XB!=='undefined'?XB:n
 function gameHelpCmd(t){const gm=typeof HALL!=='undefined'&&HALL.mode==='game',xb=typeof XB!=='undefined'?XB:null,on=gxHelpOn();
   if(on&&/^(?:close|dismiss|got it|thanks|thank you|okay|ok|done|hide(?: it| that)?|go away|clear)$/.test(t)){GX.help=null;try{gxRender($('hall'))}catch(e){}return ''}
   if(on&&/^(?:more|more detail|more details|tell me more|explain|go on|say more)$/.test(t))return gameHelp(GX.help.q,{more:true});
+  {let m;const W='(?:xbox|game|gaming)(?: hall(?:way)?)?(?: motion)? (?:alerts?|notifications?|messages?)';
+   if((m=t.match(new RegExp('^(?:please )?(?:(?:turn|switch) (on|off) (?:the )?'+W+'|(enable|disable|start|stop) (?:sending )?(?:the )?'+W+'|(?:turn|switch) (?:the )?'+W+' (on|off)|'+W+' (on|off))$')))){
+     const on=/^(on|enable|start)$/.test(m[1]||m[2]||m[3]||m[4]);NM.set('xbalert',on?1:0);try{fmDiag('xbox alert: turned '+(on?'on':'off')+' by voice')}catch(e){}
+     return on?'Okay, motion alerts in the hallway will pop up on your Xbox.':'Okay, no more motion alerts on your Xbox.'}
+   if(/^(?:are|is) (?:the )?(?:xbox|game|gaming) (?:alerts?|notifications?)(?: on| off| turned on| turned off| enabled)?$/.test(t))return xbaOn()?'Yes, Xbox alerts are on.':'No, Xbox alerts are off.'}
   if(/^(?:test|send)(?: an?| the)? (?:xbox )?(?:alert|notification|message)(?: to (?:my )?xbox)?$/.test(t))return xbAlert(true).then(j=>reply(j&&j.ok?'Sent. Check your Xbox.':j&&j.error?'That did not go through: '+j.error+'.':'That did not go through.'));
   let q=null,m;
   if((m=t.match(/^(?:game help|help with the game|help me with(?: the)? game)[:,]? ?(.*)$/)))q=m[1]||'Give me general tips for this game';
@@ -12868,7 +12875,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 542';
+document.getElementById('ver').textContent='build nova 543';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
