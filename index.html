@@ -12047,8 +12047,8 @@ function voiceStart(){if(NOVA_VIEW)return;const V=CFG.voice||{},SR=window.Speech
     if(!m)continue;
     voiceHush(true);   /* the moment "hey Nova" is heard, turn everything down */
     if(fin)vidLog('wake',txt);
-    if(fin){VOICE.fails=0;VOICE.pre=0;!vFill(m[1])?(VOICE.armed||voiceChime(true),voiceRun(m[1])):(VOICE.armed?null:voiceArm())}
-    else if(!VOICE.pre&&vFill(m[1])){VOICE.pre=1;voiceArm()}   // light up as soon as "hey nova" is heard, not after the pause
+    if(fin){VOICE.fails=0;VOICE.pre=0;if(!VOICE.armed){try{fmDiag('voice: woke on ['+txt.slice(0,40).replace(/[\[\]]/g,'')+']')}catch(e){}}!vFill(m[1])?(VOICE.armed||voiceChime(true),voiceRun(m[1])):(VOICE.armed?null:voiceArm())}
+    else if(!VOICE.pre&&vFill(m[1])&&!(typeof HALL!=='undefined'&&HALL.mode==='game')&&!(typeof nvMediaOn==='function'&&nvMediaOn())){VOICE.pre=1;try{fmDiag('voice: lit up early on [' +txt.slice(0,40).replace(/[\[\]]/g,'')+']')}catch(e){}voiceArm()}   // light up as soon as "hey nova" is heard, not after the pause (not while gaming or a video plays: wait for the finished sentence)
   }};
   rec.onerror=e=>{vLog('error: '+e.error);if(e.error==='no-speech'||e.error==='aborted')return;VOICE.err=e.error==='not-allowed'||e.error==='service-not-allowed'?'mic blocked: allow the microphone for Chrome':e.error==='audio-capture'?'no microphone found':e.error;VOICE.fails++};
   rec.onend=()=>{VOICE.ends.push(Date.now());VOICE.ends=VOICE.ends.filter(t=>Date.now()-t<120000);VOICE.st=VOICE.err?'err':'restart';voiceUI();vLog('stopped'+(VOICE.paused?' (paused)':''));if(VOICE.paused)return;setTimeout(()=>{try{rec.start()}catch(e){}},Math.min(30000,VOICE.fails?2000*VOICE.fails:300))};   // keeps itself running
@@ -12072,7 +12072,7 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
   else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();const pzWait=VOICE.followNext?600:VOICE.pauseRu?2000:300;/* Dec 1: was 2 s after every reply; the 2 s is only needed after the long roundup */
     if(Date.now()-VOICE.pz>pzWait){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;VOICE.pauseRu=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,pzWait-(Date.now()-VOICE.pz)+10))}
   if(ru)VOICE.pz=0;
-  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;voiceArm(true)}
+  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;if(typeof HALL!=='undefined'&&HALL.mode==='game'){try{fmDiag('voice: gaming mode, no follow-up window (game voices were getting in)')}catch(e){}}else voiceArm(true)}
   if(VOICE.paused){if(!dark){VOICE.ps=VOICE.ps||Date.now();if(Date.now()-VOICE.ps>180000){vLog('paused too long, forcing the mic back on');VOICE.paused=0;VOICE.ps=0;aiBusy=false;voiceStart()}}}
   else if(VOICE.st==='on'){VOICE.off=0;
     /* Chrome's speech recognition can stay "on" but go deaf. If the mic meter hears someone talking and no words have come back for 15 s, start it fresh */
@@ -12864,7 +12864,7 @@ function insTint(){try{const H=document.documentElement;if(!H.classList.contains
     const fg=pr(cs.color);if(fg&&fg.r>215&&fg.g>215&&fg.b>215&&fg.a>0.01&&fg.a<0.99&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const b=bgOf(e);if(b&&lum(b)>0.6){e.style.setProperty('color','var(--insdim)','important');e.setAttribute('data-insw','1')}}})}catch(e){}}
 let insDirty=1,insLast=0,insPg='';try{new MutationObserver(()=>{insDirty=1}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
 setInterval(()=>{const H=document.documentElement;if(!H.classList.contains('th-ins'))return;const p=document.querySelector('.page.on'),id=p?p.id:'';if(id!==insPg){insPg=id;insDirty=1}if(!insDirty||Date.now()-insLast<2500)return;insDirty=0;insLast=Date.now();insTint()},800);
-document.getElementById('ver').textContent='build nova 539';
+document.getElementById('ver').textContent='build nova 541';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
