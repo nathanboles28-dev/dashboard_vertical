@@ -6559,7 +6559,7 @@ const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.f
 async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
   let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):(()=>{const L=NM.get('jwLast',null);return L&&L.id&&Date.now()-L.at<3*864e5?'id='+L.id:'resume=1'})())+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
-  jwStop(true);JW.it=j;JW.on=true;try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
+  jwStop(true);JW.it=j;JW.on=true;/* Dec 15: starting a show closes gaming mode / the hallway view first, so the show isn't hidden behind it */try{if(typeof HALL!=='undefined'&&HALL.mode){if(HALL.mode==='motion')HALL.quiet=true;hallOff()}}catch(e){}try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;
   const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
   if(v.canPlayType('application/vnd.apple.mpegurl')==='probably'){v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
@@ -12974,7 +12974,7 @@ async function owwBoot(){
 }
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 545';
+document.getElementById('ver').textContent='build nova 546';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
