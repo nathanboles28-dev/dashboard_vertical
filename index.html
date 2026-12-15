@@ -8610,7 +8610,9 @@ function hlfClips(team){const lf=/leafs|toronto/i,isUs=x=>!team||lf.test(team)?l
   /* 3 · the hub's last-game highlights */
   try{const L=HUB&&HUB.last,V=(HUB&&HUB.videos)||[];if(V.length)return {list:V,what:L?`Last game · ${L.res} ${scW(L.us,L.them)} ${L.home?'vs':'at'} ${L.opp}`:'Last game'}}catch(e){}
   return null}
-function hlfShow(team){const C=hlfClips(team);if(!C||!C.list.length)return false;hlfClose(true);
+function hlfShow(team){const C=hlfClips(team);if(!C||!C.list.length)return false;const keepBack=HLF.on?HLF.back:null;hlfClose(true);
+  /* Dec 15: highlights play under gaming mode's layer, so step it aside and bring it back when they end */
+  HLF.back=keepBack||((typeof HALL!=='undefined'&&HALL.mode==='game')?'game':null);if(typeof HALL!=='undefined'&&HALL.mode==='game')try{hallOff()}catch(e){}
   let el=$('hlFull');if(!el){el=document.createElement('div');el.id='hlFull';document.body.appendChild(el);
     el.addEventListener('click',()=>{if(HLF.muted&&!HLF.tapped){HLF.tapped=1;const v=el.querySelector('video');if(v){v.muted=false;HLF.muted=false;el.classList.remove('muted');v.play().catch(()=>{})}return}hlfClose()})}
   HLF.on=true;HLF.list=C.list;HLF.i=0;HLF.what=C.what;HLF.muted=false;HLF.tapped=0;
@@ -8631,7 +8633,7 @@ function hlfPlay(){const el=$('hlFull');if(!el||!HLF.on)return;const c=HLF.list[
   /* sound needs Chrome's kiosk autoplay flag; without it, play muted and offer a tap */
   v.play().catch(()=>{v.muted=true;HLF.muted=true;el.classList.add('muted');v.play().catch(()=>{})})}
 function hlfClose(quiet){const el=$('hlFull');clearTimeout(HLF.t);if(el){const v=el.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}el.className='';el.innerHTML=''}
-  if(HLF.on&&HLF.paused){try{nbPub(`${SECRETS.topic}-mcmd`,'play|').catch(()=>{})}catch(e){}}HLF.on=false;HLF.paused=false}
+  if(HLF.on&&HLF.paused){try{nbPub(`${SECRETS.topic}-mcmd`,'play|').catch(()=>{})}catch(e){}}HLF.on=false;HLF.paused=false;{const back=HLF.back;HLF.back=null;if(back&&!quiet){try{if(typeof hallOn==='function'&&!HALL.mode)hallOn(back)}catch(e){}}}}
 
 
 /* ================= Airport pick-ups ("Pick up Mom & Dad at Pearson", flight number in the event) =================
@@ -9519,7 +9521,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
    if(/\b(clock off|ember off|turn off the clock|hide the clock|no clock|back to normal|normal mode|dashboard back|keep rotating|i'?m (still )?up)\b/.test(t)){emOff();return reply('Okay, back to the dashboard for tonight.')}
    if(/\b(wake( up)?|screen on|good morning)\b/.test(t))emOff()}
   /* highlights playing: "stop" (or almost anything that means it) ends them first, before any other command can take the word */
-  if(HLF.on&&/\b(stop|close|done|exit|enough|pause|quit|off|cancel|shut)\b/.test(t)){hlfClose();return reply('Okay, highlights off.')}
+  if(HLF.on&&/\b(stop|close|done|exit|enough|pause|quit|off|cancel|shut)\b/.test(t)){const gm=/\bgam(?:e|ing) mode\b/.test(t);if(gm)HLF.back=null;/* "gaming mode off" while clips play: leave both */hlfClose();return reply(gm?'Okay, gaming mode off.':'Okay, highlights off.')}
   /* focus mode */
   {const fm=t.match(/^(?:start (?:a )?)?(?:focus|focus mode|heads down|do not disturb|dnd)(?: mode)?(?: for (\d+|an?|one|two|half an?) ?(minutes?|mins?|hours?|hrs?|h)?)?(?: on (.+?))?(?: for (\d+) ?(minutes?|mins?|hours?|h))?$/);
    const fm2=t.match(/^(?:let'?s |i need to |time to )?focus on (.+?)(?: for (\d+) ?(minutes?|mins?|hours?|h))?$/);
@@ -9563,7 +9565,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   {const r=hlArmCmd(t);if(r)return reply(r)}
   {const r=hlMuteCmd(t);if(r)return reply(r)}
   if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
-  if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode (?:off|done|over|finished|ended|stop|is done|is over)|(?:i'?m |we'?re )?(?:done|finished) (?:gaming|playing)|game over|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
+  if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode (?:off|done|over|finished|ended|stop|is done|is over)|(?:i'?m |we'?re )?(?:done|finished) (?:gaming|playing)|game over|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}if(typeof HLF!=='undefined'&&HLF.back){HLF.back=null;return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
   if(/^(?:show|open|pull up|bring up|let me see|check|show me)(?: me| us)?(?: the)? (?:hallway|hall)(?: (?:camera|cam|feed|view))?$|^(?:who'?s|what'?s|is (?:anyone|someone|somebody)) in the hall(?:way)?$/.test(t))return reply(hallOn('view'));
   {const _vr=vidCmd(t);if(_vr!=null)return _vr?reply(_vr):undefined}   /* learn / forget voices (Dec 9) */
   /* screensaver */
@@ -12974,7 +12976,7 @@ async function owwBoot(){
 }
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 546';
+document.getElementById('ver').textContent='build nova 547';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
