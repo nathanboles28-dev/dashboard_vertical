@@ -2991,6 +2991,40 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* ===== Santa's Workshop (Dec 17) ===== */
+#santaTake{position:fixed;inset:0;z-index:9001;display:none;background:#2b1a10;overflow:hidden;font-family:'Arial Rounded MT Bold','Fredoka','Nunito','NovaSans',sans-serif;color:#fff}
+#santaTake.on{display:block;animation:lvIn .5s ease}
+#santaTake .sv-svg{position:absolute;inset:0;width:100%;height:100%}
+#santaTake .sv-top{position:absolute;left:50%;top:2.6vw;transform:translateX(-50%);background:rgba(30,12,6,.62);border:.35vw solid #f4d35e;border-radius:6vw;padding:.9vw 3.2vw;font-size:3.1vw;white-space:nowrap;color:#ffe9a8}
+#santaTake .sv-bub{position:absolute;left:16vw;right:16vw;bottom:11vw;max-height:26vw;overflow:hidden;background:rgba(255,248,230,.97);color:#3a1d12;border:.5vw solid #c0392b;border-radius:4vw;padding:2vw 3vw;font-size:3.5vw;line-height:1.3;text-align:center}
+#santaTake .sv-bub small{display:block;font-size:2.3vw;color:#8a5a36;margin-bottom:.6vw}
+#santaTake .sv-st{position:absolute;left:0;right:0;bottom:3.4vw;text-align:center;font-size:2.5vw;color:#ffe9a8}
+#santaTake .sv-belt-toy{animation:svBelt 18s linear infinite}
+#santaTake .sv-tread{animation:svTread 1.4s linear infinite}
+#santaTake.sv-night .sv-belt-toy,#santaTake.sv-night .sv-tread{animation-play-state:paused}
+#santaTake.sv-eve .sv-belt-toy{animation-duration:26s}
+#santaTake .sv-arm{animation:svHammer .9s ease-in-out infinite alternate}
+#santaTake.sv-eve .sv-arm{animation-duration:1.7s}
+#santaTake .sv-sleep .sv-arm,#santaTake.sv-night .sv-arm{animation:none}
+#santaTake .sv-flake{animation:svSnow 7s linear infinite}
+#santaTake .sv-light{animation:svTw 1.6s ease-in-out infinite alternate}
+#santaTake .sv-santa{animation:svBreathe 3.4s ease-in-out infinite}
+#santaTake .sv-mouth{transform-box:fill-box;transform-origin:center}
+#santaTake.talk .sv-mouth{animation:svMouth .3s ease-in-out infinite alternate}
+#santaTake.talk .sv-head{animation:svNod .7s ease-in-out infinite alternate;transform-origin:540px 1100px}
+#santaTake .sv-pom{animation:svSway 2.6s ease-in-out infinite alternate;transform-origin:660px 810px}
+#santaTake .sv-z{font-size:54px;fill:#fff;opacity:0;animation:svZ 3s ease-in-out infinite}
+@keyframes svBelt{from{transform:translateX(-170px)}to{transform:translateX(1250px)}}
+@keyframes svTread{to{stroke-dashoffset:-48}}
+@keyframes svHammer{from{transform:rotate(-22deg)}to{transform:rotate(26deg)}}
+@keyframes svSnow{from{transform:translateY(-20px)}to{transform:translateY(340px)}}
+@keyframes svTw{from{opacity:.35}to{opacity:1}}
+@keyframes svBreathe{from{transform:translateY(0)}to{transform:translateY(5px)}}
+@keyframes svMouth{from{transform:scaleY(1)}to{transform:scaleY(4.6)}}
+@keyframes svNod{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes svSway{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes svZ{0%{opacity:0;transform:translateY(0)}30%{opacity:.9}100%{opacity:0;transform:translateY(-60px)}}
+
 /* Main page: a dash of colour on the clock's colon and the date's number (the new dark theme dropped the old Instrument-only rule) */
 #pEcho .em-time .ec-c{color:#e8a45c!important;-webkit-text-fill-color:#e8a45c!important;font-style:normal}
 #pEcho .em-date .ec-dn{color:#e8a45c!important;-webkit-text-fill-color:#e8a45c!important;font-weight:700}
@@ -6074,7 +6108,7 @@ async function mvCheck(force){const H=CFG.home&&CFG.home.on&&CFG.home.helper,C=C
   if(!force&&MV.ok!==null&&Date.now()-MV.at<(MV.ok?300000:60000))return MV.ok;MV.at=Date.now();
   try{const r=await tfetch(H+'/voices',8000);if(!r.ok){MV.err='helper said '+r.status+(r.status===404?' (voice part not added yet)':'');MV.ok=false;return false}
     const j=await r.json();const vs=(j.voices||[]).filter(v=>/^en/i.test(v.lang)),ca=v=>/CA|US/i.test(v.lang)?1:0;MV.n=vs.length;
-    const cv=NM.get('voice','')||C.voice,want=cv&&cv!=='auto'?vs.find(v=>v.name.toLowerCase()===String(cv).toLowerCase()):null;MV.hasKo=vs.some(v=>/^kokoro:/.test(v.name));if(MV.hasKo)NM.set('kosen',Date.now());
+    const cv=NM.get('voice','')||C.voice,want=cv&&cv!=='auto'?vs.find(v=>v.name.toLowerCase()===String(cv).toLowerCase()):null;MV.hasKo=vs.some(v=>/^kokoro:/.test(v.name));MV.kos=vs.filter(v=>/^kokoro:/.test(v.name)).map(v=>v.name);if(MV.hasKo)NM.set('kosen',Date.now());
     const apple=vs.filter(v=>!/^kokoro:/.test(v.name)),ko=vs.filter(v=>/^kokoro:/.test(v.name)),kw='kokoro:'+(C.kokoro||'af_heart');
     MV.fallback=(apple.find(v=>/^zoe \(premium\)$/i.test(v.name))||apple.filter(v=>/premium/i.test(v.name)).sort((a,b)=>ca(b)-ca(a))[0]||apple.filter(v=>/enhanced/i.test(v.name)).sort((a,b)=>ca(b)-ca(a))[0]||{}).name||'';
     MV.voice=want||(/^kokoro:/.test(cv||'')&&Date.now()-NM.get('kosen',0)<7*864e5?{name:cv}:null)||(C.kokoro!==false&&(ko.find(v=>v.name===kw)||ko.find(v=>v.name==='kokoro:af_heart')||ko[0]))||(MV.fallback?{name:MV.fallback}:null);MV.ok=!!MV.voice;
@@ -6112,7 +6146,7 @@ function sayNorm(t){t=String(t||'');const W=n=>fmNumW(n),AP=a=>a?(/^p/i.test(a)?
   return t}
 async function macSay(text,rate){text=sayNorm(text);if(!NOVA_MAIN)return true;if(!await mvCheck())return false;window._macSpeaking=Date.now();
   /* the roundup talks for a minute or more straight: Kokoro only if it keeps up on this Mac (measured below), Zoe otherwise */
-  let vName=MV.voice.name;const kspd=NM.get('kospd',0);
+  let vName=window._svoice||MV.voice.name;const kspd=NM.get('kospd',0);
   /* Kokoro measured slower than talking on this Mac (start to finish): answer in Zoe so replies are instant ("try the AI voice" measures again; "always use the AI voice" keeps it) */
   const koSlow=kspd>600&&!NM.get('koalways',false)&&String(text).split(/\s+/).length>45;/* only long answers switch to Zoe; normal replies stay in the AI voice */
   if(/^kokoro:/.test(vName)&&MV.fallback&&((window._ruFast&&!(kspd&&kspd<480))||koSlow))vName=MV.fallback;
@@ -9484,6 +9518,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  /* Santa's Workshop (Dec 17): "talk to Santa" starts it; while it's on, everything said goes to Santa until "bye Santa" */
+  {const sn=santaCmd(t,raw);if(sn!==null)return sn}
   /* gaming mode help card (Dec 7) */
   {const gh=gameHelpCmd(t);if(gh!==null)return gh}
   /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
@@ -12989,7 +13025,121 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 548';
+
+/* ===== Santa's Workshop (Dec 17): "hey Nova, talk to Santa". The scene changes with the time of day (day, evening, night).
+   Santa answers the kids by name, out loud, through the relay's /santa (no web search, kid-safe). It runs Dec 1 to 26 only. ===== */
+const SANTA={until:0,hist:[],busy:0,talkUntil:0,exch:0,phase:'',bub:'',closing:0};
+const santaOn=()=>Date.now()<SANTA.until;
+const santaSeason=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()<=26};
+const santaPhase=()=>{const h=new Date().getHours();return h>=7&&h<16?'day':h>=16&&h<20?'eve':'night'};
+const santaSleeps=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const SANTA_BYE=/\b(?:bye|goodbye|good bye|bye-bye|see you|see ya|go home|close|that'?s all|all done|we'?re done|stop|exit|never mind|nevermind)\b/;
+const SANTA_START=/\b(?:talk|speak|chat|call|phone|ring|get|put|bring|show|see|visit|go|say hi|say hello)\b[^.]{0,30}\bsanta\b|^(?:hi |hello |hey |say hi to |good morning |merry christmas )?(?:to )?santa(?: claus)?$|\bsanta'?s? (?:workshop|village|house)\b|\bnorth pole\b/;
+function santaVoice(){const K=(typeof MV!=='undefined'&&MV.kos)||[];return ['kokoro:am_santa','kokoro:am_michael','kokoro:bm_george','kokoro:bm_fable','kokoro:am_fenrir'].find(v=>K.includes(v))||''}
+function santaElf(cx,by,body,hat,dir,cls,toy){const sh=cx+dir*46,sy=by-170;
+  return `<g class="sv-elf ${cls}">
+   <rect x="${cx-36}" y="${by-62}" width="28" height="60" rx="10" fill="#3a2a22"/><rect x="${cx+8}" y="${by-62}" width="28" height="60" rx="10" fill="#3a2a22"/>
+   <ellipse cx="${cx-26}" cy="${by-4}" rx="32" ry="12" fill="#241812"/><ellipse cx="${cx+26}" cy="${by-4}" rx="32" ry="12" fill="#241812"/>
+   <rect x="${cx-54}" y="${by-196}" width="108" height="140" rx="38" fill="${body}"/><rect x="${cx-54}" y="${by-112}" width="108" height="14" fill="#f4d35e"/>
+   <rect x="${cx+dir*118-36}" y="${by-76}" width="72" height="72" rx="8" fill="${toy}"/><rect x="${cx+dir*118-6}" y="${by-76}" width="12" height="72" fill="#f4d35e"/>
+   <g class="sv-arm" style="transform-origin:${sh}px ${sy}px"><rect x="${sh-12}" y="${sy}" width="24" height="96" rx="12" fill="${body}"/><circle cx="${sh}" cy="${sy+100}" r="15" fill="#f3c9a3"/>
+    <rect x="${sh-5}" y="${sy+96}" width="10" height="70" fill="#8a5a33"/><rect x="${sh-26}" y="${sy+150}" width="52" height="26" rx="5" fill="#9aa3ad"/></g>
+   <ellipse cx="${cx-56}" cy="${by-238}" rx="14" ry="22" fill="#f3c9a3"/><ellipse cx="${cx+56}" cy="${by-238}" rx="14" ry="22" fill="#f3c9a3"/>
+   <circle cx="${cx}" cy="${by-236}" r="54" fill="#f3c9a3"/>
+   ${cls==='sv-sleep'?`<path d="M${cx-30} ${by-240} q10 8 20 0 M${cx+10} ${by-240} q10 8 20 0" stroke="#3a2a22" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<circle cx="${cx-18}" cy="${by-242}" r="7" fill="#2a1d17"/><circle cx="${cx+18}" cy="${by-242}" r="7" fill="#2a1d17"/>`}
+   <circle cx="${cx-32}" cy="${by-218}" r="10" fill="#f0a58f" opacity=".7"/><circle cx="${cx+32}" cy="${by-218}" r="10" fill="#f0a58f" opacity=".7"/>
+   <path d="M${cx-16} ${by-214} q16 18 32 0" stroke="#9c2f35" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <path d="M${cx-62} ${by-262} L${cx+8} ${by-372} L${cx+62} ${by-262} Z" fill="${hat}"/><rect x="${cx-64}" y="${by-276}" width="128" height="26" rx="13" fill="#fff"/><circle cx="${cx+8}" cy="${by-372}" r="16" fill="#f4d35e"/>
+   ${cls==='sv-sleep'?`<text class="sv-z" x="${cx+dir*70}" y="${by-290}">z</text><text class="sv-z" x="${cx+dir*104}" y="${by-326}" style="animation-delay:1s">Z</text>`:''}
+  </g>`}
+function santaScene(ph){
+  const P={day:{wall:'#8a5a36',wd:'#6b4429',fl:'#5a3a22',sky:'#bfe3f7',tint:'',lamp:0},eve:{wall:'#7a4e33',wd:'#5e3a25',fl:'#4a2f1e',sky:'#ee9a6e',tint:'<rect width="1080" height="1920" fill="#4a1d6b" opacity=".2"/>',lamp:1},night:{wall:'#6a4630',wd:'#4f3322',fl:'#3b2517',sky:'#0f1838',tint:'<rect width="1080" height="1920" fill="#050a26" opacity=".42"/>',lamp:1}}[ph];
+  const sleep=ph==='night'?'sv-sleep':'sv-work';
+  const toys=[['#d63c3c','box'],['#3b82d6','block'],['#f2c230','duck'],['#3aa76d','ball'],['#8e5bd0','bot']].map(([c,k],i)=>{
+    const x=0,y=624,b=k==='box'?`<rect x="${x}" y="${y}" width="70" height="66" rx="6" fill="${c}"/><rect x="${x+29}" y="${y}" width="12" height="66" fill="#f4d35e"/><circle cx="${x+35}" cy="${y-8}" r="12" fill="#f4d35e"/>`
+      :k==='block'?`<rect x="${x}" y="${y+6}" width="64" height="60" rx="6" fill="${c}"/><rect x="${x+14}" y="${y+20}" width="36" height="32" rx="4" fill="#fff" opacity=".35"/>`
+      :k==='duck'?`<circle cx="${x+34}" cy="${y+40}" r="28" fill="${c}"/><circle cx="${x+50}" cy="${y+18}" r="18" fill="${c}"/><path d="M${x+64} ${y+18} l20 6 l-20 6 Z" fill="#f08a2e"/><circle cx="${x+54}" cy="${y+14}" r="3" fill="#222"/>`
+      :k==='ball'?`<circle cx="${x+34}" cy="${y+34}" r="34" fill="${c}"/><path d="M${x+4} ${y+34} h60" stroke="#fff" stroke-width="8" opacity=".6"/>`
+      :`<rect x="${x+6}" y="${y+14}" width="54" height="52" rx="8" fill="${c}"/><rect x="${x+14}" y="${y}" width="38" height="22" rx="6" fill="${c}"/><circle cx="${x+24}" cy="${y+11}" r="5" fill="#fff"/><circle cx="${x+42}" cy="${y+11}" r="5" fill="#fff"/>`;
+    return `<g class="sv-belt-toy" style="animation-delay:-${i*3.6}s">${b}</g>`}).join('');
+  const lights=Array.from({length:12},(_,i)=>{const x=40+i*91,y=48+Math.sin(i/11*Math.PI)*70;return `<circle class="sv-light" cx="${x}" cy="${y+10}" r="9" fill="${['#ff5a5a','#ffd24a','#5ad1ff','#7dff8a'][i%4]}" style="animation-delay:${(i%4)*.4}s"/>`}).join('');
+  const flakes=Array.from({length:16},(_,i)=>`<circle class="sv-flake" cx="${350+(i*47)%380}" cy="${140+(i*29)%60}" r="${3+i%3}" fill="#fff" style="animation-delay:-${(i*.45).toFixed(2)}s"/>`).join('');
+  const stars=ph==='night'?Array.from({length:9},(_,i)=>`<circle cx="${370+(i*43)%340}" cy="${150+(i*37)%130}" r="3" fill="#fff"/>`).join('')+'<circle cx="640" cy="230" r="32" fill="#f4e9c1"/><circle cx="654" cy="220" r="28" fill="#0f1838"/>':'';
+  const sun=ph==='day'?'<circle cx="450" cy="230" r="36" fill="#ffe27a"/>':ph==='eve'?'<circle cx="600" cy="372" r="46" fill="#ffb347"/>':'';
+  const shelf=(x)=>`<rect x="${x}" y="540" width="260" height="16" rx="4" fill="${P.wd}"/><rect x="${x+20}" y="486" width="52" height="54" rx="6" fill="#d63c3c"/><circle cx="${x+120}" cy="512" r="28" fill="#c98a4b"/><circle cx="${x+120}" cy="476" r="18" fill="#c98a4b"/><rect x="${x+176}" y="492" width="56" height="48" rx="6" fill="#3b82d6"/>`;
+  return `<svg class="sv-svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Santa in his workshop">
+  <defs><radialGradient id="svGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><clipPath id="svWin"><rect x="340" y="130" width="400" height="330"/></clipPath></defs>
+  <rect width="1080" height="1500" fill="${P.wall}"/>${Array.from({length:11},(_,i)=>`<line x1="${i*108}" y1="0" x2="${i*108}" y2="1500" stroke="#000" stroke-opacity=".12" stroke-width="4"/>`).join('')}
+  ${shelf(30)}${shelf(790)}
+  <rect x="0" y="690" width="1080" height="26" fill="#4a4a55"/><rect x="0" y="716" width="1080" height="46" fill="#2a2a31"/><line class="sv-tread" x1="0" y1="703" x2="1080" y2="703" stroke="#7a7a88" stroke-width="6" stroke-dasharray="26 22"/>
+  ${toys}
+  <rect y="1470" width="1080" height="450" fill="${P.fl}"/>${Array.from({length:6},(_,i)=>`<line x1="0" y1="${1470+i*75}" x2="1080" y2="${1470+i*75}" stroke="#000" stroke-opacity=".18" stroke-width="3"/>`).join('')}
+  <g class="sv-santa">
+   <rect x="410" y="1180" width="260" height="290" rx="70" fill="#c0392b"/><rect x="410" y="1318" width="260" height="38" fill="#222"/><rect x="508" y="1312" width="64" height="50" rx="8" fill="#f4d35e"/><rect x="522" y="1326" width="36" height="22" rx="4" fill="#c0392b"/>
+   <ellipse cx="395" cy="1300" rx="44" ry="90" fill="#c0392b"/><ellipse cx="685" cy="1300" rx="44" ry="90" fill="#c0392b"/>
+   <g class="sv-head">
+    <path d="M440 1015 Q425 1170 540 1265 Q655 1170 640 1015 Q610 1095 540 1092 Q470 1095 440 1015 Z" fill="#fff"/>
+    <circle cx="540" cy="1010" r="100" fill="#f3c9a3"/><circle cx="478" cy="1045" r="19" fill="#f0a58f" opacity=".7"/><circle cx="602" cy="1045" r="19" fill="#f0a58f" opacity=".7"/>
+    <path d="M440 1015 Q425 1170 540 1265 Q655 1170 640 1015 Q610 1095 540 1092 Q470 1095 440 1015 Z" fill="#fff"/>
+    <circle cx="540" cy="1030" r="16" fill="#e8a58a"/>
+    <path d="M462 1068 Q500 1020 540 1060 Q580 1020 618 1068 Q580 1096 540 1076 Q500 1096 462 1068 Z" fill="#fff"/>
+    <ellipse class="sv-mouth" cx="540" cy="1098" rx="26" ry="5" fill="#8c2430"/>
+    <ellipse cx="498" cy="1000" rx="10" ry="12" fill="#2a1d17"/><ellipse cx="582" cy="1000" rx="10" ry="12" fill="#2a1d17"/>
+    <circle cx="498" cy="1000" r="30" fill="none" stroke="#f4d35e" stroke-width="5"/><circle cx="582" cy="1000" r="30" fill="none" stroke="#f4d35e" stroke-width="5"/><line x1="528" y1="1000" x2="552" y2="1000" stroke="#f4d35e" stroke-width="5"/>
+    <path d="M472 962 q26 -16 52 0 M556 962 q26 -16 52 0" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M430 940 Q445 820 560 782 Q640 805 652 940 Z" fill="#c0392b"/><rect x="420" y="896" width="240" height="56" rx="28" fill="#fff"/>
+    <path d="M560 782 Q650 770 700 850 Q650 830 600 825 Z" fill="#c0392b"/><circle class="sv-pom" cx="700" cy="854" r="32" fill="#fff"/>
+   </g>
+  </g>
+  <rect x="180" y="1390" width="720" height="56" rx="10" fill="#a0683a"/><rect x="210" y="1446" width="660" height="64" fill="#7a4a28"/>
+  <circle cx="450" cy="1384" r="22" fill="#f3c9a3"/><circle cx="630" cy="1384" r="22" fill="#f3c9a3"/>
+  <rect x="300" y="1352" width="86" height="40" rx="6" fill="#fff"/><rect x="300" y="1352" width="86" height="12" fill="#d63c3c"/>
+  ${santaElf(110,1580,'#2e8b57','#2e8b57',1,sleep,'#e3a72f')}${santaElf(970,1580,'#b03a48','#b03a48',-1,sleep==='sv-sleep'?'sv-sleep':'sv-work','#3b82d6')}
+  ${P.tint}
+  <g clip-path="url(#svWin)"><rect x="340" y="130" width="400" height="330" fill="${P.sky}"/>${stars}${sun}<path d="M340 420 Q460 360 560 410 Q650 370 740 420 L740 460 L340 460 Z" fill="#f4f8fb"/>
+   <path d="M410 420 l40 -90 l40 90 Z M640 425 l34 -76 l34 76 Z" fill="${ph==='night'?'#1f4d3a':'#2e7a4f'}"/>${flakes}</g>
+  <rect x="340" y="130" width="400" height="330" fill="none" stroke="#3a2414" stroke-width="16"/><line x1="540" y1="130" x2="540" y2="460" stroke="#3a2414" stroke-width="10"/><line x1="340" y1="295" x2="740" y2="295" stroke="#3a2414" stroke-width="10"/>
+  <path d="M0 40 Q540 190 1080 40" stroke="#2e7a4f" stroke-width="18" fill="none"/>${lights}
+  <rect x="770" y="1332" width="14" height="58" fill="#8a8a92"/><path d="M742 1332 L812 1332 L796 1270 L758 1270 Z" fill="#f4d35e"/>
+  ${P.lamp?'<ellipse cx="777" cy="1320" rx="230" ry="200" fill="url(#svGlow)"/>':''}
+  </svg>`}
+function santaShow(){let el=document.getElementById('santaTake');
+  if(!el){el=document.createElement('div');el.id='santaTake';document.body.appendChild(el);el.addEventListener('click',()=>santaEnd(true))}
+  SANTA.phase=santaPhase();const n=santaSleeps();
+  el.className='on sv-'+SANTA.phase+(el.classList.contains('talk')?' talk':'');
+  el.innerHTML=santaScene(SANTA.phase)+`<div class="sv-top">Santa’s Workshop${n>=1?` · ${n} ${n===1?'sleep':'sleeps'} till Christmas`:n===0?' · Merry Christmas!':''}</div><div class="sv-bub" id="svBub">${SANTA.bub}</div><div class="sv-st" id="svSt"></div>`}
+function santaGreet(){const n=santaSleeps(),ph=santaPhase(),z=n>=2?` Only ${n} sleeps until Christmas!`:n===1?' Just one more sleep until Christmas!':n===0?' Merry Christmas!':'';
+  return ph==='day'?`Ho ho ho! Welcome to my workshop, Rosemary and Donovan! The elves are busy making toys.${z} What do you want to tell Santa?`
+   :ph==='eve'?`Ho ho ho! Hello Rosemary and Donovan! The sun is going down at the North Pole and the elves are finishing the last toys.${z} How was your day?`
+   :`Shh… ho ho ho. Hello Rosemary and Donovan. The elves are sleeping, so let’s use our quiet voices.${z} What’s on your mind?`}
+function santaSay(text,q){text=String(text||'').trim();if(!text)return;
+  SANTA.bub=(q?`<small>🎤 “${esc(String(q).slice(0,90))}”</small>`:'')+esc(text);const b=document.getElementById('svBub');if(b)b.innerHTML=SANTA.bub;
+  SANTA.talkUntil=Date.now()+1500;const v=santaVoice();window._svoice=v;clearTimeout(SANTA.vT);SANTA.vT=setTimeout(()=>{window._svoice=''},text.split(/\s+/).length*500+6000);
+  try{speak(text)}catch(e){}try{VOICE.followNext=1;VOICE.lastVoiceAt=Date.now()}catch(e){}
+  try{fmDiag(`santa: ${String(text).replace(/["`\\]/g,'').slice(0,90)}`)}catch(e){}}
+function santaStart(){if(!santaSeason()){reply('Santa’s workshop is closed until next Christmas.');return true}
+  try{wakeScreen&&wakeScreen()}catch(e){}
+  SANTA.until=Date.now()+100000;SANTA.hist=[];SANTA.exch=0;SANTA.busy=0;SANTA.bub='';SANTA.closing=0;santaShow();santaSay(santaGreet());return true}
+function santaEnd(said){const had=SANTA.exch>0,el=document.getElementById('santaTake');SANTA.until=0;SANTA.busy=0;SANTA.closing=1;
+  if(had){const t=said?'Ho ho ho! Bye bye! Merry Christmas!':'The elves need me back at my desk. Come and talk to me again soon! Ho ho ho!';santaSay(t)}
+  setTimeout(()=>{if(el)el.classList.remove('on');SANTA.closing=0;window._svoice=''},had?3600:300);return true}
+async function santaChat(q){if(SANTA.busy)return;SANTA.busy=1;SANTA.until=Date.now()+100000;let a='';
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+    const r=await fetch(`${CFG.relay}/santa?key=${encodeURIComponent(SECRETS.calkey)}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:String(q).slice(0,300),hist:SANTA.hist.slice(-6),phase:santaPhase()}),signal:ac.signal});clearTimeout(to);
+    const j=await r.json().catch(()=>({}));a=String(j.answer||'').replace(/[*_#\[\]]/g,'').replace(/\s+/g,' ').trim()}catch(e){}
+  if(!a)a=['Ho ho ho! The elves are making so much noise I couldn’t hear you. Can you say that again?','Hmm, the North Pole wind is loud today! Can you tell Santa again?'][SANTA.exch%2];
+  SANTA.busy=0;if(!santaOn())return;SANTA.hist.push({q:String(q).slice(0,160),a:a.slice(0,240)});SANTA.exch++;SANTA.until=Date.now()+100000;santaSay(a,q)}
+function santaCmd(t,raw){
+  if(santaOn()){if(SANTA_BYE.test(t))return santaEnd(true);santaChat(t);return true}
+  if(SANTA.closing)return null;
+  if(!/^(?:who|what|why|how|when|where|is|are|does|do|did)\b/.test(t)&&SANTA_START.test(t))return santaStart();
+  return null}
+function santaTick(){const el=document.getElementById('santaTake');
+  if(santaOn()){if(!el||!el.classList.contains('on')||SANTA.phase!==santaPhase())santaShow();const e=document.getElementById('santaTake'),talk=Date.now()<SANTA.talkUntil||!!window._macSpeaking;e.classList.toggle('talk',talk);
+    const st=document.getElementById('svSt');if(st)st.textContent=SANTA.busy?'Santa is thinking…':talk?'':'🎤 Santa is listening… say “bye Santa” when you’re done'}
+  else if(el&&el.classList.contains('on')&&!SANTA.closing)santaEnd(false)}
+setInterval(santaTick,350);
+document.getElementById('ver').textContent='build nova 549';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
