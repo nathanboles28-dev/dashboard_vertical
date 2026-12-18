@@ -6604,7 +6604,7 @@ async function jwPlay(q,after,mode,pre){if(!CFG.relay)return "Jellyfin isn't set
   paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
   if(j.iptv)return 'Putting on '+j.title+'.';
   return `Playing ${j.title}${j.ep?`, season ${j.season} episode ${j.episode}`:''}${j.resume>60?', from where you left off':''}.`}
-function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v||j.iptv)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
+function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v||j.iptv)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).then(r=>r.json()).then(x=>{if(kind==='stop')fmDiag(`jellyfin: stopped at ${jwT(v.currentTime||0)}${x&&x.saved?' (position saved)':' (position NOT saved to Jellyfin)'}`)}).catch(()=>{})}
 function jwStop(quiet){const v=$('jwVid');if(JW.on&&!quiet)jwProg('stop');else if(JW.on)jwProg('stop');clearInterval(JW.prog);clearTimeout(JW.tk);
   try{if(JW.hls){JW.hls.destroy();JW.hls=null}}catch(e){}try{if(JW.mp){JW.mp.destroy();JW.mp=null}}catch(e){}try{clearInterval(IP.t)}catch(e){}if(v){v.pause();v.removeAttribute('src');try{v.load()}catch(e){}}
   document.body.classList.remove('jwFull');const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);try{gxVidOff()}catch(e){}if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
@@ -13162,7 +13162,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 565';
+document.getElementById('ver').textContent='build nova 566';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
