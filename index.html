@@ -9560,6 +9560,7 @@ function updQuiet(){try{if(typeof FM!=='undefined'&&(FM.air||FM.queued||FM.pend|
   if((typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||(typeof COOK!=='undefined'&&COOK.on))return false;
   if(typeof AUD!=='undefined'&&AUD.kind)return false;   /* never cut off rain sounds, the radio or a podcast */
   if(typeof JW!=='undefined'&&JW.on)return false;       /* or a movie */
+  if(typeof VT!=='undefined'&&VT.on)return false;       /* or voice training */
   return true}catch(e){return true}}
 async function updCheck(){if(!/^https?:/.test(location.protocol)||!NV_BUILD)return;
   try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
@@ -9568,7 +9569,7 @@ async function updCheck(){if(!/^https?:/.test(location.protocol)||!NV_BUILD)retu
       if(!UPD.want){UPD.want=v;UPD.since=Date.now();vLog('update ready: build '+v)}}}catch(e){}}
 setInterval(()=>{if(!UPD.want)return;const waited=Date.now()-UPD.since;
   /* reload when it's quiet; after 45 minutes of waiting, any moment that isn't mid-break or mid-command will do */
-  const hard=(typeof JW!=='undefined'&&JW.on)||(typeof AUD!=='undefined'&&AUD.kind)||(typeof SS!=='undefined'&&SS.on)||(typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||(typeof COOK!=='undefined'&&COOK.on)||($('kidTake')&&$('kidTake').classList.contains('on'))||(typeof focusOn==='function'&&focusOn());
+  const hard=(typeof VT!=='undefined'&&VT.on)||(typeof JW!=='undefined'&&JW.on)||(typeof AUD!=='undefined'&&AUD.kind)||(typeof SS!=='undefined'&&SS.on)||(typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||(typeof COOK!=='undefined'&&COOK.on)||($('kidTake')&&$('kidTake').classList.contains('on'))||(typeof focusOn==='function'&&focusOn());
   if(updQuiet()||(waited>45*60000&&!hard&&!(typeof FM!=='undefined'&&FM.air)&&!(typeof VOICE!=='undefined'&&VOICE.armed))){try{let tr={};try{tr=JSON.parse(localStorage.getItem('nova-updtry')||'{}')}catch(e){}localStorage.setItem('nova-updtry',JSON.stringify({v:UPD.want,at:Date.now(),n:tr.v===UPD.want?(tr.n||0)+1:1}));localStorage.setItem('nova-updated',String(UPD.want))}catch(e){}
     /* a fresh address so neither Chrome nor GitHub hands back the old copy */
     const q=new URLSearchParams(location.search);q.set('v',UPD.want);location.replace(location.pathname+'?'+q.toString()+location.hash)}},5000);
@@ -12084,7 +12085,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VID.tr)vidEnd('Okay
 setTimeout(async()=>{try{if(!NOVA_MAIN||VIDC().on===false)return;if(vidPeople().length){await vidLoad();return}if(VIDC().preload===false)return;const ok=await vidSelfTest();if(ok)vidFree()}catch(e){}},90000);
 function voiceChime(up){try{const A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[up?660:880,up?990:660].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g).connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)});setTimeout(()=>A.close(),900)}catch(e){}}
-function voiceRun(cmd){if(window._vidTrain)return;
+function voiceRun(cmd){if(window._vidTrain||VT.on)return;
   /* Dec 17: a wake from the on-device model with no voice after it (furnace, TV, Chrome inventing words) must not run whatever Chrome then 'hears' */
   if(VOICE.owwArm&&Date.now()-VOICE.owwArm<15000){let g=null;try{g=kpGuess(6000)}catch(e){}
     if(!g&&!VOICE.rescued_now){try{fmDiag('voice: ignored ['+String(cmd||'').replace(/["`\\\[\]]/g,'').slice(0,40)+'], the on-device wake fired but no voice followed (furnace, TV or Chrome making words up)')}catch(e){}VOICE.armed=0;VOICE.follow=0;clearTimeout(VOICE.armT);VOICE.heard='';VOICE.owwArm=0;try{voiceUI()}catch(e){}return}
@@ -12127,7 +12128,7 @@ function voiceHush(on){clearTimeout(HUSH.tk);
   if(!HUSH.on)return;const talking=(()=>{try{return speechSynthesis.speaking||!!window._novaSpeaking}catch(e){return false}})();if(talking){HUSH.tk=setTimeout(()=>voiceHush(false),1500);return}
   HUSH.on=false;try{const v=$('jwVid');if(v&&HUSH.jv!=null)v.volume=HUSH.jv}catch(e){}try{if(AUD.el&&HUSH.av!=null)AUD.el.volume=HUSH.av}catch(e){}HUSH.jv=HUSH.av=null;
   if(SECRETS.topic)nbPub(`${SECRETS.topic}-mcmd`,'hush|off').catch(()=>{})}
-function voiceArm(follow){VOICE.deafGap=6000;voiceHush(true);VOICE.armed=1;VOICE.follow=follow?1:0;VOICE.heard='';voiceChime(true);wakeScreen&&wakeScreen();voiceUI();clearTimeout(VOICE.armT);
+function voiceArm(follow){if(VT.on)return;VOICE.deafGap=6000;voiceHush(true);VOICE.armed=1;VOICE.follow=follow?1:0;VOICE.heard='';voiceChime(true);wakeScreen&&wakeScreen();voiceUI();clearTimeout(VOICE.armT);
   VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),(follow?((CFG.voice||{}).followWait||8):((CFG.voice||{}).wait||6))*1000)}
 const vFillF=c=>!c||/^(um+|uh+|hmm+|hey nova|nova|hey rubble|hi rubble|rubble)[\s,.!?]*$/i.test(c.trim());
 /* ================= Nova's orb (new style only): listening / thinking / speaking, plus the little one on pop-ups =================
@@ -13055,7 +13056,7 @@ const OWWT=(()=>{let t=null;try{t=JSON.parse(localStorage.getItem('owwTally')||'
   if(!t||typeof t!=='object')t={since:new Date().toISOString().slice(0,16),n:0,agree:0,onlyO:0,onlyC:0,b:[0,0,0,0],min:0};
   if(!Array.isArray(t.b)||t.b.length!==4)t.b=[0,0,0,0];return t})();
 function owwSave(){try{localStorage.setItem('owwTally',JSON.stringify(OWWT))}catch(e){}}
-function owwTallyLine(){return 'oww: since '+OWWT.since.replace('T',' ')+': '+OWWT.n+' wakes ('+OWWT.agree+' with chrome, '+OWWT.onlyO+' oww only), chrome only '+OWWT.onlyC+', near-misses 0.3-0.5:'+OWWT.b[0]+' 0.5-0.7:'+OWWT.b[1]+' 0.7-0.9:'+OWWT.b[2]+' 0.9+:'+OWWT.b[3]+', listened '+(OWWT.min/60).toFixed(1)+' h'}
+function owwTallyLine(){return 'oww: since '+OWWT.since.replace('T',' ')+': '+OWWT.n+' wakes ('+OWWT.agree+' with chrome, '+OWWT.onlyO+' oww only), chrome only '+OWWT.onlyC+', near-misses 0.3-0.5:'+OWWT.b[0]+' 0.5-0.7:'+OWWT.b[1]+' 0.7-0.9:'+OWWT.b[2]+' 0.9+:'+OWWT.b[3]+', listened '+(OWWT.min/60).toFixed(1)+' h'+(VT.m?', your voice trained '+new Date(VT.m.at||0).toISOString().slice(0,10)+' (passed '+VT.acc+', turned away '+VT.rej+')':', voice not trained')}
 function owwNear(sc,now){   /* bucket each burst of sound the model reacted to by its highest score */
   const E=OWW.ep;
   if(sc>=0.3){if(E&&now-E.t>2500){owwClose(E);OWW.ep=null}if(!OWW.ep)OWW.ep={peak:sc,t:now};else{OWW.ep.peak=Math.max(OWW.ep.peak,sc);OWW.ep.t=now}}
@@ -13075,13 +13076,16 @@ function owwEvent(kind,sc){
 function owwChrome(){if(OWW.st==='on')owwEvent('chrome')}
 /* Dec 17: with Jellyfin playing, Chrome's recognition can't hear "hey Nova" over the show (the log showed the on-device word catching it 4 times at 0.91-0.99, Chrome 0).
    While a show or music plays, if the on-device word fires and Chrome hasn't woken within a moment, wake Nova from it. If Chrome then hears no command, ask Whisper about the clip. */
-function owwAct(sc){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on')return;
+function owwAct(sc,win){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on'||VT.on)return;
+  if(!owwVerify(sc,win))return;
   if((gameNow()&&!GX.vid)||owwTalk()||VOICE.armed||VOICE.paused||aiBusy)return;
   /* Dec 17: also when nothing is playing (Chrome missed 24 of 30 wakes in a day): give Chrome a moment first, then take over */
   const med=typeof nvMediaOn==='function'&&nvMediaOn();setTimeout(()=>{try{
     if(VOICE.armed||VOICE.paused||aiBusy||owwTalk()||Date.now()-(OWW.chLast||0)<3000)return;
     /* Dec 18: a wake with no human voice in the last 2.5 s (the show's own audio, furnace) does nothing at all: no light, no volume dip */
-    if(window._owwNeedVoice!==false){let g=null;try{g=kpGuess(2500)}catch(e){}if(!g){try{fmDiag('voice: ignored on-device wake '+sc.toFixed(2)+', no voice behind it (show audio or noise)')}catch(e){}return}}
+    if(window._owwNeedVoice!==false){let g=null;try{g=kpGuess(2500)}catch(e){}if(!g){try{fmDiag('voice: ignored on-device wake '+sc.toFixed(2)+', no voice behind it (show audio or noise)')}catch(e){}return}
+      /* Dec 18: with a show on and no trained voice yet, the voice has to be in a grown-up pitch range (the show's own voices are the usual false wake) */
+      const PB=CFG.owwPitch||{lo:80,hi:200};if(med&&!VT.m&&g.hz&&(g.hz<PB.lo||g.hz>PB.hi)){try{fmDiag('voice: ignored on-device wake '+sc.toFixed(2)+', pitch '+g.hz+' Hz is outside '+PB.lo+'-'+PB.hi+' (show audio)')}catch(e){}return}}
     VOICE.pre=0;VOICE.owwArm=Date.now();voiceHush(true);fmDiag('voice: woke on the on-device wake word '+sc.toFixed(2)+' (Chrome could not hear'+(med?' over '+med:'')+')');voiceArm();
     setTimeout(async()=>{try{if(!VOICE.armed||VOICE.heard||VOICE.rescuing||(STT.capUntil||0)>Date.now())return;
       const clip=sttClip();if(!clip)return;VOICE.rescuing=1;let txt='';try{txt=await sttHearClip(clip)||''}finally{VOICE.rescuing=0}
@@ -13089,10 +13093,93 @@ function owwAct(sc){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on')return;
       fmDiag('voice: Whisper heard ['+txt.replace(/["`\\[\]]/g,'').slice(0,60)+'] after the on-device wake word');if(!last)return;
       const rest=txt.slice(last.index+last[0].length).replace(/[.!?]+$/,'').trim();if(rest&&!vFill(rest)){VOICE.rescued=(VOICE.rescued||0)+1;voiceRun(rest)}}catch(e){}},3000);
   }catch(e){}},0)}catch(e){}}   /* light up the moment the wake word is heard */
+/* ===== Dec 18: train Nova to know Nathan's voice. Sample "hey Nova"s + room noise -> a small logistic-regression check on the on-device wake window.
+   Only the on-device path uses it (Chrome's own wake is untouched), and a model that does not test well is never saved. ===== */
+const VT={on:0,m:NM.get('owwVer',null),acc:0,rej:0,pos:[],neg:[],cap:null,cancel:0,skip:0,lastRejLog:0};
+const vtSig=z=>1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));
+function vtScore(win,m){m=m||VT.m;let z=m.b;const w=m.w,mu=m.mu,sd=m.sd;for(let i=0;i<w.length;i++)z+=w[i]*(win[i]-mu[i])/sd[i];return vtSig(z)}
+async function vtFit(P,N){
+  const n=P.length+N.length,d=P[0].length,X=P.concat(N),y=X.map((_,i)=>i<P.length?1:0),mu=new Float32Array(d),sd=new Float32Array(d),k=1/Math.sqrt(d);
+  for(const x of X)for(let i=0;i<d;i++)mu[i]+=x[i]/n;
+  for(const x of X)for(let i=0;i<d;i++){const t=x[i]-mu[i];sd[i]+=t*t/n}
+  for(let i=0;i<d;i++)sd[i]=Math.sqrt(sd[i])+0.02;
+  const Z=X.map(x=>{const z=new Float32Array(d);for(let i=0;i<d;i++)z[i]=(x[i]-mu[i])/sd[i]*k;return z});
+  const wP=0.5/P.length,wN=0.5/N.length,w=new Float32Array(d);let b=0;const lam=0.002,lr=6;
+  for(let it=0;it<300;it++){const g=new Float32Array(d);let gb=0;
+    for(let q=0;q<n;q++){const z=Z[q];let s=b;for(let i=0;i<d;i++)s+=w[i]*z[i];const e=(vtSig(s)-y[q])*(y[q]?wP:wN);for(let i=0;i<d;i++)g[i]+=e*z[i];gb+=e}
+    for(let i=0;i<d;i++)w[i]-=lr*(g[i]+lam*w[i]);b-=lr*gb;
+    if(it%10===9)await new Promise(r=>setTimeout(r,0))}
+  const m={w:Array.from(w,v=>+(v*k).toFixed(5)),b:+b.toFixed(4),mu:Array.from(mu,v=>+v.toFixed(4)),sd:Array.from(sd,v=>+v.toFixed(4))};
+  const pp=P.map(x=>vtScore(x,m)).sort((a,c)=>a-c),np=N.map(x=>vtScore(x,m)).sort((a,c)=>a-c);
+  const lo=pp[Math.floor(pp.length*.1)],hi=np[Math.min(np.length-1,Math.floor(np.length*.99))];
+  m.thr=+Math.max(0.2,Math.min(0.85,(lo+hi)/2)).toFixed(3);return m}
+/* the on-device wake went off: is it you? (no model, or no window to judge = let it through, as before) */
+function owwVerify(sc,win){try{if(!win||!VT.m||CFG.owwVerify===false)return true;
+  const p=vtScore(win);if(p>=VT.m.thr){VT.acc++;return true}
+  VT.rej++;if(Date.now()-VT.lastRejLog>3000){VT.lastRejLog=Date.now();fmDiag('voice: ignored on-device wake '+sc.toFixed(2)+', not your voice (match '+p.toFixed(2)+', needs '+VT.m.thr+')')}
+  OWW.last=Date.now()-2400;return false}catch(e){return true}}
+VT.feed=function(sc,win){if(!VT.on||!VT.cap||!win)return;
+  if(VT.cap.kind==='neg'&&(owwTalk()||Date.now()-((window._lastSpoke||{}).at||0)<4000))return;VT.cap.push({sc,win})};
+const vtSleep=async ms=>{const end=performance.now()+ms;while(performance.now()<end&&!VT.cancel)await new Promise(r=>setTimeout(r,Math.min(120,Math.max(1,end-performance.now()))))};
+function vtUI(o){try{let e=document.getElementById('vtUI');if(!o){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.id='vtUI';e.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0b0d12;color:#f3efe6;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 54px/1.25 system-ui,sans-serif;text-align:center;padding:90px;gap:40px';document.body.appendChild(e)}
+  const dots=o.total?Array.from({length:o.total},(_,i)=>`<span style="display:inline-block;width:26px;height:26px;border-radius:50%;margin:6px;background:${i<(o.done||0)?'#e8a45c':'#2a2e38'}"></span>`).join(''):'';
+  e.innerHTML=`<div style="font-size:34px;letter-spacing:.12em;text-transform:uppercase;color:#e8a45c">${o.title||'Training Nova to know your voice'}</div><div style="font-size:92px;font-weight:700;color:${o.c||'#f3efe6'}">${o.big||''}</div><div style="font-size:42px;color:#b9b4a8;font-weight:500;max-width:880px">${o.sub||''}</div><div style="max-width:880px">${dots}</div><div style="font-size:30px;color:#6f6c64;font-weight:500">To stop, send “cancel” from your phone remote</div>`}catch(e){}}
+async function vtQuiet(){const t0=Date.now();while(Date.now()-t0<20000&&!VT.cancel&&(window._novaSpeaking||window._macSpeaking))await vtSleep(200);await vtSleep(1500*(CFG.vtSpeed||1))}
+async function vtPos(labels,base,total,tag){let fails=0;
+  for(let i=0;i<labels.length&&!VT.cancel;){
+    vtUI({big:'Get ready…',sub:labels[i],done:base+i,total});await vtSleep(1400*(CFG.vtSpeed||1));if(VT.cancel)break;
+    vtUI({big:'Say “Hey Nova”',sub:labels[i],c:'#7ee08a',done:base+i,total});VT.cap=[];VT.cap.kind='pos';await vtSleep(2800*(CFG.vtSpeed||1));const cap=VT.cap;VT.cap=null;if(VT.cancel)break;
+    const pk=cap.reduce((a,x)=>Math.max(a,x.sc),0);
+    if(pk>=0.35){const keep=cap.filter(x=>x.sc>=Math.max(0.3,pk*0.6)).slice(0,8).map(x=>x.win);VT.pos.push(keep);i++;fails=0;vtUI({big:'Got it ✓',sub:labels[i-1],c:'#7ee08a',done:base+i,total});await vtSleep(700*(CFG.vtSpeed||1))}
+    else{if(++fails>=6)throw new Error('I could not hear you on the mic. Check the mic volume and try again.');vtUI({big:'Didn’t catch that',sub:'Say it again, a little clearer',c:'#ff9d7a',done:base+i,total});await vtSleep(1300*(CFG.vtSpeed||1))}}}
+async function vtNeg(big,sub,secs,total,done){const sp=CFG.vtSpeed||1;VT.cap=[];VT.cap.kind='neg';const t0=performance.now();
+  while(!VT.cancel&&performance.now()-t0<secs*1000*sp){vtUI({big,sub:sub+' ('+Math.max(0,Math.ceil(secs-(performance.now()-t0)/1000/sp))+'s)',done,total});await vtSleep(500*sp)}
+  const cap=VT.cap;VT.cap=null;const keep=cap.filter((x,i)=>i%3===0||x.sc>=0.3).slice(0,260).map(x=>x.win);VT.neg.push(...keep);return keep.length}
+async function vtTrain(final){
+  const G=VT.pos,N=VT.neg,hp=G.filter((_,i)=>i%4===3),tp=G.filter((_,i)=>i%4!==3).flat(),hn=N.filter((_,i)=>i%4===3),tn=N.filter((_,i)=>i%4!==3);
+  if(G.length<8||N.length<40)throw new Error('not enough samples');
+  const m0=await vtFit(tp,tn),caught=hp.filter(g=>{const q=g.map(x=>vtScore(x,m0)).sort((u,v)=>u-v);return q[Math.floor(q.length/2)]>=m0.thr}).length,calm=hn.filter(x=>vtScore(x,m0)<m0.thr).length;
+  const m=await vtFit(G.flat(),N);
+  return {m,caught,of:hp.length,calm,ofN:hn.length}}
+async function vtRun(){
+  if(VT.on)return;if(OWW.st!=='on'||!OWW.eng){reply("The on-device listener isn't running right now. Give it a minute and try again.");return}
+  VT.on=1;VT.cancel=0;VT.skip=0;VT.pos=[];VT.neg=[];VT.cap=null;const sp=CFG.vtSpeed||1,killT=setTimeout(()=>{VT.cancel=1},15*60000);let msg='',saved=false;
+  try{wakeScreen();vtUI({big:'Starting…',sub:'Just follow the screen'});
+    reply('Okay, training my ears on your voice. Just follow the screen. It takes about five minutes.');await vtQuiet();
+    const L1=['Say it normally','Say it normally','Say it normally','Say it normally','Quietly, like it’s late','Quietly, like it’s late','Quietly, like it’s late','A bit louder, from where you usually sit','A bit louder, from where you usually sit','A bit louder, from where you usually sit'],T=L1.length+8;
+    await vtPos(L1,0,T);if(VT.cancel)throw new Error('cancelled');
+    await vtNeg('Stay quiet','Let the room make its usual noise',30,T,L1.length);if(VT.cancel)throw new Error('cancelled');
+    await vtNeg('Now just talk','Say anything except “Nova”: count, read something, tell me about your day',30,T,L1.length);if(VT.cancel)throw new Error('cancelled');
+    vtUI({big:'Learning your voice…',sub:'A few seconds',done:L1.length,total:T});
+    let r=await vtTrain();
+    const good=r.of>=2&&r.caught/r.of>=0.6&&r.calm/Math.max(1,r.ofN)>=0.8;
+    if(good){VT.m=Object.assign(r.m,{at:Date.now(),np:VT.pos.length,nn:VT.neg.length});NM.set('owwVer',VT.m);saved=true;try{fmDiag(`voice training: part 1 saved. held-out: caught ${r.caught} of ${r.of} of your samples, ignored ${r.calm} of ${r.ofN} noise samples, needs ${VT.m.thr}`)}catch(e){}}
+    else{try{fmDiag(`voice training: part 1 did not test well (caught ${r.caught} of ${r.of}), nothing saved`)}catch(e){}msg='That did not test well, so I left things as they were. Try again when it is a bit quieter, or send me "train my voice" again.'}
+    /* part 2: with a show on, the way it really gets used */
+    if(good&&!VT.cancel){
+      const t0=performance.now();
+      while(!VT.cancel&&!VT.skip&&!(typeof nvMediaOn==='function'&&nvMediaOn())&&performance.now()-t0<180000*sp){vtUI({big:'Optional: put a show on',sub:'Play something at your normal volume from your phone remote. Waiting '+Math.max(0,Math.ceil(180-(performance.now()-t0)/1000/sp))+'s. Send “skip” to finish now.',done:L1.length,total:T});await vtSleep(500*sp)}
+      if(!VT.cancel&&!VT.skip&&typeof nvMediaOn==='function'&&nvMediaOn()){
+        await vtSleep(4000*sp);const L2=Array.from({length:8},(_,i)=>i<4?'With the show on, normally':'With the show on, a bit louder');
+        await vtPos(L2,L1.length,T);if(!VT.cancel)await vtNeg('Stay quiet','Just the show playing',30,T,T);
+        if(!VT.cancel){vtUI({big:'Learning your voice…',sub:'With the show too',done:T,total:T});const r2=await vtTrain();
+          if(r2.of>=2&&r2.caught/r2.of>=0.6&&r2.calm/Math.max(1,r2.ofN)>=0.8){VT.m=Object.assign(r2.m,{at:Date.now(),np:VT.pos.length,nn:VT.neg.length});NM.set('owwVer',VT.m);r=r2;try{fmDiag(`voice training: part 2 saved. held-out: caught ${r2.caught} of ${r2.of}, ignored ${r2.calm} of ${r2.ofN}, needs ${VT.m.thr}`)}catch(e){}}}}}
+    if(good&&saved&&!msg)msg=`Done. I learned your voice. On the test samples I caught ${r.caught} of ${r.of} of your "hey Nova"s and ignored ${r.calm} of ${r.ofN} bits of noise. If it ever misses you too much, say "forget my voice".`;
+  }catch(e){msg=VT.cancel?(saved?'Stopped. I kept what I learned from the first part.':'Okay, stopped. Nothing was changed.'):'Training stopped: '+String(e&&e.message||e).slice(0,120)+'. Nothing was changed.';try{fmDiag('voice training: '+msg)}catch(x){}}
+  finally{clearTimeout(killT);VT.on=0;VT.cap=null;VT.pos=[];VT.neg=[];vtUI(null);OWW.last=Date.now()}
+  if(msg)setTimeout(()=>{try{reply(msg)}catch(e){}},300)}
+(()=>{const _hc=window.handleCommand;if(typeof _hc!=='function'||_hc.__vt)return;
+  window.handleCommand=function(t){try{if(typeof NOVA_MAIN!=='undefined'&&NOVA_MAIN){const s=String(t||'').toLowerCase().replace(/^\s*(?:hey |ok |okay )?nova[,:]?\s+/,'').replace(/[.!?]+$/,'').trim();
+    if(VT.on){if(/\b(cancel|stop|quit|exit|abort|never ?mind)\b/.test(s))VT.cancel=1;else if(/^skip\b/.test(s))VT.skip=1;return}
+    if(/\b(train|teach|learn|retrain)\b.*\b(voice|wake word)\b|\bvoice training\b|\btrain (?:me|nova)\b/.test(s)){vtRun();return}
+    if(/\b(forget|reset|delete|clear|remove)\b.*\b(my )?voice\b/.test(s)){VT.m=null;NM.set('owwVer',null);fmDiag('voice training: forgotten');reply('Okay, I forgot your voice. The on-device wake word is back to how it was.');return}
+    if(/^(listen now|listen to me|start listening|i'?m talking|hear me)$/.test(s)){voiceArm();return}}}catch(e){}
+    return _hc.apply(this,arguments)};window.handleCommand.__vt=1})();
 /* audio -> mel spectrogram -> speech embedding (96 numbers) -> wake word score. Same chain as openWakeWord's Python. */
 class OWWEngine{
   constructor(ort,s){this.ort=ort;this.s=s;this.raw=new Float32Array(480);this.pend=new Float32Array(0);
-    this.mel=[];for(let i=0;i<76;i++)this.mel.push(new Float32Array(32).fill(1));this.feat=[];this.ms=[]}
+    this.mel=[];for(let i=0;i<76;i++)this.mel.push(new Float32Array(32).fill(1));this.feat=[];this.ms=[];this.wins=[]}
   static async create(ort,bytes){
     const o={executionProviders:['wasm'],graphOptimizationLevel:'all'};
     const m=await ort.InferenceSession.create(bytes.mel,o),e=await ort.InferenceSession.create(bytes.emb,o),w=await ort.InferenceSession.create(bytes.wake,o);
@@ -13100,10 +13187,10 @@ class OWWEngine{
   }
   async push(samples){
     const p=new Float32Array(this.pend.length+samples.length);p.set(this.pend);p.set(samples,this.pend.length);this.pend=p;
-    const out=[];
+    const out=[];this.wins=[];
     while(this.pend.length>=1280){
       const chunk=this.pend.slice(0,1280);this.pend=this.pend.slice(1280);
-      const t0=performance.now();out.push(await this.step(chunk));
+      const t0=performance.now();const sc=await this.step(chunk);out.push(sc);this.wins.push(sc===null?null:this.win);
       this.ms.push(performance.now()-t0);if(this.ms.length>100)this.ms.shift();
     }
     return out;
@@ -13122,7 +13209,7 @@ class OWWEngine{
     if(this.feat.length<16)return null;
     const fin=new Float32Array(16*96);for(let r=0;r<16;r++)fin.set(this.feat[this.feat.length-16+r],r*96);
     const wo=await s.w.run({[s.w.inputNames[0]]:new T('float32',fin,[1,16,96])});
-    return wo[s.w.outputNames[0]].data[0];
+    this.win=fin;return wo[s.w.outputNames[0]].data[0];
   }
   avgMs(){return this.ms.length?this.ms.reduce((a,b)=>a+b,0)/this.ms.length:0}
 }
@@ -13142,7 +13229,7 @@ async function owwDrain(){
     while(OWW.st==='on'&&OWW.accLen>=1280){
       const all=new Float32Array(OWW.accLen);let o=0;for(const a of OWW.acc){all.set(a,o);o+=a.length}OWW.acc=[];OWW.accLen=0;
       const eng=OWW.eng,scores=await eng.push(all),thr=(CFG.owwTrial||{}).thr||0.5;
-      for(const sc of scores){if(sc===null)continue;owwNear(sc,Date.now());if(sc>=thr&&Date.now()-OWW.last>3000){OWW.last=Date.now();owwEvent('oww',sc);owwAct(sc)}}
+      for(let si=0;si<scores.length;si++){const sc=scores[si];if(sc===null)continue;const win=eng.wins&&eng.wins[si];try{VT.feed(sc,win)}catch(e){}if(VT.on)continue;owwNear(sc,Date.now());if(sc>=thr&&Date.now()-OWW.last>3000){OWW.last=Date.now();owwEvent('oww',sc);owwAct(sc,win)}}
       if(eng.ms.length>=100&&eng.avgMs()>((CFG.owwTrial||{}).maxMs||40)){if(++OWW.slow>=3){owwFail('too slow ('+eng.avgMs().toFixed(0)+' ms per 80 ms of audio)');break}}else OWW.slow=0;
     }
   }catch(e){owwFail(e)}
@@ -13168,7 +13255,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 569';
+document.getElementById('ver').textContent='build nova 570';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
