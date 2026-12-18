@@ -6677,9 +6677,9 @@ function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;const FV='favou?ri
   const w=t.match(/^(?:can you |could you |please )?(watch|put on|tune (?:in )?to|tune into|switch to|change to|go to|turn on|play)\s+(.{2,60})$/);
   if(w){let q=w[2].trim(),ex=false;
     q=q.replace(/\s+(?:on|in|from)\s+(?:my\s+|the\s+)?(?:iptv|live tv|tv)$/,()=>{ex=true;return ''}).replace(/\s+channel$/,()=>{ex=true;return ''}).replace(/^channel\s+/,()=>{ex=true;return ''}).replace(/^(?:the|my)\s+/,'');
-    if(!q||/\b(?:jelly ?fin|jellyfin|youtube|apple|spotify|sirius|playlist|song|songs|album|music|radio|podcast|highlights?|replays?|gaming mode|game mode|ambient|screensaver|camera|cams?|weather|radar|news|score|something|it|that|again)\b/.test(q)||(w[1]==='play'&&!ex))return null;
+    if(!q||/\b(?:jelly ?fin|jellyfin|youtube|apple|spotify|sirius|playlist|song|songs|album|music|radio|podcast|highlights?|replays?|gaming mode|game mode|ambient|screensaver|camera|cams?|weather|radar|news|score|something|it|that|again)\b/.test(q))return null;
     return iptvGet('/iptv/find?t=live&q='+encodeURIComponent(q),6000).then(r=>{const FI=new Set(ipFavs().map(x=>x.id)),rk=x=>(x.exact?2:x.strong?1:0)*2+(FI.has(x.id)&&(x.exact||x.strong)?1:0),L=((r&&r.live)||[]).map((x,i)=>[x,i]).sort((a,b)=>rk(b[0])-rk(a[0])||a[1]-b[1]).map(x=>x[0]),hit=L[0];
-      if(hit&&(hit.exact||hit.strong||ex))return iptvPlay(hit,L);
+      if(hit&&(hit.exact||(w[1]!=='play'&&hit.strong)||ex))return iptvPlay(hit,L);
       if(ex)return `I couldn't find a channel called ${q}.`;return fall()}).catch(e=>{if(ex)return "I couldn't reach your IPTV on the closet Mac.";return fall()})}
   return null}
 function jwCmd(t){let m;
