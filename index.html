@@ -6588,8 +6588,9 @@ const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.f
 async function jwPlay(q,after,mode,pre){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
   let j=pre;if(!j)try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):(()=>{const L=NM.get('jwLast',null);return L&&L.id&&Date.now()-L.at<3*864e5?'id='+L.id:'resume=1'})())+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
-  if(!mode&&typeof GX!=='undefined'&&GX.vid&&typeof HALL!=='undefined'&&HALL.mode==='game')mode='game';   /* next episode while the show is in gaming mode stays in it */
-  if(!mode&&typeof HALL!=='undefined'&&HALL.mode==='game'&&(CFG.jwGameAsk!==false))return gxAsk(q,after,j);
+  /* Dec 17: in gaming mode a show just joins the tiles (the default); CFG.jwGameMode 'ask' asks first, 'alone' closes gaming mode */
+  {const gm=CFG.jwGameMode||(CFG.jwGameAsk===true?'ask':CFG.jwGameAsk===false?'alone':'join');
+  if(!mode&&typeof HALL!=='undefined'&&HALL.mode==='game'){if(typeof GX!=='undefined'&&GX.vid||gm==='join')mode='game';else if(gm==='ask')return gxAsk(q,after,j)}}
   jwStop(true);JW.it=j;JW.on=true;/* Dec 15: starting a show closes gaming mode / the hallway view first, so the show isn't hidden behind it */try{if(typeof HALL!=='undefined'&&HALL.mode){if(mode==='game'&&HALL.mode==='game'){gxVidOn()}else{if(HALL.mode==='motion')HALL.quiet=true;hallOff()}}}catch(e){}try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;if(j.iptv)v.crossOrigin='anonymous';else v.removeAttribute('crossorigin');
   const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
@@ -6712,6 +6713,7 @@ function jwCmd(t){let m;
   if(JW.skip!==t&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
     const q=m[1];return tfetch(relayBase()+'/jfplay?exact=1&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(SECRETS.calkey||''),3500).then(r=>r.json()).catch(()=>null)
       .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);if(JW.on)return `I couldn't find ${q} on Jellyfin.`;JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
+  if(JW.on&&typeof GX!=='undefined'&&GX.vid&&/^(?:(?:play|put|watch) it )?(?:on its own|by itself|alone|separate(?:ly)?|(?:go |make (?:it |the (?:video|movie|show) )?|put (?:it )?(?:in )?)?full ?screen(?: mode)?)$|^(?:fill|cover) the screen$/.test(t)){hallOff();document.body.classList.add('jwFull');if(window._curPage!=='jw')nextPage('jw',0);return 'Okay, on its own.'}
   if(JW.on&&/^(?:go |make (?:it |the (?:video|movie|show) )?|put (?:it )?(?:in )?)?full ?screen(?: mode)?$|^(?:fill|cover) the screen$/.test(t)){document.body.classList.add('jwFull');if(window._curPage!=='jw')nextPage('jw',0);return 'Full screen.'}
   if(JW.on&&/^(?:exit|leave|close|stop|turn off|no more|end) full ?screen$|^(?:small|smaller|normal|regular) (?:screen|size|view)$|^show (?:the )?(?:info|details)$/.test(t)){document.body.classList.remove('jwFull');return 'Okay.'}
   if(!JW.on){if(/^(?:stop|close|end|turn off|quit|pause|resume)(?: the| watching| it)?(?: (?:movie|show|video|episode|tv|jellyfin))$/.test(t)){if(window._curPage==='jw'){paused=false;NM.set('pgPause',null);nextPage()}return 'Nothing is playing on Jellyfin right now.'}return null}const v=$('jwVid');
@@ -9719,7 +9721,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* hallway camera: alerts on/off, gaming mode, the hallway view */
   {const r=hlArmCmd(t);if(r)return reply(r)}
   {const r=hlMuteCmd(t);if(r)return reply(r)}
-  if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t))return reply(hallOn('game'));
+  if(/^(?:(?:turn on|start|put on|switch to|go to|enter|use)(?: the)? )?(?:gaming|game) mode(?: on| please)?$|^(?:i'?m|we'?re) (?:gaming|going to game)$/.test(t)){const gmsg=hallOn('game');if(JW.on&&HALL.mode==='game'){try{gxVidOn()}catch(e){}return reply('Gaming mode, with '+((JW.it&&JW.it.title)||'the video')+' in it.')}return reply(gmsg)}
   if(/^(?:(?:turn off|stop|end|exit|leave|close|quit)(?: the)? (?:gaming|game) mode|(?:gaming|game) mode (?:off|done|over|finished|ended|stop|is done|is over)|(?:i'?m |we'?re )?(?:done|finished) (?:gaming|playing)|game over|(?:i'?m )?done gaming)$/.test(t)){if(HALL.mode){hallOff();return reply('Gaming mode off.')}if(typeof HLF!=='undefined'&&HLF.back){HLF.back=null;return reply('Gaming mode off.')}return reply("Gaming mode isn't on.")}
   if(/^(?:show|open|pull up|bring up|let me see|check|show me)(?: me| us)?(?: the)? (?:hallway|hall)(?: (?:camera|cam|feed|view))?$|^(?:who'?s|what'?s|is (?:anyone|someone|somebody)) in the hall(?:way)?$/.test(t))return reply(hallOn('view'));
   {const _vr=vidCmd(t);if(_vr!=null)return _vr?reply(_vr):undefined}   /* learn / forget voices (Dec 9) */
@@ -13159,7 +13161,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 562';
+document.getElementById('ver').textContent='build nova 563';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
