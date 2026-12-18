@@ -2991,6 +2991,34 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Dec 17: gaming mode with a show in it (layout B): hallway + Playing now on top, the video in the middle, friends in a row, weather + gamerscore, playtime. Music and achievements step aside. */
+html body #hall.game.gv .hl-feed{left:3.333vw!important;top:18.519vw!important;width:55.556vw!important;height:43.519vw!important}
+html body #hall.gv .gx-x{left:61.111vw!important;top:18.519vw!important;width:35.556vw!important;height:43.519vw!important}
+html body #hall.gv .gx-xn{top:29vw!important}html body #hall.gv .gx-xl{top:36.5vw!important}html body #hall.gv .gx-xl.l2{top:28.5vw!important}
+html body #hall.gv .gx-f{left:3.333vw!important;top:119.722vw!important;width:93.333vw!important;height:18.519vw!important}
+html body #hall.gv .gx-fl{left:2.593vw!important;top:7.2vw!important;width:88vw!important;display:flex!important;gap:2.4vw!important}
+html body #hall.gv .gx-fr{flex:1 1 0!important;min-width:0!important;margin-bottom:0!important}
+html body #hall.gv .gx-fe{top:7.2vw!important}
+html body #hall.gv .gx-w,html body #hall.gv .gx-g{top:140.648vw!important;height:14.815vw!important}
+html body #hall.gv .gx-p{top:157.9vw!important}
+html body #hall.gv .gx-m,html body #hall.gv .gx-ac,html body #hall.gv .gx-sp,html body #hall.gv .gx-ch,html body #hall.gv .gx-hp{display:none!important}
+#hall .gx-vid{position:absolute;left:3.333vw;top:64.815vw;width:93.333vw;height:52.5vw;border-radius:3.519vw;overflow:hidden;background:#000;box-shadow:0 1.3vw 3.7vw rgba(0,0,0,.5);z-index:3}
+#hall .gx-vid video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000;aspect-ratio:auto;transform:none}
+#hall .gx-vid:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 62%,rgba(0,0,0,.72));pointer-events:none}
+#hall .gx-vl{position:absolute;left:2vw;top:1.9vw;z-index:2;background:rgba(0,0,0,.55);padding:.7vw 1.5vw;border-radius:1.9vw;font:800 1.85vw 'NovaSans','Inter',sans-serif;letter-spacing:.1em;color:#fff}
+#hall .gx-vl.pz{color:#e8a45c}
+#hall .gx-vt{position:absolute;left:2.2vw;bottom:3.1vw;z-index:2;font:800 2.8vw 'NovaSans','Inter',sans-serif;color:#fff;text-shadow:0 2px 8px #000;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hall .gx-vt small{display:block;font-weight:600;font-size:1.95vw;opacity:.88;margin-top:.2vw}
+#hall .gx-vb{position:absolute;left:0;right:0;bottom:0;height:.75vw;background:rgba(255,255,255,.25);z-index:2}#hall .gx-vb i{display:block;height:100%;width:0;background:#e8a45c}
+#hall .gx-ask{position:absolute;left:5.556vw;right:5.556vw;top:59.3vw;z-index:9;background:#1b1e26;border:2px solid #343946;border-radius:4.8vw;padding:5vw 4.6vw;box-shadow:0 2.8vw 8vw rgba(0,0,0,.7);color:#fff;font-family:'NovaSans','Inter',sans-serif}
+#hall .gx-ask .ga-o{width:8.9vw;height:8.9vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb27a,#ff6a2b 60%,#8a2f0c);box-shadow:0 0 3.7vw rgba(255,106,43,.5);display:inline-block;vertical-align:middle;margin-right:2.4vw}
+#hall .gx-ask .ga-n{display:inline-block;vertical-align:middle;font-size:2.8vw;color:#b9bec9;font-weight:700}
+#hall .gx-ask .ga-q{font-size:4.6vw;font-weight:800;line-height:1.2;margin-top:3.1vw}
+#hall .gx-ask .ga-c{display:flex;gap:2.4vw;margin-top:4vw}
+#hall .gx-ask .ga-c div{flex:1;border-radius:2.8vw;border:2px solid #4a5060;padding:2.8vw;font-size:3.15vw;font-weight:800}
+#hall .gx-ask .ga-c div:last-child{border-color:#e8a45c;background:rgba(232,164,92,.12)}
+#hall .gx-ask .ga-c small{display:block;font-size:2.1vw;font-weight:600;color:#aab0bb;margin-top:.7vw}
+#hall .gx-ask .ga-h{margin-top:3.1vw;font-size:2.3vw;color:#8f96a3}
 /* Main page: a dash of colour on the clock's colon and the date's number (the new dark theme dropped the old Instrument-only rule) */
 #pEcho .em-time .ec-c{color:#e8a45c!important;-webkit-text-fill-color:#e8a45c!important;font-style:normal}
 #pEcho .em-date .ec-dn{color:#e8a45c!important;-webkit-text-fill-color:#e8a45c!important;font-weight:700}
@@ -6556,10 +6584,12 @@ function sxmCmd(t){let m;const XM='(?:sirius ?x ?m|serious ?x ?m|sirius|serious|
 const JW={on:false,it:null,hls:null,tk:0,prog:0,last:0};
 const jwImg=id=>`${relayBase()}/jellyfin/img?id=${id}&type=Primary&size=s&key=${encodeURIComponent(SECRETS.calkey||'')}`;
 const jwT=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
-  let j;try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):(()=>{const L=NM.get('jwLast',null);return L&&L.id&&Date.now()-L.at<3*864e5?'id='+L.id:'resume=1'})())+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
+async function jwPlay(q,after,mode,pre){if(!CFG.relay)return "Jellyfin isn't set up on this screen.";
+  let j=pre;if(!j)try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):(()=>{const L=NM.get('jwLast',null);return L&&L.id&&Date.now()-L.at<3*864e5?'id='+L.id:'resume=1'})())+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
-  jwStop(true);JW.it=j;JW.on=true;/* Dec 15: starting a show closes gaming mode / the hallway view first, so the show isn't hidden behind it */try{if(typeof HALL!=='undefined'&&HALL.mode){if(HALL.mode==='motion')HALL.quiet=true;hallOff()}}catch(e){}try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
+  if(!mode&&typeof GX!=='undefined'&&GX.vid&&typeof HALL!=='undefined'&&HALL.mode==='game')mode='game';   /* next episode while the show is in gaming mode stays in it */
+  if(!pre&&!mode&&typeof HALL!=='undefined'&&HALL.mode==='game'&&(CFG.jwGameAsk!==false))return gxAsk(q,after,j);
+  jwStop(true);JW.it=j;JW.on=true;/* Dec 15: starting a show closes gaming mode / the hallway view first, so the show isn't hidden behind it */try{if(typeof HALL!=='undefined'&&HALL.mode){if(mode==='game'&&HALL.mode==='game'){gxVidOn()}else{if(HALL.mode==='motion')HALL.quiet=true;hallOff()}}}catch(e){}try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
   const v=$('jwVid');v.volume=1;
   const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
   if(v.canPlayType('application/vnd.apple.mpegurl')==='probably'){v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
@@ -6572,7 +6602,7 @@ async function jwPlay(q,after){if(!CFG.relay)return "Jellyfin isn't set up on th
 function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
 function jwStop(quiet){const v=$('jwVid');if(JW.on&&!quiet)jwProg('stop');else if(JW.on)jwProg('stop');clearInterval(JW.prog);clearTimeout(JW.tk);
   try{if(JW.hls){JW.hls.destroy();JW.hls=null}}catch(e){}if(v){v.pause();v.removeAttribute('src');try{v.load()}catch(e){}}
-  document.body.classList.remove('jwFull');const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
+  document.body.classList.remove('jwFull');const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);try{gxVidOff()}catch(e){}if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
 function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clearTimeout(JW.tk);if(!j){I.innerHTML='';return}
   const v=$('jwVid'),pos=v.currentTime||0,dur=j.dur||v.duration||0,left=Math.max(0,dur-pos),ends=new Date(Date.now()+left*1000/(v.playbackRate||1));
   $('jwPos').textContent=jwT(pos);$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
@@ -7992,7 +8022,7 @@ function hallOn(mode){const B=hlBase();if(!B)return "The hallway camera isn't se
   hlTick();clearInterval(HALL.t);HALL.t=setInterval(hlTick,1000);hlPoll();
   try{wakeScreen()}catch(e){}
   return mode==='game'?'Gaming mode on.':mode==='view'?'Here’s the hallway.':''}
-function hallOff(){const el=$('hall'),wasGame=HALL.mode==='game';HALL.mode=null;if(wasGame){try{const h=new Date().getHours(),C=CFG.nightClock||{},wk=C.wakeAt==null?7:C.wakeAt;if(h<wk)NM.set('nlate',Date.now()+15*60000)}catch(e){}}clearInterval(HALL.t);
+function hallOff(){const el=$('hall'),wasGame=HALL.mode==='game';try{gxVidOff();gxAskClear()}catch(e){}HALL.mode=null;if(wasGame){try{const h=new Date().getHours(),C=CFG.nightClock||{},wk=C.wakeAt==null?7:C.wakeAt;if(h<wk)NM.set('nlate',Date.now()+15*60000)}catch(e){}}clearInterval(HALL.t);
   if(el){el.className='';const im=el.querySelector('.hl-img');if(im){im.onerror=null;im.onload=null;im.removeAttribute('src')}setTimeout(()=>{if(!HALL.mode)el.innerHTML=''},700)}}
 /* keep the motion boxes on the part of the picture that's actually showing (the feed is cropped to fill the space) */
 function hlFit(){const el=$('hall');if(!el)return;const f=el.querySelector('.hl-feed'),im=el.querySelector('.hl-img'),bx=el.querySelector('.hl-box');if(!f||!im||!bx)return;
@@ -8140,7 +8170,7 @@ function gameHelpCmd(t){const gm=typeof HALL!=='undefined'&&HALL.mode==='game',x
   let q=null,m;
   if((m=t.match(/^(?:game help|help with the game|help me with(?: the)? game)[:,]? ?(.*)$/)))q=m[1]||'Give me general tips for this game';
   else if(gm&&xb&&xb.playing&&/^(?:how (?:do|can|should|would) (?:i|you|we)\b|how to\b|where (?:do|can|is|are|should) (?:i|we|you|the|a|an)\b|what (?:do|should|can) i (?:do|use)\b|who (?:do|should) i\b|(?:i'?m|im) stuck\b|i can'?t\b|walk me through\b|tips? (?:for|on)\b|help me (?:beat|find|get|win|with)\b|how (?:do|can) (?:i|we) beat\b)/.test(t))q=t;
-  if(q===null)return null;return gameHelp(q)}
+  if(q===null||GX.vid)return null;return gameHelp(q)}
 /* the photo behind everything: Pixabay through the relay when it's set up (cities, ocean, winter), NASA space pictures otherwise; a new one every ~9 minutes */
 function gxApplyBg(){const el=$('hall');if(!el||!GX.url)return;const L=el.querySelectorAll('.gx-bg i');if(L.length<2)return;
   const cur=[...L].find(i=>i.classList.contains('on'));if(cur&&cur.dataset.u===GX.url)return;
@@ -8152,17 +8182,53 @@ async function gxBg(){if(GX.busy)return;GX.busy=true;
     if(r&&r.url){let good=false;await new Promise(ok=>{const im=new Image();im.onload=()=>{good=!!im.naturalWidth;ok()};im.onerror=ok;im.src=r.url;setTimeout(ok,15000)});
       if(good){try{if(r.key){WL.seen.push(r.key);WL.seen=WL.seen.slice(-120);NM.set('wlseen',WL.seen)}}catch(e){}GX.url=r.url;gxApplyBg()}}}catch(e){}
   GX.at=Date.now();GX.busy=false}
+/* Dec 17: asking for a show while gaming mode is up. Nova asks "on its own, or in gaming mode?"; the answer is spoken ("on its own" / "gaming mode"),
+   or silence plays it on its own after CFG.jwAskSecs (16). "gaming mode" keeps the tiles and puts the video in the middle of them. */
+function gxAskKind(t){t=String(t||'').toLowerCase().replace(/[?.!,]/g,'').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').replace(/^\s*(?:(?:hey|ok|okay|hi|hello|yo)[,\s]+)?nova[,\s]*/,'').trim();
+  if(/\b(?:own|alone|by itself|itself|full ?screen|separately|separate|normal|regular)\b/.test(t))return 'alone';
+  if(/\b(?:gaming|game|here|tiles?|together|both)\b/.test(t))return 'game';
+  if(/^(?:no|nope|never ?mind|cancel|forget it|don'?t)\b/.test(t))return 'cancel';
+  return null}
+function gxAskClear(){const A=GX.ask;if(A)clearTimeout(A.tk);GX.ask=null;try{const c=document.querySelector('#hall .gx-ask');if(c)c.remove()}catch(e){}}
+function gxAsk(q,after,j){gxAskClear();const secs=+CFG.jwAskSecs||16,T=j.title+(j.ep?`, season ${j.season} episode ${j.episode}`:''),A=GX.ask={q,after,j,until:Date.now()+secs*1000};
+  A.tk=setTimeout(()=>{if(GX.ask!==A)return;gxAskClear();try{fmDiag('jellyfin: no answer, playing it on its own')}catch(e){}jwPlay(q,after,'alone',j).then(x=>{if(x)reply(x)})},secs*1000);
+  try{const el=$('hall');if(el){let c=el.querySelector('.gx-ask');if(!c){c=document.createElement('div');c.className='gx-ask';el.appendChild(c)}
+    c.innerHTML=`<span class="ga-o"></span><span class="ga-n">Nova</span><div class="ga-q">I found ${esc(T)}.<br>Play it on its own, or here in gaming mode?</div><div class="ga-c"><div>📺 On its own<small>full screen, gaming mode closes</small></div><div>🎮 Gaming mode<small>video joins your tiles</small></div></div><div class="ga-h">Just say which one. If you say nothing, it plays on its own.</div>`}}catch(e){}
+  try{VOICE.followNext=1;VOICE.lastVoiceAt=Date.now()}catch(e){}
+  try{fmDiag('jellyfin: asked on its own or gaming mode ['+String(T).replace(/[\[\]|]/g,'').slice(0,40)+']')}catch(e){}
+  return `I found ${T}. Play it on its own, or in gaming mode?`}
+function gxAskCmd(t){const A=GX.ask;if(!A)return null;if(Date.now()>A.until+2000){gxAskClear();return null}
+  const k=gxAskKind(t);if(!k)return null;gxAskClear();
+  try{fmDiag('jellyfin: answered ['+k+']')}catch(e){}
+  if(k==='cancel')return reply("Okay, I won't play it.");
+  jwPlay(A.q,A.after,k,A.j).then(x=>{if(x)reply(x)});return ''}
+function gxVidOn(){try{const el=$('hall'),v=$('jwVid');if(!el||!v||HALL.mode!=='game')return;
+  let box=el.querySelector('.gx-vid');if(!box){box=document.createElement('div');box.className='gx-vid';box.innerHTML='<div class="gx-vl">● STREAMING</div><div class="gx-vt"></div><div class="gx-vb"><i></i></div>';el.appendChild(box)}
+  if(v.parentNode!==box){const was=!v.paused;box.insertBefore(v,box.firstChild);if(was)v.play().catch(()=>{})}
+  GX.vid=1;el.classList.add('gv');try{gxRender(el)}catch(e){}}catch(e){}}
+function gxVidOff(){try{if(!GX.vid&&!document.querySelector('#hall .gx-vid'))return;GX.vid=0;const v=$('jwVid'),P=$('pJW'),el=$('hall');
+  if(v&&P&&v.parentNode!==P){const was=!v.paused&&typeof JW!=='undefined'&&JW.on;P.insertBefore(v,P.firstChild);if(was)v.play().catch(()=>{})}
+  if(el){el.classList.remove('gv');const b=el.querySelector('.gx-vid');if(b)b.remove()}}catch(e){}}
+function gxVidInfo(el){if(!GX.vid)return;const box=el.querySelector('.gx-vid'),j=typeof JW!=='undefined'&&JW.it,v=$('jwVid');if(!box)return;
+  if(!j){gxVidOff();return}
+  const pos=v.currentTime||0,dur=j.dur||v.duration||0,left=Math.max(0,dur-pos),m=Math.ceil(left/60),
+    sub=(j.ep?`Season ${j.season} · Episode ${j.episode}`:[j.year,j.dur?Math.round(j.dur/60)+' min':''].filter(Boolean).join(' · '))+(dur?` · ${m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min'} left`:'');
+  const t=box.querySelector('.gx-vt'),h=`${esc(j.title)}<small>${esc(sub)}</small>`;if(t&&t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}
+  const l=box.querySelector('.gx-vl'),pz=!!v.paused;if(l){l.textContent=pz?'❚❚ PAUSED':'● STREAMING';l.classList.toggle('pz',pz)}
+  const bi=box.querySelector('.gx-vb i');if(bi)bi.style.width=(dur?Math.min(100,pos/dur*100):0).toFixed(1)+'%'}
 function gxRender(el){const b=el.querySelector('.hl-body');if(!b)return;
   if(Date.now()-GX.x>150000){GX.x=Date.now();try{if(typeof loadXb==='function')loadXb()}catch(e){}}
   
   if(typeof loadXp==='function'&&Date.now()-xpAt>(XP&&XP.playing?60000:300000)){try{loadXp()}catch(e){}}
   const mh=gxMusic(),idleBand=/gx-m idle/.test(mh),help=gxHelpOn(),rm=k=>{const e=b.querySelector('[data-gx="'+k+'"]');if(e)e.remove();delete GX.sigs[k]};
   el.classList.toggle('help',help);
-  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());gxPut(b,'ac',gxAch());
-  if(help){rm('m');rm('s');rm('c');gxPut(b,'h',gxHelp())}
+  const gv=!!GX.vid;el.classList.toggle('gv',gv);
+  gxPut(b,'x',gxXbox());gxPut(b,'f',gxFriends());if(gv)rm('ac');else gxPut(b,'ac',gxAch());
+  if(gv){rm('m');rm('s');rm('c');rm('h')}
+  else if(help){rm('m');rm('s');rm('c');gxPut(b,'h',gxHelp())}
   else{rm('h');if(idleBand){rm('m');gxPut(b,'s',gxSports());gxPut(b,'c',gxChart())}else{rm('s');rm('c');gxPut(b,'m',mh)}}
   gxPut(b,'w',gxWeather());gxPut(b,'g',gxSide(idleBand&&!help));gxPut(b,'p',gxPlayed());
-  const s=typeof npState==='function'?npState():null,bar=b.querySelector('.gx-bar i');if(bar&&s)bar.style.width=gxPct(s).toFixed(1)+'%'}
+  const s=typeof npState==='function'?npState():null,bar=b.querySelector('.gx-bar i');if(bar&&s)bar.style.width=gxPct(s).toFixed(1)+'%';try{gxVidInfo(el)}catch(e){}}
 async function hlHist(){const B=hlBase();if(!B)return;HALL.histAt=Date.now();
   try{const j=await hlFetch('history',{ms:4000});if(!j||j.error)throw new Error('no history');HALL.hist=Array.isArray(j.events)?j.events:[]}catch(e){HALL.hist=null}}
 function hlHistHtml(){const H=HALL.hist;if(H===null)return '<div class="hl-none">Couldn’t load the motion history.</div>';
@@ -9484,6 +9550,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  /* Dec 17: "on its own, or in gaming mode?" is waiting for an answer */
+  {const ga=gxAskCmd(t);if(ga!==null)return ga}
   /* gaming mode help card (Dec 7) */
   {const gh=gameHelpCmd(t);if(gh!==null)return gh}
   /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
@@ -11934,6 +12002,7 @@ function voiceRun(cmd){if(window._vidTrain)return;voiceHush(true);clearTimeout(H
   if(L&&c&&Date.now()-L.at<25000&&c.split(' ').length<=6&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|yes|yeah|yep|no|nope|done|snooze|okay|ok|thanks|thank you|cancel|louder|quieter|go back|repeat)$/.test(c)&&L.t.replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').includes(c)){fmDiag(`voice: ignored [${c}], that was me talking`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}catch(e){}
   try{if(cmd&&!/\b(command cent(er|re)|hud|away mode)\b/i.test(cmd))hudSeen('voice')}catch(e){}const fol=VOICE.follow;VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();
   cmd=(cmd||'').trim();
+  if(fol&&typeof GX!=='undefined'&&GX.ask&&Date.now()<GX.ask.until&&!gxAskKind(cmd)){try{fmDiag('voice: ignored ['+cmd.slice(0,40).replace(/[\[\]]/g,'')+'], waiting for on its own or gaming mode')}catch(e){}return}
   /* a follow-up in a conversation: silence or "thanks" just ends it */
   if(fol&&COOK.on&&(/^(never ?mind|cancel|stop|forget it|bye|goodbye|close|exit|done cooking)\b/i.test(cmd)||(COOK.stage!=='steps'&&!COOK.offer&&/^(no|nope|nah|that'?s (it|all)|i'?m good|all good|no thanks)\b/i.test(cmd)))){cookClose();VOICE.convo=null;voiceChime(false);return}
   if(fol&&COOK.offer&&/^(no|nope|nah)\b/i.test(cmd)){COOK.offer=null;if(COOK.on){cookSay("No problem. Say start cooking when you're ready.",false);return}}
@@ -12089,7 +12158,7 @@ function voiceTick(){let spk=!!(window.speechSynthesis&&speechSynthesis.speaking
   else if(!ru&&VOICE.paused){if(!VOICE.pz)VOICE.pz=Date.now();const pzWait=VOICE.followNext?600:VOICE.pauseRu?2000:300;/* Dec 1: was 2 s after every reply; the 2 s is only needed after the long roundup */
     if(Date.now()-VOICE.pz>pzWait){VOICE.paused=0;VOICE.pz=0;VOICE.ps=0;VOICE.pauseRu=0;try{R.start()}catch(e){}if(VOICE.followNext){VOICE.followNext=0;if(!VOICE.paused&&!VOICE.armed)voiceArm(true)}}else setTimeout(()=>{try{voiceTick()}catch(e){}},Math.max(20,pzWait-(Date.now()-VOICE.pz)+10))}
   if(ru)VOICE.pz=0;
-  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;if(gameNow()){try{fmDiag('voice: gaming, no follow-up window (game voices were getting in)')}catch(e){}}else voiceArm(true)}
+  if(!ru&&!VOICE.paused&&VOICE.followNext&&VOICE.st==='on'&&!VOICE.armed){VOICE.followNext=0;if(gameNow()&&!GX.ask){try{fmDiag('voice: gaming, no follow-up window (game voices were getting in)')}catch(e){}}else voiceArm(true)}
   if(VOICE.paused){if(!dark){VOICE.ps=VOICE.ps||Date.now();if(Date.now()-VOICE.ps>180000){vLog('paused too long, forcing the mic back on');VOICE.paused=0;VOICE.ps=0;aiBusy=false;voiceStart()}}}
   else if(VOICE.st==='on'){VOICE.off=0;
     /* Chrome's speech recognition can stay "on" but go deaf. If the mic meter hears someone talking and no words have come back for 15 s, start it fresh */
@@ -12913,7 +12982,7 @@ function owwChrome(){if(OWW.st==='on')owwEvent('chrome')}
 /* Dec 17: with Jellyfin playing, Chrome's recognition can't hear "hey Nova" over the show (the log showed the on-device word catching it 4 times at 0.91-0.99, Chrome 0).
    While a show or music plays, if the on-device word fires and Chrome hasn't woken within a moment, wake Nova from it. If Chrome then hears no command, ask Whisper about the clip. */
 function owwAct(sc){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on')return;
-  if(!(typeof nvMediaOn==='function'&&nvMediaOn())||gameNow()||owwTalk()||VOICE.armed||VOICE.paused||aiBusy)return;
+  if(!(typeof nvMediaOn==='function'&&nvMediaOn())||(gameNow()&&!GX.vid)||owwTalk()||VOICE.armed||VOICE.paused||aiBusy)return;
   setTimeout(()=>{try{
     if(VOICE.armed||VOICE.paused||aiBusy||owwTalk()||Date.now()-(OWW.chLast||0)<3000||!(typeof nvMediaOn==='function'&&nvMediaOn()))return;
     VOICE.pre=0;voiceHush(true);fmDiag('voice: woke on the on-device wake word '+sc.toFixed(2)+' (Chrome could not hear over '+nvMediaOn()+')');voiceArm();
@@ -13002,7 +13071,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 552';
+document.getElementById('ver').textContent='build nova 553';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
