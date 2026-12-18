@@ -12084,7 +12084,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VID.tr)vidEnd('Okay
 setTimeout(async()=>{try{if(!NOVA_MAIN||VIDC().on===false)return;if(vidPeople().length){await vidLoad();return}if(VIDC().preload===false)return;const ok=await vidSelfTest();if(ok)vidFree()}catch(e){}},90000);
 function voiceChime(up){try{const A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[up?660:880,up?990:660].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g).connect(A.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)});setTimeout(()=>A.close(),900)}catch(e){}}
-function voiceRun(cmd){if(window._vidTrain)return;voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(()=>voiceHush(false),4000);try{const L=window._lastSpoke,c=String(cmd||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function voiceRun(cmd){if(window._vidTrain)return;
+  /* Dec 17: a wake from the on-device model with no voice after it (furnace, TV, Chrome inventing words) must not run whatever Chrome then 'hears' */
+  if(VOICE.owwArm&&Date.now()-VOICE.owwArm<15000){let g=null;try{g=kpGuess(6000)}catch(e){}
+    if(!g&&!VOICE.rescued_now){try{fmDiag('voice: ignored ['+String(cmd||'').replace(/["`\\\[\]]/g,'').slice(0,40)+'], the on-device wake fired but no voice followed (furnace, TV or Chrome making words up)')}catch(e){}VOICE.armed=0;VOICE.follow=0;clearTimeout(VOICE.armT);VOICE.heard='';VOICE.owwArm=0;try{voiceUI()}catch(e){}return}
+    VOICE.owwArm=0}voiceHush(true);clearTimeout(HUSH.tk);HUSH.tk=setTimeout(()=>voiceHush(false),4000);try{const L=window._lastSpoke,c=String(cmd||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
   /* Dec 9: a long answer (the flight to Florida) was still playing when the mic heard its own tail end, took it for a follow-up and answered it, cutting itself off. The old check below only caught short exact matches within 25 s. This one catches a rough copy of any length for 90 s: if most of the real words (3+ letters, no filler) of what was heard are in what Nova just said, it was Nova. */
   try{if(L&&c&&Date.now()-L.at<90000){const SW=/^(?:the|and|for|you|your|are|was|were|that|this|with|from|but|not|what|how|who|when|where|why|which|can|could|would|will|should|there|they|them|his|her|its|it's|about|just|yes|has|have|had|get|got|all|any|out|too|very)$/,ew=s=>s.replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!SW.test(w)),cw=ew(c);
     if(cw.length>=3){const sw=new Set(ew(L.t)),hit=cw.filter(w=>sw.has(w)).length;
@@ -13076,7 +13080,7 @@ function owwAct(sc){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on')return;
   /* Dec 17: also when nothing is playing (Chrome missed 24 of 30 wakes in a day): give Chrome a moment first, then take over */
   const med=typeof nvMediaOn==='function'&&nvMediaOn();setTimeout(()=>{try{
     if(VOICE.armed||VOICE.paused||aiBusy||owwTalk()||Date.now()-(OWW.chLast||0)<3000)return;
-    VOICE.pre=0;voiceHush(true);fmDiag('voice: woke on the on-device wake word '+sc.toFixed(2)+' (Chrome could not hear'+(med?' over '+med:'')+')');voiceArm();
+    VOICE.pre=0;VOICE.owwArm=Date.now();voiceHush(true);fmDiag('voice: woke on the on-device wake word '+sc.toFixed(2)+' (Chrome could not hear'+(med?' over '+med:'')+')');voiceArm();
     setTimeout(async()=>{try{if(!VOICE.armed||VOICE.heard||VOICE.rescuing||(STT.capUntil||0)>Date.now())return;
       const clip=sttClip();if(!clip)return;VOICE.rescuing=1;let txt='';try{txt=await sttHearClip(clip)||''}finally{VOICE.rescuing=0}
       if(!txt||VOICE.heard)return;const all=[...txt.matchAll(/\b(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*/ig)],last=all[all.length-1];
@@ -13162,7 +13166,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 567';
+document.getElementById('ver').textContent='build nova 568';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
