@@ -6230,8 +6230,8 @@ function nclkTick(){setTimeout(()=>{const c=$('nclk');document.body.classList.to
   /* "one more hour": the night clock and the screen going off wait until then; once it's up, if it's already past lights-out, the screen goes off right away */
   {const late=+NM.get('nlate',0);if(late&&HALL.mode==='game'){el.classList.remove('on');return}if(late){if(Date.now()<late){el.classList.remove('on');return}
     NM.set('nlate',0);const inR=(x,a,b)=>a===b?false:a<b?(x>=a&&x<b):(x>=a||x<b);
-    if(C.allNight===false&&!nclkSlept&&inR(h,off,wake)){nclkSet(true);el.classList.remove('on');goodnight();return}}}
-  const emNow=Date.now()<+NM.get('emnow',0),emSkip=Date.now()<+NM.get('emskip',0),all=C.allNight!==false,inClock=all?(!nclkSlept&&!emSkip&&(emNow||(from<wake?(h>=from&&h<wake):(h>=from||h<wake)))):off===0?h>=from:(h>=from&&h<off),busy=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||(typeof HALL!=='undefined'&&HALL.mode==='game');
+    if(C.allNight===false&&!nclkSlept&&!(typeof JW!=='undefined'&&JW.on)&&inR(h,off,wake)){nclkSet(true);el.classList.remove('on');goodnight();return}}}
+  const emNow=Date.now()<+NM.get('emnow',0),emSkip=Date.now()<+NM.get('emskip',0),all=C.allNight!==false,inClock=all?(!nclkSlept&&!emSkip&&(emNow||(from<wake?(h>=from&&h<wake):(h>=from||h<wake)))):off===0?h>=from:(h>=from&&h<off),busy=(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())||(typeof HALL!=='undefined'&&HALL.mode==='game')||(!emNow&&typeof JW!=='undefined'&&JW.on);/* build 571: a show/video up keeps the screen on; only goodnight or the sleep timer (emnow) ends it */
   if(inClock&&!window._nclkWas&&Date.now()>nclkSnooze&&!busy){try{nightStop()}catch(e){}}
   window._nclkWas=inClock&&Date.now()>nclkSnooze&&!busy;
   if(inClock&&Date.now()>nclkSnooze&&!busy){
@@ -6243,7 +6243,7 @@ function nclkTick(){setTimeout(()=>{const c=$('nclk');document.body.classList.to
       <div class="x">${C.alarm?'ALARM '+esc(C.alarm):''}${lo!=null?(C.alarm?' · ':'')+lo+'° OVERNIGHT':''}<br>SCREEN OFF AT ${off===0?'12:00':off+':00'}</div></div>`;el.classList.add('on')}}
   else el.classList.remove('on');
   /* midnight: lights out. 7 AM: back on */
-  if(!all&&h===off&&n.getMinutes()<2&&!nclkSlept&&Date.now()>nclkSnooze&&HALL.mode!=='game'){nclkSet(true);el.classList.remove('on');goodnight()}
+  if(!all&&h===off&&n.getMinutes()<2&&!nclkSlept&&Date.now()>nclkSnooze&&HALL.mode!=='game'&&!(typeof JW!=='undefined'&&JW.on)){nclkSet(true);el.classList.remove('on');goodnight()}
   if(h===wake&&nclkSlept){nclkSet(false);wakeScreen();nclkSnooze=0;if(SECRETS.topic){fetch(`https://ntfy.sh/${SECRETS.topic}-power`,{method:'POST',body:'wake'}).catch(()=>{});if(NB.ok)nbPub(`${SECRETS.topic}-power`,'wake').catch(()=>{})}}}
 setInterval(nclkTick,20000);setTimeout(nclkTick,3000);
 ['click','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{const c=$('nclk');if(c&&c.classList.contains('on')&&c.classList.contains('em')){wakeScreen()}},{passive:true}));
@@ -13255,7 +13255,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 570';
+document.getElementById('ver').textContent='build nova 571';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
