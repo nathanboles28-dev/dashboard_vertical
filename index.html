@@ -6692,6 +6692,13 @@ function jwCmd(t){let m;
   if(JW.on&&(/\b(?:skip|next|another|change)\b.*\bepisode\b/.test(t)||/^(?:skip|next)(?: this| the)? (?:one|show|movie)$/.test(t))){if(JW.it&&JW.it.ep){const id=JW.it.id;return jwPlay('',id)}return "This isn't a show with episodes."}
   /* Dec 17: everything you might say while something plays has to do something sensible, never flip the page away */
   if(JW.on){const lv=JW.it&&JW.it.iptv,vd=$('jwVid');
+    /* Dec 17: with a video up, plain "skip / next / louder / quieter / mute" mean the VIDEO, never the music playing on the computer */
+    if(/^(?:skip|skip it|skip this|skip this one|next|next one)$/.test(t)){if(lv)return IP.list.length||ipFavs().length?iptvCmd('next channel'):"Which channel? Say a name, like TSN.";vd.currentTime=vd.currentTime+30;return 'Skipped ahead 30 seconds.'}
+    {const vb=()=>HUSH.on&&HUSH.jv!=null?HUSH.jv:vd.volume,vs=x=>{x=Math.max(0,Math.min(1,x));if(HUSH.on&&HUSH.jv!=null)HUSH.jv=x;else vd.volume=x;vd.muted=false;return x};
+      if(/^(?:turn (?:it |the volume |the (?:video|tv|show) )?up|louder|volume up|raise the volume|increase the volume|a little louder|(?:a bit|a little) (?:louder|higher))$/.test(t)){const x=vs(vb()+.2);return x>=1?"That's as loud as it goes. Turn up your speakers if you need more.":'Louder.'}
+      if(/^(?:turn (?:it |the volume |the (?:video|tv|show) )?down|quieter|softer|volume down|lower the volume|decrease the volume|a little quieter|(?:a bit|a little) (?:quieter|lower|softer))$/.test(t)){vs(vb()-.2);return 'Quieter.'}
+      if(/^mute(?: it| the (?:video|tv|show|sound))?$/.test(t)){vd.muted=true;return 'Muted.'}
+      if(/^unmute(?: it| the (?:video|tv|show|sound))?$/.test(t)){vd.muted=false;return 'Unmuted.'}}
     if(/^(?:go )?back$|^previous(?: one| episode| show)?$/.test(t))return lv?iptvCmd('last channel'):"I can't go to the previous episode yet. Say rewind and how far, like rewind ten minutes.";
     if(/^(?:change|switch|flip) (?:the )?channel$|^channel (?:up|down)$/.test(t)&&!lv)return "That's a show, not live TV. Say a channel name to switch, like watch TSN.";
     if(/^(?:change|switch|flip) (?:the )?channel$/.test(t)&&lv)return IP.list.length||ipFavs().length?iptvCmd('next channel'):"Which channel? Say a name, like TSN.";
@@ -13152,7 +13159,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 561';
+document.getElementById('ver').textContent='build nova 562';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
