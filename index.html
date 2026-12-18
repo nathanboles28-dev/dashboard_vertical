@@ -8265,9 +8265,13 @@ function gxAskKind(t){t=String(t||'').toLowerCase().replace(/[?.!,]/g,'').replac
   if(/\b(?:gaming|game|here|tiles?|together|both)\b/.test(t))return 'game';
   if(/^(?:no|nope|never ?mind|cancel|forget it|don'?t)\b/.test(t))return 'cancel';
   return null}
-function gxAskClear(){const A=GX.ask;if(A)clearTimeout(A.tk);GX.ask=null;try{const c=document.querySelector('#hall .gx-ask');if(c)c.remove()}catch(e){}}
-function gxAsk(q,after,j){gxAskClear();const secs=+CFG.jwAskSecs||16,T=j.title+(j.ep?`, season ${j.season} episode ${j.episode}`:''),A=GX.ask={q,after,j,until:Date.now()+secs*1000};
-  A.tk=setTimeout(()=>{if(GX.ask!==A)return;gxAskClear();try{fmDiag('jellyfin: no answer, playing it on its own')}catch(e){}jwPlay(q,after,'alone',j).then(x=>{if(x)reply(x)})},secs*1000);
+function gxAskClear(){const A=GX.ask;if(A){clearTimeout(A.tk);clearInterval(A.tk)}GX.ask=null;try{const c=document.querySelector('#hall .gx-ask');if(c)c.remove()}catch(e){}}
+/* Dec 17: the answer window starts when Nova has FINISHED asking (the question took ~14 s to speak and the 16 s ran out as you answered), and your answer is never mistaken for Nova's own voice just because it's words from the question */
+const gxSpeaking=()=>{try{return speechSynthesis.speaking||!!window._novaSpeaking}catch(e){return false}};
+const gxAnsOk=c=>{try{return !!(GX.ask&&gxAskKind(c)&&!gxSpeaking())}catch(e){return false}};
+function gxAsk(q,after,j){gxAskClear();const secs=+CFG.jwAskSecs||16,T=j.title+(j.ep?`, season ${j.season} episode ${j.episode}`:''),A=GX.ask={q,after,j,until:Date.now()+secs*1000+20000};
+  A.tk=setInterval(()=>{if(GX.ask!==A)return;const now=performance.now();if(gxSpeaking()||now-A.at0<1500){A.quiet=0;A.until=Date.now()+secs*1000+2000;return}if(!A.quiet)A.quiet=now;A.until=Date.now()+Math.max(0,secs*1000-(now-A.quiet));
+    if(now-A.quiet<secs*1000)return;gxAskClear();try{fmDiag('jellyfin: no answer, playing it on its own')}catch(e){}jwPlay(q,after,'alone',j).then(x=>{if(x)reply(x)})},500);A.at0=performance.now();
   try{const el=$('hall');if(el){let c=el.querySelector('.gx-ask');if(!c){c=document.createElement('div');c.className='gx-ask';el.appendChild(c)}
     c.innerHTML=`<span class="ga-o"></span><span class="ga-n">Nova</span><div class="ga-q">I found ${esc(T)}.<br>Play it on its own, or here in gaming mode?</div><div class="ga-c"><div>📺 On its own<small>full screen, gaming mode closes</small></div><div>🎮 Gaming mode<small>video joins your tiles</small></div></div><div class="ga-h">Just say which one. If you say nothing, it plays on its own.</div>`}}catch(e){}
   try{VOICE.followNext=1;VOICE.lastVoiceAt=Date.now()}catch(e){}
@@ -12074,8 +12078,8 @@ function voiceRun(cmd){if(window._vidTrain)return;voiceHush(true);clearTimeout(H
   /* Dec 9: a long answer (the flight to Florida) was still playing when the mic heard its own tail end, took it for a follow-up and answered it, cutting itself off. The old check below only caught short exact matches within 25 s. This one catches a rough copy of any length for 90 s: if most of the real words (3+ letters, no filler) of what was heard are in what Nova just said, it was Nova. */
   try{if(L&&c&&Date.now()-L.at<90000){const SW=/^(?:the|and|for|you|your|are|was|were|that|this|with|from|but|not|what|how|who|when|where|why|which|can|could|would|will|should|there|they|them|his|her|its|it's|about|just|yes|has|have|had|get|got|all|any|out|too|very)$/,ew=s=>s.replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!SW.test(w)),cw=ew(c);
     if(cw.length>=3){const sw=new Set(ew(L.t)),hit=cw.filter(w=>sw.has(w)).length;
-      if(hit/cw.length>=.75&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|cancel|louder|quieter|repeat)\b/.test(c)){fmDiag(`voice: ignored [${c.slice(0,50)}], that was me talking (${hit}/${cw.length} words match what I just said)`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}}}catch(e){}
-  if(L&&c&&Date.now()-L.at<25000&&c.split(' ').length<=6&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|yes|yeah|yep|no|nope|done|snooze|okay|ok|thanks|thank you|cancel|louder|quieter|go back|repeat)$/.test(c)&&L.t.replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').includes(c)){fmDiag(`voice: ignored [${c}], that was me talking`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}catch(e){}
+      if(hit/cw.length>=.75&&!gxAnsOk(c)&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|cancel|louder|quieter|repeat)\b/.test(c)){fmDiag(`voice: ignored [${c.slice(0,50)}], that was me talking (${hit}/${cw.length} words match what I just said)`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}}}catch(e){}
+  if(L&&c&&Date.now()-L.at<25000&&c.split(' ').length<=6&&!gxAnsOk(c)&&!/\b(?:plane|jet|airplane|aircraft)\b/.test(c)&&!/^(?:stop|pause|next|skip|yes|yeah|yep|no|nope|done|snooze|okay|ok|thanks|thank you|cancel|louder|quieter|go back|repeat)$/.test(c)&&L.t.replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').includes(c)){fmDiag(`voice: ignored [${c}], that was me talking`);VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();return}}catch(e){}
   try{if(cmd&&!/\b(command cent(er|re)|hud|away mode)\b/i.test(cmd))hudSeen('voice')}catch(e){}const fol=VOICE.follow;VOICE.follow=0;VOICE.armed=0;clearTimeout(VOICE.armT);VOICE.heard='';voiceUI();
   cmd=(cmd||'').trim();
   if(fol&&typeof GX!=='undefined'&&GX.ask&&Date.now()<GX.ask.until&&!gxAskKind(cmd)){try{fmDiag('voice: ignored ['+cmd.slice(0,40).replace(/[\[\]]/g,'')+'], waiting for on its own or gaming mode')}catch(e){}return}
@@ -13148,7 +13152,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 560';
+document.getElementById('ver').textContent='build nova 561';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
