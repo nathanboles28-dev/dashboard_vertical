@@ -14,6 +14,12 @@ BASE="${NOVA_IPTV_BASE:-https://nathanboles28-dev.github.io/dashboard_vertical}"
 NODE="$(command -v node || true)"; [ -z "$NODE" ] && for p in /usr/local/bin/node /opt/homebrew/bin/node; do [ -x "$p" ] && NODE="$p"; done
 [ -n "$NODE" ] || { echo "Couldn't find node."; exit 1; }
 echo "== Nova IPTV =="
+if [ "$1" = "favs" ]; then
+  # your favourites: copy your list (channel names, one per line, or an M3U export), then run this line with "favs" on the end
+  if [ -n "$NOVA_IPTV_FAVS" ]; then printf '%s\n' "$NOVA_IPTV_FAVS" > "$HOMEDIR/favorites.txt"; else pbpaste > "$HOMEDIR/favorites.txt"; fi
+  chmod 600 "$HOMEDIR/favorites.txt"
+  echo "Saved your favourites list ($(grep -c . "$HOMEDIR/favorites.txt") lines)."
+fi
 CONF="$HOMEDIR/iptv.json"
 if [ -f "$CONF" ] && [ -z "$NOVA_IPTV_RESET" ]; then
   echo "Keeping your saved IPTV login. (To change it: NOVA_IPTV_RESET=1 before the command.)"
@@ -79,4 +85,8 @@ case "$R" in
   *'"ok":true'*) echo "✓ Your IPTV provider answered. $(printf %s "$R" | "$NODE" -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{try{const j=JSON.parse(t);console.log((j.status||"")+(j.live?", "+j.live+" live channels":"")+(j.maxConnections?", "+j.maxConnections+" screens at once":""))}catch(e){}})')";;
   *) echo "The helper answered: $(printf %s "$R" | cut -c1-300)"; echo "(If it says unauthorized or auth failed, the link may be wrong. Run this again with NOVA_IPTV_RESET=1.)";;
 esac
+if [ -f "$HOMEDIR/favorites.txt" ]; then
+  FR=$(curl -s --max-time 60 -H "Origin: https://nathanboles28-dev.github.io" "http://127.0.0.1:$PORT/iptv/favs" || true)
+  printf %s "$FR" | "$NODE" -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{try{const j=JSON.parse(t);console.log("✓ "+j.fav.length+" favourite channels matched: "+j.fav.map(x=>x.name).join(", "));if(j.missed&&j.missed.length)console.log("Could not match: "+j.missed.join(", "))}catch(e){console.log("(Could not read the favourites list yet.)")}})'
+fi
 echo "Done. Nothing to paste into the dashboard."

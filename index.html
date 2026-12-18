@@ -6644,11 +6644,27 @@ async function iptvPlay(c,list){
   const r=await jwPlay('',undefined,undefined,j);
   if(JW.it===j){iptvEpgFill(j);clearInterval(IP.t);IP.t=setInterval(()=>{if(JW.on&&JW.it&&JW.it.iptv)iptvEpgFill(JW.it)},300000)}
   return r}
-function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;
+const ipFavs=()=>{const a=NM.get('ipFav',[]);return Array.isArray(a)?a:[]};
+const ipFavSave=a=>NM.set('ipFav',a.slice(0,200));
+/* picks up a new import: when favorites.txt on the Mac changed since last time, it replaces the saved list (voice adds/removes stay until the next import) */
+async function iptvFavSync(){try{const j=await iptvGet('/iptv/favs',20000);if(j&&j.at&&j.at!==NM.get('ipFavAt',0)){ipFavSave(j.fav||[]);NM.set('ipFavAt',j.at);NM.set('ipFavMiss',j.missed||[]);fmDiag(`iptv: imported ${(j.fav||[]).length} favourites${j.missed&&j.missed.length?', '+j.missed.length+' not matched':''}`)}}catch(e){}}
+function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;const FV='favou?rites?';
+  /* favourites: the list comes from your import (favorites.txt on the closet Mac); voice can also add/remove. "my favourite channels", "watch my favourites" */
+  const sy=f=>iptvFavSync().then(f);
+  if(new RegExp(`^(?:add|save|put) (?:this|this channel|it) (?:to|in|on|into) (?:my )?${FV}$|^favou?rite (?:this|this channel|it)$`).test(t))return sy(()=>{
+    if(!(live&&IP.cur))return "Put a channel on first, then say add this to favourites.";const F=ipFavs();if(F.some(x=>x.id===IP.cur.id))return `${iptvName(IP.cur.name)} is already in your favourites.`;F.push({id:IP.cur.id,name:IP.cur.name});ipFavSave(F);return `Added ${iptvName(IP.cur.name)} to your favourites. You have ${F.length}.`});
+  if(new RegExp(`^(?:remove|delete|take) (?:this|this channel|it) (?:from|off|out of) (?:my )?${FV}$`).test(t))return sy(()=>{
+    if(!(live&&IP.cur))return "Put the channel on first, then say remove this from favourites.";ipFavSave(ipFavs().filter(x=>x.id!==IP.cur.id));return `Removed ${iptvName(IP.cur.name)} from your favourites.`});
+  if((m=t.match(new RegExp(`^(add|remove|delete) (.{2,40}?) (?:to|from) (?:my )?${FV}$`)))&&!/^(?:this|it|this channel)$/.test(m[2])){const rm=m[1]!=='add',q=m[2].replace(/ channel$/,'');
+    if(rm)return sy(()=>{const F=ipFavs(),z=x=>iptvName(x).toLowerCase().replace(/[^a-z0-9]/g,''),k=z(q),hit=F.find(x=>z(x.name)===k)||F.find(x=>z(x.name).includes(k));if(!hit)return `${q} isn't in your favourites.`;ipFavSave(F.filter(x=>x.id!==hit.id));return `Removed ${iptvName(hit.name)} from your favourites.`});
+    return sy(()=>iptvGet('/iptv/find?t=live&q='+encodeURIComponent(q),6000)).then(r=>{const hit=r&&r.live&&r.live[0];if(!hit)return `I couldn't find a channel called ${q}.`;const F=ipFavs();if(F.some(x=>x.id===hit.id))return `${iptvName(hit.name)} is already in your favourites.`;F.push({id:hit.id,name:hit.name});ipFavSave(F);return `Added ${iptvName(hit.name)} to your favourites. You have ${F.length}.`}).catch(()=>"I couldn't reach your IPTV on the closet Mac.")}
+  if(new RegExp(`^(?:what are |list |read |show )?(?:my )?favou?rite channels?$`).test(t))return sy(()=>{const F=ipFavs(),ms=NM.get('ipFavMiss',[]);return F.length?`Your favourites: ${F.map(x=>iptvName(x.name)).join(', ')}.${ms.length?` I couldn't match ${ms.length}: ${ms.slice(0,4).join(', ')}.`:''}`:"You don't have any favourite channels yet. Put a channel on and say add this to favourites."});
+  if(new RegExp(`^(?:(?:watch|put on|tune (?:in )?to|go to|switch to) (?:my )?${FV}|(?:watch|play|put on|tune (?:in )?to|go to|switch to) (?:my )?favou?rite channels?)$`).test(t))return sy(()=>{const F=ipFavs();if(!F.length)return "You don't have any favourite channels yet. Put a channel on and say add this to favourites.";
+    const i=live&&IP.cur?F.findIndex(x=>x.id===IP.cur.id):-1,c=F[(i+1)%F.length];return iptvPlay(c,F)});
   const fall=()=>{IP.skip=t;try{handleCommand(t)}finally{IP.skip=null}return null};
   if(live){
     if(/^(?:next channel|channel up|channel next)$/.test(t)||/^(?:previous channel|channel down|channel back)$/.test(t)||/^(?:last channel|go back(?: a channel)?|the last channel)$/.test(t)){
-      const i=IP.list.findIndex(x=>IP.cur&&x.id===IP.cur.id);let c=null;
+      if(IP.cur&&!IP.list.some(x=>x.id===IP.cur.id)&&ipFavs().some(x=>x.id===IP.cur.id))IP.list=ipFavs();const i=IP.list.findIndex(x=>IP.cur&&x.id===IP.cur.id);let c=null;
       if(/last|go back/.test(t))c=IP.prev;else if(/^(?:next|channel up|channel next)/.test(t))c=IP.list[i+1];else c=i>0?IP.list[i-1]:null;
       if(!c)return /last|go back/.test(t)?"There's no earlier channel yet.":"That's the end of the list. Say a channel name instead.";
       return iptvPlay(c)}
@@ -6662,7 +6678,7 @@ function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;
   if(w){let q=w[2].trim(),ex=false;
     q=q.replace(/\s+(?:on|in|from)\s+(?:my\s+|the\s+)?(?:iptv|live tv|tv)$/,()=>{ex=true;return ''}).replace(/\s+channel$/,()=>{ex=true;return ''}).replace(/^channel\s+/,()=>{ex=true;return ''}).replace(/^(?:the|my)\s+/,'');
     if(!q||/\b(?:jelly ?fin|jellyfin|youtube|apple|spotify|sirius|playlist|song|songs|album|music|radio|podcast|highlights?|replays?|gaming mode|game mode|ambient|screensaver|camera|cams?|weather|radar|news|score|something|it|that|again)\b/.test(q)||(w[1]==='play'&&!ex))return null;
-    return iptvGet('/iptv/find?t=live&q='+encodeURIComponent(q),6000).then(r=>{const L=(r&&r.live)||[],hit=L[0];
+    return iptvGet('/iptv/find?t=live&q='+encodeURIComponent(q),6000).then(r=>{const FI=new Set(ipFavs().map(x=>x.id)),rk=x=>(x.exact?2:x.strong?1:0)*2+(FI.has(x.id)&&(x.exact||x.strong)?1:0),L=((r&&r.live)||[]).map((x,i)=>[x,i]).sort((a,b)=>rk(b[0])-rk(a[0])||a[1]-b[1]).map(x=>x[0]),hit=L[0];
       if(hit&&(hit.exact||hit.strong||ex))return iptvPlay(hit,L);
       if(ex)return `I couldn't find a channel called ${q}.`;return fall()}).catch(e=>{if(ex)return "I couldn't reach your IPTV on the closet Mac.";return fall()})}
   return null}
@@ -13116,7 +13132,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 554';
+document.getElementById('ver').textContent='build nova 555';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){

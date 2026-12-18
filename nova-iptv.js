@@ -68,6 +68,24 @@ function score(q, it) {
   if (/\b(hd|fhd|1080)/i.test(it.n)) s += 2;
   return s;
 }
+const FAVF = path.join(__dirname, 'favorites.txt');
+/* Your favourites list: a plain file (favorites.txt next to this one) with one channel name per line, or an M3U / playlist export. Names are matched to your provider's channels. */
+async function favs() {
+  let st, txt; try { st = fs.statSync(FAVF); txt = fs.readFileSync(FAVF, 'utf8'); } catch (e) { return { at: 0, fav: [], missed: [] }; }
+  const L = await lists(), byId = new Map(L.map(x => [x.id, x])), out = [], missed = [], seen = new Set();
+  const add = x => { if (x && !seen.has(x.id)) { seen.add(x.id); out.push({ id: x.id, name: x.n }); } };
+  let pend = '';
+  for (let line of txt.split(/\r?\n/)) {
+    line = line.trim(); if (!line || /^#EXTM3U/i.test(line)) continue;
+    let m;
+    if ((m = line.match(/^#EXTINF:[^,]*,(.*)$/i))) { pend = m[1].trim(); continue; }
+    if (line[0] === '#') continue;
+    if (/^https?:\/\//i.test(line)) { const mm = line.match(/\/live\/[^\/]+\/[^\/]+\/(\d+)\.(?:ts|m3u8)/i) || line.match(/\/(\d+)\.(?:ts|m3u8)(?:\?|$)/i); const it = mm && byId.get(mm[1]); if (it) add(it); else if (pend) { const r = await findLive(pend); if (r[0]) add(byId.get(r[0].id)); else missed.push(pend); } pend = ''; continue; }
+    const nm = line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim(); if (!nm) continue;
+    const r = await findLive(nm); if (r[0]) add(byId.get(r[0].id)); else missed.push(nm); pend = '';
+  }
+  return { at: st.mtimeMs, fav: out, missed: missed.slice(0, 20) };
+}
 async function findLive(q) {
   const qq = clean(q); if (!qq) return [];
   const L = await lists();
@@ -149,6 +167,7 @@ async function handle(req, res, u) {
       try { out.live = (await lists()).length; } catch (e) { out.liveError = String(e.message || e); }
       return json(res, 200, out);
     }
+    if (p === 'favs') return json(res, 200, await favs());
     if (p === 'find') {
       const t = q.get('t') || 'live', s = q.get('q') || '', out = {};
       if (t === 'live' || t === 'all') out.live = await findLive(s);
