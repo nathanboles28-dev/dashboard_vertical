@@ -4556,7 +4556,7 @@ const CFG={
   nightClock:{on:true, from:0, offAt:0, wakeAt:7, alarm:'7:00 AM', allNight:true},
   ai:{on:true},   // Ask Nova anything (Claude, through the relay; needs ANTHROPIC_KEY set in Cloudflare)
   macVoice:{on:true, voice:'kokoro:af_heart', kokoro:'af_heart', rate:165},   // kokoro = the AI voice when it's installed (af_heart, af_bella, af_nicole, bf_emma…)   // speak through the Mac's own voices (Premium/Enhanced) via the home helper; voice:'auto' = best installed, or a name like 'Zoe (Premium)'
-  owwTrial:{on:true, thr:0.9, maxMs:40},   // trial of the on-device "hey Nova" wake word (openWakeWord). It only writes to the log next to Chrome's wake word and controls nothing. on:false turns it off
+  owwTrial:{on:true, thr:0.9, maxMs:40, act:true},   // trial of the on-device "hey Nova" wake word (openWakeWord). It writes to the log next to Chrome's wake word. act:true (Dec 17) also lets it wake Nova while a show or music plays and Chrome can't hear over it; act:false = log only. on:false turns it off
   voice:{on:true, sleepWithScreen:true, converse:true, followWait:8, lang:'en-CA', wait:6},   // "Hey Nova" wake word through the mic plugged into this Mac (Chrome's speech recognition). wait = seconds it listens after "Hey Nova"
   roundup:{on:true, music:true, musicVol:0.19, song:'roundup.mp3', songStart:30, songVol:0.1, name:'', people:[], morning:false, volume:0.8},   // people: others it greets by name ("hello Nova, it's …")
   home:{on:false, helper:'http://127.0.0.1:8582', hero:'', badge:false, rooms:[], scenes:[]},   // rooms & scenes: from your relay's private settings
@@ -12910,6 +12910,19 @@ function owwEvent(kind,sc){
   }catch(e){}},3600);
 }
 function owwChrome(){if(OWW.st==='on')owwEvent('chrome')}
+/* Dec 17: with Jellyfin playing, Chrome's recognition can't hear "hey Nova" over the show (the log showed the on-device word catching it 4 times at 0.91-0.99, Chrome 0).
+   While a show or music plays, if the on-device word fires and Chrome hasn't woken within a moment, wake Nova from it. If Chrome then hears no command, ask Whisper about the clip. */
+function owwAct(sc){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on')return;
+  if(!(typeof nvMediaOn==='function'&&nvMediaOn())||gameNow()||owwTalk()||VOICE.armed||VOICE.paused||aiBusy)return;
+  setTimeout(()=>{try{
+    if(VOICE.armed||VOICE.paused||aiBusy||owwTalk()||Date.now()-(OWW.chLast||0)<3000||!(typeof nvMediaOn==='function'&&nvMediaOn()))return;
+    VOICE.pre=0;voiceHush(true);fmDiag('voice: woke on the on-device wake word '+sc.toFixed(2)+' (Chrome could not hear over '+nvMediaOn()+')');voiceArm();
+    setTimeout(async()=>{try{if(!VOICE.armed||VOICE.heard||VOICE.rescuing||(STT.capUntil||0)>Date.now())return;
+      const clip=sttClip();if(!clip)return;VOICE.rescuing=1;let txt='';try{txt=await sttHearClip(clip)||''}finally{VOICE.rescuing=0}
+      if(!txt||VOICE.heard)return;const all=[...txt.matchAll(/\b(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*/ig)],last=all[all.length-1];
+      fmDiag('voice: Whisper heard ['+txt.replace(/["`\\[\]]/g,'').slice(0,60)+'] after the on-device wake word');if(!last)return;
+      const rest=txt.slice(last.index+last[0].length).replace(/[.!?]+$/,'').trim();if(rest&&!vFill(rest)){VOICE.rescued=(VOICE.rescued||0)+1;voiceRun(rest)}}catch(e){}},3000);
+  }catch(e){}},700)}catch(e){}}
 /* audio -> mel spectrogram -> speech embedding (96 numbers) -> wake word score. Same chain as openWakeWord's Python. */
 class OWWEngine{
   constructor(ort,s){this.ort=ort;this.s=s;this.raw=new Float32Array(480);this.pend=new Float32Array(0);
@@ -12963,7 +12976,7 @@ async function owwDrain(){
     while(OWW.st==='on'&&OWW.accLen>=1280){
       const all=new Float32Array(OWW.accLen);let o=0;for(const a of OWW.acc){all.set(a,o);o+=a.length}OWW.acc=[];OWW.accLen=0;
       const eng=OWW.eng,scores=await eng.push(all),thr=(CFG.owwTrial||{}).thr||0.5;
-      for(const sc of scores){if(sc===null)continue;owwNear(sc,Date.now());if(sc>=thr&&Date.now()-OWW.last>3000){OWW.last=Date.now();owwEvent('oww',sc)}}
+      for(const sc of scores){if(sc===null)continue;owwNear(sc,Date.now());if(sc>=thr&&Date.now()-OWW.last>3000){OWW.last=Date.now();owwEvent('oww',sc);owwAct(sc)}}
       if(eng.ms.length>=100&&eng.avgMs()>((CFG.owwTrial||{}).maxMs||40)){if(++OWW.slow>=3){owwFail('too slow ('+eng.avgMs().toFixed(0)+' ms per 80 ms of audio)');break}}else OWW.slow=0;
     }
   }catch(e){owwFail(e)}
@@ -12989,7 +13002,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 551';
+document.getElementById('ver').textContent='build nova 552';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
