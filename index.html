@@ -4587,6 +4587,7 @@ const CFG={
   owwTrial:{on:true, thr:0.9, maxMs:40, act:true},   // trial of the on-device "hey Nova" wake word (openWakeWord). It writes to the log next to Chrome's wake word. act:true (Dec 17) also lets it wake Nova while a show or music plays and Chrome can't hear over it; act:false = log only. on:false turns it off
   voice:{on:true, sleepWithScreen:true, converse:true, followWait:8, lang:'en-CA', wait:6},   // "Hey Nova" wake word through the mic plugged into this Mac (Chrome's speech recognition). wait = seconds it listens after "Hey Nova"
   roundup:{on:true, music:true, musicVol:0.19, song:'roundup.mp3', songStart:30, songVol:0.1, name:'', people:[], morning:false, volume:0.8},   // people: others it greets by name ("hello Nova, it's …")
+  iptv:{on:true},   /* Dec 17: live TV, movies and shows from your IPTV provider, through the helper on the closet Mac */
   home:{on:false, helper:'http://127.0.0.1:8582', hero:'', badge:false, rooms:[], scenes:[]},   // rooms & scenes: from your relay's private settings
   wazeMap:{on:true, reloadMin:15, views:[]},
   // Live traffic map on the Around town page (TomTom, free key in the Worker as TOMTOM_KEY). Rests between quietFrom and quietTo o'clock to save the free allowance.
@@ -6588,26 +6589,28 @@ async function jwPlay(q,after,mode,pre){if(!CFG.relay)return "Jellyfin isn't set
   let j=pre;if(!j)try{j=await (await tfetch(relayBase()+'/jfplay?'+(after?'after='+after:q?'q='+encodeURIComponent(q):(()=>{const L=NM.get('jwLast',null);return L&&L.id&&Date.now()-L.at<3*864e5?'id='+L.id:'resume=1'})())+'&key='+encodeURIComponent(SECRETS.calkey||''),20000)).json()}catch(e){fmDiag('jellyfin: '+(q||'continue')+' -> no answer from the relay ('+String(e.message||e).slice(0,50)+')');return "I couldn't reach Jellyfin."}
   if(!j||j.error||j.none||!j.url){fmDiag('jellyfin: '+(q||'continue')+' -> '+((j&&(j.why||j.error))||'no answer'));return (j&&(j.why||j.error))||"I couldn't find that on Jellyfin."}
   if(!mode&&typeof GX!=='undefined'&&GX.vid&&typeof HALL!=='undefined'&&HALL.mode==='game')mode='game';   /* next episode while the show is in gaming mode stays in it */
-  if(!pre&&!mode&&typeof HALL!=='undefined'&&HALL.mode==='game'&&(CFG.jwGameAsk!==false))return gxAsk(q,after,j);
+  if(!mode&&typeof HALL!=='undefined'&&HALL.mode==='game'&&(CFG.jwGameAsk!==false))return gxAsk(q,after,j);
   jwStop(true);JW.it=j;JW.on=true;/* Dec 15: starting a show closes gaming mode / the hallway view first, so the show isn't hidden behind it */try{if(typeof HALL!=='undefined'&&HALL.mode){if(mode==='game'&&HALL.mode==='game'){gxVidOn()}else{if(HALL.mode==='motion')HALL.quiet=true;hallOff()}}}catch(e){}try{audMusicPause()}catch(e){}try{if(typeof AUD!=='undefined'&&AUD.kind)audStop(true)}catch(e){}
-  const v=$('jwVid');v.volume=1;
+  const v=$('jwVid');v.volume=1;if(j.iptv)v.crossOrigin='anonymous';else v.removeAttribute('crossorigin');
   const go=()=>{if(j.resume>60&&j.dur&&j.resume<j.dur-120)v.currentTime=j.resume;v.play().catch(()=>{})};
-  if(v.canPlayType('application/vnd.apple.mpegurl')==='probably'){v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
+  if(j.iptv&&(j.fmt==='ts'||j.fmt==='mp4'||j.fmt==='file')){try{await iptvAttach(v,j,go)}catch(e){jwStop(true);fmDiag('iptv: player failed '+String(e.message||e).slice(0,60));return "The video player didn't load."}}
+  else if(v.canPlayType('application/vnd.apple.mpegurl')==='probably'){v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
   else{try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     /* Jellyfin 12 refuses the key in the address: send it as a login header instead */const ju=new URL(j.url),jtk=ju.searchParams.get('api_key');ju.searchParams.delete('api_key');const h=new Hls({maxBufferLength:30,xhrSetup:(x)=>{if(jtk)x.setRequestHeader('Authorization','MediaBrowser Token="'+jtk+'"')}});JW.hls=h;h.loadSource(ju.toString());h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,go);
     h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal){fmDiag('jellyfin: playback error '+d.type);if(d.type==='networkError')h.startLoad();else if(d.type==='mediaError')h.recoverMediaError()}})}catch(e){jwStop(true);return "The video player didn't load."}}
   NM.set('jwNow',{t:j.title,at:Date.now()});NM.set('jwLast',{id:j.id,t:j.title,at:Date.now()});v.onended=()=>{if(JW.it&&JW.it.ep){const id=JW.it.id;jwPlay('',id).then(x=>{fmDiag('jellyfin: episode ended -> '+x);if(!JW.on)jwStop()})}else jwStop()};JW.peek=Date.now()+6000;v.onpause=()=>{JW.peek=Date.now()+6000};v.onseeked=()=>{JW.peek=Date.now()+5000};jwProg('start');clearInterval(JW.prog);JW.prog=setInterval(()=>jwProg(),30000);
   paused=true;clearTimeout(pTimer);nextPage('jw',0);pgFreeze();fmDiag(`jellyfin: playing ${j.title}${j.ep?' S'+j.season+'E'+j.episode:''}`);
+  if(j.iptv)return 'Putting on '+j.title+'.';
   return `Playing ${j.title}${j.ep?`, season ${j.season} episode ${j.episode}`:''}${j.resume>60?', from where you left off':''}.`}
-function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
+function jwProg(kind){const v=$('jwVid'),j=JW.it;if(!j||!v||j.iptv)return;if(kind!=='stop')NM.set('jwNow',{t:j.title,at:Date.now()});const u=relayBase()+`/jfplay?prog=1&id=${j.id}&sid=${j.sid}&pos=${Math.round(v.currentTime||0)}&paused=${v.paused?1:0}${kind==='start'?'&start=1':kind==='stop'?'&stop=1':''}&key=${encodeURIComponent(SECRETS.calkey||'')}`;tfetch(u,8000).catch(()=>{})}
 function jwStop(quiet){const v=$('jwVid');if(JW.on&&!quiet)jwProg('stop');else if(JW.on)jwProg('stop');clearInterval(JW.prog);clearTimeout(JW.tk);
-  try{if(JW.hls){JW.hls.destroy();JW.hls=null}}catch(e){}if(v){v.pause();v.removeAttribute('src');try{v.load()}catch(e){}}
+  try{if(JW.hls){JW.hls.destroy();JW.hls=null}}catch(e){}try{if(JW.mp){JW.mp.destroy();JW.mp=null}}catch(e){}try{clearInterval(IP.t)}catch(e){}if(v){v.pause();v.removeAttribute('src');try{v.load()}catch(e){}}
   document.body.classList.remove('jwFull');const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);try{gxVidOff()}catch(e){}if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
 function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clearTimeout(JW.tk);if(!j){I.innerHTML='';return}
-  const v=$('jwVid'),pos=v.currentTime||0,dur=j.dur||v.duration||0,left=Math.max(0,dur-pos),ends=new Date(Date.now()+left*1000/(v.playbackRate||1));
-  $('jwPos').textContent=jwT(pos);$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
-  const sig=j.id;if(I.dataset.sig!==sig){I.dataset.sig=sig;
-    const meta=j.ep?`S${j.season} E${j.episode} · ${esc(j.ep)}`:[j.year,j.dur?Math.round(j.dur/60)+' min':'',j.director?'Directed by '+esc(j.director):''].filter(Boolean).join(' · ');
+  const v=$('jwVid'),pos=v.currentTime||0,dur=j.iptv&&j.live?0:(j.dur||v.duration||0),left=Math.max(0,dur-pos),ends=new Date(Date.now()+left*1000/(v.playbackRate||1));
+  $('jwPos').textContent=j.iptv&&j.live?'● LIVE':jwT(pos);$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
+  const sig=j.id+'|'+(j.epgKey||'');if(I.dataset.sig!==sig){I.dataset.sig=sig;
+    const meta=j.iptv?esc(j.sub||'Live TV'):j.ep?`S${j.season} E${j.episode} · ${esc(j.ep)}`:[j.year,j.dur?Math.round(j.dur/60)+' min':'',j.director?'Directed by '+esc(j.director):''].filter(Boolean).join(' · ');
     const det=[j.ep&&j.writer?['Written by',j.writer]:(!j.ep&&j.writer?['Written by',j.writer]:null),j.ep&&j.director?['Directed by',j.director]:null,j.genres&&j.genres.length?['Genre',j.genres.join(', ')]:null,
       j.rated?['Rated',j.rated]:null,j.studio?[j.ep?'Network':'Studio',j.studio]:null,j.rating?['Rating','★ '+j.rating]:null,j.year&&j.ep?['First aired',String(j.year)]:null].filter(Boolean).slice(0,6);
     I.innerHTML=`<div class="jw-head"><div style="min-width:0"><div class="jw-title">${esc(j.title)}</div><div class="jw-sub">${meta}</div></div><div class="jw-clk"><div id="jwClock"></div><small id="jwEnds"></small></div></div>
@@ -6622,7 +6625,49 @@ function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clea
       <div class="jw-card"><div class="jw-k">${G?esc(G.r.me||G.r.L.label):'Games'}</div><div class="jw-v">${G?esc(G.when):'None this week'}</div></div>
       <div class="jw-card"><div class="jw-k">Next on calendar</div><div class="jw-v">${nx}</div></div>`}
   P.classList.toggle('jwHide',!v.paused&&Date.now()>(JW.peek||0));JW.tk=setTimeout(()=>{if(P.classList.contains('on'))jwRender()},1000)}
+/* ================= Dec 17: IPTV (your provider, through the Nova helper on the closet Mac) ================= */
+const IP={list:[],cur:null,prev:null,t:0,skip:null};
+const iptvH=()=>(CFG.home&&CFG.home.helper)||'http://127.0.0.1:8582';
+const iptvGet=async(path,ms)=>{const r=await tfetch(iptvH()+path,ms||8000);const j=await r.json().catch(()=>null);if(!r.ok&&!(j&&!j.error))throw new Error((j&&j.error)||('status '+r.status));return j};
+const iptvName=n=>String(n||'').replace(/^[\s\[\(|]*[A-Za-z]{2,3}\s*[\]\)|:\-]+\s*/,'').replace(/\s+(?:FHD|UHD|HD|SD|4K)\s*$/i,'').trim()||String(n||'');
+async function iptvAttach(v,j,go){
+  if(j.fmt==='ts'){if(!window.mpegts)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mpegts.js@1/dist/mpegts.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const p=mpegts.createPlayer({type:'mpegts',isLive:true,url:j.url},{enableWorker:false,liveBufferLatencyChasing:true});JW.mp=p;p.attachMediaElement(v);p.load();try{p.on(mpegts.Events.ERROR,(a,b)=>fmDiag('iptv: stream error '+a+' '+b))}catch(e){}go();return}
+  v.src=j.url;v.addEventListener('loadedmetadata',go,{once:true})}
+async function iptvEpgFill(j){try{const e=await iptvGet('/iptv/epg?id='+j.cid,6000);if(!e||JW.it!==j)return;
+  j.sub='Live TV'+(e.now?' · '+e.now.t:'')+(e.next?' · Next: '+e.next.t:'');j.overview=(e.now&&e.now.d)||'';j.now=e.now&&e.now.t||'';j.next=e.next&&e.next.t||'';j.epgKey=Date.now()}catch(x){}}
+async function iptvPlay(c,list){
+  let pj;try{pj=await iptvGet('/iptv/play?t=live&id='+c.id,15000)}catch(e){fmDiag('iptv: '+String(e.message||e).slice(0,60));return "I couldn't reach your IPTV on the closet Mac."}
+  if(!pj||pj.error||!pj.url)return "That channel didn't start.";
+  const j={iptv:1,live:1,id:'iptv'+c.id,cid:c.id,title:iptvName(c.name),url:pj.url,fmt:pj.fmt,sub:'Live TV',overview:'',dur:0};
+  if(list&&list.length)IP.list=list;if(IP.cur&&IP.cur.id!==c.id)IP.prev=IP.cur;IP.cur=c;
+  const r=await jwPlay('',undefined,undefined,j);
+  if(JW.it===j){iptvEpgFill(j);clearInterval(IP.t);IP.t=setInterval(()=>{if(JW.on&&JW.it&&JW.it.iptv)iptvEpgFill(JW.it)},300000)}
+  return r}
+function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;
+  const fall=()=>{IP.skip=t;try{handleCommand(t)}finally{IP.skip=null}return null};
+  if(live){
+    if(/^(?:next channel|channel up|channel next)$/.test(t)||/^(?:previous channel|channel down|channel back)$/.test(t)||/^(?:last channel|go back(?: a channel)?|the last channel)$/.test(t)){
+      const i=IP.list.findIndex(x=>IP.cur&&x.id===IP.cur.id);let c=null;
+      if(/last|go back/.test(t))c=IP.prev;else if(/^(?:next|channel up|channel next)/.test(t))c=IP.list[i+1];else c=i>0?IP.list[i-1]:null;
+      if(!c)return /last|go back/.test(t)?"There's no earlier channel yet.":"That's the end of the list. Say a channel name instead.";
+      return iptvPlay(c)}
+    if(/^(?:what'?s|what is) (?:on|playing)(?: now| here)?(?: this channel)?$|^what'?s this$|^what show is this$/.test(t)){const j=JW.it;
+      return (j.now?`On ${j.title} right now: ${j.now}.${j.next?' Next, '+j.next+'.':''}`:`You're watching ${j.title}. I don't have a guide for it.`)}}
+  if((m=t.match(/^what(?:'s| is) on (?:the )?(.{2,40}?)(?: channel)?$/))&&!/^(?:tv|live tv|iptv|today|tonight|my calendar|calendar|the calendar|schedule|the schedule|my schedule|my list|jellyfin|netflix|now|here)$/.test(m[1])){const q=m[1];
+    return iptvGet('/iptv/find?t=live&q='+encodeURIComponent(q),6000).then(async r=>{const hit=r&&r.live&&r.live[0];if(!hit||!(hit.exact||hit.strong))return fall();
+      const e=await iptvGet('/iptv/epg?id='+hit.id,6000).catch(()=>null),nm=iptvName(hit.name);
+      return e&&e.now?`On ${nm} right now: ${e.now.t}.${e.next?' Next, '+e.next.t+'.':''}`:`I don't have a guide for ${nm}.`}).catch(()=>fall())}
+  const w=t.match(/^(?:can you |could you |please )?(watch|put on|tune (?:in )?to|tune into|switch to|change to|go to|turn on|play)\s+(.{2,60})$/);
+  if(w){let q=w[2].trim(),ex=false;
+    q=q.replace(/\s+(?:on|in|from)\s+(?:my\s+|the\s+)?(?:iptv|live tv|tv)$/,()=>{ex=true;return ''}).replace(/\s+channel$/,()=>{ex=true;return ''}).replace(/^channel\s+/,()=>{ex=true;return ''}).replace(/^(?:the|my)\s+/,'');
+    if(!q||/\b(?:jelly ?fin|jellyfin|youtube|apple|spotify|sirius|playlist|song|songs|album|music|radio|podcast|highlights?|replays?|gaming mode|game mode|ambient|screensaver|camera|cams?|weather|radar|news|score|something|it|that|again)\b/.test(q)||(w[1]==='play'&&!ex))return null;
+    return iptvGet('/iptv/find?t=live&q='+encodeURIComponent(q),6000).then(r=>{const L=(r&&r.live)||[],hit=L[0];
+      if(hit&&(hit.exact||hit.strong||ex))return iptvPlay(hit,L);
+      if(ex)return `I couldn't find a channel called ${q}.`;return fall()}).catch(e=>{if(ex)return "I couldn't reach your IPTV on the closet Mac.";return fall()})}
+  return null}
 function jwCmd(t){let m;
+  if(CFG.iptv&&CFG.iptv.on&&IP.skip!==t){const r=iptvCmd(t);if(r!==null&&r!==undefined)return r}
   if(/^(?:play (?:my|the) next episode|next episode)$/.test(t)&&JW.on&&JW.it&&JW.it.ep){const id=JW.it.id;return jwPlay('',id)}
   if(/^(?:continue watching|resume (?:my|the) (?:show|movie)|keep watching|play (?:my|the) next episode|next episode)$/.test(t))return jwPlay('');
   if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in|and|with|off|of)\s+(?:jelly ?(?:fin|finn|fins|fish|fan|fun|film|phone|feet)|jellyfin)$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
@@ -8211,7 +8256,7 @@ function gxVidOff(){try{if(!GX.vid&&!document.querySelector('#hall .gx-vid'))ret
   if(el){el.classList.remove('gv');const b=el.querySelector('.gx-vid');if(b)b.remove()}}catch(e){}}
 function gxVidInfo(el){if(!GX.vid)return;const box=el.querySelector('.gx-vid'),j=typeof JW!=='undefined'&&JW.it,v=$('jwVid');if(!box)return;
   if(!j){gxVidOff();return}
-  const pos=v.currentTime||0,dur=j.dur||v.duration||0,left=Math.max(0,dur-pos),m=Math.ceil(left/60),
+  const pos=v.currentTime||0,dur=j.iptv&&j.live?0:(j.dur||v.duration||0),left=Math.max(0,dur-pos),m=Math.ceil(left/60),
     sub=(j.ep?`Season ${j.season} · Episode ${j.episode}`:[j.year,j.dur?Math.round(j.dur/60)+' min':''].filter(Boolean).join(' · '))+(dur?` · ${m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min'} left`:'');
   const t=box.querySelector('.gx-vt'),h=`${esc(j.title)}<small>${esc(sub)}</small>`;if(t&&t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h}
   const l=box.querySelector('.gx-vl'),pz=!!v.paused;if(l){l.textContent=pz?'❚❚ PAUSED':'● STREAMING';l.classList.toggle('pz',pz)}
@@ -13071,7 +13116,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 553';
+document.getElementById('ver').textContent='build nova 554';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
