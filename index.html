@@ -13053,7 +13053,7 @@ function owwAct(sc){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on')return;
       if(!txt||VOICE.heard)return;const all=[...txt.matchAll(/\b(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*/ig)],last=all[all.length-1];
       fmDiag('voice: Whisper heard ['+txt.replace(/["`\\[\]]/g,'').slice(0,60)+'] after the on-device wake word');if(!last)return;
       const rest=txt.slice(last.index+last[0].length).replace(/[.!?]+$/,'').trim();if(rest&&!vFill(rest)){VOICE.rescued=(VOICE.rescued||0)+1;voiceRun(rest)}}catch(e){}},3000);
-  }catch(e){}},med?350:1300)}catch(e){}}
+  }catch(e){}},0)}catch(e){}}   /* light up the moment the wake word is heard */
 /* audio -> mel spectrogram -> speech embedding (96 numbers) -> wake word score. Same chain as openWakeWord's Python. */
 class OWWEngine{
   constructor(ort,s){this.ort=ort;this.s=s;this.raw=new Float32Array(480);this.pend=new Float32Array(0);
@@ -13133,7 +13133,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 557';
+document.getElementById('ver').textContent='build nova 558';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
