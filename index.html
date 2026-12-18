@@ -2997,6 +2997,7 @@ body.pgJW #clock,body.jwFull #clock{text-shadow:none!important}
 /* Dec 18: no scrolling top bar on the video page; weather (temp + condition) sits in the middle of the progress bar, small and full screen */
 body.pgJW #nticker,body.jwFull #nticker{display:none!important}
 body.pgJW:not(.hasAlert) #pJW{top:0!important}
+body:not(.jwFull) #pJW #jwWx{display:none}
 #pJW #jwWx{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:calc(2.2*var(--u));opacity:.95}
 
 /* Dec 17: gaming mode with a show in it (layout B): hallway + Playing now on top, the video in the middle, friends in a row, weather + gamerscore, playtime. Music and achievements step aside. */
@@ -6618,12 +6619,12 @@ function jwStop(quiet){const v=$('jwVid');if(JW.on&&!quiet)jwProg('stop');else i
   document.body.classList.remove('jwFull');const was=JW.on;JW.on=false;JW.it=null;NM.set('jwNow',null);try{gxVidOff()}catch(e){}if(was&&!quiet){paused=false;try{NM.set('pgPause',null)}catch(e){}nextPage()}}
 function jwRender(){const P=$('pJW'),j=JW.it,I=$('jwInfo');if(!P||!I)return;clearTimeout(JW.tk);if(!j){I.innerHTML='';return}
   const v=$('jwVid'),pos=v.currentTime||0,dur=j.iptv&&j.live?0:(j.dur||v.duration||0),left=Math.max(0,dur-pos),ends=new Date(Date.now()+left*1000/(v.playbackRate||1));
-  $('jwPos').textContent=j.iptv&&j.live?'● LIVE':jwT(pos);try{const w=WXD&&WXD.c;$('jwWx').textContent=w?($('wxicon').textContent+' '+Math.round(w.temperature_2m)+'° '+(WXD.tx||'')).trim():''}catch(e){}$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
+  $('jwPos').textContent=j.iptv&&j.live?'● LIVE':jwT(pos);try{const w=WXD&&WXD.c,t=w?($('wxicon').textContent+' '+Math.round(w.temperature_2m)+'° '+(WXD.tx||'')).trim():'';$('jwWx').textContent=t;const k=$('jwClkWx');if(k)k.textContent=t}catch(e){}$('jwLeft').textContent=dur?`−${jwT(left)} · ends ${fmt(ends)}`:'';$('jwFill').style.width=(dur?Math.min(100,pos/dur*100):0)+'%';
   const sig=j.id+'|'+(j.epgKey||'');if(I.dataset.sig!==sig){I.dataset.sig=sig;
     const meta=j.iptv?esc(j.sub||'Live TV'):j.ep?`S${j.season} E${j.episode} · ${esc(j.ep)}`:[j.year,j.dur?Math.round(j.dur/60)+' min':'',j.director?'Directed by '+esc(j.director):''].filter(Boolean).join(' · ');
     const det=[j.ep&&j.writer?['Written by',j.writer]:(!j.ep&&j.writer?['Written by',j.writer]:null),j.ep&&j.director?['Directed by',j.director]:null,j.genres&&j.genres.length?['Genre',j.genres.join(', ')]:null,
       j.rated?['Rated',j.rated]:null,j.studio?[j.ep?'Network':'Studio',j.studio]:null,j.rating?['Rating','★ '+j.rating]:null,j.year&&j.ep?['First aired',String(j.year)]:null].filter(Boolean).slice(0,6);
-    I.innerHTML=`<div class="jw-head"><div style="min-width:0"><div class="jw-title">${esc(j.title)}</div><div class="jw-sub">${meta}</div></div><div class="jw-clk"><div id="jwClock"></div><small id="jwEnds"></small></div></div>
+    I.innerHTML=`<div class="jw-head"><div style="min-width:0"><div class="jw-title">${esc(j.title)}</div><div class="jw-sub">${meta}</div></div><div class="jw-clk"><div id="jwClock"></div><small id="jwEnds"></small><small id="jwClkWx" style="display:block;margin-top:calc(.6*var(--u));opacity:.9"></small></div></div>
       <div class="jw-card"><div class="jw-k">${j.ep?'About this episode':'About'}</div><p>${esc(j.overview||j.showOverview||j.tagline||'')}</p></div>
       ${j.cast&&j.cast.length?`<div class="jw-card"><div class="jw-k">Cast</div><div class="jw-cast">${j.cast.slice(0,5).map(c=>`<div class="jw-c"><div class="jw-av"${c.img?` style="background-image:url('${jwImg(c.img)}')"`:''}>${c.img?'':esc(c.n.split(' ').map(x=>x[0]).slice(0,2).join(''))}</div><b>${esc(c.n)}</b><span>${esc(c.r)}</span></div>`).join('')}</div></div>`:''}
       ${det.length?`<div class="jw-card"><div class="jw-k">Details</div><div class="jw-det">${det.map(([a,b])=>`<div><small>${esc(a)}</small>${esc(b)}</div>`).join('')}</div></div>`:''}
@@ -13263,7 +13264,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 573';
+document.getElementById('ver').textContent='build nova 574';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
