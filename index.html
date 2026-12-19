@@ -2705,6 +2705,8 @@ html.nv2.nvx .mleg i.dh,html.nv2.nvx .mc i.dh{background:#e8a317!important}
 html.nv2.nvx .mleg{opacity:1!important;color:#4a4740!important;filter:none!important}
 /* Ember clock: nothing else glowing on the screen overnight (mic and health dots hidden) */
 body.emberOn #vMic,body.emberOn #hdot,body.emberOn #fmHc{display:none!important}
+/* the scrolling news bar goes away with the red night clock and the goodnight screen (the extra :not(#x) beats the Apple look's display:flex!important) */
+html:not(#_a):not(#_b):not(#_c) body.emberOn #nticker,html:not(#_a):not(#_b):not(#_c) body:has(#night.on) #nticker,html:not(#_a):not(#_b):not(#_c) body.emberOn #seasonStripe,html:not(#_a):not(#_b):not(#_c) body:has(#night.on) #seasonStripe{display:none!important}
 /* ===== Broadcast look (th-bc): sports-TV style. 'classic look' goes back to graphite ===== */
 html.nv2.nvx.th-bc{--xbg:#0a0e18;--xmod:#121a2b;--xmod2:#18223a;--xline:#24324f;--xline2:#1c2740;--xink:#fff;--xdim:#93a4c6;--xor:#e4572e;--acc:#e4572e;--o2:#e4572e;--p2:#e4572e;--dim:#93a4c6;--head:'NovaBC','Barlow Condensed','Arial Narrow',sans-serif}
 html.nv2.nvx.th-bc body{background:radial-gradient(120% 50% at 50% 0%,#1d2a47,#0a0e18 70%) fixed!important}
@@ -5418,6 +5420,7 @@ function tkTime(t){/* "at 7", "at 7:30 pm", "at noon", "tomorrow at 9", "in 20 m
   else if(d<=now){if(!ap&&h<12&&new Date(d.getTime()+12*36e5)>now)d.setTime(d.getTime()+12*36e5);else d.setDate(d.getDate()+1)}
   else if(!ap&&h<7)d.setHours(h+12);return d.getTime()}
 function tkCmd(t){
+  {const sm=sleepTimerCmd(t);if(sm!=null)return sm}
   /* alarms: "wake me up at 6:30", "every weekday at 6:30", "wake me up to the radio / 680 News / music / Nova FM / rain sounds", "cancel my alarm", "what time is my alarm" */
   if(/\balarms?\b/.test(t)&&/\b(cancel|stop|delete|remove|clear|turn off)\b/.test(t)&&!tkRing.length){const A=TK.rems.filter(r=>r.alarm);if(!A.length)return 'No alarm set.';
     const wd=/weekday/.test(t)?A.filter(r=>r.rep&&r.rep.length===5):/weekend/.test(t)?A.filter(r=>r.rep&&r.rep.length===2):/\b(?:all|every)\b/.test(t)?A:[A[0]];const kill=new Set(wd.length?wd:[A[0]]);TK.rems=TK.rems.filter(r=>!kill.has(r));tkSave();return kill.size>1?'Alarms cancelled.':'Alarm cancelled.'}
@@ -6405,19 +6408,57 @@ const audDur=t=>{const m=t.match(/\bfor (?:the next )?(\d+|an?|one|two|three|hal
 /* sleep timer for anything: "set a sleep timer for 60 minutes", "turn it off in an hour". When it runs out the show / SiriusXM / music / radio fade out and stop,
    then Nova goes to the night clock (same as "goodnight"). Rain and other sleep sounds keep going unless they're all that's on. "cancel the sleep timer" clears it. */
 const SLPT={at:0};
-function sleepFire(){SLPT.at=0;const w=(CFG.nightClock&&CFG.nightClock.wakeAt)||7,u=new Date();if(u.getHours()>=w)u.setDate(u.getDate()+1);u.setHours(w,0,0,0);
+/* the timer is saved so an auto-update reload at 1 AM doesn't forget it (a timer that ran out in the last 30 min still fires) */
+const slptSave=()=>{try{SLPT.at?localStorage.setItem('nova-slpt',String(SLPT.at)):localStorage.removeItem('nova-slpt')}catch(e){}};
+try{const a=+localStorage.getItem('nova-slpt')||0;if(a&&Date.now()-a<30*60000)SLPT.at=a;else if(a)localStorage.removeItem('nova-slpt')}catch(e){}
+function sleepFire(){SLPT.at=0;slptSave();const w=(CFG.nightClock&&CFG.nightClock.wakeAt)||7,u=new Date();if(u.getHours()>=w)u.setDate(u.getDate()+1);u.setHours(w,0,0,0);
   try{nightStop()}catch(e){}try{const v=$('jwVid');if(v)v.volume=1}catch(e){}
   nclkSet(false);NM.set('emnow',u.getTime());NM.set('emskip',0);NM.set('nlate',0);nclkSnooze=0;try{nclkTick()}catch(e){}try{fmDiag('sleep timer: ran out, lights out')}catch(e){}}
 setInterval(()=>{if(!SLPT.at)return;const rem=SLPT.at-Date.now();
   if(rem<=0){sleepFire();return}
   if(rem<=20000){try{const v=$('jwVid');if(v&&typeof JW!=='undefined'&&JW.on)v.volume=Math.max(0,Math.min(1,rem/20000))}catch(e){}}},1000);
-function sleepTimerCmd(t){
-  if(/^(?:cancel|clear|stop|turn off|remove)(?: the| my)? sleep timer$/.test(t)){const had=!!SLPT.at;SLPT.at=0;try{const v=$('jwVid');if(v)v.volume=1}catch(e){}return had?'Sleep timer cancelled.':'There is no sleep timer on.'}
-  let m=t.match(/^(?:(?:please |can you |could you )?(?:set|start|put on|make)(?: me)?(?: a| the| my)? )?sleep timer(?: (?:for|in|of|to|after))? (.+)$/)||t.match(/^(?:turn (?:it|that|this|everything) off|shut (?:it|that|everything) off|stop(?: playing)?|go to sleep|good ?night|lights out) (?:in|after) (.+)$/);
-  if(!m)return null;const ms=tkDur(m[1].replace(/\bone\b/,'1'));if(!ms)return null;
+/* number words -> digits ("ninety minutes", "forty five", "a hundred and twenty") */
+function slptWords(s){const U={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19},T={twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  s=s.replace(/\b(twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety)(?:[ -](one|two|three|four|five|six|seven|eight|nine))?\b|\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\b/g,(m,t,u,w)=>String(t?T[t]+(u?U[u]:0):U[w]));
+  return s.replace(/\b(?:a|1) hundred(?: and)? (\d+)\b/g,(m,n)=>String(100+ +n)).replace(/\b(?:a|1) hundred\b/g,'100')}
+/* how long, in ms, from the words after "sleep timer": "90 minutes", "an hour and a half", "1 and a half hours", "ninety", "until 2 am". 0 = couldn't tell, -1 = a bare small number ("for 2") */
+function sleepDur(s){s=slptWords(String(s).toLowerCase().replace(/[,]/g,' ').replace(/-/g,' ').replace(/\b([ap])\.?m\.?(?=\W|$)/g,'$1m')).replace(/\s+/g,' ').trim();let m;
+  if((m=s.match(/\b(?:until|till|til|at)\s+(noon|midnight|\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/))){const at=tkTime('at '+m[1]);if(at&&at>Date.now())return at-Date.now()}
+  s=s.replace(/\ba couple(?: of)? (hours?|minutes?|mins?)\b/g,'2 $1').replace(/\b(?:a )?half (?:an? )?hour\b/g,'30 minutes').replace(/\bthree quarters of an hour\b/g,'45 minutes').replace(/\b(?:a )?quarter(?: of an| hour| an)+ ?(?:hour)?\b/g,'15 minutes');
+  if((m=s.match(/(\d+) and a half (?:hours?|hrs?)/)))return (+m[1]+.5)*36e5;
+  if((m=s.match(/(\d+)\s*(?:hours?|hrs?|h)\s*(?:and\s*)?(\d+)\s*$/)))return (+m[1]*60+ +m[2])*6e4;
+  let ms=tkDur(s);if(ms)return ms;
+  if((m=s.match(/\b(\d+(?:\.\d+)?)\b/))){const n=+m[1];return n>=10?n*6e4:-1}
+  return 0}
+const SLP_ON=/\bsleep ?timers?\b/;
+/* a sleep timer is "turn everything off in X", NOT a normal timer (that one rings an alarm). Returns a reply, or null when it isn't about the sleep timer. */
+function sleepTimerCmd(t){t=String(t||'').toLowerCase().replace(/[.!?]+$/,'').replace(/^(?:hey |ok |okay )?nova,? /,'').trim();
+  const OFFOBJ='(?:it|that|this|everything|nova|the (?:tv|show|screen|dashboard|music|radio|sound|sounds|rain|noise|video|movie|game))';
+  const asTimer=SLP_ON.test(t)||(/\btimer\b/.test(t)&&new RegExp('\\b(?:turn|shut|switch|power)\\b.*\\b'+OFFOBJ+'\\b.*\\boff\\b|\\b(?:turn|shut|switch|power) (?:off|down) '+OFFOBJ+'\\b').test(t));
+  const asOff=new RegExp('^(?:(?:please |can you |could you )?(?:turn|shut|switch|power) (?:off )?'+OFFOBJ+'(?: off)?|(?:please )?stop(?: playing)?|go to sleep|put (?:nova|it|this|the (?:tv|screen)) to sleep|good ?night|lights out) (?:in|after|for) (.+)$').exec(t);
+  if(!asTimer&&!asOff)return null;
+  const had=!!SLPT.at;
+  if(SLP_ON.test(t)){
+    const q=sleepDur(t.replace(SLP_ON,' '));
+    if(!q&&/\b(?:cancel|clear|stop|turn off|switch off|remove|delete|end|kill|disable|get rid of|never ?mind|forget|off)\b/.test(t)){SLPT.at=0;slptSave();try{const v=$('jwVid');if(v)v.volume=1}catch(e){}
+      try{if(typeof AUD!=='undefined'&&AUD.off&&AUD.off>Date.now()){AUD.off=0;audPill()}}catch(e){}
+      return had?'Sleep timer cancelled.':'There is no sleep timer on.'}
+    if(!q&&/\b(?:how|left|remaining|when|what|is there|is the|is my|do i have|check|status)\b/.test(t)){
+      if(!SLPT.at)return 'There is no sleep timer on.';const r=SLPT.at-Date.now();return r<=0?'The sleep timer is about to go off.':`${tkSay(r)} left on the sleep timer.`}
+    if(q===-1)return 'Minutes or hours? Say sleep timer for 90 minutes.';
+    if(!q)return 'How long? Say sleep timer for 90 minutes.';
+    return sleepSet(q,/\b(?:add|extend|another|more|longer|plus|push|bump)\b/.test(t)&&had)}
+  /* "turn everything off in 90 minutes" / "set a timer for 90 minutes to turn off the tv" */
+  const q=sleepDur(asOff?asOff[1]:t.replace(/\btimer\b/,' '));
+  if(q===-1)return 'Minutes or hours? Say sleep timer for 90 minutes.';
+  if(!q)return asOff?null:'How long? Say sleep timer for 90 minutes.';
+  return sleepSet(q,false)}
+function sleepSet(ms,add){
+  if(add&&SLPT.at>Date.now())ms+=SLPT.at-Date.now();
+  if(ms>12*36e5)return "That's more than twelve hours. Try something shorter.";
   const jw=typeof JW!=='undefined'&&JW.on,sx=typeof SXM!=='undefined'&&SXM.on,onlySleep=typeof AUD!=='undefined'&&AUD.kind==='sleep'&&!jw&&!sx;
   if(onlySleep){AUD.off=Date.now()+ms;audPill()}
-  SLPT.at=Date.now()+ms;try{fmDiag('sleep timer: set for '+tkSay(ms))}catch(e){}
+  SLPT.at=Date.now()+ms;slptSave();try{fmDiag('sleep timer: set for '+tkSay(ms))}catch(e){}
   return onlySleep?`Okay, off in ${tkSay(ms)}.`:`Okay, sleep timer set for ${tkSay(ms)}. Then lights out.`}
 /* voice: returns a reply, a promise of one, or null when it isn't a player thing */
 function audCmd(t){t=String(t||'').toLowerCase().replace(/[.!?]+$/,'').trim();
@@ -9649,7 +9690,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   {const fs=String(raw||'').match(/^fmstate (on|off)\b(?: (\S+))?/);if(fs){if(fs[1]==='on'&&fs[2]&&!FM.air)try{const w=decodeURIComponent(escape(atob(fs[2]))).trim();if(w)FM.queued={words:w,at:Date.now()}}catch(e){}fmAirUI(fs[1]==='on');if(fs[1]==='on')setTimeout(()=>fmDiag('on air: words '+(FM.airWords||'').split(/\s+/).filter(Boolean).length+', screen '+(!!$('fmOn')&&$('fmOn').classList.contains('on'))+(ORB.st?', orb '+ORB.st:'')+', page '+(window._curPage||'')),800);return}}
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
-  const t0=String(raw||'').toLowerCase().replace(/[?.!]/g,'').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  const t0=String(raw||'').toLowerCase().replace(/(\d)\.(\d+)(?= ?(?:hours?|hrs?|minutes?|mins?)\b)/g,'$1\u0001$2').replace(/[?.!]/g,'').replace(/\u0001/g,'.').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
   /* Dec 17: "on its own, or in gaming mode?" is waiting for an answer */
   {const ga=gxAskCmd(t);if(ga!==null)return ga}
   /* gaming mode help card (Dec 7) */
@@ -13264,7 +13305,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 574';
+document.getElementById('ver').textContent='build nova 575';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
