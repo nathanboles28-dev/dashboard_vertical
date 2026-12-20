@@ -13115,7 +13115,9 @@ function owwNear(sc,now){   /* bucket each burst of sound the model reacted to b
   if(sc>=0.3){if(E&&now-E.t>2500){owwClose(E);OWW.ep=null}if(!OWW.ep)OWW.ep={peak:sc,t:now};else{OWW.ep.peak=Math.max(OWW.ep.peak,sc);OWW.ep.t=now}}
   else if(E&&now-E.t>2500){owwClose(E);OWW.ep=null}
 }
-function owwClose(E){OWWT.b[E.peak>=0.9?3:E.peak>=0.7?2:E.peak>=0.5?1:0]++;owwSave()}
+function owwClose(E){OWWT.b[E.peak>=0.9?3:E.peak>=0.7?2:E.peak>=0.5?1:0]++;owwSave();
+  /* Dec 19: a wake that scored under the trigger but with a voice behind it gets its own log line (score + pitch), so a person the model misses (wife) can be seen attempt by attempt */
+  try{const thr=(CFG.owwTrial||{}).thr||0.5;if(E.peak>=0.4&&E.peak<thr&&!owwTalk()){const g=kpGuess(4000);if(g)fmDiag('oww: voice scored '+E.peak.toFixed(2)+' (needs '+thr+') · '+(g.hz?g.hz+' Hz':'pitch ?'))}}catch(e){}}
 function owwSeen(arr,t){return arr.some(x=>Math.abs(x-t)<=3000)}
 function owwEvent(kind,sc){
   const now=Date.now(),talk=owwTalk();
@@ -13308,7 +13310,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 576';
+document.getElementById('ver').textContent='build nova 577';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
