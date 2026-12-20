@@ -6713,7 +6713,7 @@ function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;const FV='favou?ri
   if(new RegExp(`^(?:what are |list |read |show )?(?:my )?favou?rite channels?$`).test(t))return sy(()=>{const F=ipFavs(),ms=NM.get('ipFavMiss',[]);return F.length?`Your favourites: ${F.map(x=>iptvName(x.name)).join(', ')}.${ms.length?` I couldn't match ${ms.length}: ${ms.slice(0,4).join(', ')}.`:''}`:"You don't have any favourite channels yet. Put a channel on and say add this to favourites."});
   if(new RegExp(`^(?:(?:watch|put on|tune (?:in )?to|go to|switch to) (?:my )?${FV}|(?:watch|play|put on|tune (?:in )?to|go to|switch to) (?:my )?favou?rite channels?)$`).test(t))return sy(()=>{const F=ipFavs();if(!F.length)return "You don't have any favourite channels yet. Put a channel on and say add this to favourites.";
     const i=live&&IP.cur?F.findIndex(x=>x.id===IP.cur.id):-1,c=F[(i+1)%F.length];return iptvPlay(c,F)});
-  const fall=()=>{IP.skip=t;try{handleCommand(t)}finally{IP.skip=null}return null};
+  const fall=()=>{nvChainMark(t,'ip');IP.skip=t;try{handleCommand(t)}finally{IP.skip=null}return null};
   if(live){
     if(/^(?:next channel|channel up|channel next)$/.test(t)||/^(?:previous channel|channel down|channel back)$/.test(t)||/^(?:last channel|go back(?: a channel)?|the last channel)$/.test(t)){
       if(IP.cur&&!IP.list.some(x=>x.id===IP.cur.id)&&ipFavs().some(x=>x.id===IP.cur.id))IP.list=ipFavs();const i=IP.list.findIndex(x=>IP.cur&&x.id===IP.cur.id);let c=null;
@@ -6739,6 +6739,9 @@ function iptvCmd(t){let m;const live=JW.on&&JW.it&&JW.it.iptv;const FV='favou?ri
   window.handleCommand=function(t){const was=typeof JW!=='undefined'&&JW.on&&window._curPage==='jw',r=_hc.apply(this,arguments);
     if(was){const raw=String(t||'').toLowerCase();setTimeout(()=>{try{if(JW.on&&window._curPage!=='jw'&&!/\b(?:home|dashboard|weather|forecast|news|scores?|standings|calendar|schedule|show|open|go to|take me|bring up|pull up|page)\b/.test(raw)){fmDiag('jellyfin: "'+raw.slice(0,40)+'" moved the screen off the video, putting it back');nextPage('jw',0)}}catch(e){}},700)}return r};
   window.handleCommand.__jwKeep=1})();
+/* Dec 19: the IPTV check and the Jellyfin check each hand a not-found request back to the other once the answer arrives, after their sync skip flag was already cleared, so "play <song>" ping-ponged forever and never reached the music. Remember which checks already came up empty for this exact text. */
+function nvChainHas(t,k){const c=window._nvChain;return !!(c&&c.t===t&&Date.now()-c.ts<10000&&c[k])}
+function nvChainMark(t,k){let c=window._nvChain;if(!c||c.t!==t||Date.now()-c.ts>=10000)c=window._nvChain={t:t,ts:Date.now()};c[k]=1}
 function jwCmd(t){let m;
   /* Dec 17: "skip this episode" while a show plays used to fall through to "skip this page" and flip the screen away from the video */
   if(JW.on&&(/\b(?:skip|next|another|change)\b.*\bepisode\b/.test(t)||/^(?:skip|next)(?: this| the)? (?:one|show|movie)$/.test(t))){if(JW.it&&JW.it.ep){const id=JW.it.id;return jwPlay('',id)}return "This isn't a show with episodes."}
@@ -6757,13 +6760,13 @@ function jwCmd(t){let m;
     if(/^(?:skip|jump) (?:ahead|forward)$/.test(t)){if(lv)return "Live TV can't skip ahead.";vd.currentTime=vd.currentTime+30;return 'Skipped ahead 30 seconds.'}
     if(/^skip (?:the )?(?:intro|opening|credits|recap)$/.test(t)){if(lv)return "That's live TV, there's no intro to skip.";vd.currentTime=vd.currentTime+85;return 'Skipped ahead.'}
     if(/^skip (?:the )?(?:commercials?|ads?|advert\w*)$/.test(t))return lv?"I can't skip ads on live TV.":"There are no ads in this."}
-  if(CFG.iptv&&CFG.iptv.on&&IP.skip!==t){const r=iptvCmd(t);if(r!==null&&r!==undefined)return r}
+  if(CFG.iptv&&CFG.iptv.on&&IP.skip!==t&&!nvChainHas(t,'ip')){const r=iptvCmd(t);if(r!==null&&r!==undefined)return r}
   if(/^(?:play (?:my|the) next episode|next episode)$/.test(t)&&JW.on&&JW.it&&JW.it.ep){const id=JW.it.id;return jwPlay('',id)}
   if(/^(?:continue watching|resume (?:my|the) (?:show|movie)|keep watching|play (?:my|the) next episode|next episode)$/.test(t))return jwPlay('');
   if((m=t.match(/^(?:play|watch|put on|start|stream)\s+(.+?)\s+(?:on|from|in|and|with|off|of)\s+(?:jelly ?(?:fin|finn|fins|fish|fan|fun|film|phone|feet)|jellyfin)$/))||(!/\b(highlights?|goals?|game|replays?|clips?|news|channel|score|leafs|knights|jays|youtube|radar|weather|camera|cams?)\b/.test(t)&&(m=t.match(/^(?:watch|let'?s watch|i want to watch)\s+(.{2,60})$/))))return jwPlay(m[1].replace(/^(?:the movie|the show|movie|show)\s+/,''));
-  if(JW.skip!==t&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
+  if(JW.skip!==t&&!nvChainHas(t,'jw')&&(m=t.match(/^(?:can you |could you |please )?(?:play|put on|start)\s+(?:the movie |the show |season \d+ of )?(.{2,60})$/))&&!/\b(playlist|song|songs|album|music|radio|station|sounds?|rain|ocean|noise|youtube|apple|by|podcast|news|highlights?|game|trivia|roundup|something|it|that|again)\b/.test(m[1])&&CFG.relay){
     const q=m[1];return tfetch(relayBase()+'/jfplay?exact=1&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(SECRETS.calkey||''),3500).then(r=>r.json()).catch(()=>null)
-      .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);if(JW.on)return `I couldn't find ${q} on Jellyfin.`;JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
+      .then(j=>{fmDiag('jellyfin check: '+q+' -> '+(j?(j.url&&!j.none?'in library':(j.why||j.error||'not in library')):'no answer'));if(j&&j.url&&!j.none)return jwPlay(q);if(JW.on)return `I couldn't find ${q} on Jellyfin.`;nvChainMark(t,'jw');JW.skip=t;try{handleCommand(t)}finally{JW.skip=null}return null})}
   if(JW.on&&typeof GX!=='undefined'&&GX.vid&&/^(?:(?:play|put|watch) it )?(?:on its own|by itself|alone|separate(?:ly)?|(?:go |make (?:it |the (?:video|movie|show) )?|put (?:it )?(?:in )?)?full ?screen(?: mode)?)$|^(?:fill|cover) the screen$/.test(t)){hallOff();document.body.classList.add('jwFull');if(window._curPage!=='jw')nextPage('jw',0);return 'Okay, on its own.'}
   if(JW.on&&/^(?:go |make (?:it |the (?:video|movie|show) )?|put (?:it )?(?:in )?)?full ?screen(?: mode)?$|^(?:fill|cover) the screen$/.test(t)){document.body.classList.add('jwFull');if(window._curPage!=='jw')nextPage('jw',0);return 'Full screen.'}
   if(JW.on&&/^(?:exit|leave|close|stop|turn off|no more|end) full ?screen$|^(?:small|smaller|normal|regular) (?:screen|size|view)$|^show (?:the )?(?:info|details)$/.test(t)){document.body.classList.remove('jwFull');return 'Okay.'}
@@ -13305,7 +13308,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 575';
+document.getElementById('ver').textContent='build nova 576';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
