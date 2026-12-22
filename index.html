@@ -9596,7 +9596,7 @@ function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
       return _r.apply(this,arguments)}
     if(KV.on&&KID_BYE.test(String(c||'').toLowerCase().replace(/-/g,' '))){kidBye('chrome');const rest=String(c||'').toLowerCase().replace(/\b(go home|never mind|back to normal)\b/g,'').trim();return}
     if(KV.on){try{VOICE.followNext=0}catch(e){}const ct=String(c||'').trim();if(ct.split(/\s+/).length>=2)KID.chrome={t:ct,at:Date.now()};return}}
-  const kidish=kidOn()||/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/i.test(String(c||''));
+  const kidish=kidOn()||kvVW()&&/^(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/i.test(String(c||''));
   if(kidish&&STT.ok&&!STT.busy&&STT.ring){STT.busy=1;const self=this,args=arguments,heard=String(c||'');try{if(typeof orbSet==='function'&&ORB.st)orbSet('think',{q:heard,a:'',secs:8})}catch(e){}
     sttHear().then(t=>{STT.busy=0;let use=heard;if(t&&t.length>1&&!/^(you|thank you\.?|bye\.?|\.+)$/i.test(t)){use=t;fmDiag(`stt: Chrome [${heard.replace(/["`\\]/g,'').slice(0,50)}] Whisper [${t.replace(/["`\\]/g,'').slice(0,70)}]`)}KID.fromVoice=Date.now();_r.call(self,use)}).catch(()=>{STT.busy=0;_r.apply(self,args)});return}
   return _r.apply(this,arguments)}}catch(e){}})();
@@ -12062,7 +12062,7 @@ function voiceTestUI(){let el=$('vTest');if(!VOICE.test||Date.now()>VOICE.test){
    the Whisper rescue transcribed game dialogue). Gaming mode alone wasn't enough because it isn't always on, so this is also true whenever the
    Xbox says he is playing. While true: only a clear "hey/okay Nova" (or "Innova") at the start counts, no early light-up, no follow-up window, no Whisper rescue. */
 const gameNow=()=>{try{return (typeof HALL!=='undefined'&&HALL.mode==='game')||(typeof xbPl==='function'&&!!xbPl())}catch(e){return false}};
-const WAKE=/(?:^|\b)(?:(?:hey|hay|hi|hello|ok|okay|yo|a|eh|uh)[,\s]*(?:nova|novah|nover|noba|nava|novo|noah|nora|noa)|(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)|heynova|hanover|hannover|innova|casanova|^\s*nova|^\s*rubble)\b[,.\s]*(.*)$/i;
+const WAKE=/(?:^|\b)(?:(?:hey|hay|hi|hello|ok|okay|yo|a|eh|uh)[,\s]*(?:nova|novah|nover|noba|nava|novo|noah|nora|noa)|heynova|hanover|hannover|innova|casanova|^\s*nova)\b[,.\s]*(.*)$/i;   // Dec 22: the Rubble lookalikes (rumble, bubble, robert, star, google...) are out: 'ok Google' was waking Nova. Rosemary's mode starts from the phone
 function voiceUI(){let el=$('vMic');if(!el){el=document.createElement('div');el.id='vMic';document.body.appendChild(el)}
   el.className=VOICE.armed?'arm':(VOICE.st==='on'||VOICE.st==='restart')?'on':'off';
   let E=$('vEdge');if(!E){E=document.createElement('div');E.id='vEdge';document.body.appendChild(E)}E.classList.toggle('on',!!VOICE.armed);el.innerHTML=VOICE.armed?'<i></i><b>Listening…</b>'+(VOICE.heard?`<small>${esc(VOICE.heard)}</small>`:''):'<i></i>'}
@@ -13310,7 +13310,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 577';
+document.getElementById('ver').textContent='build nova 578';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
