@@ -1,0 +1,5 @@
+Santa Tracker credits
+- Santa and Santa's Sleigh 3D models: Polyfork (https://polyfork.dev), CC BY 4.0
+- Reindeer 3D model: "Stag" by Quaternius (https://quaternius.com), CC0
+- Earth pictures: NASA / three.js examples. Moon picture: NASA LRO data / Solar System Scope, CC BY 4.0
+- three.js, MIT. Fonts: Young Serif and Inter, SIL OFL
