@@ -2996,11 +2996,16 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 /* Dec 22: Rosemary's money jar: everything centred, both ways */
 #bank{position:fixed;inset:0;z-index:9002;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;background:#191613;color:#f6ede1;font-family:'Arial Rounded MT Bold','Fredoka','Nunito','NovaSans',sans-serif;overflow:hidden;cursor:none}
 #bank.on{display:flex;animation:lvIn .5s ease}
-#bank .bk-n{font-size:min(24vw,13vh);line-height:1;color:#e8a45c;text-align:center}
-#bank .bk-j{height:56vh;max-width:88vw;display:block}
-#bank .bk-g{display:flex;align-items:center;justify-content:center;gap:4vw;background:#26211c;border-radius:5vw;padding:1.2vh 7vw;min-width:56vw;box-sizing:border-box}
-#bank .bk-g i{font-style:normal;font-size:min(15vw,9vh);line-height:1.15}
-#bank .bk-g b{font-weight:400;font-size:min(12vw,7vh)}
+#bank .bk-t{font-size:min(8vw,4.6vh);line-height:1.1;text-align:center}
+#bank .bk-n{font-size:min(22vw,11.5vh);line-height:1;color:#e8a45c;text-align:center}
+#bank .bk-j{height:52vh;max-width:88vw;display:block}
+#bank .bk-g{display:flex;align-items:center;justify-content:center;gap:4vw;background:#26211c;border-radius:5vw;padding:2vh 6vw;width:86vw;box-sizing:border-box}
+#bank .bk-g i{flex:none;background:#f6ede1;border-radius:3vw;padding:2vw}
+#bank .bk-g i svg{display:block;width:16vw;height:12.8vw}
+#bank .bk-g>div{min-width:0;text-align:left}
+#bank .bk-g b{display:block;font-weight:400;font-size:min(6.4vw,3.8vh);line-height:1.15;overflow-wrap:anywhere;max-height:2.35em;overflow:hidden}
+#bank .bk-g span{display:block;font-size:min(5vw,3vh);color:#bcae9c;margin-top:.6vh}
+#bank .bk-g.got span{color:#f5b72e}
 #bank .bk-conf{position:absolute;inset:0;pointer-events:none}
 #bank .bk-conf s{position:absolute;top:-4vh;width:1.6vw;height:2.6vw;border-radius:.4vw;opacity:0;animation:bkFall 3s linear 2}
 @keyframes bkFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(108vh) rotate(720deg)}}
@@ -9628,18 +9633,33 @@ const bkGet=()=>Object.assign({c:500,goal:null,undo:null},NM.get('kidbank',{}));
 const bkSave=(b,prev)=>{if(prev)b.undo={c:prev.c,goal:prev.goal};NM.set('kidbank',b)};
 const bkSay=c=>{const d=Math.floor(c/100),k=c%100,ds=d+(d===1?' dollar':' dollars'),ks=k+(k===1?' cent':' cents');return !k?ds:!d?ks:ds+' and '+ks};
 const bkShort=c=>'$'+(c%100?(c/100).toFixed(2):c/100);
-const BK_PICS=[[/art|paint|craft|colou?r|crayon|marker/,'🎨'],[/bike|bicycle/,'🚲'],[/scooter/,'🛴'],[/skate/,'🛼'],[/lego|block/,'🧱'],[/barbie|doll/,'🪆'],[/teddy|bear|stuffie|stuffed|plush|squish/,'🧸'],[/puppy|dog|paw patrol/,'🐶'],[/kitt|cat/,'🐱'],[/unicorn/,'🦄'],[/dino/,'🦖'],[/pony|horse/,'🐴'],[/book/,'📚'],[/ball|soccer/,'⚽'],[/game/,'🎮'],[/car|truck/,'🚗'],[/train/,'🚂'],[/kite/,'🪁'],[/puzzle/,'🧩'],[/dress|princess|crown/,'👑'],[/shoe|sneaker|boot/,'👟'],[/ice ?cream/,'🍦'],[/candy|chocolate|treat/,'🍬'],[/guitar/,'🎸'],[/drum/,'🥁'],[/robot/,'🤖'],[/swim|pool/,'🏊'],[/sticker/,'⭐'],[/tent|camp/,'⛺']];
-const bkPic=n=>(BK_PICS.find(p=>new RegExp('\\b(?:'+p[0].source+')').test(n))||[0,'🎁'])[1];
+/* drawn pictures (no emojis): [words, drawing on a 100 x 80 board]; anything else is a present */
+const BK_W='fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"';
+const BK_PICS=[
+ [/art|paint|craft|colou?r|crayon|marker/,'<path d="M50 6C22 6 5 22 5 42s18 33 40 33c9 0 9-7 6-12-4-7 1-13 10-13h15c12 0 19-7 19-17C95 16 74 6 50 6Z" fill="#c98b56"/><circle cx="27" cy="32" r="8" fill="#e4483f"/><circle cx="47" cy="21" r="8" fill="#f5b72e"/><circle cx="69" cy="24" r="8" fill="#3f9e6b"/><circle cx="24" cy="52" r="8" fill="#3b7dd8"/>'],
+ [/bike|bicycle/,`<g ${BK_W}><circle cx="23" cy="54" r="18" stroke="#3b7dd8"/><circle cx="77" cy="54" r="18" stroke="#3b7dd8"/><path d="M23 54 40 28h27L48 54H23M40 28l8 26M77 54 62 14h10M33 22h14" stroke="#e4483f"/></g>`],
+ [/scooter/,`<g ${BK_W}><path d="M20 62h48l8-50M66 12h22" stroke="#e4483f"/><circle cx="18" cy="66" r="9" stroke="#3b7dd8"/><circle cx="72" cy="66" r="9" stroke="#3b7dd8"/></g>`],
+ [/lego|block/,'<g fill="#e4483f"><rect x="14" y="40" width="72" height="34" rx="4"/><rect x="22" y="32" width="14" height="10" rx="2"/></g><g fill="#3b7dd8"><rect x="42" y="14" width="44" height="27" rx="4"/><rect x="48" y="6" width="12" height="10" rx="2"/><rect x="68" y="6" width="12" height="10" rx="2"/></g>'],
+ [/teddy|bear|stuffie|stuffed|plush|squish/,'<g fill="#b97a48"><circle cx="24" cy="18" r="14"/><circle cx="76" cy="18" r="14"/><circle cx="50" cy="42" r="34"/></g><ellipse cx="50" cy="55" rx="17" ry="13" fill="#f0d2ac"/><g fill="#3a2415"><circle cx="37" cy="36" r="4.5"/><circle cx="63" cy="36" r="4.5"/><ellipse cx="50" cy="49" rx="6" ry="4"/></g>'],
+ [/doll|barbie/,'<circle cx="50" cy="24" r="21" fill="#8a5130"/><circle cx="50" cy="27" r="15" fill="#f2c9a0"/><path d="M38 43h24l14 34H24Z" fill="#e86a9a"/><g fill="#3a2415"><circle cx="44" cy="27" r="2.5"/><circle cx="56" cy="27" r="2.5"/></g>'],
+ [/book/,'<path d="M8 14c16-8 30-6 42 3 12-9 26-11 42-3v56c-16-6-30-5-42 4-12-9-26-10-42-4Z" fill="#3b7dd8"/><path d="M15 19c13-5 24-3 32 3v43c-9-5-20-6-32-3ZM85 19c-13-5-24-3-32 3v43c9-5 20-6 32-3Z" fill="#f6ede1"/>'],
+ [/ball|soccer/,'<circle cx="50" cy="40" r="36" fill="#f6ede1"/><path d="M50 26 63 36 58 52H42L37 36Z" fill="#332c25"/><path d="M50 26V5M63 36l21-7M58 52l13 18M42 52 29 70M37 36l-21-7" stroke="#332c25" stroke-width="4"/>'],
+ [/game|switch|nintendo/,'<rect x="6" y="18" width="88" height="46" rx="23" fill="#7b63d6"/><path d="M28 30v22M17 41h22" stroke="#f6ede1" stroke-width="8"/><circle cx="68" cy="34" r="6" fill="#f5b72e"/><circle cx="78" cy="46" r="6" fill="#e4483f"/>'],
+ [/car|truck/,'<path d="M8 56V42l16-4 12-18h30l14 18 12 5v13Z" fill="#e4483f"/><path d="M40 26h12v12H31ZM58 26h7l9 12H58Z" fill="#cfe6f5"/><g fill="#332c25" stroke="#f6ede1" stroke-width="4"><circle cx="28" cy="58" r="11"/><circle cx="73" cy="58" r="11"/></g>']];
+const BK_GIFT='<rect x="16" y="34" width="68" height="42" rx="4" fill="#e4483f"/><rect x="10" y="22" width="80" height="16" rx="4" fill="#f06a5c"/><path d="M44 22h12v54H44Z" fill="#f5b72e"/><path d="M50 22C30 22 24 6 36 5c8 0 12 9 14 17 2-8 6-17 14-17 12 1 6 17-14 17Z" fill="#f5b72e"/>';
+const bkFind=n=>BK_PICS.find(p=>new RegExp('\\b(?:'+p[0].source+')').test(n));
+const bkPic=n=>(bkFind(n)||[0,BK_GIFT])[1];
 /* a heap of coins up to "level" (0 to 1); the same heap every time, it only gets taller */
 function bkCoins(level){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,out=[];if(level<=0)return '';const bot=915,top=bot-Math.max(.06,Math.min(1,level))*(bot-250);
   for(let row=0,y=bot;y>top;row++,y-=27)for(let x=150+(row%2)*30;x<775;x+=58){const cx=x+R()*24-12,cy=y+R()*18-9,a=R()*56-28,ry=17+R()*12,f=['#e9b23c','#f2c14e','#d99a2b','#f7cd63'][Math.floor(R()*4)];
     out.push(`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) rotate(${a.toFixed(0)})"><ellipse cy="7" rx="38" ry="${ry.toFixed(0)}" fill="#8a5a14"/><ellipse rx="38" ry="${ry.toFixed(0)}" fill="${f}" stroke="#a96f19" stroke-width="3"/><ellipse rx="25" ry="${(ry*.62).toFixed(0)}" fill="none" stroke="#fff0b8" stroke-opacity=".55" stroke-width="3"/></g>`)}
   return out.join('')}
+const NAME_OF=()=>KIDC().name;
 function bkDraw(party){const el=$('bank');if(!el)return;const b=bkGet(),g=b.goal,full=g?g.c:Math.max(2000,Math.ceil(b.c/2000)*2000),got=g&&b.c>=g.c,
   J='M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z';
-  el.innerHTML=`<div class="bk-n">$${(b.c/100).toFixed(b.c%100?2:0)}</div>
+  el.innerHTML=`<div class="bk-t">${esc(NAME_OF())}'s money</div><div class="bk-n">$${(b.c/100).toFixed(b.c%100?2:0)}</div>
   <svg class="bk-j" viewBox="120 30 660 910"><clipPath id="bkc"><path d="${J}"/></clipPath><path d="${J}" fill="#2a2520"/><g clip-path="url(#bkc)">${bkCoins(b.c/full)}</g><path d="${J}" fill="none" stroke="#a89d8e" stroke-width="12"/><path d="M185 330v470" stroke="#fff" stroke-opacity=".18" stroke-width="30" stroke-linecap="round"/><rect x="240" y="45" width="420" height="78" rx="24" fill="#e8a45c"/></svg>
-  ${g?`<div class="bk-g${got?' got':''}"><i>${bkPic(g.name)}</i><b>${got?'✅':bkShort(g.c)}</b></div>`:''}${party||got?'<div class="bk-conf">'+Array.from({length:36},(_,i)=>`<s style="left:${(i*37)%100}%;background:${['#ffd24a','#ff6fa3','#5ad1f0','#7be07b','#b58cff'][i%5]};animation-delay:${(i%9)*.22}s"></s>`).join('')+'</div>':''}`}
+  ${g?`<div class="bk-g${got?' got':''}"><i><svg viewBox="0 0 100 80">${bkPic(g.name)}</svg></i><div><b>${esc(g.name.charAt(0).toUpperCase()+g.name.slice(1))}, ${bkShort(g.c)}</b><span>${got?'You did it!':bkShort(g.c-b.c)+' to go'}</span></div></div>`:''}${party||got?'<div class="bk-conf">'+Array.from({length:36},(_,i)=>`<s style="left:${(i*37)%100}%;background:${['#ffd24a','#ff6fa3','#5ad1f0','#7be07b','#b58cff'][i%5]};animation-delay:${(i%9)*.22}s"></s>`).join('')+'</div>':''}`}
 function bkShow(party){let el=$('bank');if(!el){el=document.createElement('div');el.id='bank';el.addEventListener('click',()=>bkOff());document.body.appendChild(el)}
   if(!BANK.on){try{hideOverlays()}catch(e){}if(typeof SANTA!=='undefined'&&SANTA.on)santaOff()}
   try{const k=$('kidTake');if(k){kidDanceStop();clearInterval(KID.t);KID.busy=0;k.className=''}}catch(e){}
@@ -9690,7 +9710,7 @@ function bankCmd(raw,kid){const t=bkNorm(raw),NAME=KIDC().name,N="(?:rosemary|he
   if(m=re(`(?:can|could) (?:i|rosemary|she) (buy|afford|get) (.+)`)){const s=m[2],p=s.match(/\$(\d+(?:\.\d{1,2})?)/),it=/^(?:it|that|my goal|her goal|the goal)$/.test(s)||(b.goal&&s.includes(b.goal.name));
     const price=p?bkC(p[1]):it&&b.goal?b.goal.c:0;
     if(!price&&m[1]==='get')return null;
-    if(!price){if(!/\b(?:something|anything|it|that|this|toy|one)\b/.test(s)&&bkPic(s)==='🎁'&&!kid&&!BANK.on&&!/rosemary|she/.test(t))return null;bkShow();return `${NAME}, you have ${bkSay(b.c)}. Ask Daddy how much it costs!`}
+    if(!price){if(!/\b(?:something|anything|it|that|this|toy|one)\b/.test(s)&&!bkFind(s)&&!kid&&!BANK.on&&!/rosemary|she/.test(t))return null;bkShow();return `${NAME}, you have ${bkSay(b.c)}. Ask Daddy how much it costs!`}
     bkShow();if(price>b.c)return `Not yet! You need ${bkSay(price-b.c)} more.`;
     const later=b.goal&&!it&&price>0&&b.c-price<b.goal.c;return `Yes! You can buy it, and you'd have ${bkSay(b.c-price)} left.${later?` But then your ${b.goal.name} will take longer.`:''}`}
   /* look */
@@ -13490,7 +13510,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 580';
+document.getElementById('ver').textContent='build nova 581';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
