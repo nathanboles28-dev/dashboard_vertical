@@ -2993,6 +2993,17 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Dec 22: Rosemary's money jar: everything centred, both ways */
+#bank{position:fixed;inset:0;z-index:9002;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;background:#191613;color:#f6ede1;font-family:'Arial Rounded MT Bold','Fredoka','Nunito','NovaSans',sans-serif;overflow:hidden;cursor:none}
+#bank.on{display:flex;animation:lvIn .5s ease}
+#bank .bk-n{font-size:min(24vw,13vh);line-height:1;color:#e8a45c;text-align:center}
+#bank .bk-j{height:56vh;max-width:88vw;display:block}
+#bank .bk-g{display:flex;align-items:center;justify-content:center;gap:4vw;background:#26211c;border-radius:5vw;padding:1.2vh 7vw;min-width:56vw;box-sizing:border-box}
+#bank .bk-g i{font-style:normal;font-size:min(15vw,9vh);line-height:1.15}
+#bank .bk-g b{font-weight:400;font-size:min(12vw,7vh)}
+#bank .bk-conf{position:absolute;inset:0;pointer-events:none}
+#bank .bk-conf s{position:absolute;top:-4vh;width:1.6vw;height:2.6vw;border-radius:.4vw;opacity:0;animation:bkFall 3s linear 2}
+@keyframes bkFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(108vh) rotate(720deg)}}
 /* Dec 22: Santa Tracker (only when someone asks) */
 #santa{position:fixed;inset:0;z-index:8700;background:#03060f;opacity:0;pointer-events:none;transition:opacity .7s;overflow:hidden;cursor:none}#santa.on{opacity:1;pointer-events:auto}#santa iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s}#santa.rdy iframe{opacity:1}#santa .sn-w{position:absolute;inset:0;display:grid;place-items:center;font:400 5vw Georgia,serif;color:#f6f0e6;transition:opacity .5s}#santa.rdy .sn-w{opacity:0}
 
@@ -5248,7 +5259,7 @@ function nextPage(force,hold){
   if(typeof JW!=='undefined'&&JW.on&&force!=='jw'&&Date.now()-(window._userNav||0)>4000){if(window._curPage!=='jw')force='jw';else return}
   const list=(CFG.pages&&CFG.pages.length)?CFG.pages:[{type:'dashboard',secs:60}];
   let p,stay=false;
-  if(force||force===0){window._userHoldUntil=Date.now()+((hold||15)*1000);if(typeof AMB!=='undefined'&&AMB.on)ambOff();if(window._inCmd&&SANTA.on)santaOff()}
+  if(force||force===0){window._userHoldUntil=Date.now()+((hold||15)*1000);if(typeof AMB!=='undefined'&&AMB.on)ambOff();if(window._inCmd&&SANTA.on)santaOff();if(window._inCmd&&typeof bkOff==='function'){try{bkOff()}catch(e){}}}
   else if(typeof mornOn==='function'&&mornOn()){force='morn';hold=60;stay=$('pMorn').classList.contains('on')}
   else if(typeof pgActive==='function'&&pgActive()){const pa=pgActive();force=pa.type;hold=60;stay=$(PAGE_EL[pa.type]).classList.contains('on')&&(pa.type==='kgameday')===!!window._gdK}
   if(force){const i=list.findIndex(q=>q.type===force);if(i>=0)pIdx=i;p=i>=0?list[i]:{type:force}}
@@ -9566,13 +9577,13 @@ async function kidChat(q,story){const nm=KIDC().name;
 /* Dec 1: "home", "close", "take me home", "go back home", "home page"... all got Rubble's "sleepy star brain" and he stayed. Any way of
    saying home / close / dashboard ends her mode now. */
 const KID_BYE=/\b(go home|home|(?:go |take (?:me|us) |going )?back home|take (?:me|us) home|home (?:page|screen)|main (?:page|screen)|(?:the )?dashboard|close|close (?:rubble|it all|everything|the screen|this page)|leave|get out|exit (?:rubble|kid mode)|goodbye|good bye|bye|bye-bye|bye bye|stop|stop it|all done|i'?m done|we'?re done|exit|close (it|this|that)|back to normal|that'?s enough|turn (it |rubble )?off|rubble off|kid mode off|rosemary mode off|go away|never mind|nevermind|see you|see ya|later|shh+|sh+|quiet|be quiet|hush|enough|shut up|shut it|stfu|zip it|no more|okay stop|ok stop)\b/i;
-function kidBye(who){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';KID.lock=Date.now()+30000;kidEnd();try{VOICE.followNext=0}catch(e){}
+function kidBye(who){try{bkOff()}catch(e){}kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';KID.lock=Date.now()+30000;kidEnd();try{VOICE.followNext=0}catch(e){}
   fmDiag('rubble: bye ('+(who||'')+')');try{nextPage('echo',30)}catch(e){}return reply(`Bye bye ${KIDC().name}! See you soon!`)}
 /* Esc on the dashboard Mac's keyboard: Rubble stops, his screen closes, her mode ends */
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(kidOn()||($('kidTake')&&$('kidTake').classList.contains('on')))){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}kidBye('esc')}},true);
 function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
   if((SN_ASK.test(String(t||''))||SANTA.on)&&!/how many (sleeps|days|nights)|sleeps (until|till|til|to)/i.test(String(t||''))){const sn=santaCmd(t);if(sn!==null){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';return sn?reply(sn):undefined}}
-  {const tt=String(t||'').toLowerCase().replace(/-/g,' ');if((KID_BYE.test(tt)&&tt.split(/\s+/).length<=8)||/\b(bye bye|goodbye|good bye|bye|see you later|talk to you later)\b/.test(tt))return kidBye('her')}t=String(t||'').toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim();KID.until=Math.max(KID.until,Date.now()+KIDC().mins*60000);
+  {const tt=String(t||'').toLowerCase().replace(/-/g,' ');if((KID_BYE.test(tt)&&tt.split(/\s+/).length<=8)||/\b(bye bye|goodbye|good bye|bye|see you later|talk to you later)\b/.test(tt))return kidBye('her')}{const bk=bankCmd(t,!(KID.lastHz&&KID.lastHz<KIDC().pitch));if(bk!==null){return reply(bk)}}t=String(t||'').toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim();KID.until=Math.max(KID.until,Date.now()+KIDC().mins*60000);
   if(!t||/^(um+|uh+|hmm+|ah+|oh|eh|a|the|and|nova|star|rubble)$/.test(t))return kidShow(`<div class="k-hero">${kidStar(380,'')}</div>${kidBubble('Oops, I didn’t hear that! Can you say it again? 👂')}`,'chat','Oops, I didn\'t hear that! Can you say it again?');
   if(/^(stop|stop it|all done|i'?m done|bye|goodbye|bye bye|the end|no more)$/.test(t)){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';return reply(`Bye bye ${KIDC().name}! See you soon!`)}
   if(new RegExp(`^(?:give|add) (?:${KIDC().name.toLowerCase()}|her) .*stars?`).test(t)&&KID.lastHz&&KID.lastHz<KIDC().pitch){kidEnd();KID.lock=Date.now()+60000;KID.fromVoice=0;return handleCommand(t)}
@@ -9593,7 +9604,7 @@ function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
 /* voice hooks: judge the voice when Nova lights up, and again for the whole command */
 (()=>{try{const _a=voiceArm;voiceArm=function(follow){try{kidJudge('arm')}catch(e){}try{if(/(?:hey|hay|hi|hello|hiya|a|eh|ok|okay|yo)[,\s]*(?:r[uoa]b+(?:le|les|l|el|ul|al|er|o|y|ble|bles|bel)?(?![a-z])|rumble|rumbles|rebel|bubble|bubbles|robert|star|google|goggle|ruby|rubie)\b/i.test(String(VOICE.live||''))&&KIDC().on!==false&&kvVW()&&kidHrs()){KID.lock=0;kidStart('said')}}catch(e){}const r=_a.apply(this,arguments);if(follow&&kidOn()){clearTimeout(VOICE.armT);VOICE.armT=setTimeout(()=>voiceRun(VOICE.heard),12000)}return r};const _r=voiceRun;voiceRun=function(c){try{kidJudge('run',c)}catch(e){}KID.fromVoice=Date.now();
   /* Dec 6: a child's voice does nothing unless Rosemary mode is on (CFG.kid.ignoreAbove, in Hz; 0 turns this off) */
-  try{const g=kpGuess(4000),lim=Number(KIDC().ignoreAbove)||0;if(lim&&KIDC().on!==false&&!kidOn()&&!SN_ASK.test(String(c||''))&&!SANTA.on&&g&&g.n>=4&&g.hz>=lim&&String(c||'').trim()){try{fmDiag(`voice: child voice ignored [${g.hz} Hz (${g.n})] [${String(c).replace(/["`\\]/g,'').slice(0,40)}]`)}catch(e){}return}}catch(e){}
+  try{const g=kpGuess(4000),lim=Number(KIDC().ignoreAbove)||0;if(lim&&KIDC().on!==false&&!kidOn()&&!SN_ASK.test(String(c||''))&&!BK_ASK.test(String(c||''))&&!SANTA.on&&g&&g.n>=4&&g.hz>=lim&&String(c||'').trim()){try{fmDiag(`voice: child voice ignored [${g.hz} Hz (${g.n})] [${String(c).replace(/["`\\]/g,'').slice(0,40)}]`)}catch(e){}return}}catch(e){}
   if(kidOn()){const g=kpGuess(4000);
     if((g&&g.hz<180&&g.n>=5)||/^(?:no,? )?(?:this is|it'?s|i'?m) (?:dad|daddy|nathan|mom|mommy)\b/i.test(String(c||''))){KID.lock=Date.now()+30000;kidEnd();KID.fromVoice=0;
       if(!String(c||'').trim()&&STT.ok&&STT.ring){const self=this;STT.busy=1;sttHear().then(t=>{STT.busy=0;_r.call(self,String(t||'').replace(/^(?:hey|hi|okay|ok)?[,.\s]*(?:nova|noah)\b[,.!?\s]*/i,'').replace(/[.!?]+$/,''))}).catch(()=>{STT.busy=0;_r.call(self,'')});return}
@@ -9609,6 +9620,84 @@ setTimeout(()=>{try{kpStart()}catch(e){}},6000);setTimeout(()=>{try{sttReady()}c
 /* ===== Auto-update: the site has a tiny version.txt with the build number. The dash checks it every few minutes,
    and only when a newer build is out does it reload, at a quiet moment (no DJ on air, no focus/meeting/takeover, nobody talking to it) ===== */
 const NV_BUILD=(()=>{try{const m=document.documentElement.innerHTML.match(/textContent='build nova (\d+)'/);return m?+m[1]:0}catch(e){return 0}})();
+/* ================= Dec 22: Rosemary's money jar =================
+   He types or says the numbers (her real card is Wealthsimple; Nova only keeps count). Grown-ups change it, anyone can look.
+   She is 4 and can't read: a big number, a jar of coins and a picture of what she wants, all centred, nothing else on the page. Never in the rotation. */
+const BANK={on:false,t:null};
+const bkGet=()=>Object.assign({c:500,goal:null,undo:null},NM.get('kidbank',{}));
+const bkSave=(b,prev)=>{if(prev)b.undo={c:prev.c,goal:prev.goal};NM.set('kidbank',b)};
+const bkSay=c=>{const d=Math.floor(c/100),k=c%100,ds=d+(d===1?' dollar':' dollars'),ks=k+(k===1?' cent':' cents');return !k?ds:!d?ks:ds+' and '+ks};
+const bkShort=c=>'$'+(c%100?(c/100).toFixed(2):c/100);
+const BK_PICS=[[/art|paint|craft|colou?r|crayon|marker/,'🎨'],[/bike|bicycle/,'🚲'],[/scooter/,'🛴'],[/skate/,'🛼'],[/lego|block/,'🧱'],[/barbie|doll/,'🪆'],[/teddy|bear|stuffie|stuffed|plush|squish/,'🧸'],[/puppy|dog|paw patrol/,'🐶'],[/kitt|cat/,'🐱'],[/unicorn/,'🦄'],[/dino/,'🦖'],[/pony|horse/,'🐴'],[/book/,'📚'],[/ball|soccer/,'⚽'],[/game/,'🎮'],[/car|truck/,'🚗'],[/train/,'🚂'],[/kite/,'🪁'],[/puzzle/,'🧩'],[/dress|princess|crown/,'👑'],[/shoe|sneaker|boot/,'👟'],[/ice ?cream/,'🍦'],[/candy|chocolate|treat/,'🍬'],[/guitar/,'🎸'],[/drum/,'🥁'],[/robot/,'🤖'],[/swim|pool/,'🏊'],[/sticker/,'⭐'],[/tent|camp/,'⛺']];
+const bkPic=n=>(BK_PICS.find(p=>new RegExp('\\b(?:'+p[0].source+')').test(n))||[0,'🎁'])[1];
+/* a heap of coins up to "level" (0 to 1); the same heap every time, it only gets taller */
+function bkCoins(level){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,out=[];if(level<=0)return '';const bot=915,top=bot-Math.max(.06,Math.min(1,level))*(bot-250);
+  for(let row=0,y=bot;y>top;row++,y-=27)for(let x=150+(row%2)*30;x<775;x+=58){const cx=x+R()*24-12,cy=y+R()*18-9,a=R()*56-28,ry=17+R()*12,f=['#e9b23c','#f2c14e','#d99a2b','#f7cd63'][Math.floor(R()*4)];
+    out.push(`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) rotate(${a.toFixed(0)})"><ellipse cy="7" rx="38" ry="${ry.toFixed(0)}" fill="#8a5a14"/><ellipse rx="38" ry="${ry.toFixed(0)}" fill="${f}" stroke="#a96f19" stroke-width="3"/><ellipse rx="25" ry="${(ry*.62).toFixed(0)}" fill="none" stroke="#fff0b8" stroke-opacity=".55" stroke-width="3"/></g>`)}
+  return out.join('')}
+function bkDraw(party){const el=$('bank');if(!el)return;const b=bkGet(),g=b.goal,full=g?g.c:Math.max(2000,Math.ceil(b.c/2000)*2000),got=g&&b.c>=g.c,
+  J='M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z';
+  el.innerHTML=`<div class="bk-n">$${(b.c/100).toFixed(b.c%100?2:0)}</div>
+  <svg class="bk-j" viewBox="120 30 660 910"><clipPath id="bkc"><path d="${J}"/></clipPath><path d="${J}" fill="#2a2520"/><g clip-path="url(#bkc)">${bkCoins(b.c/full)}</g><path d="${J}" fill="none" stroke="#a89d8e" stroke-width="12"/><path d="M185 330v470" stroke="#fff" stroke-opacity=".18" stroke-width="30" stroke-linecap="round"/><rect x="240" y="45" width="420" height="78" rx="24" fill="#e8a45c"/></svg>
+  ${g?`<div class="bk-g${got?' got':''}"><i>${bkPic(g.name)}</i><b>${got?'✅':bkShort(g.c)}</b></div>`:''}${party||got?'<div class="bk-conf">'+Array.from({length:36},(_,i)=>`<s style="left:${(i*37)%100}%;background:${['#ffd24a','#ff6fa3','#5ad1f0','#7be07b','#b58cff'][i%5]};animation-delay:${(i%9)*.22}s"></s>`).join('')+'</div>':''}`}
+function bkShow(party){let el=$('bank');if(!el){el=document.createElement('div');el.id='bank';el.addEventListener('click',()=>bkOff());document.body.appendChild(el)}
+  if(!BANK.on){try{hideOverlays()}catch(e){}if(typeof SANTA!=='undefined'&&SANTA.on)santaOff()}
+  try{const k=$('kidTake');if(k){kidDanceStop();clearInterval(KID.t);KID.busy=0;k.className=''}}catch(e){}
+  try{wakeScreen()}catch(e){}BANK.on=true;bkDraw(party);el.className='on';clearTimeout(BANK.t);BANK.t=setTimeout(bkOff,60000)}
+function bkOff(){if(!BANK.on)return;BANK.on=false;clearTimeout(BANK.t);const el=$('bank');if(el)el.className=''}
+setInterval(()=>{if(BANK.on&&(($('night')&&$('night').classList.contains('on'))||($('nclk')&&$('nclk').classList.contains('on'))))bkOff()},2000);
+/* ---- what was said ---- */
+const BK_NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function bkNorm(raw){let t=String(raw||'').toLowerCase().replace(/[’]/g,"'").replace(/(\d),(?=\d{3})/g,'$1').replace(/[?!,]|\.(?!\d)/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim();
+  t=t.replace(/^(?:(?:hey|hi|okay|ok) )?(?:nova|noah)\b ?/,'');
+  t=t.replace(/\brose ?(?:mary|marie|merry)('?s)?\b/g,'rosemary$1').replace(/\brosemarys\b/g,"rosemary's");
+  t=t.replace(new RegExp('\\b('+Object.keys(BK_NUM).join('|')+')(?: (one|two|three|four|five|six|seven|eight|nine))?\\b(?= (?:dollars?|bucks?|cents?|more dollars)\\b| hundred\\b)','g'),(m,a,b)=>String(BK_NUM[a]+(b&&BK_NUM[a]>=20?BK_NUM[b]:0))+(b&&BK_NUM[a]<20?' '+b:''));
+  t=t.replace(/\b(?:a|one|1) hundred(?= dollars?| bucks?)/g,'100').replace(/\ba (?=(?:dollar|buck)\b)/g,'1 ').replace(/\ba couple (?:of )?(?=dollars|bucks)/g,'2 ');
+  t=t.replace(/(\d+) (?:dollars?|bucks?) (?:and )?(\d+) cents?/g,(m,d,c)=>'$'+(+d+c/100).toFixed(2)).replace(/(\d+(?:\.\d+)?) (?:dollars?|bucks?)\b/g,'$$$1').replace(/(\d+) cents?\b/g,(m,c)=>'$'+(c/100).toFixed(2)).replace(/(\d+(?:\.\d+)?) ?\$(?!\d)/g,'$$$1');
+  return t.replace(/^(?:(?:please|can you|could you|would you|will you) )+/,'').replace(/(?: (?:please|now|today|thanks|thank you))+$/,'')}
+const bkC=s=>Math.round(parseFloat(s)*100);
+/* only questions and "show me": these get past the little-voice block, and never go to the AI. Changes are not here on purpose */
+const BK_ASK={test:c=>{const t=bkNorm(c);return !/\bstars?\b/.test(t)&&/^(?:how much (?:money )?(?:do i|does (?:rosemary|she)) (?:have|got|need)|how much (?:money )?(?:have i|has (?:rosemary|she)) got|how much more (?:money )?(?:do i|does (?:rosemary|she)) need|how much (?:money )?is in (?:my|rosemary's|her) (?:jar|money jar|piggy ?bank)|what(?:'s| is) (?:in )?(?:my|rosemary's) (?:money|money jar|jar|piggy ?bank)|what (?:am i|is (?:rosemary|she)) saving|can (?:i|rosemary|she) (?:buy|afford) |(?:(?:show|check|see|open)(?: me)? )?(?:(?:my|rosemary's) )?(?:money|money jar|piggy ?bank)$|(?:show|check|see)(?: me)? (?:my|rosemary's) (?:jar|balance)$)/.test(t)}};
+/* returns what to say, or null when it isn't about her money. kid=true: a little voice, so look only */
+function bankCmd(raw,kid){const t=bkNorm(raw),NAME=KIDC().name,N="(?:rosemary|her)",OWN="(?:rosemary's|her)",JAR="(?:money|money jar|jar|piggy ?bank|balance|account|card|allowance|bank)",M="\\$(\\d+(?:\\.\\d{1,2})?)",re=s=>t.match(new RegExp('^(?:'+s+')$'));let m;
+  if(/\bstars?\b/.test(t))return null;
+  const odd=c=>!(c>0&&c<=100000),ODD="That amount doesn't sound right, so I didn't change anything.";
+  const b=bkGet(),prev={c:b.c,goal:b.goal},grown=()=>{bkShow();return `Only Daddy or Mommy can change your jar, ${NAME}.`};
+  if(BANK.on&&/^(?:close|close (?:it|that|this|the jar)|done|all done|go back|back|dismiss|exit|go home|home|stop|bye|bye bye)$/.test(t)&&!(typeof tkRing!=='undefined'&&tkRing.length)){bkOff();return 'Okay.'}
+  if(BANK.on&&/^(?:undo|undo that|undo the last one|that was wrong|take that back)$/.test(t)||re(`undo ${OWN} (?:${JAR}|last change)`)){if(kid)return grown();if(!b.undo)return 'There is nothing to undo.';b.c=b.undo.c;b.goal=b.undo.goal;b.undo=null;bkSave(b);bkShow();return `Okay, undone. ${NAME} has ${bkSay(b.c)}.`}
+  /* set the balance */
+  if((m=re(`(?:set|change|update|make) ${OWN} ${JAR}(?: balance)? (?:to|at) \\$?(\\d+(?:\\.\\d{1,2})?)`))||(m=re(`${OWN} (?:${JAR}|balance) is (?:now )?${M}`))||(m=re(`(?:rosemary|she) (?:now has|has) ${M}(?: now| in (?:her|the) ${JAR})?`))){
+    if(kid)return grown();if(!(bkC(m[1])<=100000))return ODD;b.c=bkC(m[1]);bkSave(b,prev);bkShow();return `Okay, ${NAME} has ${bkSay(b.c)}.`}
+  /* goal */
+  if(re(`(?:clear|remove|delete|cancel|reset|forget) (?:${OWN}|the) (?:savings? )?goal|(?:rosemary|she) (?:isn't|is not|'s not) saving (?:up )?(?:for (?:anything|that|it) )?(?:anymore|any more)`)){if(kid)return grown();if(!b.goal)return `${NAME} isn't saving for anything right now.`;b.goal=null;bkSave(b,prev);bkShow();return 'Okay, goal cleared.'}
+  if((m=re(`(?:rosemary is|rosemary's|she is|she's) (?:now )?saving (?:up )?for (.+)`))||(m=re(`(?:rosemary|she) (?:wants|would like) (?:to (?:buy|get|save (?:up )?for) )?(.+\\$\\d.*)`))||(m=re(`(?:set )?${OWN} (?:savings? )?goal (?:is |to |as )?(.+)`))||(m=re(`(?:set|make) a (?:savings? )?goal for ${N} (?:of |to buy )?(.+)`))){
+    let s=m[1],p=s.match(/\$(\d+(?:\.\d{1,2})?)/)||s.match(/(?:costs?|for|at|is|it's) (\d+(?:\.\d{1,2})?)$/);
+    if(kid)return grown();if(!p||odd(bkC(p[1])))return `How much does it cost? Say: Rosemary is saving for a bike that costs 40 dollars.`;
+    const name=(s.replace(p[0],' ').replace(/\b(?:that |which )?(?:costs?|is|it's|priced at|worth|for|at)\s*$/,'').replace(/\b(?:that|which) (?:costs?|is)\b/,' ').replace(/\s+/g,' ').trim().replace(/ (?:and|which|that)$/,'').replace(/^(?:an? |the |some )/,'').replace(/ (?:for|at|that costs|costs)$/,'').trim())||'surprise';
+    b.goal={name,c:bkC(p[1])};bkSave(b,prev);bkShow();return b.c>=b.goal.c?`${NAME} is saving for the ${name}, and there's already enough!`:`Okay! ${NAME} is saving for the ${name}. ${bkSay(b.goal.c-b.c)} to go.`}
+  /* she bought the thing */
+  if(re(`(?:rosemary|she) (?:bought|got) (?:it|(?:her|the) goal)`)||(b.goal&&re(`(?:rosemary|she) (?:bought|got) (?:her|the) (.+)`)&&t.includes(b.goal.name))){
+    if(kid)return grown();if(!b.goal)return `${NAME} isn't saving for anything right now.`;if(b.c<b.goal.c){bkShow();return `${NAME} only has ${bkSay(b.c)}, and it's ${bkSay(b.goal.c)}. Say set Rosemary's money to what's left on her card.`}
+    const g=b.goal;b.c-=g.c;b.goal=null;bkSave(b,prev);bkShow(true);return `Hooray! ${NAME} got the ${g.name}! She has ${bkSay(b.c)} left.`}
+  /* spent */
+  if((m=re(`(?:rosemary|she) (?:just )?(?:spent|used|paid) ${M}(?: .+)?`))||(m=re(`(?:rosemary|she) (?:just )?spent (\\d+(?:\\.\\d{1,2})?)(?: on .+)?`))||(m=re(`(?:rosemary|she) (?:just )?(?:bought|got) .+ (?:for|that (?:cost|was)) ${M}`))||(m=re(`(?:take|remove|subtract|minus|deduct) (?:away |off )?${M} (?:from |off |out of )(?:rosemary|her)(?:'s)?(?: ${JAR})?(?: .*)?`))||(m=re(`(?:take|remove|subtract|minus|deduct) (?:away )?\\$?(\\d+(?:\\.\\d{1,2})?) (?:from |off |out of )${OWN} ${JAR}`))){
+    if(kid)return grown();const c=bkC(m[1]);if(odd(c))return ODD;if(c>b.c){bkShow();return `${NAME} only has ${bkSay(b.c)}, so I didn't change it.`}b.c-=c;bkSave(b,prev);bkShow();return `Okay, ${NAME} spent ${bkSay(c)}. She has ${bkSay(b.c)} left.`}
+  /* added */
+  if((m=re(`(?:add|put|deposit) ${M}(?: more)?(?: (?:of )?allowance)? (?:to|for|in|into|on) (?:rosemary|her)(?:'s)?(?: ${JAR})?(?: .*)?`))||(m=re(`(?:add|put|deposit) \\$?(\\d+(?:\\.\\d{1,2})?)(?: more)? (?:to|in|into|on) ${OWN} ${JAR}`))||(m=re(`(?:give|pay|send) (?:rosemary|her) ${M}(?: .+)?`))||(m=re(`(?:add|put|give) \\$?(\\d+(?:\\.\\d{1,2})?)(?: more)? (?:to|for) rosemary`))||(m=re(`(?:give|add) rosemary \\$?(\\d+(?:\\.\\d{1,2})?)(?: more)?`))||(m=re(`(?:rosemary|she) (?:just )?(?:got|earned|received|found|gets|made) ${M}(?: .+)?`))){
+    if(kid)return grown();const c=bkC(m[1]);if(odd(c))return ODD;const had=b.goal&&b.c>=b.goal.c;b.c+=c;bkSave(b,prev);const hit=b.goal&&!had&&b.c>=b.goal.c;bkShow(hit);return `Okay, I added ${bkSay(c)}. ${NAME} has ${bkSay(b.c)}${hit?`. That's enough for the ${b.goal.name}! Hooray!`:'.'}`}
+  if(re(`(?:add|give|put) (?:(?:rosemary|her) )?(?:(?:rosemary's|her) )?allowance(?: (?:to|for) (?:rosemary|her))?|give ${N} (?:some )?money|add (?:some )?money (?:to|for) (?:rosemary|her)(?:'s ${JAR})?`)){if(kid)return grown();return `How much? Say: add 5 dollars for Rosemary.`}
+  /* can she buy it */
+  if(m=re(`(?:can|could) (?:i|rosemary|she) (buy|afford|get) (.+)`)){const s=m[2],p=s.match(/\$(\d+(?:\.\d{1,2})?)/),it=/^(?:it|that|my goal|her goal|the goal)$/.test(s)||(b.goal&&s.includes(b.goal.name));
+    const price=p?bkC(p[1]):it&&b.goal?b.goal.c:0;
+    if(!price&&m[1]==='get')return null;
+    if(!price){if(!/\b(?:something|anything|it|that|this|toy|one)\b/.test(s)&&bkPic(s)==='🎁'&&!kid&&!BANK.on&&!/rosemary|she/.test(t))return null;bkShow();return `${NAME}, you have ${bkSay(b.c)}. Ask Daddy how much it costs!`}
+    bkShow();if(price>b.c)return `Not yet! You need ${bkSay(price-b.c)} more.`;
+    const later=b.goal&&!it&&price>0&&b.c-price<b.goal.c;return `Yes! You can buy it, and you'd have ${bkSay(b.c-price)} left.${later?` But then your ${b.goal.name} will take longer.`:''}`}
+  /* look */
+  if(re(`(?:(?:show|open|bring up|check|see|look at|go to)(?: me)? )?(?:(?:my|${OWN}|the) (?:money|money jar|jar|piggy ?bank|(?:money )?balance|savings)|money jar|piggy ?bank)(?: page| screen)?`)&&!/^(?:my|the) (?:balance|savings)$/.test(t)||re(`(?:show|check)(?: me)? (?:my|${OWN}) (?:balance|savings)`)||re(`how much (?:money )?(?:do i|does (?:rosemary|she)) (?:have|got)(?: in (?:my|her|the) ${JAR})?(?: (?:left|now|saved))?`)||re(`how much (?:money )?(?:is|have we got) in (?:my|${OWN}) ${JAR}`)||re(`what(?:'s| is) (?:in )?(?:my|${OWN}) (?:${JAR}|balance)`)||re(`how much money (?:have i|has (?:rosemary|she)) got`)||re(`what (?:am i|is (?:rosemary|she)) saving (?:up )?for`)||re(`how much more (?:money )?(?:do i|does (?:rosemary|she)) need`)){
+    bkShow();const g=b.goal,you=kid||/\b(?:i|my)\b/.test(t),who=you?`${NAME}, you have`:`${NAME} has`;
+    return `${who} ${bkSay(b.c)}${!g?'!':b.c>=g.c?`! That's enough for the ${g.name}!`:`. ${bkSay(g.c-b.c)} more for the ${g.name}.`}`}
+  return null}
 /* ================= Dec 22: Santa Tracker =================
    Only when someone asks, never in the rotation. The pictures are their own page (santa/index.html, loaded on demand and thrown away after),
    and santa/plan.js knows where he is at any minute, so the spoken answers and the pictures always match. "santa test flight" pretends
@@ -9695,7 +9784,7 @@ function updQuiet(){try{if(typeof FM!=='undefined'&&(FM.air||FM.queued||FM.pend|
   if(typeof VOICE!=='undefined'&&(VOICE.armed||Date.now()-(VOICE.at||0)<20000))return false;if(typeof aiBusy!=='undefined'&&aiBusy)return false;
   for(const id of ['lvTake','focTake','mtgBar','kidTake','hlFull','nvOrb','fmSid','fmOn','nvRem','amb','cook'])if($(id)&&$(id).classList.contains('on'))return false;
   if(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy())return false;if(typeof focusOn==='function'&&focusOn())return false;
-  if((typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||SANTA.on||(typeof COOK!=='undefined'&&COOK.on))return false;
+  if((typeof HLF!=='undefined'&&HLF.on)||(typeof AMB!=='undefined'&&AMB.on)||SANTA.on||BANK.on||(typeof COOK!=='undefined'&&COOK.on))return false;
   if(typeof AUD!=='undefined'&&AUD.kind)return false;   /* never cut off rain sounds, the radio or a podcast */
   if(typeof JW!=='undefined'&&JW.on)return false;       /* or a movie */
   if(typeof VT!=='undefined'&&VT.on)return false;       /* or voice training */
@@ -9776,6 +9865,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   {const sp=String(raw||'').match(/^fmstate speak ([\d.]+) (\d+)/);if(sp){fmCaps(+sp[1],+sp[2]);return}}
   if(/^fmstate skip\b/.test(String(raw||''))){FM.queued=null;FM.pend=null;FM.last=FM.prevLast||0;FM.count=Math.max(FM.count||0,FM.target||1);fmDiag('break dropped: the song was skipped; a new one comes after the next song you stay on');try{if($('pNP').classList.contains('on')){npSig='';renderNP()}}catch(e){}return}
   {const fs=String(raw||'').match(/^fmstate (on|off)\b(?: (\S+))?/);if(fs){if(fs[1]==='on'&&fs[2]&&!FM.air)try{const w=decodeURIComponent(escape(atob(fs[2]))).trim();if(w)FM.queued={words:w,at:Date.now()}}catch(e){}fmAirUI(fs[1]==='on');if(fs[1]==='on')setTimeout(()=>fmDiag('on air: words '+(FM.airWords||'').split(/\s+/).filter(Boolean).length+', screen '+(!!$('fmOn')&&$('fmOn').classList.contains('on'))+(ORB.st?', orb '+ORB.st:'')+', page '+(window._curPage||'')),800);return}}
+  /* Rosemary's money jar. A little voice can look, only a grown-up can change it */
+  {const kv=kidOn()&&Date.now()-(KID.fromVoice||0)<4000&&!(KID.lastHz&&KID.lastHz<KIDC().pitch);const bk=bankCmd(raw,kv);if(bk!==null){if(kv)KID.until=Math.max(KID.until,Date.now()+KIDC().mins*60000);return reply(bk)}}
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/(\d)\.(\d+)(?= ?(?:hours?|hrs?|minutes?|mins?)\b)/g,'$1\u0001$2').replace(/[?.!]/g,'').replace(/\u0001/g,'.').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
@@ -12251,7 +12342,7 @@ function voiceRun(cmd){if(window._vidTrain||VT.on)return;
       /^(?:(?:please |okay |ok )?(?:go (?:back )?home|home(?: page| screen)?|go back|back|previous(?: page)?|next(?: page)?|close(?: it| that| this| the \w+)?|clothes|exit|dismiss|hide(?: it| that| this)?|go to (?:the )?[\w ]+|take me (?:home|back|to (?:the )?[\w ]+))(?: please)?)$/.test(cl);
     /* Dec 1: "cancel the timer" after an AI answer went to the AI, which can only talk. Not a question = a command */
     const question=/^(?:what|why|how|who|whom|whose|when|where|which|is|are|was|were|do|does|did|can|could|would|will|should|shall|tell me|and|so|but|or|also|really|okay so|ok so|then|because|if|maybe|i think|i mean|yeah|yes|no|nah|nope|sure|right|exactly|wait)\b/i.test(cl);
-    return (own||scr||!question||COOK.on||COOK.offer||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
+    return (own||scr||!question||COOK.on||COOK.offer||BK_ASK.test(cmd)||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
   /* while something plays, a chunk of someone else's sentence ("where they just don't believe but…") isn't a request */
   if(cmd&&nvMediaOn()&&cmd.split(/\s+/).length>=5&&/^(?:where|and|but|so|that|because|cause|which|who|then|or|if|like|just|they|he|she|we|you know|it's|its|there's|i mean|literally|actually|basically|well)\b/i.test(cmd)&&!/\b(nova|play|pause|stop|skip|turn|show|set|what'?s the|weather|time)\b/i.test(cmd)){fmDiag(`voice: ignored, sounds like the ${nvMediaOn()} [${cmd.slice(0,50)}]`);return}
   /* Dec 5: "hey Nova" then silence used to start the whole roundup here; now it does nothing (only "what's the roundup" does) */
@@ -12468,6 +12559,7 @@ function hideOverlays(all){if(COOK.on)cookClose();const p=$('hpanel');clearTimeo
   try{if(SS.on)ssOff()}catch(e){}
   try{if(typeof AMB!=='undefined'&&AMB.on)ambOff()}catch(e){}
   try{if(SANTA.on)santaOff()}catch(e){}
+  try{if(BANK.on)bkOff()}catch(e){}
   try{if($('picOv'))picClose()}catch(e){}
   try{if(typeof HLF!=='undefined'&&HLF.on)hlfClose(true)}catch(e){}
   try{const L=$('lvTake');if(L&&L.classList.contains('on')){LVT.dis.add(LVT.cur);L.className=''}}catch(e){}
@@ -13398,7 +13490,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 579';
+document.getElementById('ver').textContent='build nova 580';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
