@@ -2994,7 +2994,7 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 </style>
 <style id="nvFeat">
 /* Dec 22: photo page = a table of loose prints, sizes and tilt worked out for whatever photos came up */
-#phWall{position:fixed;inset:0;pointer-events:none}
+#phWall{position:absolute;inset:0;pointer-events:none}
 #pPhotos:not(.one) #photo{display:none!important}#pPhotos.one #phWall{display:none}
 .ph-p{position:absolute;box-sizing:border-box;border:1.2vw solid #f4f1ea;border-radius:.5vw;background:#f4f1ea;overflow:hidden;box-shadow:0 1.2vw 3vw rgba(0,0,0,.6);animation:phIn .7s cubic-bezier(.2,.8,.2,1) both}
 .ph-p img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
@@ -5199,8 +5199,11 @@ const phDone=()=>PH.pool.length>=Math.min(7,photos.length)||(!PH.busy&&photoFail
 function phReady(){if(PH.want&&phOn()&&PH.pool.length&&phDone()){PH.want=0;phNext()}else phMsg()}
 function phMsg(){const m=PH.cur?'':photoMsg||(photos.length&&!PH.busy&&!PH.pool.length&&photoFails>photos.length?'The photos aren\'t loading right now.':'Loading photos…');if($('pmsg').textContent!==m)$('pmsg').textContent=m}
 /* the space that's really free: under the clock, above the dots or the music bar */
-function phArea(){const vw=innerWidth,pg=$('pPhotos').getBoundingClientRect(),mi=$('mini').getBoundingClientRect(),d=$('dots').getBoundingClientRect(),nm=$('npMini')?$('npMini').getBoundingClientRect():{height:0},m=vw*.05;
-  const top=Math.max(pg.top,mi.height?mi.bottom:0)+vw*.03,bot=Math.min(pg.bottom,d.height?d.top:innerHeight,nm.height?nm.top:innerHeight)-vw*.03;return {x:m,y:top,w:vw-2*m,h:Math.max(200,bot-top)}}
+/* measured without the small burn-in nudge every page gets every 5 minutes (that nudge used to push the photos down under the music bar) */
+function phArea(){const vw=innerWidth,P=$('pPhotos'),pt=P.offsetTop,mi=$('mini').getBoundingClientRect(),d=$('dots').getBoundingClientRect(),nm=$('npMini')?$('npMini').getBoundingClientRect():{height:0},m=vw*.05;
+  const clk=mi.height>0&&mi.width>0,top=Math.max(pt,clk?mi.bottom:0)+vw*.038,bot=Math.min(pt+P.offsetHeight,d.height?d.top:innerHeight,nm.height?nm.top:innerHeight)-vw*.038;
+  const up=clk?Math.max(0,top-Math.max(pt+vw*.04,mi.top)):0;   // how much higher the columns beside the clock can start
+  return {x:m,y:top-pt,w:vw-2*m,h:Math.max(200,bot-top),up,cx:clk?mi.left-vw*.06:1e9}}
 /* tries many ways of dealing the photos into columns and keeps the one that needs the least trimming */
 function phLayout(pool,all){
   const A=phArea(),g=innerWidth*.012,N=pool.length,land=A.w>A.h,k0=land?Math.max(3,Math.min(5,Math.round(A.w/A.h*2.2))):2;let best=null;
@@ -5208,21 +5211,23 @@ function phLayout(pool,all){
     const n=all||N<=5?N:5+Math.floor(Math.random()*(Math.min(9,N)-4)),k=Math.min(n,n<=3&&!land?1+Math.floor(Math.random()*2):k0);
     const ix=pool.map((_,i)=>i);if(!(all||N<=5))for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
     const cols=Array.from({length:k},()=>[]);ix.slice(0,n).forEach((p,q)=>cols[q<k?q:Math.floor(Math.random()*k)].push(p));
-    const H=cols.map((c,q)=>A.h-(k>1&&q%2?A.w*.04:0)-g*(c.length-1)),W0=cols.map((c,q)=>H[q]/c.reduce((a,p)=>a+1/pool[p].r,0));
+    const U=cols.map((c,q)=>k>1&&q<k-1?A.up-(q%2?A.w*.04:0):0),H=cols.map((c,q)=>A.h+U[q]-g*(c.length-1)),W0=cols.map((c,q)=>H[q]/c.reduce((a,p)=>a+1/pool[p].r,0));
     const tot=W0.reduce((a,b)=>a+b,0),av=A.w-g*(k-1),off=Math.log(tot/av);
-    let sc=Math.abs(off)*4+Math.abs(n-7)*.05;if(k>1)W0.forEach(w=>{const f=w/tot*k;if(f<.7)sc+=(.7-f)*3;if(f>1.3)sc+=(f-1.3)*3});
+    let sc=Math.abs(off)*4+Math.abs(n-7)*.05;if(k>1&&A.x+A.w*(tot-W0[k-1])/tot>A.cx)sc+=9;   // never under the clock
+    if(k>1)W0.forEach(w=>{const f=w/tot*k;if(f<.7)sc+=(.7-f)*3;if(f>1.3)sc+=(f-1.3)*3});
     {let lo=1e9,hi=0;cols.forEach((c,q)=>c.forEach(p=>{const a=W0[q]*W0[q]/pool[p].r;if(a<lo)lo=a;if(a>hi)hi=a}));sc+=Math.max(0,hi/lo-2.6)*.12}   // no giant next to a postage stamp
-    if(!best||sc<best.sc)best={sc,cols,H,W0,tot,av,k}
+    if(!best||sc<best.sc)best={sc,cols,H,U,W0,tot,av,k}
   }
   if(!best)return [];
   /* up to 12% gets trimmed off; past that the prints shrink and sit in the middle instead of losing heads */
-  const f=best.av/best.tot,wS=Math.min(f,1.12),hS=f<1/1.12?f*1.12:1,out=[],wTot=best.W0.reduce((a,w)=>a+w*wS,0)+g*(best.k-1);let x=A.x+(A.w-wTot)/2;
-  best.cols.forEach((c,q)=>{const w=best.W0[q]*wS,S=c.reduce((a,p)=>a+1/pool[p].r,0);let y=A.y+(best.k>1&&q%2?A.w*.04:0)+best.H[q]*(1-hS)/2;
+  const f=best.av/best.tot,wS=Math.min(f,1.12),hS=f<1/1.12?f*1.12:1,out=[],cnt=best.cols.reduce((a,c)=>a+c.length,0),wTot=best.W0.reduce((a,w)=>a+w*wS,0)+g*(best.k-1);let x=A.x+(A.w-wTot)/2;
+  best.cols.forEach((c,q)=>{const w=best.W0[q]*wS,S=c.reduce((a,p)=>a+1/pool[p].r,0);let y=A.y-best.U[q]+(cnt>3?0:best.H[q]*(1-hS)/2);
     c.forEach((p,i)=>{const h=best.H[q]*hS/pool[p].r/S,e=1.02;out.push({p:pool[p],x:x-w*(e-1)/2,y:y-h*(e-1)/2,w:w*e,h:h*e,rot:((q+i)%2?1:-1)*(1.3+Math.random()*1.3),z:1+(i*best.k+q)});y+=h+g});x+=w+g});
   return out}
 function phDraw(lay,anim){const W=$('phWall');W.textContent='';lay.forEach((b,i)=>{const d=document.createElement('div');d.className='ph-p';
     d.style.cssText=`left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px;rotate:${b.rot.toFixed(2)}deg;z-index:${b.z};`+(anim?`animation-delay:${i*70}ms`:'animation:none');d.appendChild(b.p.img);W.appendChild(d)});
-  PH.lay=lay;const A=phArea();PH.sig=[A.y,A.w,A.h].map(Math.round).join()}
+  PH.lay=lay;const A=phArea();PH.sig=phSig(A)}
+const phSig=A=>[A.y,A.w,A.h,A.up].map(v=>Math.round(v/4)).join();
 function phBig(p){const el=$('pPhotos');PH.big=p||null;if(!p){el.classList.remove('one');return}
   const im=$('photo');im.onerror=()=>{im.onerror=null;im.src=p.img.src};im.src=photoUrls(p.id)[0];el.classList.add('one')}
 function phNext(){if(!PH.pool.length)return false;phBig(null);
@@ -5237,7 +5242,7 @@ function showPhoto(){
   else{PH.want=PH.cur?0:1;phFill();phMsg()}   // not loaded yet: the last set stays up, or the first one drops in when it's ready
 }
 /* the music bar, a weather alert or a window resize changes the room there is: re-deal the same photos into it */
-setInterval(()=>{if(!PH.cur||!phOn()||PH.big)return;const A=phArea();if([A.y,A.w,A.h].map(Math.round).join()!==PH.sig)phDraw(phLayout(PH.cur,1),0)},1000);
+setInterval(()=>{if(!PH.cur||!phOn()||PH.big)return;const A=phArea();if(phSig(A)!==PH.sig)phDraw(phLayout(PH.cur,1),0)},1000);
 /* voice, only while the photos are up: a new set, the last set, one of them big, and back again */
 function phCmd(t){if(!phOn()||!PH.cur)return null;const N='(?:photos?|pictures?|pics?|images?|prints?)',stay=()=>{PH.keep=1;showFor('photos')};t=t.replace(/^(?:please|can you|could you) /,'').replace(/ please$/,'');
   if(PH.big&&/^(?:close|close (?:it|that|this)|smaller|make (?:it|that) smaller|(?:zoom|go) (?:back )?out|zoom out|shrink (?:it|that)|go back|back|done|that's it|thanks|thank you|(?:show(?: me)? |back to |go back to )?(?:all (?:of )?(?:them|the photos|the pictures)|them all|the rest|the others|the photos|the pictures))$/.test(t)){phBig(null);stay();return 'Okay.'}
@@ -13610,7 +13615,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 583';
+document.getElementById('ver').textContent='build nova 584';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
