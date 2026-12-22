@@ -9731,8 +9731,8 @@ function santaOn(view,who){let el=$('santa');
   if(!el){el=document.createElement('div');el.id='santa';el.addEventListener('click',()=>santaOff());document.body.appendChild(el)}
   /* on Christmas Eve it stays up till you close it (or the night clock comes on); other days it goes back to the dashboard after 20 minutes */
   const d=new Date(),eve=d.getMonth()===11&&(d.getDate()===24||(d.getDate()===25&&d.getHours()<7));clearTimeout(SANTA.t);SANTA.t=setTimeout(santaOff,(eve?6*60:20)*60000);
-  SANTA.view=view||'';if(SANTA.on){if(view)snSend({view,who});return}
-  hideOverlays();try{pauseVideos()}catch(e){}/* a show that's on waits, and carries on after */SANTA.jw=0;try{const v=$('jwVid');if(JW.on&&v&&!v.paused){v.pause();SANTA.jw=1}}catch(e){}SANTA.on=true;SANTA.strip='';el.className='on';el.innerHTML='<div class="sn-w">Looking for Santa…</div>';
+  SANTA.asked=Date.now();SANTA.view=view||'';if(SANTA.on){if(view)snSend({view,who});return}
+  hideOverlays();try{pauseVideos()}catch(e){}/* a show that's on waits, and carries on after */SANTA.jw=0;try{const v=$('jwVid');if(JW.on&&v&&!v.paused){v.pause();SANTA.jw=1}}catch(e){}SANTA.on=true;SANTA.strip='';snStart();el.className='on';el.innerHTML='<div class="sn-w">Looking for Santa…</div>';
   const f=document.createElement('iframe'),q=new URLSearchParams({v:NV_BUILD});if(view)q.set('view',view);if(who)q.set('who',who);if(SANTA.test)q.set('now',snTestAt());f.src='santa/index.html?'+q;f.setAttribute('allow','autoplay');f.style.pointerEvents='none';el.appendChild(f);
   clearTimeout(SANTA.wt);SANTA.wt=setTimeout(()=>{if(SANTA.on&&!$('santa').classList.contains('rdy')){fmDiag('santa: page did not load in 40 s');santaOff();toast('<b>Santa Tracker</b>It didn’t load. Try again in a minute.')}},40000);
   try{wakeScreen()}catch(e){}fmDiag('santa: on '+(view||'')+(SANTA.test?' (test flight)':''))}
@@ -9740,16 +9740,45 @@ function santaOff(){if(!SANTA.on)return;const el=$('santa');SANTA.on=false;clear
   if(el){el.className='';setTimeout(()=>{if(!SANTA.on)el.innerHTML=''},800)}fmDiag('santa: off')}
 const snTestAt=()=>new Date(Date.UTC(new Date().getFullYear(),11,24,23,42)+(Date.now()-(SANTA.testAt||Date.now()))).toISOString();
 addEventListener('message',e=>{const m=e.data;if(!m||!m.santa||!SANTA.on)return;const f=document.querySelector('#santa iframe');if(!f||e.source!==f.contentWindow)return;
-  if(m.ready){$('santa').classList.add('rdy');SANTA.n=0}if(m.strip)SANTA.strip=String(m.strip);
+  if(m.ready){$('santa').classList.add('rdy');SANTA.n=0}if(m.strip)SANTA.strip=String(m.strip);if(m.at)SNS.at=m.at;if(m.land)snLand();
   if(m.err){fmDiag('santa: '+String(m.err).slice(0,120));if(m.fatal){santaOff();toast('<b>Santa Tracker</b>It didn’t load. Try again in a minute.')}}
   if(m.fps&&(SANTA.n=(SANTA.n||0)+1)%12===2)fmDiag(`santa: ${m.fps} fps, ${m.view}, level ${m.lv}`)});
 /* the night clock or "goodnight" takes the screen back */
 setInterval(()=>{if(SANTA.on&&(($('night')&&$('night').classList.contains('on'))||($('nclk')&&$('nclk').classList.contains('on'))))santaOff()},2000);
+/* the sound: a music box playing old carols, sleigh bells and wind on the ride, and a chime when he lands. Quiet on purpose so "hey Nova" still hears you.
+   It gives way to anything else playing, ducks while you talk or Nova talks, and fades out an hour after the last time someone asked for Santa */
+const SNS={a:{},v:{},t:0,at:'',songs:[[2.0,"Silent Night"],[65.6,"Jingle Bells"],[140.3,"O Christmas Tree"],[198.3,"Deck the Halls"],[238.8,"The First Noel"],[294.6,"We Wish You a Merry Christmas"]]};
+const snMedia=()=>{try{return !!((typeof NP!=='undefined'&&NP&&NP.state==='playing')||(typeof AUD!=='undefined'&&AUD.kind)||(typeof FM!=='undefined'&&FM.air)||(JW.on&&!SANTA.jw&&$('jwVid')&&!$('jwVid').paused))}catch(e){return false}};
+const snVol=()=>Math.max(.1,Math.min(1,+NM.get('santavol',.45)||.45));
+function snSong(){const a=SNS.a.carols,t=a?a.currentTime:0;let i=0;SNS.songs.forEach((x,k)=>{if(t>=x[0]-1)i=k});return i}
+function snAudio(k,loop){if(SNS.a[k])return SNS.a[k];const a=new Audio('santa/a/'+k+'.mp3?v='+NV_BUILD);a.loop=!!loop;a.volume=0;a.preload='auto';SNS.a[k]=a;SNS.v[k]=0;return a}
+function snStart(){clearInterval(SNS.t);SNS.last=0;const c=snAudio('carols',true);try{c.currentTime=Math.max(0,SNS.songs[Math.floor(Math.random()*SNS.songs.length)][0]-.5)}catch(e){}snAudio('ride',true);SNS.t=setInterval(snTick,100);snTick()}
+function snTick(){const on=SANTA.on&&NM.get('santasnd',1)!==0&&!snMedia()&&Date.now()-(SANTA.asked||0)<3600e3&&$('santa')&&$('santa').classList.contains('rdy');
+  const talk=HUSH.on||(typeof VOICE!=='undefined'&&VOICE.armed)||gxSpeaking()||!!window._macSpeaking,V=snVol()*(talk?.18:1);
+  const want={carols:on?V*(SNS.at==='ride'?.62:.8):0,ride:on?V*(SNS.at==='ride'?.75:SNS.at==='map'?.22:SNS.at==='globe'?.12:.06):0};let live=0;
+  for(const k in want){const a=SNS.a[k];if(!a)continue;const w=want[k],d=w-SNS.v[k],st=talk||!SANTA.on?.12:.03;SNS.v[k]=Math.abs(d)<.004?w:SNS.v[k]+d*Math.min(1,st*(d<0?2:1.2));if(SNS.v[k]<.004&&!w)SNS.v[k]=0;a.volume=Math.max(0,Math.min(1,SNS.v[k]));
+    if(w>0&&a.paused&&Date.now()-(a._try||0)>4000){a._try=Date.now();const p=a.play();if(p&&p.catch)p.catch(e=>{if(!SNS.err){SNS.err=1;fmDiag('santa: sound would not start: '+String(e&&e.name||e))}})}if(!w&&!SNS.v[k]&&!a.paused)a.pause();if(SNS.v[k])live=1}
+  if(!SANTA.on&&!live){clearInterval(SNS.t);SNS.t=0;Object.values(SNS.a).forEach(a=>{try{a.pause();a.removeAttribute('src');a.load()}catch(e){}});SNS.a={};SNS.v={};SNS.at=''}}
+function snLand(){if(NM.get('santasnd',1)===0||snMedia()||gxSpeaking()||(typeof VOICE!=='undefined'&&VOICE.armed)||Date.now()-(SANTA.asked||0)>3600e3)return;const a=snAudio('land');a.volume=Math.min(1,snVol()*.8);try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{})}
+/* "music off", "louder", "next song", "what song is this". Real music playing keeps those words for itself */
+function snSoundCmd(t){const W="(?:santa(?:'s)? |christmas )?(?:music(?: box)?|sounds?|songs?|carols?|bells|audio|noise|tunes?|volume)",is=x=>new RegExp('^(?:'+x+')$').test(t),named=/\bsanta\b/.test(t);
+  const off=is(`(?:turn|switch|shut) off (?:the |that |this )?${W}|(?:turn|switch|shut) (?:the |that )?${W} off|(?:the )?${W} off|(?:stop|mute|kill|cut|pause|no|no more|quit)(?: playing)? (?:the |that |this )?${W}`)||(SANTA.on&&is("mute|mute it|mute that|silence|hush|sh+|be quiet|quiet|quiet down|too loud and annoying"));
+  const onn=is(`(?:turn|switch|put) (?:the )?${W} (?:back )?on|(?:turn|switch|put) (?:back )?on (?:the )?${W}|(?:the )?${W} (?:back )?on|(?:play|start|resume) (?:the )?(?:santa(?:'s)? (?:music|songs?|carols)|carols|music box)`)||(SANTA.on&&is('unmute|unmute it|unmute that'));
+  if(!SANTA.on){if(!named)return null;if(off){NM.set('santasnd',0);return "Okay, the Santa Tracker will be quiet."}if(onn){NM.set('santasnd',1);return 'Okay, the Santa Tracker will have music.'}return null}
+  if(snMedia()&&!named)return null;SNS.say=1;
+  if(off){NM.set('santasnd',0);return 'Music off.'}
+  if(onn){NM.set('santasnd',1);SANTA.asked=Date.now();return 'Music on.'}
+  const up=is(`louder|(?:a (?:bit|little) )?louder|turn (?:it|that) up(?: a (?:bit|little))?|turn up (?:the )?${W}|turn (?:the )?${W} up(?: a (?:bit|little))?|volume up|make it louder|i can't hear (?:it|the music)`),dn=is(`(?:a (?:bit|little) )?(?:quieter|softer|lower)|turn (?:it|that) down(?: a (?:bit|little))?|turn down (?:the )?${W}|turn (?:the )?${W} down(?: a (?:bit|little))?|volume down|make it (?:quieter|softer)|(?:it's |that's )?too loud`);
+  if(up||dn){NM.set('santasnd',1);const v=Math.max(.1,Math.min(1,snVol()+(up?.18:-.15)));NM.set('santavol',v);return up?(v>=1?"That's as loud as it goes.":'Louder.'):(v<=.1?"That's as quiet as it goes. Say music off to stop it.":'Quieter.')}
+  if(is('(?:skip|next|change|switch)(?: to)?(?: the| this)?(?: next)? (?:song|carol|tune|music)|(?:play )?(?:a |another |a different )(?:different )?(?:song|carol)')){NM.set('santasnd',1);SANTA.asked=Date.now();const a=SNS.a.carols,i=(snSong()+1)%SNS.songs.length;if(a)try{a.currentTime=Math.max(0,SNS.songs[i][0]-.5)}catch(e){}return SNS.songs[i][1]+'.'}
+  if(/^(?:what|which)(?:'s| is)? (?:this |that |the )?(?:song|carol|tune|music)\b|^what(?:'s| is) (?:playing|this playing|that playing|the name of (?:this|that))\b|^name (?:this|that) (?:song|tune|carol)$/.test(t))return NM.get('santasnd',1)===0?"The music's off.":`That's ${SNS.songs[snSong()][1]}.`;
+  return null}
 const SN_ASK=/\b(santa'?s?|saint nick|st\.? nick|father christmas|kris kringle|reindeers?|rudolph|rudolf|sleigh)\b/i;
 /* returns what to say, '' when it only changes the picture, or null when it isn't about Santa */
 function santaCmd(raw){const P=snP();let t=String(raw||'').toLowerCase().replace(/[’]/g,"'").replace(/[?!.,]/g,' ').replace(/\b(center|sandra|sanda|santo|satan|senta|fanta)(?= (?:tracker|claus|clause)\b)/g,'santa').replace(/\bsanta clau?se?(?:'s|s)?\b/g,'santa').replace(/\bsantas\b/g,'santa').replace(/\b(where|what|who|when|how)s\b/g,"$1's").replace(/\brain ?deers?\b/g,'reindeer').replace(/\bsay(?= ride)\b/g,'sleigh').replace(/\s+/g,' ').trim()
    .replace(/^(?:(?:please|okay|ok|so|um|uh|and|now|can you|could you|would you|will you|can we|could we|can i|i want to|i wanna|we want to|we wanna|let's|lets|let me|let us)\s+)+/,'').replace(/\s+(?:please|now|right now|for me|for us|for the kids|again|today|tonight|at)$/g,'').replace(/\s+(?:please|now|right now)$/,'').trim();
   const on=SANTA.on;
+  {const m=snSoundCmd(t);if(m!==null)return m}
   /* things that only sound like it: songs, movies, lights, lists, reminders */
   if(/^(?:play|queue|add|remind|remember|set|order|buy|text|call|email|message|cancel|delete|remove|write|note|what(?:'s| is) the (?:movie|song))\b/.test(t)||/\b(?:song|songs|music|movie|playlist|album|radio|lights?|lamp|remind|coming to town|baby|tim allen|bad santa|station|channel)\b/.test(t))return null;
   const say=(k)=>P?P.say(k):"I can't reach the Santa map right now.",go=(v,who)=>santaOn(v,who),fly=()=>P&&P.state().phase==='flying';
@@ -13510,7 +13539,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 581';
+document.getElementById('ver').textContent='build nova 582';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
