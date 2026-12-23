@@ -2993,6 +2993,8 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Dec 23: a friend on PlayStation gets a small blue tag in the friends lists */
+.ps-t{display:inline-block;font:700 .82em/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;background:#0b5cc4;color:#fff!important;border-radius:.35em;padding:.2em .42em .16em;margin-right:.45em;vertical-align:.06em}
 /* Dec 22: photo page = a table of loose prints, sizes and tilt worked out for whatever photos came up */
 #phWall{position:absolute;inset:0;pointer-events:none}
 #pPhotos:not(.one) #photo{display:none!important}#pPhotos.one #phWall{display:none}
@@ -8324,8 +8326,31 @@ function gxXbox(){const xb=typeof XB!=='undefined'?XB:null;
     return `<div class="gx-t gx-x${art?' ha':''}" data-gx="x"><div class="gx-k">● Playing now</div>${art?`<div class="gx-xa" style="background-image:url('${art}')"></div>`:''}<div class="gx-xt ${cls}">${esc(nm)}</div><div class="gx-xg">${esc(xb.tag||'')}${xbTot(pl)?' · '+xbTot(pl)+' total':''}</div>${m==null?'':`<div class="gx-xn">${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):m}</div><div class="gx-xl">${m>=60?'hours':'min'} this session</div>`}</div>`}
   const last=(xb.titles||[])[0];
   return `<div class="gx-t gx-x idle" data-gx="x"><div class="gx-k">Xbox · ${on?'online':'offline'}</div><div class="gx-xt s2">${on?'Not playing':'Offline'}</div><div class="gx-xg">${esc(xb.tag||'')}</div>${last&&last.img?`<div class="gx-xa sm" style="background-image:url('${esc(xbImg(last.img)).replace(/'/g,'%27')}')"></div>`:''}${last?`<div class="gx-xl l2${last.img?' ha2':''}">Last played<b>${esc(xbN(last.name))}</b></div>`:''}</div>`}
+const psTag=f=>f&&f.psn?'<i class="ps-t" style="font-style:normal">PS</i>':'';
+/* Dec 23: "who's online", "is my nephew on", "what's my nephew playing", "is MasonB online". Unknown names give null and fall through. */
+const frNorm=c=>String(c||'').toLowerCase().replace(/[’‘]/g,"'").replace(/^(?:hey |ok(?:ay)? )?nova[, ]+/,'').replace(/[?.!,]/g,' ').replace(/\bplay station\b/g,'playstation').replace(/\bps ?(?:5|five|4|four)\b/g,'playstation').replace(/\bpsn\b/g,'playstation').replace(/\bon line\b/g,'online').replace(/\s+/g,' ').trim();
+function friendsCmd(raw){const t=frNorm(raw),X=typeof XB!=='undefined'?XB:null,ps=(X&&X.ps)||[],xf=((X&&X.friends)||[]).filter(f=>f&&f.tag&&!f.psn),NOW='(?: right now| now| currently| today| tonight| yet)?';let m;
+  const nm=f=>String(f.tag).replace(/[_-]+/g,' '),doing=f=>{const d=xbN(f.doing||'').replace(/^Online.*$/i,'');return d?', '+d.charAt(0).toLowerCase()+d.slice(1):''},key=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const noPs=()=>!X?"I can't see your friends lists right now.":/^not set up/.test(X.psn||'not set up')?"PlayStation isn't connected to Nova yet.":/^no friends/.test(X.psn)?"There's nobody on Nova's PlayStation friends list yet.":X.psn!=='ok'?"PlayStation isn't answering right now.":'';
+  const ago=l=>{const a=l?(Date.now()-new Date(l))/60000:NaN;return !(a>=1)?'':a<60?` Last on ${Math.round(a)} minutes ago.`:a<1440?` Last on about ${Math.round(a/60)} hour${Math.round(a/60)===1?'':'s'} ago.`:` Last on ${Math.round(a/1440)} day${Math.round(a/1440)===1?'':'s'} ago.`};
+  const one=(f,who)=>f.online?`Yes, ${who} is on PlayStation${doing(f)}.`:`No, ${who} isn't on right now.${ago(f.last)}`;
+  const W="(?:my )?(?:nephew|playstation (?:friend|buddy))",ON='(?:online|on|playing|gaming|on(?:line)? (?:on )?(?:his |the |her )?playstation|playing (?:on )?(?:his |the |her )?playstation)';
+  if(new RegExp(`^(?:is ${W} ${ON}${NOW}|(?:what is|what's|whats) ${W} (?:playing|doing|up to)(?: on (?:his |the )?playstation)?${NOW}|when was ${W} (?:last )?(?:on|online)(?: last)?)$`).test(t)){
+    const e=noPs();if(e)return e;const f=ps.length===1?ps[0]:null,on=ps.filter(p=>p.online);if(f){const r=one(f,/nephew/.test(t)?'your nephew':nm(f));return /^is /.test(t)?r:r.replace(/^(?:Yes|No), (.)/,(_,c)=>c.toUpperCase())}
+    return on.length?'On PlayStation right now: '+on.map(p=>nm(p)+doing(p)).join('; ')+'.':'Nobody on your PlayStation list is on right now.'}
+  if(m=t.match(new RegExp(`^(?:who is|who's|whos|which (?:of my )?friends are|what friends are|are any(?: of)?(?: my)? friends|are my friends|is any(?:one|body)|show me who is|show me who's|tell me who's) (online|on)(?: on)?(?: (?:my |the )?(xbox|playstation))?${NOW}$`))){
+    if(m[1]==='on'&&!m[2]&&!/friends/.test(t))return null;
+    if(!X)return "I can't see your friends lists right now.";
+    const P=m[2],on=[...(P==='xbox'?[]:ps.filter(p=>p.online).map(p=>nm(p)+' on PlayStation'+doing(p))),...(P==='playstation'?[]:xf.map(f=>nm(f)+doing(f)))];
+    if(P==='playstation'){const e=noPs();if(e)return e}
+    if(!on.length)return P==='playstation'?'Nobody is on PlayStation right now.':P==='xbox'?'None of your Xbox friends are online right now.':'None of your friends are online right now.';
+    return `${on.length} online: ${on.slice(0,4).join('; ')}${on.length>4?`; and ${on.length-4} more`:''}.`}
+  if(m=t.match(new RegExp(`^is (.{2,30}?) (?:online|on (?:xbox|(?:his |the |her )?playstation)|playing|gaming)(?: on (?:xbox|playstation))?${NOW}$`))){const k=key(m[1]),hit=f=>{const g=key(f.tag);return k.length>2&&(g===k||g.replace(/\d+$/,'')===k)};
+    const p=ps.find(hit);if(p)return one(p,nm(p));const x=xf.find(hit);if(x)return `Yes, ${nm(x)} is on Xbox${doing(x)}.`}
+  return null}
+const FR_ASK={test:c=>{try{return friendsCmd(c)!==null}catch(e){return false}}};
 function gxFriends(){const xb=typeof XB!=='undefined'?XB:null,fr=((xb&&xb.friends)||[]).filter(f=>f&&f.tag).slice(0,3),n=xb&&xb.friendsOnline!=null?xb.friendsOnline:fr.length,col=['#7a4bd1','#d1584b','#2c8a55','#c98a2b'];
-  return `<div class="gx-t gx-f" data-gx="f"><div class="gx-k">Friends online · ${n}</div>${fr.length?`<div class="gx-fl">${fr.map((f,i)=>`<div class="gx-fr"><div class="gx-av" style="background-color:${col[i%4]}${f.pic?`;background-image:url('${esc(xbImg(f.pic,64)).replace(/'/g,'%27')}')`:''}">${f.pic?'':esc(String(f.tag).charAt(0).toUpperCase())}</div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing||''))}</small></div></div>`).join('')}</div>`:`<div class="gx-fe">${xb?'Nobody is online right now':'Xbox isn’t connected yet'}</div>`}</div>`}
+  return `<div class="gx-t gx-f" data-gx="f"><div class="gx-k">Friends online · ${n}</div>${fr.length?`<div class="gx-fl">${fr.map((f,i)=>`<div class="gx-fr"><div class="gx-av" style="background-color:${col[i%4]}${f.pic?`;background-image:url('${esc(xbImg(f.pic,64)).replace(/'/g,'%27')}')`:''}">${f.pic?'':esc(String(f.tag).charAt(0).toUpperCase())}</div><div><b>${esc(f.tag)}</b><small>${psTag(f)}${esc(xbN(f.doing||''))}</small></div></div>`).join('')}</div>`:`<div class="gx-fe">${xb?'Nobody is online right now':'Xbox isn’t connected yet'}</div>`}</div>`}
 const gxPct=s=>{if(!s||!s.dur)return 0;const el=s.state==='playing'?Math.max(0,Date.now()/1000-(s.at||Date.now()/1000)):0;return Math.max(0,Math.min(100,((+s.pos||0)+el)/s.dur*100))};
 function gxMusic(){const s=typeof npState==='function'?npState():null;
   if(!s||!s.title)return `<div class="gx-t gx-m idle" data-gx="m"><div class="gx-k">Music</div><div class="gx-mt">Nothing playing</div><div class="gx-ms">Say “hey Nova, play something”</div></div>`;
@@ -10017,6 +10042,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* Dec 17: "on its own, or in gaming mode?" is waiting for an answer */
   {const ga=gxAskCmd(t);if(ga!==null)return ga}
   /* gaming mode help card (Dec 7) */
+  {const fc=friendsCmd(raw);if(fc!==null)return reply(fc)}
   {const gh=gameHelpCmd(t);if(gh!==null)return gh}
   /* the hallway camera is up: "dismiss" / "close" / "go back" closes it before anything else hears it */
   if(typeof HALL!=='undefined'&&HALL.mode&&(HALL.mode==='game'?HL_CLOSE_GAME:HL_CLOSE).test(t)){const m=HALL.mode;if(m==='motion')HALL.quiet=true;hallOff();return reply(m==='game'?'Gaming mode off.':'Okay.')}
@@ -11913,7 +11939,7 @@ function renderXb(){const b=$('xbBody');if(!XB){b.innerHTML='<div class="jf-wait
   const games=(XB.titles||[]).slice(0,4).map(t=>`<div class="jf-glass xb-gm"><div class="xb-art" style="background-image:url('${esc(xbImg(t.img))}')"></div><div><b>${esc(xbN(t.name))}</b><small>${pl&&pl.name===t.name?'Playing now':esc(xbAgo(t.last))}</small>
     ${(t.total||t.gsTotal)?`<div class="xb-bar"><i style="width:${Math.max(2,Math.min(100,t.pct!=null?t.pct:t.total?t.got/t.total*100:t.gs/t.gsTotal*100))}%"></i></div><small>${t.total?`${t.got} / ${t.total} achievements`:`${t.got||0} achievements`}${t.gs!=null?' · '+t.gs.toLocaleString()+(t.gsTotal?' / '+t.gsTotal.toLocaleString():'')+' G':''}</small>`:'<small>No achievements</small>'}</div></div>`).join('');
   const ach=(XB.ach||[]).slice(0,3).map(a=>`<div class="xb-a"><div class="xb-ai" style="background-image:url('${esc(xbImg(a.icon))}')"></div><div><b>${esc(a.name)}</b><small>${esc(xbN(a.game))}${a.at?' · '+esc(xbAgo(a.at)):''}</small></div>${a.gs?`<em>+${a.gs} G</em>`:''}</div>`).join('');
-  const fr=(XB.friends||[]).slice(0,16).map(f=>`<div class="xb-f"><div class="xb-fp" style="background-image:url('${esc(xbImg(f.pic,64))}')"></div><div><b>${esc(f.tag)}</b><small>${esc(xbN(f.doing))}</small></div></div>`).join('');
+  const fr=(XB.friends||[]).slice(0,16).map(f=>`<div class="xb-f"><div class="xb-fp" style="background-image:url('${esc(xbImg(f.pic,64))}')"></div><div><b>${esc(f.tag)}</b><small>${psTag(f)}${esc(xbN(f.doing))}</small></div></div>`).join('');
   /* next Gamerscore milestone (every 5,000) */
   const sc=XB.score||0,step=sc>=100000?10000:5000,goal=Math.floor(sc/step)*step+step,from=goal-step,mpct=Math.round((sc-from)/step*100);
   const ms=`<div class="jf-glass xb-ms"><div class="xb-h">NEXT MILESTONE</div><div class="xb-msn"><b>${sc.toLocaleString()}</b><span>→ ${goal.toLocaleString()} G</span></div>
@@ -11926,7 +11952,7 @@ function renderXb(){const b=$('xbBody');if(!XB){b.innerHTML='<div class="jf-wait
   const gpl=[...(XB.gpNew||[]).slice(0,4).map(g=>({...g,k:'new'})),...(XB.gpLeaving||[]).slice(0,3).map(g=>({...g,k:'out'}))];
   const gp=gpl.length?`<div class="jf-glass xb-gpc"><div class="xb-h">GAME PASS <span>✨ new · ⏳ leaving soon</span></div><div class="xb-gps">${gpl.map(g=>`<div class="xb-gp ${g.k}"><i style="background-image:url('${esc(g.img)}')"><em>${g.k==='new'?'NEW':'LEAVING'}</em></i><small>${esc(xbN(g.name))}</small></div>`).join('')}</div></div>`:'';
   const eN={account:'profile',player:'game history',presence:'online status',friends:'friends',achievements:'achievements'},eL=Object.entries(XB.errs||{}).map(([k,v])=>`${eN[k]||k}: ${v}`);
-  const note=eL.length?`<div class="xb-note">⚠️ Xbox didn't answer for ${esc(eL.join(' · '))}${XB.stale?' (showing the last saved info)':''}. It retries every few minutes.</div>`:'';
+  const note=eL.length?`<div class="xb-note">⚠️ Xbox didn't answer for ${esc(eL.join(' · '))}${XB.stale?' (showing the last saved info)':''}. It retries every few minutes.</div>`:/sign-in refused/.test(XB.psn||'')?'<div class="xb-note">⚠️ The PlayStation login code has expired. Paste a new one into the relay as PSN_NPSSO.</div>':'';
   const html=hero+stats+note+(games?`<div><div class="xb-h">RECENTLY PLAYED</div><div class="xb-games">${games}</div></div>`:'')+
     (ach?`<div class="jf-glass xb-ach"><div class="xb-h">LATEST ACHIEVEMENTS</div>${ach}</div>`:'')+
     (fr?`<div class="jf-glass xb-fr"><div class="xb-h">FRIENDS ONLINE</div><div class="xb-frs">${fr}</div></div>`:'')+
@@ -12487,7 +12513,7 @@ function voiceRun(cmd){if(window._vidTrain||VT.on)return;
       /^(?:(?:please |okay |ok )?(?:go (?:back )?home|home(?: page| screen)?|go back|back|previous(?: page)?|next(?: page)?|close(?: it| that| this| the \w+)?|clothes|exit|dismiss|hide(?: it| that| this)?|go to (?:the )?[\w ]+|take me (?:home|back|to (?:the )?[\w ]+))(?: please)?)$/.test(cl);
     /* Dec 1: "cancel the timer" after an AI answer went to the AI, which can only talk. Not a question = a command */
     const question=/^(?:what|why|how|who|whom|whose|when|where|which|is|are|was|were|do|does|did|can|could|would|will|should|shall|tell me|and|so|but|or|also|really|okay so|ok so|then|because|if|maybe|i think|i mean|yeah|yes|no|nah|nope|sure|right|exactly|wait)\b/i.test(cl);
-    return (own||scr||!question||COOK.on||COOK.offer||BK_ASK.test(cmd)||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
+    return (own||scr||!question||COOK.on||COOK.offer||BK_ASK.test(cmd)||FR_ASK.test(cmd)||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
   /* while something plays, a chunk of someone else's sentence ("where they just don't believe but…") isn't a request */
   if(cmd&&nvMediaOn()&&cmd.split(/\s+/).length>=5&&/^(?:where|and|but|so|that|because|cause|which|who|then|or|if|like|just|they|he|she|we|you know|it's|its|there's|i mean|literally|actually|basically|well)\b/i.test(cmd)&&!/\b(nova|play|pause|stop|skip|turn|show|set|what'?s the|weather|time)\b/i.test(cmd)){fmDiag(`voice: ignored, sounds like the ${nvMediaOn()} [${cmd.slice(0,50)}]`);return}
   /* Dec 5: "hey Nova" then silence used to start the whole roundup here; now it does nothing (only "what's the roundup" does) */
@@ -13635,7 +13661,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 585';
+document.getElementById('ver').textContent='build nova 586';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
