@@ -9687,7 +9687,7 @@ function kidBye(who){try{bkOff()}catch(e){}kidDanceStop();clearInterval(KID.t);K
 /* Esc on the dashboard Mac's keyboard: Rubble stops, his screen closes, her mode ends */
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(kidOn()||($('kidTake')&&$('kidTake').classList.contains('on')))){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}kidBye('esc')}},true);
 function kidHandle(t,q){q=q==null?t:q;KID.src=KID.src||'voice';
-  if((SN_ASK.test(String(t||''))||SANTA.on)&&!/how many (sleeps|days|nights)|sleeps (until|till|til|to)/i.test(String(t||''))){const sn=santaCmd(t);if(sn!==null){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';return sn?reply(sn):undefined}}
+  if((SN_ASK.test(String(t||''))||SANTA.on||snBedSay(t))&&!/how many (sleeps|days|nights)|sleeps (until|till|til|to)/i.test(String(t||''))){const sn=santaCmd(t);if(sn!==null){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';return sn?reply(sn):undefined}}
   {const tt=String(t||'').toLowerCase().replace(/-/g,' ');if((KID_BYE.test(tt)&&tt.split(/\s+/).length<=8)||/\b(bye bye|goodbye|good bye|bye|see you later|talk to you later)\b/.test(tt))return kidBye('her')}{const bk=bankCmd(t,!(KID.lastHz&&KID.lastHz<KIDC().pitch));if(bk!==null){return reply(bk)}}t=String(t||'').toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim();KID.until=Math.max(KID.until,Date.now()+KIDC().mins*60000);
   if(!t||/^(um+|uh+|hmm+|ah+|oh|eh|a|the|and|nova|star|rubble)$/.test(t))return kidShow(`<div class="k-hero">${kidStar(380,'')}</div>${kidBubble('Oops, I didn’t hear that! Can you say it again? 👂')}`,'chat','Oops, I didn\'t hear that! Can you say it again?');
   if(/^(stop|stop it|all done|i'?m done|bye|goodbye|bye bye|the end|no more)$/.test(t)){kidDanceStop();clearInterval(KID.t);KID.busy=0;const el=$('kidTake');if(el)el.className='';return reply(`Bye bye ${KIDC().name}! See you soon!`)}
@@ -9907,7 +9907,12 @@ function snSoundCmd(t){const W="(?:santa(?:'s)? |christmas )?(?:music(?: box)?|s
   return null}
 const SN_ASK=/\b(santa'?s?|saint nick|st\.? nick|father christmas|kris kringle|reindeers?|rudolph|rudolf|sleigh)\b/i;
 /* returns what to say, '' when it only changes the picture, or null when it isn't about Santa */
-function santaCmd(raw){const P=snP();let t=String(raw||'').toLowerCase().replace(/[’]/g,"'").replace(/[?!.,]/g,' ').replace(/\b(center|sandra|sanda|santo|satan|senta|fanta)(?= (?:tracker|claus|clause)\b)/g,'santa').replace(/\bsanta clau?se?(?:'s|s)?\b/g,'santa').replace(/\bsantas\b/g,'santa').replace(/\b(where|what|who|when|how)s\b/g,"$1's").replace(/\brain ?deers?\b/g,'reindeer').replace(/\bsay(?= ride)\b/g,'sleigh').replace(/\s+/g,' ').trim()
+/* Christmas Eve: "how long till bedtime". Says how long, never the time */
+const SN_BED=/^(?:how (?:long|much longer|much time|many (?:hours|minutes))(?: is it| do we have| do i have| is left| left| have we got)?(?: left)? (?:until|till|'?til|to|before) (?:it's |it is |we go to |i go to )?(?:my |our |the kids'? |kids'? )?bed(?: ?time)?|(?:when(?:'s| is)|is it|what time is) (?:my |our |the kids'? )?bed ?time(?: yet)?|(?:the )?bed ?time (?:countdown|timer))$/;
+function snBedSay(raw){const t=String(raw||'').toLowerCase().replace(/[’]/g,"'").replace(/[?!.,]/g,' ').replace(/\s+/g,' ').trim().replace(/ (?:tonight|now|please|nova)$/,''),n=new Date();if(!SN_BED.test(t)||n.getMonth()!==11||n.getDate()!==24)return null;
+  const m=Math.ceil((new Date(n.getFullYear(),11,24,19,30)-n)/6e4);if(m<=0)return "It's bedtime now! Santa only comes when you're asleep.";const h=Math.floor(m/60),r=m%60,w=(x,u)=>`${x} ${u}${x===1?'':'s'}`;
+  return `${[h?w(h,'hour'):'',r?w(r,'minute'):''].filter(Boolean).join(' and ')} until bedtime.`}
+function santaCmd(raw){const bd=snBedSay(raw);if(bd)return bd;const P=snP();let t=String(raw||'').toLowerCase().replace(/[’]/g,"'").replace(/[?!.,]/g,' ').replace(/\b(center|sandra|sanda|santo|satan|senta|fanta)(?= (?:tracker|claus|clause)\b)/g,'santa').replace(/\bsanta clau?se?(?:'s|s)?\b/g,'santa').replace(/\bsantas\b/g,'santa').replace(/\b(where|what|who|when|how)s\b/g,"$1's").replace(/\brain ?deers?\b/g,'reindeer').replace(/\bsay(?= ride)\b/g,'sleigh').replace(/\s+/g,' ').trim()
    .replace(/^(?:(?:please|okay|ok|so|um|uh|and|now|can you|could you|would you|will you|can we|could we|can i|i want to|i wanna|we want to|we wanna|let's|lets|let me|let us)\s+)+/,'').replace(/\s+(?:please|now|right now|for me|for us|for the kids|again|today|tonight|at)$/g,'').replace(/\s+(?:please|now|right now)$/,'').trim();
   const on=SANTA.on;
   {const m=snSoundCmd(t);if(m!==null)return m}
@@ -13673,7 +13678,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 587';
+document.getElementById('ver').textContent='build nova 588';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){

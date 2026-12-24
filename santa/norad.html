@@ -44,6 +44,7 @@ const tick=()=>{$('ck').textContent=new Date().toLocaleTimeString('en-CA',{timeZ
 /* is NORAD reachable? If not, Nova goes back to its own tracker */
 const ping=()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(U,{mode:'no-cors',cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(t))};
 ping().then(()=>{frames();setTimeout(go,15000);setInterval(()=>ping().then(frames,()=>{}),45*60000)},()=>post({fail:1}));
+{const j=document.createElement('script');j.src='bed.js?v='+(q.get('v')||0);document.body.append(j)}
 view(q.get('view'));fact();
 addEventListener('message',e=>{const m=e.data;if(!m||!m.santaGo)return;if(m.off){$('ride').replaceChildren();$('map').replaceChildren();return}if(m.view==='fact'||m.view==='next')fact();else if(m.view)view(m.view)});
 </script></html>
