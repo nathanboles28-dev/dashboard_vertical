@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Santa Tracker, live from NORAD</title><style>
+/* Christmas Eve: NORAD's own live map (their official embed, noradsanta.org/noradhq), twice: the ride up top, the whole world below */
+@font-face{font-family:YS;src:url(f/young-serif-latin-400-normal.woff2);font-display:block}@font-face{font-family:In;font-weight:300;src:url(f/inter-latin-300-normal.woff2)}@font-face{font-family:In;font-weight:400;src:url(f/inter-latin-400-normal.woff2)}@font-face{font-family:In;font-weight:500;src:url(f/inter-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#03060f;cursor:none}
+#st{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;color:#f6f0e6;font-family:In,sans-serif}
+#hd{position:absolute;left:44px;right:44px;top:28px;display:flex;justify-content:space-between;align-items:flex-start}
+#ti{font:400 60px/1 YS,serif}#su{font-size:27px;margin-top:9px;color:#f4c67c}#ck{font-size:66px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.box{position:absolute;left:0;width:1080px;overflow:hidden;background:#04122a}.box iframe{position:absolute;left:0;border:0;transform-origin:0 0;pointer-events:none}
+/* NORAD's page is laid out for a small window, so it is drawn at 720 wide and blown up; the grey button bar on top is slid out of view */
+#ride{top:146px;height:705px;z-index:2}#ride iframe{width:720px;height:600px;top:-195px;transform:scale(1.5)}
+.r #ride{height:1407px}.r #ride iframe{height:1068px}.r #cap,.r #map{visibility:hidden}
+#cap{position:absolute;left:44px;right:44px;top:851px;height:84px;line-height:84px;font-size:33px;color:rgba(240,238,248,.92);white-space:nowrap}
+#map{top:935px;height:618px}#map iframe{width:1080px;height:732px;top:-114px}
+#fx{position:absolute;left:44px;right:44px;top:1553px;height:367px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s}#fx.on{opacity:1;transform:none}
+#fk{font-size:27px;color:#f4c67c;margin-bottom:14px}#fb{font:400 54px/1.2 YS,serif;text-wrap:balance}
+</style><div id="st"><div id="hd"><div><div id="ti">Where’s Santa?</div><div id="su">Live from NORAD, the people who watch the sky</div></div><div id="ck"></div></div>
+<div id="ride" class="box"></div><div id="cap">The whole world. Every little square is a place he’s been.</div><div id="map" class="box"></div>
+<div id="fx"><div id="fk"></div><div id="fb"></div></div></div>
+<script>
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),U='https://www.noradsanta.org/assets/map/embed.html';
+const post=m=>{try{parent!==window&&parent.postMessage(Object.assign({santa:1},m),'*')}catch(e){}};
+const fit=()=>{const s=Math.min(innerWidth/1080,innerHeight/1920);$('st').style.transform=`translate(${(innerWidth-1080*s)/2}px,${(innerHeight-1920*s)/2}px) scale(${s})`};fit();addEventListener('resize',fit);
+/* from NORAD's "How we track Santa" page, in kid words */
+const F=[['How they find him','Rudolph’s nose is so warm that satellites way up in space can see it glow.'],
+['Canada’s jets','Canadian fighter jets take off from Newfoundland to welcome Santa to North America.'],
+['Hello, Santa!','When the jets catch up to him, they tip their wings. Santa always waves back.'],
+['The sleigh','It’s as long as 75 candy canes, and as tall as 55.'],
+['The sleigh','At takeoff, it weighs as much as 75,000 gumdrops.'],
+['Reindeer fuel','The sleigh runs on hay, oats and carrots.'],
+['How fast?','NORAD says he goes faster than starlight.'],
+['Too many cookies','Santa weighs 1,000 pounds more when he gets home than when he left.'],
+['Santa the pilot','He got a real pilot’s licence almost 100 years ago.'],
+['The radar','49 radar stations across the far north watch for Santa taking off.'],
+['A happy accident','A kid dialled the wrong number in 1955, and NORAD has tracked Santa ever since.'],
+['The helpers','More than 1,000 people are answering phones about Santa tonight.'],
+['You can call them!','Ask NORAD where Santa is: 1-877-446-6723'],
+['Bedtime','Santa only comes when you’re asleep. Usually between 9 o’clock and midnight.']];
+let fi=Math.floor(Math.random()*F.length),ft=0;
+function fact(){clearTimeout(ft);$('fx').classList.remove('on');setTimeout(()=>{const f=F[fi=(fi+1)%F.length];$('fk').textContent=f[0];$('fb').textContent=f[1];$('fx').classList.add('on');post({strip:f[1].replace('1-877-446-6723','1 8 7 7, 4 4 6, 6 7 2 3')})},450);ft=setTimeout(fact,18000)}
+let rt=0;function view(v){clearTimeout(rt);const r=v==='ride';$('st').className=r?'r':'';post({at:r?'ride':'map'});if(r)rt=setTimeout(()=>view('map'),180000)}
+let up=0;const go=()=>{if(!up){up=1;post({ready:1})}};
+function frames(){for(const[id,m]of[['ride','3d'],['map','2d']]){const f=document.createElement('iframe');f.src=U+'?map='+m;f.title='NORAD Tracks Santa';f.onload=()=>{if(id==='map')setTimeout(go,900)};$(id).replaceChildren(f)}}
+const tick=()=>{$('ck').textContent=new Date().toLocaleTimeString('en-CA',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit'}).replace(/\s*[ap]\.?m\.?/i,'')};tick();setInterval(tick,2000);
+/* is NORAD reachable? If not, Nova goes back to its own tracker */
+const ping=()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(U,{mode:'no-cors',cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(t))};
+ping().then(()=>{frames();setTimeout(go,15000);setInterval(()=>ping().then(frames,()=>{}),45*60000)},()=>post({fail:1}));
+view(q.get('view'));fact();
+addEventListener('message',e=>{const m=e.data;if(!m||!m.santaGo)return;if(m.off){$('ride').replaceChildren();$('map').replaceChildren();return}if(m.view==='fact'||m.view==='next')fact();else if(m.view)view(m.view)});
+</script></html>

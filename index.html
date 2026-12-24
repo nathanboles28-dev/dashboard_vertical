@@ -9847,20 +9847,32 @@ const snP=()=>window.SANTA_PLAN;
 (()=>{const j=document.createElement('script');j.src='santa/plan.js?v='+NV_BUILD;j.async=true;document.head.appendChild(j)})();
 const SN_DEER={rudolph:'Rudolph',rudolf:'Rudolph',rudy:'Rudolph',dasher:'Dasher',dashers:'Dasher',dancer:'Dancer',dancers:'Dancer',prancer:'Prancer',prancers:'Prancer',vixen:'Vixen',vixon:'Vixen',vixens:'Vixen',comet:'Comet',comets:'Comet',cupid:'Cupid',donner:'Donner',donder:'Donner',donor:'Donner',donna:'Donner',blitzen:'Blitzen',blitzer:'Blitzen',blitz:'Blitzen',blitzing:'Blitzen'};
 function snSend(m){try{const f=document.querySelector('#santa iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(Object.assign({santaGo:1},m),'*')}catch(e){}}
+/* Dec 24: on Christmas Eve the tracker is NORAD's own live map (santa/norad.html), from their 6 AM takeoff to 5 AM on the 25th. Nova can't read
+   the numbers inside it, so while it's on she points at the map and never names a city. Reindeer still open on our own page.
+   If NORAD can't be reached, it's our own tracker, like before */
+const SNN={bad:0,page:''};
+const snNorad=()=>{if(SANTA.test||Date.now()-SNN.bad<600000)return false;const n=snP()?snP().now():Date.now(),y=new Date(n).getUTCFullYear();return n>=Date.UTC(y,11,24,11)&&n<Date.UTC(y,11,25,10)};
+const snNorSay=k=>k==='next'?"Look at the top map. NORAD shows where he's heading, and how long till he lands.":k==='presents'?'Look at the gifts delivered number. It goes up every second!':k==='when'?"Santa usually comes between 9 o'clock and midnight, but only if everyone's asleep.":"NORAD has Santa on the radar! It shows where he was last seen, and where he's heading next.";
+function snFrame(view,who){const el=$('santa'),old=el.querySelector('iframe'),nor=SNN.page==='norad';if(old){snSend({off:1});old.remove()}el.classList.remove('rdy');
+  const f=document.createElement('iframe'),q=new URLSearchParams({v:NV_BUILD});if(view)q.set('view',view);if(who)q.set('who',who);
+  if(SANTA.test)q.set('now',snTestAt());else if(!nor&&snNorad())q.set('now',new Date(Date.now()-2*864e5).toISOString());/* our page just for the reindeer: no flight on it to disagree with NORAD */
+  f.src=(nor?'santa/norad.html?':'santa/index.html?')+q;f.setAttribute('allow','autoplay');f.style.pointerEvents='none';el.appendChild(f);
+  clearTimeout(SANTA.wt);SANTA.wt=setTimeout(()=>{if(!SANTA.on||$('santa').classList.contains('rdy'))return;if(SNN.page==='norad'){snNoradBad();return}fmDiag('santa: page did not load in 40 s');santaOff();toast('<b>Santa Tracker</b>It didn’t load. Try again in a minute.')},40000)}
+function snNoradBad(){SNN.bad=Date.now();fmDiag('santa: NORAD not reachable, using our own tracker');if(SANTA.on){SNN.page='own';snFrame('')}}
 function santaOn(view,who){let el=$('santa');
   if(!el){el=document.createElement('div');el.id='santa';el.addEventListener('click',()=>santaOff());document.body.appendChild(el)}
   /* on Christmas Eve it stays up till you close it (or the night clock comes on); other days it goes back to the dashboard after 20 minutes */
   const d=new Date(),eve=d.getMonth()===11&&(d.getDate()===24||(d.getDate()===25&&d.getHours()<7));clearTimeout(SANTA.t);SANTA.t=setTimeout(santaOff,(eve?6*60:20)*60000);
-  SANTA.asked=Date.now();SANTA.view=view||'';if(SANTA.on){if(view)snSend({view,who});return}
+  SANTA.asked=Date.now();SANTA.view=view||'';const pg=snNorad()&&view!=='deer'&&!(view==='next'&&SANTA.on&&SNN.page==='own')?'norad':'own';if(SANTA.on){if(pg!==SNN.page){SNN.page=pg;snFrame(view,who)}else if(view)snSend({view,who});return}SNN.page=pg;
   hideOverlays();try{pauseVideos()}catch(e){}/* a show that's on waits, and carries on after */SANTA.jw=0;try{const v=$('jwVid');if(JW.on&&v&&!v.paused){v.pause();SANTA.jw=1}}catch(e){}SANTA.on=true;SANTA.strip='';snStart();el.className='on';el.innerHTML='<div class="sn-w">Looking for Santa…</div>';
-  const f=document.createElement('iframe'),q=new URLSearchParams({v:NV_BUILD});if(view)q.set('view',view);if(who)q.set('who',who);if(SANTA.test)q.set('now',snTestAt());f.src='santa/index.html?'+q;f.setAttribute('allow','autoplay');f.style.pointerEvents='none';el.appendChild(f);
-  clearTimeout(SANTA.wt);SANTA.wt=setTimeout(()=>{if(SANTA.on&&!$('santa').classList.contains('rdy')){fmDiag('santa: page did not load in 40 s');santaOff();toast('<b>Santa Tracker</b>It didn’t load. Try again in a minute.')}},40000);
-  try{wakeScreen()}catch(e){}fmDiag('santa: on '+(view||'')+(SANTA.test?' (test flight)':''))}
+  snFrame(view,who);
+  try{wakeScreen()}catch(e){}fmDiag('santa: on '+(SNN.page==='norad'?'NORAD ':'')+(view||'')+(SANTA.test?' (test flight)':''))}
 function santaOff(){if(!SANTA.on)return;const el=$('santa');SANTA.on=false;clearTimeout(SANTA.t);clearTimeout(SANTA.wt);snSend({off:1});if(SANTA.jw){SANTA.jw=0;try{if(JW.on)$('jwVid').play().catch(()=>{})}catch(e){}}if(SANTA.test){SANTA.test=false;try{snP().setNow(null)}catch(e){}}
   if(el){el.className='';setTimeout(()=>{if(!SANTA.on)el.innerHTML=''},800)}fmDiag('santa: off')}
 const snTestAt=()=>new Date(Date.UTC(new Date().getFullYear(),11,24,23,42)+(Date.now()-(SANTA.testAt||Date.now()))).toISOString();
 addEventListener('message',e=>{const m=e.data;if(!m||!m.santa||!SANTA.on)return;const f=document.querySelector('#santa iframe');if(!f||e.source!==f.contentWindow)return;
-  if(m.ready){$('santa').classList.add('rdy');SANTA.n=0}if(m.strip)SANTA.strip=String(m.strip);if(m.at)SNS.at=m.at;if(m.land)snLand();
+  if(m.ready){$('santa').classList.add('rdy');SANTA.n=0}if(m.fail){snNoradBad();return}if(m.at&&m.at!=='deer'&&SNN.page==='own'&&snNorad()){SNN.page='norad';snFrame('');return}/* done with the reindeer: back to NORAD */
+  if(m.strip)SANTA.strip=String(m.strip);if(m.at)SNS.at=m.at;if(m.land)snLand();
   if(m.err){fmDiag('santa: '+String(m.err).slice(0,120));if(m.fatal){santaOff();toast('<b>Santa Tracker</b>It didn’t load. Try again in a minute.')}}
   if(m.fps&&(SANTA.n=(SANTA.n||0)+1)%12===2)fmDiag(`santa: ${m.fps} fps, ${m.view}, level ${m.lv}`)});
 /* the night clock or "goodnight" takes the screen back */
@@ -9901,7 +9913,7 @@ function santaCmd(raw){const P=snP();let t=String(raw||'').toLowerCase().replace
   {const m=snSoundCmd(t);if(m!==null)return m}
   /* things that only sound like it: songs, movies, lights, lists, reminders */
   if(/^(?:play|queue|add|remind|remember|set|order|buy|text|call|email|message|cancel|delete|remove|write|note|what(?:'s| is) the (?:movie|song))\b/.test(t)||/\b(?:song|songs|music|movie|playlist|album|radio|lights?|lamp|remind|coming to town|baby|tim allen|bad santa|station|channel)\b/.test(t))return null;
-  const say=(k)=>P?P.say(k):"I can't reach the Santa map right now.",go=(v,who)=>santaOn(v,who),fly=()=>P&&P.state().phase==='flying';
+  const say=(k)=>snNorad()?snNorSay(k):P?P.say(k):"I can't reach the Santa map right now.",go=(v,who)=>santaOn(v,who),fly=()=>P&&P.state().phase==='flying';
   /* ---- closing it ---- */
   if(on){
     if(/^(?:(?:close|clothes|closed|exit|dismiss|hide|done|all done|back|go back|go home|home|normal|dashboard|bye|goodbye|bye bye|bye santa|goodbye santa|good ?night santa|leave|quit|cancel|never ?mind|that's (?:it|enough|all)|enough|no more(?: santa)?|i'm done|we're done|back to (?:the dashboard|normal)|take me (?:back|home))(?: (?:it|that|this|santa|the page|the map|the screen|the tracker|santa tracker|the santa tracker))?|(?:turn|switch|shut) (?:off|it off|that off|santa off|the santa tracker off|santa tracker off)(?: (?:santa|the santa tracker|santa tracker|it|that))?|santa(?: tracker)? off|(?:stop|end)(?: the)? (?:santa(?: tracker)?|tracker|tracking(?: santa)?|test flight))$/.test(t)){santaOff();return 'Bye, Santa!'}
@@ -9926,7 +9938,7 @@ function santaCmd(raw){const P=snP();let t=String(raw||'').toLowerCase().replace
   if(/\bhow many (?:presents|gifts|toys)\b/.test(t)&&(S||on||/\bhe\b/.test(t)&&on)){go(on?'':'');return say('presents')}
   /* ---- when's he coming to our house ---- */
   if((S||on&&/\bhe\b|\bhis\b/.test(t))&&(/^(?:when|what time|how long|how much longer)\b/.test(t)||/\b(?:did|has|have) (?:santa|he) (?:already )?(?:come|came|been|visited?|stopped?)\b|\b(?:is|was) (?:santa|he) (?:here|coming|close|near|almost here|on his way|nearby)\b|\b(?:to|at|in) (?:our|my|the) (?:house|home|place)\b|\b(?:woodstock|canada|ontario)\b/.test(t))){
-    if(/\b(?:leave|leaving|take off|taking off|start|go)\b/.test(t)&&P){go('');const s=P.state();return s.phase==='before'?say('where'):s.phase==='done'?say('where'):'He left the North Pole at 5 this morning. '+say('where')}
+    if(/\b(?:leave|leaving|take off|taking off|start|go)\b/.test(t)&&P){go('');const s=P.state();return s.phase==='before'?say('where'):s.phase==='done'?say('where'):`He left the North Pole at ${snNorad()?6:5} this morning. `+say('where')}
     go('');const s=P&&P.state();return s&&s.phase==='before'?`He'll get to Woodstock around midnight on Christmas Eve, but only if everyone's asleep. ${s.sleeps===1?'Just one more sleep until Christmas':s.sleeps+' more sleeps until Christmas'}.`:say(s&&s.phase==='done'?'where':'when')}
   /* ---- how many sleeps (while it's up, or asked about Santa) ---- */
   if(/\b(?:how many|sleeps?)\b/.test(t)&&/\b(?:sleeps?|days?|nights?)\b/.test(t)&&(S||on)){go('');const s=P&&P.state();return s&&s.phase==='before'?(s.sleeps===1?'Just one more sleep until Christmas!':`${s.sleeps} more sleeps until Christmas!`):say('where')}
@@ -9940,7 +9952,7 @@ function santaCmd(raw){const P=snP();let t=String(raw||'').toLowerCase().replace
     if(/^(?:show(?: me| us)? |go to |open |back to )?(?:the )?(?:globe|earth|world|planet)$/.test(t)){go('globe');return fly()?'':say('where')}
     if(/^(?:show(?: me| us)? |go to |open |back to )?(?:the |santa's )?map$|^where (?:is|was) (?:that|this)$/.test(t)||/^(?:where(?:'s| is)? (?:he|he now|he at)|where (?:he is|is he now)|where are (?:they|we))$/.test(t)){go('map');return say('where')}
     if(/\bhow (?:far|close)\b/.test(t)){go('map');return say('when')}
-    if(/\bhow fast\b/.test(t)&&P){const s=P.state();return s.phase==='flying'?`About ${(Math.round(s.speed/10)*10).toLocaleString()} kilometres an hour. Way faster than a plane${s.speed<900?' ever lands':''}.`:"He's not flying right now."}
+    if(/\bhow fast\b/.test(t)&&P){if(snNorad())return 'NORAD says he goes faster than starlight!';const s=P.state();return s.phase==='flying'?`About ${(Math.round(s.speed/10)*10).toLocaleString()} kilometres an hour. Way faster than a plane${s.speed<900?' ever lands':''}.`:"He's not flying right now."}
   }
   /* ---- the plain ask: anything that's clearly about where he is, or the tracker ---- */
   if(track||(S&&(/^santa(?: claus)?$/.test(t)||/^(?:where|how far|how close|is|has|did|show|find|see|open|pull up|bring up|put on|start|turn on|check on|look for|what country|what city|what's|what is|watch|follow|spot|locate|go to)\b/.test(t)))){
@@ -13661,7 +13673,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 586';
+document.getElementById('ver').textContent='build nova 587';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
