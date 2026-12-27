@@ -9086,7 +9086,8 @@ setInterval(()=>{try{lvtTick()}catch(e){}},20000);setTimeout(()=>{try{lvtTick()}
    Christmas (Dec 1–25): light snow falling over everything + a red / white / green stripe under the ticker.
    Halloween (Oct 20–31), New Year (Dec 26–Jan 1), Canada Day (Jun 24–Jul 1): their own stripe colours.
    The countdown rides in the ticker ("🎄 33 days until Christmas", from Nov 20). Off: seasonal:{on:false} */
-function seasonNow(d){d=d||new Date();const m=d.getMonth()+1,day=d.getDate(),y=d.getFullYear();
+function seasonNow(d){d=d||new Date();if(d>=new Date(2026,11,26)&&d<new Date(2027,0,2))return null;   /* no New Year stripe this year (asked Dec 26, 2026) */
+  const m=d.getMonth()+1,day=d.getDate(),y=d.getFullYear();
   if(m===12&&day<=25)return {k:'xmas',snow:true,name:'Christmas',emoji:'🎄',to:new Date(y,11,25)};
   if((m===12&&day>=26)||(m===1&&day===1))return {k:'ny',name:'New Year',emoji:'🎆',to:new Date(m===12?y+1:y,0,1)};
   if(m===10&&day>=20)return {k:'hw',name:'Halloween',emoji:'🎃',to:new Date(y,9,31)};
@@ -12304,7 +12305,7 @@ function holidayNow(){
   const H=[
     {k:'halloween',name:'Halloween',emoji:'🎃',from:D(10,24),day:D(10,31),hi:'Happy Halloween!'},
     {k:'remembrance',name:'Remembrance Day',emoji:'🌺',from:D(11,8),day:D(11,11),hi:'Lest we forget'},
-    {k:'christmas',name:'Christmas',emoji:'🎄',from:D(12,1),day:D(12,25),to:D(12,26),hi:'Merry Christmas!'},
+    {k:'christmas',name:'Christmas',emoji:'🎄',from:D(12,1),day:D(12,25),to:D(12,y===2026?25:26)/* Nathan wanted them off the evening of Dec 26, 2026 */,hi:'Merry Christmas!'},
     {k:'newyear',name:'New Year',emoji:'🎆',from:D(12,31),day:D(1,1,y+(n.getMonth()===11?1:0)),hi:'Happy New Year!'},
     {k:'newyear',name:'New Year',emoji:'🎆',from:D(1,1),day:D(1,1),hi:'Happy New Year!'},
     {k:'valentines',name:'Valentine\'s Day',emoji:'💗',from:D(2,10),day:D(2,14),hi:'Happy Valentine\'s Day!'},
@@ -13731,7 +13732,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 589';
+document.getElementById('ver').textContent='build nova 590';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
