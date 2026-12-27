@@ -13301,9 +13301,13 @@ function fillCams2(){const L=cams2List();document.querySelectorAll('#camBody2 .c
   im.src=`https://511on.ca/map/Cctv/${encodeURIComponent(c.cam)}?t=${Math.floor(Date.now()/60000)}`;
   const show=()=>{const x=cam2Ev[c.cam];if(!x||Date.now()-x.at>900000){ev.className='cam-ev';ev.textContent='';return}   /* no recent answer: say nothing rather than "no incidents" */
     const e=x.ev;if(e){const k=evInfo(e);ev.className='cam-ev'+(k.red?' red':' amber');ev.textContent=`${k.i} ${k.n}${e.full&&k.n!=='Closure'?' · full closure':''} · ${e.dist} km`}else{ev.className='cam-ev ok';ev.textContent='✓ No incidents nearby'}};
-  show();const x=cam2Ev[c.cam];if(!c.near||!CFG.relay||!SECRETS.calkey||(x&&Date.now()-x.at<180000))return;
-  tfetch(relayBase()+`/local?key=${encodeURIComponent(SECRETS.calkey)}&lat=${c.near[0]}&lon=${c.near[1]}&r=12&cams=1`,15000).then(r=>r.json()).then(d=>{if(!Array.isArray(d.events))return;
-    cam2Ev[c.cam]={at:Date.now(),ev:d.events.filter(e=>e.dist<=6||(e.full&&e.dist<=12)).sort((a,b)=>(/accident|incident/i.test(b.type)-/accident|incident/i.test(a.type))||a.dist-b.dist)[0]||null};if(ev.isConnected)show()}).catch(()=>{})})}
+  card._ev=show;show()});cams2Inc()}
+/* incidents for all 8 in ONE request (Dec 27: one each went over 511's 10-a-minute limit), at most every 3 minutes, and a minute's wait after a miss */
+let cam2At=0;
+function cams2Inc(){const L=cams2List().filter(c=>c.near);if(!L.length||!CFG.relay||!SECRETS.calkey||Date.now()<cam2At)return;cam2At=Date.now()+60000;
+  tfetch(relayBase()+`/local?key=${encodeURIComponent(SECRETS.calkey)}&r=12&pts=${encodeURIComponent(L.map(c=>c.near.join(',')).join('|'))}`,15000).then(r=>r.json()).then(d=>{if(!Array.isArray(d.near))return;cam2At=Date.now()+180000;
+    L.forEach((c,i)=>{if(Array.isArray(d.near[i]))cam2Ev[c.cam]={at:Date.now(),ev:d.near[i].filter(e=>e.dist<=6||(e.full&&e.dist<=12)).sort((a,b)=>(/accident|incident/i.test(b.type)-/accident|incident/i.test(a.type))||a.dist-b.dist)[0]||null}});
+    document.querySelectorAll('#camBody2 .cam-card').forEach(k=>k._ev&&k._ev())}).catch(()=>{})}
 setInterval(()=>{if($('pCams2').classList.contains('on'))fillCams2()},60000);
 /* Voice for both camera pages: "highway cams", "the other cams", "homer watson cam", "show me the 403 at paris road", "kitchener cams".
    A named spot opens the page it's on and outlines that camera. Returns what to say, or '' if it isn't about these cameras. */
@@ -13734,7 +13738,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 592';
+document.getElementById('ver').textContent='build nova 593';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
