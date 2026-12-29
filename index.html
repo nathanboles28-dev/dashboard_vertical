@@ -2993,6 +2993,28 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Dec 29: Home page, "Right now" under the devices: hallway camera + who's on Jellyfin (or today's on-times when nobody is) */
+html body #pHome .gh-card{flex:0 0 auto!important}
+html body #pHome #hmNow{flex:1 1 0;min-height:430px;box-sizing:border-box;display:flex;flex-direction:column;border-radius:38px;padding:28px 34px 32px;color:#fff;background:linear-gradient(180deg,rgba(33,41,56,.62),rgba(22,28,40,.72));border:1.5px solid rgba(255,255,255,.085);box-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
+html body #pHome #hmNow.off{display:none}
+#hmNow h3{margin:0 0 18px;font-size:30px;font-weight:700;letter-spacing:-.01em;color:#fff;font-family:inherit!important}
+#hmNow .hn-g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:18px;flex:1;min-height:0}
+#hmNow.nocam .hn-g{grid-template-columns:1fr}#hmNow.nocam .hn-cam{display:none}
+#hmNow .hn-g>div{border-radius:22px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.085);min-width:0;min-height:0;box-sizing:border-box;overflow:hidden}
+#hmNow .hn-cam{position:relative}#hmNow .hn-cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;filter:brightness(1.08) contrast(1.05)}
+#hmNow .hn-cam.live img{opacity:1}#hmNow .hn-wait{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;color:#8a93a4}#hmNow .hn-cam.live .hn-wait{display:none}
+#hmNow .hn-cap{position:absolute;left:0;right:0;bottom:0;padding:44px 22px 16px;font-size:24px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}#hmNow .hn-cap small{display:block;margin-top:3px;font-size:20px;color:#c3c9d5;min-height:24px}
+#hmNow .hn-r{padding:18px 24px;display:flex;flex-direction:column}
+#hmNow h4{margin:0 0 10px;font-size:22px;font-weight:600;color:#fff;display:flex;justify-content:space-between;align-items:baseline;font-family:inherit!important}#hmNow h4 em{font-style:normal;font-weight:400;font-size:19px;color:#8a93a4}
+#hmNow .hn-w{flex:1;display:flex;gap:18px;align-items:center;min-height:0}#hmNow .hn-w+.hn-w{border-top:1.5px solid rgba(255,255,255,.08)}
+#hmNow .hn-po{position:relative;width:92px;height:138px;border-radius:12px;flex:none;overflow:hidden}#hmNow .hn-po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#hmNow .hn-r.one .hn-po{width:150px;height:225px}
+#hmNow .hn-i{flex:1;min-width:0}#hmNow .hn-i small{display:block;font-size:20px;color:#f0b35e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hmNow .hn-i b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:26px;line-height:1.2;font-weight:600;margin:3px 0;color:#fff;font-family:inherit!important}#hmNow .hn-r.one .hn-i b{-webkit-line-clamp:3}
+#hmNow .hn-i s{text-decoration:none;display:block;font-size:19px;color:#9aa3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hmNow .hn-p{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:12px;overflow:hidden}#hmNow .hn-p i{display:block;height:100%;border-radius:4px;background:#e8a45c}#hmNow .pz .hn-p i{background:#8a93a4}
+#hmNow .hn-t{flex:0 1 74px;display:flex;flex-direction:column;justify-content:center;min-height:0}#hmNow .hn-t>div{display:flex;justify-content:space-between;gap:12px;font-size:21px;line-height:1.2;margin-bottom:7px;color:#fff}#hmNow .hn-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hmNow .hn-t u{text-decoration:none;color:#8a93a4;white-space:nowrap}#hmNow .hn-t.on u{color:#f0b35e}
+#hmNow .hn-t p{position:relative;height:13px;border-radius:7px;background:rgba(255,255,255,.07);margin:0;overflow:hidden}#hmNow .hn-t i{position:absolute;top:0;bottom:0;border-radius:7px;background:#e8a45c;min-width:6px}
+#hmNow .hn-ax{display:flex;justify-content:space-between;font-size:18px;color:#8a93a4;margin-top:auto;padding-top:4px}#hmNow .hn-no{flex:1;display:grid;place-items:center;font-size:22px;color:#8a93a4;text-align:center}
 /* Highway cams: 8 small cards, 2 across x 4 down (same cards as Traffic cams) */
 #pCams2 .cam-wrap{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:calc(1.1*var(--u))!important}
 #pCams2 .cam-card{min-width:0;min-height:0}
@@ -3143,7 +3165,7 @@ html body #pHome .gh-chips{display:flex;gap:12px}
 html body #pHome .gh-chips span{display:flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;font-size:20px;color:#8a93a4;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.07);font-weight:400}
 html body #pHome .gh-chips span svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html body #pHome .gh-chips span.on{color:#f0b35e;background:rgba(232,164,92,.14);border-color:rgba(232,164,92,.45)}
-html body #pHome .gh-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:52px}
+html body #pHome .gh-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:34px}
 html body #pHome .gh-rm{position:relative;display:flex;align-items:center;gap:14px;padding:0 18px;height:108px;border-radius:22px;background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.085);min-width:0}
 html body #pHome .gh-rm svg{width:36px;height:36px;flex:0 0 auto;fill:none;stroke:#8a93a4;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html body #pHome .gh-rm b{display:block;font-size:22px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit!important}
@@ -3152,7 +3174,7 @@ html body #pHome .gh-rm>div{min-width:0}
 html body #pHome .gh-rm.lit{background:rgba(232,164,92,.15);border-color:rgba(232,164,92,.55)}
 html body #pHome .gh-rm.lit svg,html body #pHome .gh-rm.lit small{color:#f0b35e;stroke:#f0b35e}html body #pHome .gh-rm.lit small{stroke:none}
 html body #pHome .gh-rm.lit::after{content:"";position:absolute;top:14px;right:16px;width:11px;height:11px;border-radius:50%;background:#f5a524;box-shadow:0 0 10px rgba(245,165,36,.7)}
-html body #pHome .gh-grps{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;row-gap:46px;align-content:start;flex:1 1 0;min-height:0}
+html body #pHome .gh-grps{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;row-gap:24px;align-content:start;flex:0 0 auto}
 html body #pHome .gh-gl{font-size:22px;color:#8a93a4;margin:0 0 14px 4px;font-weight:400}
 html body #pHome .gh-dv{display:flex;align-items:center;gap:15px;height:88px;padding:0 22px 0 20px;border-radius:20px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.075);margin-bottom:10px;color:#fff;cursor:pointer}
 html body #pHome .gh-dv>svg{width:32px;height:32px;flex:0 0 auto;fill:none;stroke:#8a93a4;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -3167,7 +3189,6 @@ html body #pHome .gh-dv.gone{opacity:.5}
 html body #pHome .gh-sc{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
 html body #pHome .gh-sc div{padding:11px 20px;border-radius:999px;font-size:21px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.08);color:#d7dce6}
 html body #pHome .gh-sc div.cur{background:rgba(232,164,92,.15);border-color:rgba(232,164,92,.55);color:#f0b35e}
-html body #pHome .gh-ft{margin-top:auto;text-align:center;font-size:19px;color:#6f788a;padding-top:10px}
 
 /* live game score bug across the top (Dec 9) */
 #sbug{display:none;position:fixed;left:0;right:0;top:0;height:7.4vw;z-index:46;background:#141412;color:#fff;font-family:'NovaSans','Inter',sans-serif;align-items:stretch;box-shadow:0 .4vw 1.2vw rgba(0,0,0,.25)}
@@ -5467,7 +5488,7 @@ function hmViewLoad(){if(hmViewSub||!SECRETS.topic)return;hmViewSub=true;
   nbSub(`${SECRETS.topic}-home`,'latest',d=>{if(d.event&&d.event!=='message')return;try{const j=JSON.parse(d.message);
     HM.devs=hmNames((j.devices||[]).map(x=>({name:x.n,type:x.t,on:!!x.on,bri:x.b,reach:x.r!==false,_c:x.c})));HM.err='';HM.at=j.at||Date.now();
     if($('pHome')&&$('pHome').classList.contains('on'))renderHome();hmBadge()}catch(e){}})}
-async function hmLoad(){const H=CFG.home;if(!H||!H.on)return;if(NOVA_VIEW){hmViewLoad();return}try{const r=await fetch(H.helper+'/devices',{cache:'no-store'});const j=await r.json();if(j.error)throw new Error(j.error);HM.devs=hmNames(j.devices||[]);HM.err='';HM.at=Date.now()}
+async function hmLoad(){const H=CFG.home;if(!H||!H.on)return;if(NOVA_VIEW){hmViewLoad();return}try{const r=await fetch(H.helper+'/devices',{cache:'no-store'});const j=await r.json();if(j.error)throw new Error(j.error);HM.devs=hmNames(j.devices||[]);HM.err='';HM.at=Date.now();try{hmLog()}catch(e){}}
   catch(e){HM.err=HM.devs.length?'':'Home helper not running on this Mac';}
   if($('pHome')&&$('pHome').classList.contains('on'))renderHome();hmBadge();hmReply()}
 async function hmSet(name,v){if(NOVA_VIEW)return;const d=hmFind(name);if(!d){fmDiag(`home: no device called ${name} (have: ${HM.devs.map(x=>x.name).join(', ').slice(0,120)||'none loaded'}${HM.err?' · '+HM.err:''})`);return}Object.assign(d,v.color?{}:v);if(v.ct)d.mode='ct';if(v.hue!=null)d.mode='hs';renderHome();hmBadge();
@@ -5477,8 +5498,69 @@ function hmTile(n){const d=hmFind(n);if(!d)return `<div class="jf-glass hm-t gon
   const st=!d.reach?(hmKind(d)==='light'||hmKind(d)==='plug'?'Off · no power':'Not responding'):!d.on?'Off':d.type==='light'&&d.bri!=null?`On · ${d.bri}%`:d.type==='fan'&&d.speed?`On · ${d.speed}%`:'On';
   return `<div class="jf-glass hm-t ${d.on&&d.reach?'on':'off'}" style="--lc:${hmColor(d)}" onclick="hmSet('${esc(d.name).replace(/'/g,"\\'")}',{on:${!d.on}})"><div class="ic ${hmKind(d)}">${hmSvg(hmKind(d))}</div><div><b>${esc(d.name)}</b><small>${st}</small></div></div>`}
 /* Home: when the music bar or ticker takes space, scale the content down until the last room fits above it */
+function hmDayKey(t){const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+/* what was on today: every time the devices are read (15 s to 2 min apart) each one's "on" stretch is stretched to now, or a new one starts.
+   A gap of over 10 minutes (screen off, helper down) is left blank, not guessed. Kept on this screen; starts over at midnight. */
+function hmLog(){if(NOVA_VIEW||!HM.devs.length)return;const now=Date.now(),day=hmDayKey(now),mid=new Date(now).setHours(0,0,0,0);
+  let D=NM.get('hmday',null);if(!D||!D.n)D={day,at:0,n:{},s:{}};
+  const near=D.at&&now-D.at<=600000&&now>=D.at;
+  if(D.day!==day)D={day,at:D.at,n:{},s:near?D.s:{},roll:1};
+  for(const r of (CFG.home.rooms||[]))for(const nm of r.devices){const d=hmFind(nm);if(!d)continue;const k=d.name,on=!!(d.on&&d.reach!==false),was=near&&D.s[k];
+    const L=D.n[k]=D.n[k]||[];
+    if(was){if(!L.length)L.push([D.roll?mid:D.at,now]);else L[L.length-1][1]=now}
+    else if(on)L.push([now,now]);
+    if(L.length>40)L.splice(0,L.length-40);D.s[k]=on?1:0}
+  delete D.roll;D.at=now;NM.set('hmday',D)}
+const hmDur=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+/* ---- "Right now": the hallway camera on the left; on the right, who's watching Jellyfin, or today's on-times when nobody is ---- */
+const HMN={el:null,cam:null,src:false,ok:false,at:0,next:0,tok:0,stAt:0,bad:0,st:null,sig:'',none:false};
+function hmNowEl(){if(HMN.el)return HMN.el;const e=HMN.el=document.createElement('div');e.id='hmNow';e.dataset.apk='1';
+  e.innerHTML='<h3>Right now</h3><div class="hn-g"><div class="hn-cam"><img alt=""><div class="hn-wait">Connecting…</div><div class="hn-cap"><span>Hallway camera</span><small></small></div></div><div class="hn-r"></div></div>';return e}
+const hmCamCan=()=>!NOVA_VIEW&&NOVA_MAIN&&!!hlBase();
+function hmCamStop(){HMN.tok++;HMN.src=HMN.ok=false;const e=HMN.el;if(!e)return;const im=e.querySelector('img');im.onload=im.onerror=null;im.removeAttribute('src');e.querySelector('.hn-cam').classList.remove('live')}
+function hmCamFail(){if(HMN.cam!==false)try{fmDiag('home page: hallway camera not answering, hiding it')}catch(e){}hmCamStop();HMN.cam=false;HMN.next=Date.now()+30000;hmNowDraw()}
+function hmCamStart(){const tok=++HMN.tok,im=HMN.el.querySelector('.hn-cam img');HMN.src=true;HMN.ok=false;HMN.at=Date.now();HMN.bad=0;HMN.stAt=0;
+  hlStreamSrc(hlBase()).then(u=>{if(tok!==HMN.tok)return;
+    im.onload=()=>{if(tok!==HMN.tok||HMN.ok)return;HMN.ok=true;HMN.cam=true;im.style.objectPosition=im.naturalHeight>im.naturalWidth*1.05?'50% 0%':'';HMN.el.querySelector('.hn-cam').classList.add('live');hmNowDraw()};
+    im.onerror=()=>{if(tok===HMN.tok)hmCamFail()};im.src=u})}
+async function hmCamStatus(){const tok=HMN.tok;HMN.stAt=Date.now();try{const j=await hlFetch('status',{ms:4000});if(tok!==HMN.tok)return;if(!j||j.error||!j.camera)throw 0;HMN.bad=0;HMN.st=j;if(j.camera.connected===false)return hmCamFail();hmNowDraw()}
+  catch(e){if(tok===HMN.tok&&++HMN.bad>=3)hmCamFail()}}
+/* people watching something (not music), whoever is playing first; nothing if Jellyfin hasn't answered lately */
+function hmWatch(){if(!JF||!JF.up||jfErr||Date.now()-jfAt>180000)return [];return (JF.streams||[]).filter(s=>s&&s.type!=='Audio').sort((a,b)=>(a.paused?1:0)-(b.paused?1:0))}
+function hmLeft(s){if(s.paused)return 'Paused';if(!s.dur)return '';const m=Math.max(1,Math.round((s.dur-jfPos(s))/60));return m>=60?`${Math.floor(m/60)}h ${m%60}m left`:`${m} min left`}
+function hmTodayHtml(){const rb=HMN.el&&HMN.el.querySelector('.hn-r'),room=rb&&rb.clientHeight&&rb.clientHeight<370?4:5,D=NM.get('hmday',null),now=Date.now(),mid=new Date(now).setHours(0,0,0,0),ok=D&&D.day===hmDayKey(now);
+  const rows=ok?Object.entries(D.n).map(([n,L])=>({n,L,t:L.reduce((a,x)=>a+x[1]-x[0],0),on:!!D.s[n]&&now-D.at<600000})).filter(r=>r.L.length).sort((a,b)=>b.t-a.t).slice(0,room):[];
+  if(!rows.length)return '<h4>Today at home</h4><div class="hn-no">Nothing’s been on yet today</div>';
+  const early=rows.some(r=>r.L.some(x=>x[0]<mid+6*36e5)),a=mid+(early?0:6*36e5),z=mid+24*36e5,pc=t=>Math.max(0,Math.min(100,(t-a)/(z-a)*100)).toFixed(1);
+  return `<h4>Today at home<em>time on</em></h4>${rows.map(r=>`<div class="hn-t${r.on?' on':''}"><div><span>${esc(r.n)}</span><u>${hmDur(r.t)}</u></div><p>${r.L.map(x=>`<i style="left:${pc(x[0])}%;width:${(pc(x[1])-pc(x[0])).toFixed(1)}%"></i>`).join('')}</p></div>`).join('')}<div class="hn-ax">${(early?['12 AM','6 AM','12 PM','6 PM','12 AM']:['6 AM','12 PM','6 PM','12 AM']).map(x=>`<span>${x}</span>`).join('')}</div>`}
+function hmNowDraw(){const e=HMN.el;if(!e)return;const W=hmWatch(),can=hmCamCan();
+  HMN.none=NOVA_VIEW&&!W.length;   /* on the phone there's no camera and no history, so the box only shows while someone's watching */
+  e.classList.toggle('nocam',!can||HMN.cam===false);
+  const S=HMN.st,c=(S&&S.camera)||{},k=String(c.kind||c.source||c.name||NM.get('hlkind','hallway'));
+  e.querySelector('.hn-cap span').textContent=/desk|imac|facetime/i.test(k)?'Desk camera':'Hallway camera';
+  e.querySelector('.hn-cap small').textContent=!HMN.ok||!S?'':S.active?'Motion right now':S.last_motion_ts?'Last motion '+hlAgo(Date.now()/1000-S.last_motion_ts):'';
+  const r=e.querySelector('.hn-r'),two=W.slice(0,2);let h;
+  if(W.length)h=`<h4>Watching Jellyfin<em>${W.length>2?'+'+(W.length-2)+' more':W.length>1?W.length+' watching':''}</em></h4>`+two.map(s=>{const u=jfImg(s.poster,'Primary'),q=jfHash(s.series||s.title)%360;
+    return `<div class="hn-w${s.paused?' pz':''}"><div class="hn-po" style="background:linear-gradient(170deg,hsl(${q} 35% 32%),hsl(${q} 40% 12%))">${u?`<img src="${esc(u)}" alt="" onerror="this.remove()">`:''}</div><div class="hn-i"><small>${esc([s.user,s.device].filter(Boolean).join(' · '))}</small><b>${jfHead(s)}</b><s></s>${s.dur?'<div class="hn-p"><i></i></div>':''}</div></div>`}).join('');
+  else h=hmTodayHtml();
+  if(HMN.sig!==h){HMN.sig=h;r.innerHTML=h;r.classList.toggle('one',W.length===1)}
+  r.querySelectorAll('.hn-w').forEach((el,i)=>{const s=two[i];if(!s)return;const ep=s.type==='Episode'&&s.season!=null&&s.episode!=null?`S${s.season} E${s.episode}`:'';
+    el.querySelector('s').textContent=[ep,hmLeft(s)].filter(Boolean).join(' · ');const p=el.querySelector('.hn-p i');if(p)p.style.width=Math.max(0,Math.min(100,jfPos(s)/s.dur*100)).toFixed(1)+'%'})}
+/* the camera only streams while this page is really on screen */
+function hmNowTick(){try{const pg=$('pHome'),e=HMN.el;if(!e)return;const on=pg&&pg.classList.contains('on')&&HM.devs.length>0;
+  const want=on&&e.isConnected&&!e.classList.contains('off')&&hmCamCan()&&!HALL.mode&&!hlBusy();
+  if(!want){if(HMN.src)hmCamStop()}
+  else if(!HMN.src){if(Date.now()>=HMN.next)hmCamStart()}
+  else if(!HMN.ok&&Date.now()-HMN.at>12000)hmCamFail();
+  else if(HMN.ok&&Date.now()-HMN.stAt>10000)hmCamStatus();
+  if(on)hmNowDraw()}catch(x){}}
+setInterval(hmNowTick,1000);
 function hmFit(){try{const pg=$('pHome'),b=$('hmBody');if(!pg||!b||!pg.classList.contains('on'))return;const kids=[...b.children];kids.forEach(k=>k.style.zoom='');
-  let z=1;while(b.scrollHeight>b.clientHeight+2&&z>0.55){z-=0.04;kids.forEach(k=>k.style.zoom=z.toFixed(2))}}catch(e){}}
+  let z=1;const nw=$('hmNow');
+  /* room for "Right now" too, if it takes no more than a small squeeze; otherwise the devices win and it hides */
+  if(nw){nw.classList.toggle('off',!!HMN.none);if(!HMN.none){while(b.scrollHeight>b.clientHeight+2&&z>0.8){z-=0.04;kids.forEach(k=>k.style.zoom=z.toFixed(2))}
+    if(b.scrollHeight<=b.clientHeight+2)return;nw.classList.add('off');z=1;kids.forEach(k=>k.style.zoom='')}}
+  while(b.scrollHeight>b.clientHeight+2&&z>0.55){z-=0.04;kids.forEach(k=>k.style.zoom=z.toFixed(2))}}catch(e){}}
 setInterval(hmFit,1500);
 const GHI={monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><circle cx="14.6" cy="12.4" r=".7" fill="currentColor"/>',
  sofa:'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 18v2M18 18v2"/>',
@@ -5488,7 +5570,7 @@ const ghS=(k,x='')=>`<svg viewBox="0 0 24 24"${x}>${GHI[k]||GHI.home}</svg>`;
 const ghRoomIc=n=>/office|desk|study/i.test(n)?'monitor':/hall|entry|foyer/i.test(n)?'door':/living|family|lounge|den/i.test(n)?'sofa':/bed/i.test(n)?'bed':/kitchen|dining/i.test(n)?'kitchen':'home';
 const ghDevIc=d=>{const k=hmKind(d);return k==='fan'?'fan':k==='tv'?'tv':k==='light'?'bulb':'home'};
 function renderHome(){const b=$('hmBody');if(!b)return;const H=CFG.home||{};
-  if(!HM.devs.length){b.innerHTML=`<div class="hm-msg">${HM.err?esc(HM.err)+'.<br>Run the nova-home setup on this Mac.':'Loading your devices…'}</div>`;return}
+  if(!HM.devs.length){hmCamStop();b.innerHTML=`<div class="hm-msg">${HM.err?esc(HM.err)+'.<br>Run the nova-home setup on this Mac.':'Loading your devices…'}</div>`;return}
   const R=H.rooms||[],all=R.flatMap(r=>r.devices.map(hmFind).filter(Boolean)),onD=all.filter(d=>d.on&&d.reach);
   const nL=onD.filter(d=>/light|plug/.test(hmKind(d))).length,nT=onD.filter(d=>hmKind(d)==='tv').length,nF=onD.filter(d=>hmKind(d)==='fan').length;
   const chip=(n,ic,one,many)=>`<span class="${n?'on':''}">${ghS(ic)}${n} ${n===1?one:many}</span>`;
@@ -5499,8 +5581,10 @@ function renderHome(){const b=$('hmBody');if(!b)return;const H=CFG.home||{};
     return `<div class="gh-dv${lit?' on':''}" onclick="hmSet('${esc(d.name).replace(/'/g,"\\'")}',{on:${!d.on}})">${ghS(ghDevIc(d))}<span>${esc(d.name)} <i>· ${st}</i></span><div class="gh-sw"></div></div>`};
   const grps=R.map(r=>`<div><div class="gh-gl">${esc(r.name)}</div>${r.devices.map(dv).join('')}</div>`).join('');
   const ago=Math.max(1,Math.round((Date.now()-HM.at)/1000));
-  b.innerHTML=`<div class="gl-loc" data-apk="1"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(CFG.city||'Home')} · ${fmt(new Date())}</div><div class="gh-card" data-apk="1"><div class="gh-top"><h2>Home</h2><div class="gh-chips">${chip(nL,'bulb','Active Light','Active Lights')}${chip(nT,'tv','TV','TVs')}${chip(nF,'fan','Fan','Fans')}</div></div>
-    <div class="gh-rooms">${tiles}</div><div class="gh-grps">${grps}</div><div class="gh-ft">Updated ${ago<60?ago+'s':Math.round(ago/60)+' min'} ago</div></div>`;hmFit()}
+  /* everything but "Right now" is redrawn; that box stays put so the camera picture doesn't restart every few seconds */
+  const now=hmNowEl();[...b.childNodes].forEach(c=>{if(c!==now)c.remove()});if(now.parentNode!==b)b.appendChild(now);
+  now.insertAdjacentHTML('beforebegin',`<div class="gl-loc" data-apk="1"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(CFG.city||'Home')} · ${fmt(new Date())} · updated ${ago<60?ago+'s':Math.round(ago/60)+' min'} ago</div><div class="gh-card" data-apk="1"><div class="gh-top"><h2>Home</h2><div class="gh-chips">${chip(nL,'bulb','Active Light','Active Lights')}${chip(nT,'tv','TV','TVs')}${chip(nF,'fan','Fan','Fans')}</div></div>
+    <div class="gh-rooms">${tiles}</div><div class="gh-grps">${grps}</div></div>`);hmNowDraw();hmFit()}
 /* small badge in the corner of every page while the main light (home.hero) is on */
 function hmBadge(){const el=$('hmBadge');if(!el)return;const H=CFG.home,h=H&&H.badge&&hmFind(H.hero);
   if(!h||!h.on||!h.reach||($('pHome')&&$('pHome').classList.contains('on'))){el.style.display='none';return}
@@ -8226,6 +8310,7 @@ async function hlFetch(path,o){o=o||{};const B=hlBase(),k=hlKey(),ms=o.ms||8000;
   const r=await run(fetch(B+'/'+path,init));hlLost(r);return r.json()}
 function hlSend(what,q){const B=hlBase();if(!B)return Promise.resolve({error:'not set up'});
   if(!hlKey())return tfetch(B+'/'+what+'?'+new URLSearchParams(q),8000).then(r=>r.json()).catch(e=>({error:e.message}));
+  if(what==='camera')NM.set('hlkind',q&&q.kind==='desk'?'desk':'hallway');
   const body=what==='arm'?{armed:String(q&&q.on)!=='0',minutes:+(q&&q.minutes)||0}:{kind:q&&q.kind};
   return hlFetch(what,{method:'POST',body,ms:8000}).catch(e=>({error:e.message}))}
 async function hlStreamSrc(B){const k=hlKey();
@@ -13738,7 +13823,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 593';
+document.getElementById('ver').textContent='build nova 594';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
