@@ -2993,6 +2993,14 @@ html.fmAir #npMini.nvfm .mn-nv{background:#1b1310;color:#f3e6cc}
 @keyframes moHoA{0%{transform:translateX(-104vw)}12%,100%{transform:none}}@keyframes moHoB{0%,6%{transform:translateX(-104vw)}18%,100%{transform:none}}
 </style>
 <style id="nvFeat">
+/* Dec 29: Daylight background. A real sky blue by day that fades to deep navy after sunset (colours set by dlTick). Cards turn solid slate so they stand out on it.
+   Not on the video page. "dark background" / "daylight background" switch it. */
+html.dl.nv2.nvx.th-ap.th-pro:not(#_d){--apcard:var(--dlc);--apcard2:rgba(255,255,255,.07)}
+html.dl.nv2.nvx.th-ap.th-pro:not(#_d) body:not(.pgJW),html.dl.nv2.nvx.th-ap.th-pro:not(#_d) body.nvLook:not(.pgJW){background:linear-gradient(180deg,var(--dl1) 0%,var(--dl2) 55%,var(--dl3) 100%) fixed!important}
+html.dl:not(#_d) body #pHome :is(.gh-card,#hmNow),html.dl:not(#_d) body #pFc .gl-card{background:var(--dlc)!important;box-shadow:0 14px 40px rgba(8,18,32,.28),inset 0 1px 0 rgba(255,255,255,.07)!important}
+html.dl:not(#_d) body #alertBar{background:#33301f!important}html.dl:not(#_d) body #alertBar.orange{background:#38291c!important}html.dl:not(#_d) body #alertBar.red{background:#3c1f29!important}html.dl:not(#_d) body #alertBar.grey{background:#232e3e!important}
+html.dl.dlday:not(#_d) body:not(.pgJW):not(.pgWall) #dots:not(#_e):not(#_f)::before{color:#0d2034!important;-webkit-text-fill-color:#0d2034!important}
+html.dl.dlday:not(#_d) body:not(.pgJW):not(.pgWall) #ver{color:#0d2034!important;opacity:.55!important}
 /* Dec 29: Home page, "Right now" under the devices: hallway camera + who's on Jellyfin (or today's on-times when nobody is) */
 html body #pHome .gh-card{flex:0 0 auto!important}
 html body #pHome #hmNow{flex:1 1 0;min-height:430px;box-sizing:border-box;display:flex;flex-direction:column;border-radius:38px;padding:28px 34px 32px;color:#fff;background:linear-gradient(180deg,rgba(33,41,56,.62),rgba(22,28,40,.72));border:1.5px solid rgba(255,255,255,.085);box-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -10230,6 +10238,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   {const pr=phCmd(t);if(pr)return reply(pr)}
   {const nr=noteCmd(t);if(nr)return reply(nr)}
   if(/^(?:use |switch to |go back to |bring back )?(?:the )?old (?:look|style|design)(?: back)?$/.test(t)){NM.set('nvLook',false);nvShow(window._curPage);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, back to the old look.')}
+  {const dc=dlCmd(t);if(dc)return reply(dc)}
   if(/^(?:use |switch to |bring back )?(?:the )?new (?:look|style|design)$/.test(t)){NM.set('nvLook',true);try{nextPage(window._curPage,0)}catch(e){}return reply('Okay, the new look is on.')}
   if(/^(?:turn off|stop|cancel|no more|skip|end|turn on|start|bring back)(?: the)? (?:sunday )?(?:top (?:10|ten)|countdown)(?: countdown)?$/.test(t)){const on=/^(?:turn on|start|bring back)/.test(t);NM.set('fmt10off',!on);if(!on){const S=NM.get('fmt10',{});S.done=1;NM.set('fmt10',S)}return reply(on?'Okay, the Sunday countdown is back on.':'Okay, no more countdown. Your music plays as you picked it.')}
   if(/^(?:next|new|different|another|change|skip|swap)(?: the| this)? (?:photo|picture|pic|wallpaper|background|image)(?: please)?$|^(?:get rid of|lose|ditch) (?:this|that|the) (?:photo|picture|pic|wallpaper)$/.test(t)){
@@ -13587,6 +13596,39 @@ function radarSay(){const P=(PL&&PL.planes)||[];if(!P.length)return 'No planes o
 setInterval(()=>{const x=(Math.random()*2-1)*.8,y=(Math.random()*2-1)*.8;document.querySelectorAll('.page').forEach(el=>el.style.transform=`translate(${x}vw,${y}vh)`)},300000);
 
 
+/* ===== Daylight background (Dec 29): "dark bg on all pages is kinda dull". Sky blue between sunrise and sunset, about an hour and a half of fade either side, navy at night ===== */
+const DL={t:0,sky:[[74,127,179],[99,145,182],[134,166,189]],mo:null,q:0,last:0};
+const dlOn=()=>NM.get('dlbg',true)!==false&&!document.documentElement.classList.contains('th-ins');
+function dlSun(){const n=new Date(),at=h=>{const d=new Date(n);d.setHours(0,Math.round(h*60),0,0);return +d};
+  try{const d=WXD&&WXD.dl,k=(d.sunrise||[]).findIndex(x=>new Date(x).toDateString()===n.toDateString());if(k>=0&&d.sunset[k])return [+new Date(d.sunrise[k]),+new Date(d.sunset[k])]}catch(e){}
+  const c=Math.cos((n.getMonth()+n.getDate()/31-5.7)/12*2*Math.PI),dst=n.getTimezoneOffset()<300?1:0;return [at(6.3+dst-1.6*c),at(18.4+dst+1.6*c)]}   /* no weather yet: close enough for around here */
+function dlLevel(now){const [r,s]=dlSun(),e=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},m=6e4;return Math.min(e((now-(r-30*m))/(75*m)),1-e((now-(s-45*m))/(90*m)))}
+function dlTick(){const H=document.documentElement,on=dlOn();
+  if(!on){if(H.classList.contains('dl')){H.classList.remove('dl','dlday');dlClear()}return}
+  const t=dlLevel(Date.now()),mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),N=[[24,41,68],[20,34,57],[16,27,45]],D=[[74,127,179],[99,145,182],[134,166,189]],S=N.map((n,i)=>mix(n,D[i]));
+  const sig=S.join('|');if(DL.sig!==sig){const was=DL.t;DL.sig=sig;DL.t=t;DL.sky=S;S.forEach((c,i)=>H.style.setProperty('--dl'+(i+1),`rgb(${c})`));const c=mix([9,16,28],[20,37,58]);H.style.setProperty('--dlc',`rgba(${c},${(.62+.24*t).toFixed(2)})`);
+    if(Math.abs(was-t)>.001)dlClear()}
+  H.classList.add('dl');H.classList.toggle('dlday',t>.5);dlTag()}
+function dlClear(){document.querySelectorAll('[data-dl]').forEach(e=>{e.style.removeProperty('color');e.style.removeProperty('-webkit-text-fill-color');if(e.dataset.dl)e.style.color=e.dataset.dl;delete e.dataset.dl})}
+const dlLum=c=>{const f=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*f[0]+.7152*f[1]+.0722*f[2]};
+/* words sitting straight on the sky (not in a card) that would be hard to read turn white, soft yellow (accents) or navy (low on the page, where the sky is palest) */
+function dlTag(){if(!document.documentElement.classList.contains('dl')||DL.t<.05)return;const P=document.querySelector('.page.on');if(!P||P.id==='pJW'||P.id==='pWall')return;DL.last=Date.now();
+  const Hh=innerHeight,[a,b,c]=DL.sky,at=y=>{const f=Math.max(0,Math.min(1,y/Hh)),[p,q,k]=f<.55?[a,b,f/.55]:[b,c,(f-.55)/.45];return p.map((v,i)=>v+(q[i]-v)*k)},cr=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05),memo=new Map();
+  const num=s=>(String(s).match(/[\d.]+/g)||[]).map(Number);
+  /* the nearest solid thing behind an element, up to the page: true = it's on a card or picture */
+  const solid=e=>{if(!e||e===document.body)return false;if(memo.has(e))return memo.get(e);const g=getComputedStyle(e),k=num(g.backgroundColor),al=k.length>3?k[3]:k.length?1:0,v=al>.3||g.backgroundImage!=='none'||(e!==P&&solid(e.parentElement));memo.set(e,v);return v};
+  for(const e of P.querySelectorAll('*')){if(e.dataset.dl!==undefined||e.closest('svg'))continue;let own=false;for(const n of e.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){own=true;break}if(!own||solid(e))continue;
+    const r=e.getBoundingClientRect();if(!r.width||r.top>Hh)continue;const g=getComputedStyle(e),f=num(g.webkitTextFillColor||g.color),sky=at(r.top+r.height/2);let op=f.length>3?f[3]:1;for(let x=e;x&&x!==P;x=x.parentElement)op*=+getComputedStyle(x).opacity;if(op<.05)continue;
+    const ls=dlLum(sky),seen=f.slice(0,3).map((v,i)=>v*op+sky[i]*(1-op));if(cr(dlLum(seen),ls)>=3.2)continue;
+    const warm=f[0]>200&&f[2]<150&&f[0]-f[2]>70,to=cr(1,ls)<2.9?'#0d2034':warm?'#ffe3ad':'#fff';
+    if(warm||cr(dlLum(seen),ls)<cr(dlLum(to==='#0d2034'?[13,32,52]:[255,255,255]),ls)-.1){e.dataset.dl=e.style.color||'';e.style.setProperty('color',to,'important');e.style.setProperty('-webkit-text-fill-color',to,'important')}}}
+function dlSoon(){if(DL.q||!document.documentElement.classList.contains('dl')||DL.t<.05)return;const w=Math.max(0,250-(Date.now()-DL.last));DL.q=1;const go=()=>{DL.q=0;try{dlTag()}catch(e){}};w?setTimeout(go,w):requestAnimationFrame(go)}
+function dlCmd(t){
+  if(/^(?:(?:turn|switch) off|stop|no(?: more)?|remove|get rid of) (?:the )?(?:daylight|daytime|sky|blue|bright|light)(?: blue)? (?:background|bg|sky)$|^(?:the )?(?:daylight|sky|blue|bright)(?: blue)? (?:background|bg) off$|^(?:(?:use|switch to|go back to|change to|bring back|turn on|show|put back) )?(?:the )?(?:old |black )?(?:dark|black|old) (?:background|bg)(?: back)?(?: on)?$/.test(t)){NM.set('dlbg',false);dlTick();return 'Dark background it is.'}
+  if(/^(?:(?:turn|switch) on|use|switch to|go back to|change to|bring back|show|put back) (?:the )?(?:daylight|daytime|sky|blue|bright|light)(?: blue)? (?:background|bg|sky)(?: back)?$|^(?:the )?(?:daylight|daytime|sky|blue|bright)(?: blue)? (?:background|bg)(?: on)?$/.test(t)){NM.set('dlbg',true);dlTick();return dlLevel(Date.now())<.3?"The daylight background is on. It's dark out, so it turns blue in the morning.":'The daylight background is on.'}
+  return null}
+try{DL.mo=new MutationObserver(dlSoon);document.querySelectorAll('.page').forEach(p=>DL.mo.observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}))}catch(e){}
+setInterval(()=>{try{dlTick()}catch(e){}},30000);setTimeout(dlTick,0);setTimeout(dlTick,4000);
 /* ===== Instrument theme mode: auto (light between sunrise and sunset, dark otherwise), light, dark, or off. Voice: "light mode", "dark mode", "auto mode", "instrument off" ===== */
 function insApply(){try{const m=NM.get('insMode2','off'),H=document.documentElement;let dark=m==='dark';
   if(m==='auto'){const p=s=>{const x=String(s||'').match(/(\d+):(\d+)\s*([AP]M)?/i);if(!x)return null;let h=+x[1]%12;if(/p/i.test(x[3]||''))h+=12;return h*60+ +x[2]},n=new Date(),now=n.getHours()*60+n.getMinutes(),el=i=>document.getElementById(i),sr=p(el('sunrise')&&el('sunrise').textContent),ss=p(el('sunset')&&el('sunset').textContent),a=sr==null?420:sr,b=ss==null?1080:ss;dark=!(now>=a&&now<b)}
@@ -13824,7 +13866,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 595';
+document.getElementById('ver').textContent='build nova 596';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
