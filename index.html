@@ -13841,8 +13841,10 @@ function owwChrome(){if(OWW.st==='on')owwEvent('chrome')}
 /* Dec 17: with Jellyfin playing, Chrome's recognition can't hear "hey Nova" over the show (the log showed the on-device word catching it 4 times at 0.91-0.99, Chrome 0).
    While a show or music plays, if the on-device word fires and Chrome hasn't woken within a moment, wake Nova from it. If Chrome then hears no command, ask Whisper about the clip. */
 function owwAct(sc,win){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on'||VT.on)return;
-  if(!owwVerify(sc,win))return;
-  if((gameNow()&&!GX.vid)||owwTalk()||VOICE.armed||VOICE.paused||aiBusy)return;
+  if(!owwVerify(sc,win)){owwAsk(sc,'not your trained voice');return}
+  /* Dec 30: gaming mode used to switch this off completely, and left on by mistake it made Nova deaf for hours. With a trained voice it's safe to leave on; without one, Whisper has to agree */
+  if(gameNow()&&!GX.vid&&!VT.m){owwAsk(sc,'gaming');return}
+  if(owwTalk()||VOICE.armed||VOICE.paused||aiBusy)return;
   /* Dec 17: also when nothing is playing (Chrome missed 24 of 30 wakes in a day): give Chrome a moment first, then take over */
   const med=typeof nvMediaOn==='function'&&nvMediaOn();setTimeout(()=>{try{
     if(VOICE.armed||VOICE.paused||aiBusy||owwTalk()||Date.now()-(OWW.chLast||0)<3000)return;
@@ -13851,12 +13853,27 @@ function owwAct(sc,win){try{if((CFG.owwTrial||{}).act===false||OWW.st!=='on'||VT
       /* Dec 18: with a show on and no trained voice yet, the voice has to be in a grown-up pitch range (the show's own voices are the usual false wake) */
       const PB=CFG.owwPitch||{lo:80,hi:200};if(med&&!VT.m&&g.hz&&(g.hz<PB.lo||g.hz>PB.hi)){try{fmDiag('voice: ignored on-device wake '+sc.toFixed(2)+', pitch '+g.hz+' Hz is outside '+PB.lo+'-'+PB.hi+' (show audio)')}catch(e){}return}}
     VOICE.pre=0;VOICE.owwArm=Date.now();voiceHush(true);fmDiag('voice: woke on the on-device wake word '+sc.toFixed(2)+' (Chrome could not hear'+(med?' over '+med:'')+')');voiceArm();
-    setTimeout(async()=>{try{if(!VOICE.armed||VOICE.heard||VOICE.rescuing||(STT.capUntil||0)>Date.now())return;
+    owwFollow();
+  }catch(e){}},0)}catch(e){}}   /* light up the moment the wake word is heard */
+/* Chrome gave no command after an on-device wake: ask Whisper what was said */
+function owwFollow(){setTimeout(async()=>{try{if(!VOICE.armed||VOICE.heard||VOICE.rescuing||(STT.capUntil||0)>Date.now())return;
       const clip=sttClip();if(!clip)return;VOICE.rescuing=1;let txt='';try{txt=await sttHearClip(clip)||''}finally{VOICE.rescuing=0}
       if(!txt||VOICE.heard)return;const all=[...txt.matchAll(/\b(?:hey|okay|ok)[,\s]+nova\b[,.!?\s]*/ig)],last=all[all.length-1];
       fmDiag('voice: Whisper heard ['+txt.replace(/["`\\[\]]/g,'').slice(0,60)+'] after the on-device wake word');if(!last)return;
-      const rest=txt.slice(last.index+last[0].length).replace(/[.!?]+$/,'').trim();if(rest&&!vFill(rest)){VOICE.rescued=(VOICE.rescued||0)+1;voiceRun(rest)}}catch(e){}},3000);
-  }catch(e){}},0)}catch(e){}}   /* light up the moment the wake word is heard */
+      const rest=txt.slice(last.index+last[0].length).replace(/[.!?]+$/,'').trim();if(rest&&!vFill(rest)){VOICE.rescued=(VOICE.rescued||0)+1;voiceRun(rest)}}catch(e){}},3000)}
+/* Dec 30: seven "hey Nova"s over the TV and nothing: the best one scored 0.71 and the trigger is 0.9. A "maybe" (0.55 and up, or 0.9 in a voice she
+   doesn't know) now gets a second opinion: the last 3.5 s go to Whisper, and she only wakes if it really heard "hey Nova". Nothing on screen until then. */
+const OWA={busy:0,at:0,log:[]};
+function sttTail(ms){if(!STT.ring)return null;const a=STT.act,now=Date.now();STT.act=[];for(let t=now-Math.max(0,ms-450);t<=now;t+=300)STT.act.push(t);try{return sttClip()}finally{STT.act=a}}
+async function owwAsk(sc,why){const now=Date.now();
+  const busy=()=>VOICE.armed||VOICE.paused||aiBusy||VT.on||owwTalk()||Date.now()-(OWW.chLast||0)<3000;
+  if(OWA.busy||now-OWA.at<2500||busy()||(STT.capUntil||0)>now||(CFG.owwTrial||{}).act===false||(CFG.owwTrial||{}).ask===false)return;
+  OWA.log=OWA.log.filter(t=>now-t<3600e3);if(OWA.log.length>=25)return;   /* the free Whisper has a daily limit */
+  if(window._owwNeedVoice!==false&&!kpGuess(2500))return;
+  OWA.busy=1;OWA.at=now;try{await new Promise(r=>setTimeout(r,350));if(busy())return;
+    const clip=sttTail(3500);if(!clip)return;OWA.log.push(now);const txt=await sttHearClip(clip)||'',hit=/\b(?:hey|hay|hi|ok|okay)[,.!\s]+(?:nova|innova|anova)\b/i.test(txt);
+    fmDiag('voice: maybe '+sc.toFixed(2)+(why?' ('+why+')':'')+', Whisper heard ['+txt.replace(/["`\\[\]]/g,'').slice(0,60)+'] '+(hit?'→ waking':'→ no'));
+    if(!hit||busy())return;OWW.last=Date.now();VOICE.pre=0;VOICE.owwArm=Date.now();voiceHush(true);voiceArm();owwFollow()}catch(e){}finally{OWA.busy=0}}
 /* ===== Dec 18: train Nova to know Nathan's voice. Sample "hey Nova"s + room noise -> a small logistic-regression check on the on-device wake window.
    Only the on-device path uses it (Chrome's own wake is untouched), and a model that does not test well is never saved. ===== */
 const VT={on:0,m:NM.get('owwVer',null),acc:0,rej:0,pos:[],neg:[],cap:null,cancel:0,skip:0,lastRejLog:0};
@@ -13993,7 +14010,7 @@ async function owwDrain(){
     while(OWW.st==='on'&&OWW.accLen>=1280){
       const all=new Float32Array(OWW.accLen);let o=0;for(const a of OWW.acc){all.set(a,o);o+=a.length}OWW.acc=[];OWW.accLen=0;
       const eng=OWW.eng,scores=await eng.push(all),thr=(CFG.owwTrial||{}).thr||0.5;
-      for(let si=0;si<scores.length;si++){const sc=scores[si];if(sc===null)continue;const win=eng.wins&&eng.wins[si];try{VT.feed(sc,win)}catch(e){}if(VT.on)continue;owwNear(sc,Date.now());if(sc>=thr&&Date.now()-OWW.last>3000){OWW.last=Date.now();owwEvent('oww',sc);owwAct(sc,win)}}
+      for(let si=0;si<scores.length;si++){const sc=scores[si];if(sc===null)continue;const win=eng.wins&&eng.wins[si];try{VT.feed(sc,win)}catch(e){}if(VT.on)continue;owwNear(sc,Date.now());if(sc>=thr&&Date.now()-OWW.last>3000){OWW.last=Date.now();owwEvent('oww',sc);owwAct(sc,win)}else if(sc>=((CFG.owwTrial||{}).maybe||0.55)&&sc<thr&&Date.now()-OWW.last>3000)owwAsk(sc,'')}
       if(eng.ms.length>=100&&eng.avgMs()>((CFG.owwTrial||{}).maxMs||40)){if(++OWW.slow>=3){owwFail('too slow ('+eng.avgMs().toFixed(0)+' ms per 80 ms of audio)');break}}else OWW.slow=0;
     }
   }catch(e){owwFail(e)}
@@ -14019,7 +14036,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 600';
+document.getElementById('ver').textContent='build nova 601';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
@@ -14041,7 +14058,7 @@ window.addEventListener('unhandledrejection',e=>{const m=String(e.reason&&e.reas
 setInterval(()=>{try{fmDiag(perfLine())}catch(e){}},120000);   /* Dec 1: freeze readings every 2 min while we find the slowness */
 function nvReport(){try{const pl=typeof PL!=='undefined'&&PL&&PL.planes?PL.planes.length:null;
   if(!NOVA_MAIN)fmDiag('WARNING: this copy is NOT the main one: another copy of the dashboard is open in this browser and has the remote. Close it.');
-  fmDiag(`status ${$('ver').textContent.replace('build ','')} main=${NOVA_MAIN} remote=${typeof remoteUp!=='undefined'?remoteUp:'?'} stt=${typeof STT!=='undefined'?(STT.ok===null?'?':STT.ok?'on':'off'):'?'} voice=${typeof KP!=='undefined'?(KP.an?'meter '+(KP.ctx&&KP.ctx.state)+' '+KP.fr.length+'f':'meter off'):'?'}/${typeof VOICE!=='undefined'?VOICE.st+(VOICE.err?' '+VOICE.err:'')+` heard=${(VOICE.res||[]).filter(t=>Date.now()-t<600000).length}/10m last=${VOICE.at?Math.round((Date.now()-VOICE.at)/1000)+'s':'never'} ends=${VOICE.ends.length}/2m kicks=${VOICE.kicks||0} deaf=${VOICE.deafs||0} rescued=${VOICE.rescued||0}${VOICE.paused?' PAUSED':''}`:''} tts=${typeof MV!=='undefined'?(MV.voice?MV.voice.name:'none')+(MV.hasKo===false?' (helper has no Kokoro)':'')+' last='+(MV.last||'-')+' ko='+NM.get('kospd',0)+'ms':'?'} lastcmd=${window._lastCmd?Math.round((Date.now()-window._lastCmd)/1000)+'s ago':'none'} planes=${pl!=null?pl:(typeof plErr!=='undefined'&&plErr)||'none yet'} radar=${typeof RD!=='undefined'&&RD.planes?Object.keys(RD.planes).length:'?'}${typeof rdOn==='function'&&!rdOn()?' (radar off: no planes setting/relay/key)':''} errors=${NV_ERR.length?NV_ERR.slice(-3).join(' | '):'none'} ${navigator.userAgent.match(/(Mac OS X [\d_]+|Android [\d.]+|iPhone|iPad|CrKey|Linux)/)?.[0]||''}`)}catch(e){}}
+  fmDiag(`status ${$('ver').textContent.replace('build ','')} main=${NOVA_MAIN} remote=${typeof remoteUp!=='undefined'?remoteUp:'?'} stt=${typeof STT!=='undefined'?(STT.ok===null?'?':STT.ok?'on':'off'):'?'} voice=${typeof KP!=='undefined'?(KP.an?'meter '+(KP.ctx&&KP.ctx.state)+' '+KP.fr.length+'f':'meter off'):'?'}/${typeof VOICE!=='undefined'?VOICE.st+(VOICE.err?' '+VOICE.err:'')+` heard=${(VOICE.res||[]).filter(t=>Date.now()-t<600000).length}/10m last=${VOICE.at?Math.round((Date.now()-VOICE.at)/1000)+'s':'never'} ends=${VOICE.ends.length}/2m kicks=${VOICE.kicks||0} deaf=${VOICE.deafs||0} game=${gameNow()?1:0} rescued=${VOICE.rescued||0}${VOICE.paused?' PAUSED':''}`:''} tts=${typeof MV!=='undefined'?(MV.voice?MV.voice.name:'none')+(MV.hasKo===false?' (helper has no Kokoro)':'')+' last='+(MV.last||'-')+' ko='+NM.get('kospd',0)+'ms':'?'} lastcmd=${window._lastCmd?Math.round((Date.now()-window._lastCmd)/1000)+'s ago':'none'} planes=${pl!=null?pl:(typeof plErr!=='undefined'&&plErr)||'none yet'} radar=${typeof RD!=='undefined'&&RD.planes?Object.keys(RD.planes).length:'?'}${typeof rdOn==='function'&&!rdOn()?' (radar off: no planes setting/relay/key)':''} errors=${NV_ERR.length?NV_ERR.slice(-3).join(' | '):'none'} ${navigator.userAgent.match(/(Mac OS X [\d_]+|Android [\d.]+|iPhone|iPad|CrKey|Linux)/)?.[0]||''}`)}catch(e){}}
 setTimeout(nvReport,30000);setInterval(nvReport,600000);
 /* start everything; one part failing (bad saved data, a site down) can't stop the rest, and the log says which */
 nvStart('moon',()=>moon());nvStart('weather',()=>weather());nvStart('sportsLoop',()=>sportsLoop());nvStart('npListen',()=>setTimeout(npListen,3000));nvStart('loadTx',()=>setTimeout(loadTx,12000));nvStart('loadXb',()=>setTimeout(loadXb,9000));nvStart('radar',()=>radar());nvStart('loadPhotos',()=>loadPhotos());nvStart('nextPage',()=>nextPage());nvStart('alerts',()=>alerts());nvStart('loadNews',()=>loadNews());nvStart('loadCalendar',()=>loadCalendar());nvStart('dimmer',()=>dimmer());nvStart('remote',()=>remote());nvStart('loadJelly',()=>loadJelly());nvStart('loadGameday',()=>loadGameday());nvStart('loadLocal',()=>loadLocal());nvStart('loadDrives',()=>setTimeout(loadDrives,6000));nvStart('loadHub',()=>loadHub());nvStart('ntInit',()=>setTimeout(ntInit,9000));nvStart('loadTech',()=>setTimeout(loadTech,8000));nvStart('loadWatch',()=>setTimeout(loadWatch,7000));nvStart('loadKHub',()=>setTimeout(loadKHub,4000));nvStart('loadSpotlight',()=>loadSpotlight().then(()=>{if($('shift').classList.contains('on'))renderSpot()}));nvStart('loadSchedules',()=>setTimeout(loadSchedules,5000));nvStart('loadWrapped',()=>loadWrapped());nvStart('fxInit',()=>fxInit());nvStart('loadWS',()=>loadWS());nvStart('holInit',()=>holInit());nvStart('loadRecaps',()=>setTimeout(loadRecaps,8000));nvStart('pingRelay',()=>pingRelay());nvStart('satGrab',()=>satGrab());nvStart('loadRLoop',()=>setTimeout(loadRLoop,5000));nvStart('healthDot',()=>setTimeout(healthDot,15000));
