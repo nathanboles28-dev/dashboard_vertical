@@ -12348,13 +12348,13 @@ function wjLoad(){if(WJ.busy)return WJ.busy;if(!CFG.relay||Date.now()>=WJ_END)re
     catch(e){console.warn('world juniors',e);if(!WJ.d||Date.now()-WJ.at>15*60000)throw e}finally{WJ.busy=null}return WJ.d})()}
 const wjCan=()=>((WJ.d&&WJ.d.games)||[]).filter(g=>g.h==='CAN'||g.a==='CAN').map(g=>{const H=g.h==='CAN';return {...g,date:new Date(g.start),opp:H?g.a:g.h,us:H?g.hs:g.as,them:H?g.as:g.hs}});
 const wjTag=g=>g.so?'SO':g.ot?'OT':'';
-const wjLiveTxt=g=>g.int?`End of ${g.per}`:`${g.per}${g.left!=null?` · ${g.left} min left`:''}`;
+const wjLiveTxt=g=>g.int?`End of ${g.per}`:`${g.per}${g.clk!=null?' · '+mmss(g.clk):g.left!=null?` · ${g.left} min left`:''}`;
 /* Canada's games in the shape the scoreboard uses for every other league */
 async function wjcGames(){await wjLoad();const today=new Date().toDateString();
   return wjCan().map(g=>{const pn={'1st':1,'2nd':2,'3rd':3}[g.per]||(g.st==='in'?4:0),t=wjTag(g),state=g.st;
     return {id:g.n,A:g.a,H:g.h,fA:wjN(g.a),fH:wjN(g.h),nA:wjN(g.a),nH:wjN(g.h),lA:wjFlag(g.a),lH:wjFlag(g.h),arena:String(g.venue||'').split(' / ').pop(),rA:'',rH:'',shA:'',shH:'',tv:'TSN',pn,sA:g.as,sH:g.hs,state,date:g.date,today:g.date.toDateString()===today,
       line:state==='pre'?`${g.a} vs ${g.h}`:`${g.a} ${g.as} – ${g.hs} ${g.h}`,det:state==='pre'?preLabel(g.date):state==='post'?postLabel('Final'+(t?'/'+t:''),g.date):wjLiveTxt(g),
-      live:{hockey:true,clock:null,left:g.int?0:g.left!=null?g.left*60:null,per:g.per||'',text:state==='in'?wjLiveTxt(g):'',short:g.left!=null?g.left+' min':state==='in'?'Live':''}}})}
+      live:{hockey:true,clock:null,left:g.int?0:g.clk!=null?g.clk:g.left!=null?g.left*60:null,per:g.per||'',text:state==='in'?wjLiveTxt(g):'',short:g.clk!=null?mmss(g.clk):g.left!=null?g.left+' min':state==='in'?'Live':''}}})}
 function wjDress(d){['home','away'].forEach(k=>{const T=d[k];if(T&&WJT[T.abbr]){T.name=wjN(T.abbr);T.logo=wjFlag(T.abbr)}});return d}
 function wjSched(L){const gs=wjCan(),W=gs.filter(g=>g.st==='post'&&g.us>g.them).length,Ls=gs.filter(g=>g.st==='post'&&g.us<g.them&&!wjTag(g)).length,O=gs.filter(g=>g.st==='post'&&g.us<g.them&&wjTag(g)).length,R=wjRank('CAN');
   return {L,ab:'CAN',name:'Canada',logo:wjFlag('CAN'),rec:`${W}-${Ls}${O?'-'+O:''}`,stand:R?`${R.pos} in Group ${R.k}`:'',games:gs.map(g=>({id:g.n,date:g.date,home:true,opp:wjN(g.opp),oppLogo:wjFlag(g.opp),done:g.st==='post',us:g.us,them:g.them,win:g.st==='post'?g.us>g.them:undefined,tag:wjTag(g)}))}}
@@ -12404,8 +12404,8 @@ const wjWhen=d=>{const n=daysUntil(d);return (n===0?(d.getHours()>=17?'tonight':
 const wjIn=g=>wjTag(g)==='SO'?' in a shootout':wjTag(g)==='OT'?' in overtime':'';
 const wjSc=(a,b)=>`${Math.max(a,b)} to ${Math.min(a,b)}`;
 const wjTN=c=>c==='USA'?'the United States':wjN(c);
-function wjNowSay(g){const o=wjTN(g.opp),t=g.us===g.them?`Canada and ${o} are tied ${g.us} ${g.them===0?'nothing':'to '+g.them}`:g.us>g.them?`Canada is beating ${o} ${wjSc(g.us,g.them)}`:`Canada is losing to ${o} ${wjSc(g.us,g.them)}`;
-  return `${t}, ${g.int?`at the end of the ${g.per} period`:g.per==='OT'?'in overtime':g.per==='SO'?'in a shootout':g.left!=null?`with about ${g.left||1} minute${(g.left||1)===1?'':'s'} left in the ${g.per}`:`in the ${g.per}`}.`}
+function wjNowSay(g){if(g.clk!=null)g={...g,left:Math.round(g.clk/60)};const o=wjTN(g.opp),t=g.us===g.them?`Canada and ${o} are tied ${g.us} ${g.them===0?'nothing':'to '+g.them}`:g.us>g.them?`Canada is beating ${o} ${wjSc(g.us,g.them)}`:`Canada is losing to ${o} ${wjSc(g.us,g.them)}`;
+  return `${t}, ${g.int?`at the end of the ${g.per} period`:g.per==='OT'?'in overtime':g.clk!=null&&g.clk<60?`with under a minute left in the ${g.per}`:g.per==='SO'?'in a shootout':g.left!=null?`with about ${g.left||1} minute${(g.left||1)===1?'':'s'} left in the ${g.per}`:`in the ${g.per}`}.`}
 const wjLastSay=g=>`Canada ${g.us>g.them?'beat':'lost to'} ${wjTN(g.opp)} ${wjSc(g.us,g.them)}${wjIn(g)} ${daysUntil(g.date)===0?'today':daysUntil(g.date)===-1?'yesterday':'on '+g.date.toLocaleDateString([],{weekday:'long'})}.`;
 function wjNextSay(){const n=wjCan().find(g=>g.st==='pre');if(n)return `Canada plays ${wjTN(n.opp)} ${wjWhen(n.date)}${/preliminary/i.test(n.stage)?'':', in the '+n.stage.toLowerCase().replace(/s$/,'')}. It's on TSN.`;
   const r=wjRoad()[0];if(!r)return "Canada doesn't have any games left in the tournament.";return `Canada's next game would be the ${r.l.toLowerCase().replace(/games$/,'game')} on ${r.d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}. The opponent and time aren't set yet.`}
@@ -14015,7 +14015,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 597';
+document.getElementById('ver').textContent='build nova 598';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
