@@ -154,6 +154,15 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
     <button data-c="ambient sunset"><span>🌅</span><b>Sunset</b></button>
     <button data-c="ambient off"><span>↩️</span><b>Ambient off</b></button>
   </div>
+  <div id="nySec">
+  <div class="sec">New Year's</div>
+  <div class="grid">
+    <button data-c="show the new years page"><span>🎆</span><b>New Year's page</b></button>
+    <button data-c="watch times square"><span>🗽</span><b>Stay on Times Square</b></button>
+    <button data-c="times square sound on"><span>🔊</span><b>Sound on</b></button>
+    <button data-c="times square sound off"><span>🔇</span><b>Sound off</b></button>
+  </div>
+  </div>
   <div class="sec">Sports</div>
   <div class="grid">
     <button data-c="leafs hub"><span>🍁</span><b>Leafs</b></button>
@@ -270,6 +279,7 @@ function send(text){
   $('heard').textContent='“'+text+'”';
   nbPub(T,text).then(r=>{if(!r.ok)throw r.status;setConn(true)}).catch(e=>setConn(false,e===429?'Message limit reached':'Can\'t reach the dashboard'));
 }
+if(Date.now()>=new Date('2027-01-02T00:00:00').getTime()&&document.getElementById('nySec'))document.getElementById('nySec').remove();   /* New Year's page: over after Jan 1 */
 if(Date.now()>=new Date('2027-01-06T12:00:00').getTime()&&document.getElementById('wjBtn'))document.getElementById('wjBtn').remove();   /* World Juniors: over Jan 5 */
 document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{unlockSpeech();send(b.dataset.c)}));
 $('sayX').addEventListener('click',()=>{clearTimeout(window._sayT);$('sayCard').style.display='none';if(window.speechSynthesis)speechSynthesis.cancel()});
