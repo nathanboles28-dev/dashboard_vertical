@@ -6769,21 +6769,24 @@ const WL={cur:null,next:null,busy:false,tk:0,seen:[]};setTimeout(()=>{try{WL.see
 const wlSet=(id,h)=>{const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h};
 const wlTheme=()=>NM.get('wltheme',(CFG.wall||{}).theme||'mix');
 const wlOn=()=>(CFG.wall||{}).on!==false&&NM.get('wlon',true)!==false;
+/* Dec 29: once, move a screen left on space or paintings back to scenery */
+setTimeout(()=>{try{if(!NM.get('wlscene',0)){NM.set('wlscene',1);if(/^(space|art)$/.test(NM.get('wltheme','')))NM.set('wltheme','mix')}}catch(e){}},0);
 const WL_NAT=['Featured pictures of landscapes','Featured pictures of mountains','Featured pictures of lakes','Featured pictures of waterfalls','Featured pictures of sunsets','Featured pictures of forests','Featured pictures of coasts','Featured pictures of flowers'];
-const WL_ANI=['Featured pictures of Carnivora','Featured pictures of birds','Featured pictures of Rodentia','Featured pictures of Cetacea','Featured pictures of Marsupialia','Featured pictures of Leporidae','Featured pictures of Artiodactyla','Featured pictures of Primates'];
+const WL_ANI=['Featured pictures of Carnivora','Featured pictures of birds','Featured pictures of Rodentia','Featured pictures of Cetacea','Featured pictures of Marsupialia','Featured pictures of Leporidae','Featured pictures of Artiodactyla'];
 const WL_ART=['landscape','seascape','flowers','garden','river','harbor','snow','sunset','village','boats','forest','mountains','still life'];
 const WL_SPACE=['nebula','galaxy','aurora from space station','earth from orbit','saturn cassini','jupiter juno','star cluster','milky way','moon apollo','hubble'];
 const WL_BAD=/\b(eat|eating|prey|kill|killed|carcass|hunt|hunting|dead|death|mating|copulat|skull|bone|bones|skeleton|fossil|blood|wound|nude|naked|crucifi|martyr|execution|battle|war\b|corpse|taxiderm|specimen|museum|zoo)\b/i;
+const WL_FOLK=/\b(m[ae]n|wom[ae]n|person|people|boys?|girls?|child|children|kids?|family|portrait|tourists?|hikers?|climbers?|fisherm[ae]n|farmers?|soldiers?|crew|astronauts?|spacecraft|satellite|nasa)\b/i;
 const wlPick=a=>a[Math.floor(Math.random()*a.length)];
 const wlClean=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\s+/g,' ').trim();
 async function wlCommons(cats){const cat=wlPick(cats),api='https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query';
   const s=await tfetch(`${api}&list=search&srnamespace=6&srlimit=50&srinfo=totalhits&srsearch=${encodeURIComponent(`deepcat:"${cat}" filetype:bitmap`)}`,9000).then(r=>r.json());
   const tot=(s.query&&s.query.searchinfo.totalhits)||0;let L=(s.query&&s.query.search)||[];
   if(tot>60){const off=Math.floor(Math.random()*Math.min(tot-50,950));const s2=await tfetch(`${api}&list=search&srnamespace=6&srlimit=50&sroffset=${off}&srsearch=${encodeURIComponent(`deepcat:"${cat}" filetype:bitmap`)}`,9000).then(r=>r.json()).catch(()=>null);if(s2&&s2.query&&s2.query.search.length)L=s2.query.search}
-  L=L.filter(x=>!WL_BAD.test(x.title)&&!WL.seen.includes(x.title));if(!L.length)return null;
+  L=L.filter(x=>!WL_BAD.test(x.title)&&!WL_FOLK.test(x.title)&&!WL.seen.includes(x.title));if(!L.length)return null;
   for(let n=0;n<4;n++){const f=wlPick(L);const j=await tfetch(`${api}&titles=${encodeURIComponent(f.title)}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlheight=1920&iiextmetadatafilter=ObjectName|Artist|LicenseShortName|ImageDescription`,9000).then(r=>r.json()).catch(()=>null);
     const ii=j&&Object.values(j.query.pages)[0].imageinfo&&Object.values(j.query.pages)[0].imageinfo[0];if(!ii||ii.width<900||ii.height<700)continue;const M=ii.extmetadata||{};
-    const desc=wlClean((M.ImageDescription||{}).value);if(WL_BAD.test(desc))continue;
+    const desc=wlClean((M.ImageDescription||{}).value);if(WL_BAD.test(desc)||WL_FOLK.test(desc))continue;
     const name=(wlClean((M.ObjectName||{}).value)||f.title.replace(/^File:/,'').replace(/\.\w+$/,'')).replace(/\s+(?:PP|edit|edited|crop|cropped|\d+)$/i,'')||f.title.replace(/^File:/,'').replace(/\.\w+$/,'').replace(/[_]/g,' ');
     return {url:ii.thumburl||ii.url,title:name.replace(/\s*\((?:[A-Z][a-z]+ ){0,2}[a-z]+\)\s*/,' ').replace(/\s+\d{4}[-\s]\d{2}.*$/,'').replace(/\s{2,}/g,' ').trim().slice(0,70),
       by:`Photo: ${wlClean((M.Artist||{}).value).slice(0,40)||'Wikimedia Commons'}${(M.LicenseShortName||{}).value?' · '+wlClean(M.LicenseShortName.value):''}`,desc:desc.slice(0,400),key:f.title}}
@@ -6813,7 +6816,7 @@ async function wlPro(k){if(WL.pro===false&&Date.now()-WL.proAt<6*36e5)return nul
 const WL_PRO=['nature','animals','winter','cozy','cities','ocean','canada','christmas'];
 /* Christmas season (Dec 1-26): only Christmas / winter pictures on the Wallpaper and Main pages */
 const xmasOn=()=>{try{const h=holidayNow();return !!h&&h.k==='christmas'}catch(e){return document.body.dataset.hol==='christmas'}};   /* asks the calendar directly: right after a restart the page's holiday flag isn't set yet, and the first photo came out as plain nature */
-async function wlFetch(){const th=wlTheme(),k=xmasOn()?'christmas':th==='mix'?wlPick(WL.pro?['art','nature','nature','animals','animals','space','winter','cozy','cities','ocean','canada']:['art','nature','nature','animals','animals','space']):th;
+async function wlFetch(){const th=wlTheme(),k=xmasOn()?'christmas':th==='mix'?wlPick(WL.pro===false?['nature','nature','animals']:['nature','nature','animals','winter','ocean','canada']):th;   /* Dec 29: the mix is scenery and wildlife only. NASA and paintings only if you ask for them by name */
   for(let n=0;n<5;n++){try{const r=(WL_PRO.includes(k)?await wlPro(k):null)||(k==='christmas'?(await wlPro('winter')||await wlCommons(['Featured pictures of winter','Featured pictures of snow'])):k==='art'?await wlArt():k==='space'?await wlSpace():await wlCommons(k==='animals'?WL_ANI:WL_NAT));
       if(r){r.theme=k;let dim=null;await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{dim=[im.naturalWidth,im.naturalHeight];ok()};im.onerror=()=>{if(r.fallback&&im.src!==r.fallback){im.src=r.fallback;r.url=r.fallback}else no()};im.src=r.url});
         try{fmDiag('wall: showing '+(r.theme||k)+' · '+(r.by||'')+' · '+(r.title||''))}catch(e){}
@@ -7258,7 +7261,7 @@ function wallCmd(t){
   const m=t.match(/^(?:(?:change|set|switch|make) (?:the |my )?(?:wallpaper|background|clock screen)(?: to)?|(?:wallpaper|background)(?: to)?|show me(?: some)?|i want(?: to see)?) (art|paintings?|nature|landscapes?|animals?|wildlife|space|stars|the universe|winter|snow|cozy|cosy|cities|city|ocean|beach|beaches|canada|mix|a mix|everything|all of them|mix them all|all)(?: (?:on the |for the )?(?:wallpaper|background))?$/)||t.match(/^(?:mix them all|mix (?:up )?the wallpapers?)$/);
   if(m&&(m[1]?/wallpaper|background|clock screen/.test(t)||/^show me|^i want/.test(t)&&/wallpaper|background/.test(t)||/^(?:wallpaper|background)/.test(t):true)){
     const k=!m[1]||/mix|every|all/.test(m[1])?'mix':/art|paint/.test(m[1])?'art':/nature|landscape/.test(m[1])?'nature':/animal|wild/.test(m[1])?'animals':/winter|snow/.test(m[1])?'winter':/coz|cos/.test(m[1])?'cozy':/cit/.test(m[1])?'cities':/ocean|beach/.test(m[1])?'ocean':/canada/.test(m[1])?'canada':'space';
-    NM.set('wltheme',k);NM.set('wlon',true);WL.next=null;wlPrep();return `Wallpaper set to ${k==='mix'?'a mix of everything':k}.`}
+    NM.set('wltheme',k);NM.set('wlon',true);WL.next=null;wlPrep();return `Wallpaper set to ${k==='mix'?'a mix of scenery and animals':k}.`}
   if(/^(?:turn off|hide|skip|stop|no more|get rid of) (?:the )?(?:wallpaper|clock screen|picture page)$/.test(t)){NM.set('wlon',false);return 'Okay, no more wallpaper page. Say "turn on the wallpaper" to bring it back.'}
   if(/^(?:turn on|show|bring back) (?:the )?(?:wallpaper|clock screen|picture page)$/.test(t)){NM.set('wlon',true);wlPrep();showFor('wall');return 'Wallpaper is back.'}
   if(/^(?:next|new|another|different|change the) (?:picture|wallpaper|photo|background)$/.test(t)){WL.next=null;wlFetch().then(r=>{if(r){WL.next=r;showFor('wall')}});return 'Finding a new one.'}
@@ -14016,7 +14019,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 599';
+document.getElementById('ver').textContent='build nova 600';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
