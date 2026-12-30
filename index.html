@@ -6112,9 +6112,10 @@ function renderComing(){
   const gms=[];try{(HUB&&HUB.next||[]).forEach(g=>gms.push({...g,tm:'Leafs',c:'#3b7bff',lg:(HUB.logo||'')}));(KH&&KH.next||[]).forEach(g=>gms.push({...g,tm:'Knights',c:'#21a35d'}));if(wjOn())wjCan().filter(g=>g.st!=='post'||g.date.toDateString()===now.toDateString()).forEach(g=>gms.push({start:g.start,home:g.h==='CAN',neu:1,opp:wjN(g.opp),logo:wjFlag(g.opp),nets:['TSN'],tm:'Canada',c:'#e8323c'}))}catch(e){}
   const wk=gms.filter(g=>{const n=daysUntil(new Date(g.start));return n>=0&&n<=7}).sort((a,b)=>new Date(a.start)-new Date(b.start)).slice(0,4);
   /* a game that's on (or just finished) shows the score instead of "tonight at 7" */
-  const gLive=g=>{try{const d=new Date(g.start),o=String(g.opp||'').toLowerCase().split(/\s+/).filter(w=>w.length>2);if(!o.length)return null;
-    for(const r of lastRes)for(const x of r.games){if(!isFav(r.L,x)||x.state==='pre'||x.date.toDateString()!==d.toDateString())continue;
-      const nm=[x.fA,x.fH,x.nA,x.nH,x.A,x.H].join(' ').toLowerCase();if(!o.some(w=>nm.includes(w)))continue;
+  /* by league and day, never by name: "ANA" is inside "Canada", so the Leafs once got Canada's score (Dec 29) */
+  const gLive=g=>{try{const d=new Date(g.start),lg=g.tm==='Canada'?'wjc':g.tm==='Knights'?'hockeytech':'espn';
+    for(const r of lastRes)for(const x of r.games){if(r.L.type!==lg||(lg==='espn'&&r.L.league!=='nhl')||!isFav(r.L,x)||x.state==='pre'||Math.abs(x.date-d)>6*3600e3)continue;
+      
       const us=g.home?x.sH:x.sA,them=g.home?x.sA:x.sH;return {live:x.state==='in',us:+us||0,them:+them||0,det:x.det||''}}}catch(e){}return null};
   const gScore=(g,L)=>`<span class="cu-sc${L.live?' lv':''}">${L.live?'<i></i>LIVE '+L.us+'–'+L.them:'FINAL '+scW(L.us,L.them)}${L.live&&L.det?' · '+esc(L.det):''}</span>`;
   const gmN2=()=>`<div class="card stcard cgm" id="gmCard"><h2>Games this week</h2><div class="n2mu">${wk.map(g=>{const d=new Date(g.start),n=daysUntil(d);
@@ -14015,7 +14016,7 @@ async function owwBoot(){
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 598';
+document.getElementById('ver').textContent='build nova 599';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
