@@ -5740,8 +5740,10 @@ async function kcam(d){const m=await kcOpen(d);if(!m||!m.id)return;if(m.bye){if(
     if(!pic){const me=++KC.snap,k=hlKey(),one=async()=>{const q=await fetch(hlBase()+'/snapshot?t='+Date.now(),{cache:'no-store',headers:k?{'X-Nova-Sk':k}:{}});if(!q.ok)throw new Error('off');pic=await createImageBitmap(await q.blob())};
       await one();(async()=>{while(KC.snap===me){await new Promise(z=>setTimeout(z,150));try{await one()}catch(e){await new Promise(z=>setTimeout(z,1000))}}})()}
     if(!mine())return;const W=()=>pic.naturalWidth||pic.width,H=()=>pic.naturalHeight||pic.height;
-    if(!(H()>W()*1.05)&&/desk|imac|facetime/i.test(String(st.camera.kind||st.camera.source||st.camera.name||'')))throw new Error('desk');   /* the office camera is never shown in the kitchen */
-    const z=Math.min(1,1280/Math.max(W(),H())),cv=document.createElement('canvas');cv.width=Math.round(W()*z);cv.height=Math.round(H()*z);const x=cv.getContext('2d'),dr=()=>{try{x.drawImage(pic,0,0,cv.width,cv.height)}catch(e){}};dr();KC.iv=setInterval(dr,100);
+    /* HALLWAY ONLY, never the office. The hallway camera is the only one mounted upright, so only an upright picture is ever passed on. This is checked
+       again on every frame, right before it's copied, so switching Sentinel to the office camera while someone is watching sends nothing and ends the view. */
+    const hall=()=>H()>W()*1.05;if(!hall())throw new Error('desk');
+    const z=Math.min(1,1280/Math.max(W(),H())),cv=document.createElement('canvas');cv.width=Math.round(W()*z);cv.height=Math.round(H()*z);const x=cv.getContext('2d'),dr=()=>{if(!mine()||!pic)return;if(!hall()){x.fillRect(0,0,cv.width,cv.height);kcStop();say({err:'desk'});KC.id='';fmDiag('kitchen camera: not the hallway any more, stopped');return}try{x.drawImage(pic,0,0,cv.width,cv.height)}catch(e){}};dr();KC.iv=setInterval(dr,100);
     const pc=KC.pc=new RTCPeerConnection();pc.onconnectionstatechange=()=>{if(KC.pc===pc&&/failed|closed|disconnected/.test(pc.connectionState))kcStop()};
     await pc.setRemoteDescription({type:'offer',sdp:m.sdp});cv.captureStream(10).getVideoTracks().forEach(t=>pc.addTrack(t));await pc.setLocalDescription(await pc.createAnswer());
     await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,2500)});
@@ -14294,7 +14296,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 609';
+document.getElementById('ver').textContent='build nova 610';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
