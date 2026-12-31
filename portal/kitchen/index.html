@@ -33,9 +33,338 @@ h2{font-size:24px;font-weight:650;margin-bottom:14px}.sc{overflow-y:auto;scrollb
 <section class="s" id="cam"><header><button class="bk" data-go="back" aria-label="Back" data-i="chevron-left"></button><h1>Cameras</h1><time></time></header><div id="cs"></div><video id="cv" muted playsinline autoplay></video><div id="cm"><p></p><button>Try again</button></div></section>
 <section class="s" id="pics"><div id="pw"></div><p id="pm"></p><div id="pb"><img alt=""></div><button class="bk" data-go="back" aria-label="Back" data-i="chevron-left"></button><div id="pc"></div></section>
 <section class="s" id="jar"><header><button class="bk" data-go="back" aria-label="Back" data-i="chevron-left"></button><h1>Money jar</h1><time></time></header><div class="mny"></div><div class="jr"></div></section>
-<div id="vo"><div id="vr"></div><div id="vt"></div></div><div id="vl"></div><div id="to"></div><div id="ask"><form><label></label><input autocomplete="off" maxlength="60" enterkeyhint="done"><div><button type="button" class="c">Cancel</button><button class="p">Save</button></div></form></div><div id="al"><p>Timer</p><b></b><button>Stop</button></div></div><div id="dim"></div><script>(()=>{const IC={"shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","cooking-pot":"<path d=\"M2 12h20\" /> <path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"m4 8 16-4\" /> <path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />","calendar-days":"<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />","music":"<path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" />","piggy-bank":"<path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\" /> <path d=\"M2 9v1c0 1.1.9 2 2 2h1\" /> <path d=\"M16 11h.01\" />","cloud-sun":"<path d=\"M12 2v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"M20 12h2\" /> <path d=\"m19.07 4.93-1.41 1.41\" /> <path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /> <path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","tv":"<rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /> <polyline points=\"17 2 12 7 7 2\" />","fan":"<path d=\"M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z\" /> <path d=\"M12 12v.01\" />","plug":"<path d=\"M12 22v-5\" /> <path d=\"M9 8V2\" /> <path d=\"M15 8V2\" /> <path d=\"M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z\" />","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" /> <rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />","mic":"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />","milk":"<path d=\"M8 2h8\" /> <path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\" /> <path d=\"M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0\" />","egg":"<path d=\"M12 22c6.23-.05 7.87-5.57 7.5-10-.36-4.34-3.95-9.96-7.5-10-3.55.04-7.14 5.66-7.5 10-.37 4.43 1.27 9.95 7.5 10z\" />","sandwich":"<path d=\"m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777\" /> <path d=\"M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25\" /> <path d=\"M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9\" /> <path d=\"m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2\" /> <rect width=\"20\" height=\"4\" x=\"2\" y=\"11\" rx=\"1\" />","banana":"<path d=\"M4 13c3.5-2 8-2 10 2a5.5 5.5 0 0 1 8 5\" /> <path d=\"M5.15 17.89c5.52-1.52 8.65-6.89 7-12C11.55 4 11.5 2 13 2c3.22 0 5 5.5 5 8 0 6.5-4.2 12-10.49 12C5.11 22 2 22 2 20c0-1.5 1.14-1.55 3.15-2.11Z\" />","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\" /> <path d=\"M10 2c1 .5 2 2 2 5\" />","carrot":"<path d=\"M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46\" /> <path d=\"M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z\" /> <path d=\"M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z\" />","beef":"<circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\" /> <path d=\"M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z\" /> <path d=\"m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\" />","croissant":"<path d=\"m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z\" /> <path d=\"m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83\" /> <path d=\"M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4\" /> <path d=\"m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2\" /> <path d=\"M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5\" />","cookie":"<path d=\"M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5\" /> <path d=\"M8.5 8.5v.01\" /> <path d=\"M16 15.5v.01\" /> <path d=\"M12 12v.01\" /> <path d=\"M11 17v.01\" /> <path d=\"M7 14v.01\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />","cloud-fog":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 17H7\" /> <path d=\"M17 21H9\" />","cloud-drizzle":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 19v1\" /> <path d=\"M8 14v1\" /> <path d=\"M16 19v1\" /> <path d=\"M16 14v1\" /> <path d=\"M12 21v1\" /> <path d=\"M12 16v1\" />","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />","cloud-snow":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 15h.01\" /> <path d=\"M8 19h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M12 21h.01\" /> <path d=\"M16 15h.01\" /> <path d=\"M16 19h.01\" />","cloud-lightning":"<path d=\"M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973\" /> <path d=\"m13 12-3 5h4l-3 5\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />","volume-1":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" />","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />","radio":"<path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\" /> <path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\" /> <path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\" />","cloud-moon":"<path d=\"M10.188 8.5A6 6 0 0 1 16 4a1 1 0 0 0 6 6 6 6 0 0 1-3 5.197\" /> <path d=\"M13 16a3 3 0 1 1 0 6H7a5 5 0 1 1 4.9-6Z\" />","waves":"<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" /> <path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" /> <path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" />","flame-kindling":"<path d=\"M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2Z\" /> <path d=\"m5 22 14-4\" /> <path d=\"m5 18 14 4\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />"},JP='M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z';
+<div id="vo"><div id="vr"></div><div id="vt"></div></div><div id="vl"></div><div id="to"></div><div id="ask"><form><label></label><input autocomplete="off" maxlength="60" enterkeyhint="done"><div><button type="button" class="c">Cancel</button><button class="p">Save</button></div></form></div><div id="al"><p>Timer</p><b></b><button>Stop</button></div></div><div id="dim"></div><script>(()=>{/* ===== The kitchen's own Nova. It never loads the office dashboard. It fetches its own weather, calendar and photos from the family relay, keeps its own timers,
+   plays its own radio and has its own ears. Four things belong to the house and are asked for over the private channel: the lights, the hallway camera,
+   Rosemary's jar, and the grocery list that's also on the phones. ===== */
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const SECRETS=(()=>{const h=new URLSearchParams(location.hash.slice(1)),o={};['calkey','topic','relay','bus'].forEach(k=>{const v=h.get(k);if(v)ls('nova-'+k,v.trim());o[k]=(v||ls('nova-'+k)||'').trim()});return o})();
+const CFG=Object.assign({lat:0,lon:0,home:{rooms:[]}},(()=>{try{return JSON.parse(ls('nk-cfg')||'{}')}catch(e){return {}}})());CFG.bus=SECRETS.bus;
+const NM={get:(k,d)=>{try{const v=ls('nk-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>ls('nk-'+k,JSON.stringify(v))};
+const WL={seen:NM.get('seen',[])},AUD={kind:'',label:'',sub:'',vol:NM.get('vol',.6),nodes:[],el:null,ctx:null,g:null,off:0};
+const relayBase=()=>SECRETS.relay.replace(/\/+$/,''),fmDiag=()=>{},audPill=()=>{},audMusicPause=()=>{},reply=t=>{if(window.__toast)window.__toast(t)};
+const get=(p,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);return fetch(relayBase()+p,{cache:'no-store',headers:{'X-Nova-Key':SECRETS.calkey},signal:c.signal}).finally(()=>clearTimeout(t))};
+const tfetch=(u,ms=8000)=>{let t;return Promise.race([fetch(u),new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
+const dayStart=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const icsText=v=>v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();
+function icsDate(v,p){
+  const m=String(v).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return new Date(NaN);
+  const a=[+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)];
+  return m[7]?new Date(Date.UTC(...a)):new Date(...a);
+}
+function icsParse(txt){
+  const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),evs=[];let cur=null;
+  for(const ln of lines){
+    if(ln==='BEGIN:VEVENT'){cur={ex:[]};continue}
+    if(ln==='END:VEVENT'){if(cur&&cur.start&&!isNaN(cur.start))evs.push(cur);cur=null;continue}
+    if(!cur)continue;
+    const i=ln.indexOf(':');if(i<0)continue;
+    const [name,...ps]=ln.slice(0,i).split(';'),val=ln.slice(i+1),P=Object.fromEntries(ps.map(x=>x.split('=')));
+    if(name==='DTSTART'){cur.start=icsDate(val,P);cur.allDay=P.VALUE==='DATE'||/^\d{8}$/.test(val)}
+    else if(name==='DTEND')cur.end=icsDate(val,P);
+    else if(name==='SUMMARY')cur.title=icsText(val);
+    else if(name==='LOCATION')cur.loc=icsText(val);
+    else if(name==='DESCRIPTION'){const d=icsText(val);cur.desc=d.slice(0,600);const L=d.match(/https:\/\/(?:teams\.microsoft\.com\/l\/meetup-join|[\w.-]*zoom\.us\/[jw]|meet\.google\.com)\/[^\s<>"')]+/i);if(L&&!cur.link)cur.link=L[0]}
+    else if(name==='X-MICROSOFT-SKYPETEAMSMEETINGURL'||name==='X-MICROSOFT-ONLINEMEETINGEXTERNALLINK'||(name==='URL'&&/teams|zoom|meet\.google/i.test(val)))cur.link=val.trim();
+    else if(name==='ATTENDEE'){cur.att=(cur.att||0)+1;const cn=(P.CN||'').replace(/^"|"$/g,'').trim();if(cn&&!/@/.test(cn)){cur.who=cur.who||[];if(cur.who.length<6)cur.who.push(cn.split(/\s+/)[0])}}
+    else if(name==='RRULE')cur.rr=Object.fromEntries(val.split(';').map(x=>x.split('=')));
+    else if(name==='EXDATE')val.split(',').forEach(x=>cur.ex.push(icsDate(x,P).getTime()));
+    else if(name==='RECURRENCE-ID')cur.rid=icsDate(val,P).getTime();
+    else if(name==='UID')cur.uid=val;
+    else if(name==='STATUS')cur.status=val;
+  }
+  return evs;
+}
+function icsExpand(evs,from,to){
+  const out=[],over=new Set(),DOW=['SU','MO','TU','WE','TH','FR','SA'];
+  evs.forEach(e=>{if(e.rid)over.add(e.uid+'|'+e.rid)});
+  for(const e of evs){
+    if(/CANCEL/i.test(e.status||''))continue;
+    const dur=e.end&&!isNaN(e.end)?e.end-e.start:(e.allDay?864e5:0);
+    const add=st=>{const en=new Date(st.getTime()+dur);if(st<to&&(en>from||st>=from))out.push({title:e.title||'(No title)',loc:e.loc||'',desc:e.desc||'',start:st,end:en,allDay:e.allDay})};
+    if(!e.rr||e.rid){add(e.start);continue}
+    const r=e.rr,iv=+(r.INTERVAL||1),count=r.COUNT?+r.COUNT:Infinity,until=r.UNTIL?icsDate(r.UNTIL):null;
+    const byday=r.BYDAY?r.BYDAY.split(','):null,bymd=r.BYMONTHDAY?r.BYMONTHDAY.split(',').map(Number):null,bymon=r.BYMONTH?r.BYMONTH.split(',').map(Number):null;
+    const s=e.start,s0=dayStart(s),wk0=new Date(s0);wk0.setDate(wk0.getDate()-((wk0.getDay()+6)%7));
+    const nth=(c,d)=>{const m=c.match(/^([+-]?\d+)?([A-Z]{2})$/);if(!m||m[2]!==DOW[d.getDay()])return false;if(!m[1])return true;const k=+m[1];
+      if(k>0)return Math.ceil(d.getDate()/7)===k;const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Math.ceil((dim-d.getDate()+1)/7)===-k};
+    const match=d=>{
+      const days=Math.round((d-s0)/864e5);
+      if(r.FREQ==='DAILY')return days%iv===0&&(!byday||byday.some(c=>nth(c,d)))&&(!bymon||bymon.includes(d.getMonth()+1));
+      if(r.FREQ==='WEEKLY'){const w=Math.floor(Math.round((d-wk0)/864e5)/7);return w%iv===0&&(byday?byday.some(c=>nth(c,d)):d.getDay()===s.getDay())}
+      if(r.FREQ==='MONTHLY'){const mo=(d.getFullYear()-s.getFullYear())*12+d.getMonth()-s.getMonth();if(mo%iv)return false;
+        if(bymd)return bymd.some(x=>x>0?x===d.getDate():new Date(d.getFullYear(),d.getMonth()+1,0).getDate()+1+x===d.getDate());
+        if(byday)return byday.some(c=>nth(c,d));return d.getDate()===s.getDate()}
+      if(r.FREQ==='YEARLY'){if((d.getFullYear()-s.getFullYear())%iv)return false;if(!(bymon||[s.getMonth()+1]).includes(d.getMonth()+1))return false;
+        if(byday)return byday.some(c=>nth(c,d));if(bymd)return bymd.includes(d.getDate());return d.getDate()===s.getDate()}
+      return false};
+    let n=0,guard=0;
+    for(const d=new Date(s0);d<to&&guard<40000;d.setDate(d.getDate()+1),guard++){
+      const st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),s.getHours(),s.getMinutes(),s.getSeconds());
+      if(until&&st>until)break;
+      if(!match(d))continue;
+      if(++n>count)break;
+      if(e.ex.includes(st.getTime())||e.ex.includes(dayStart(st).getTime())||over.has(e.uid+'|'+st.getTime()))continue;
+      add(st);
+    }
+  }
+  return out.sort((a,b)=>a.start-b.start||(b.allDay-a.allDay));
+}
+const AUD_RB=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+const AUD_ALIAS=[[/\b(?:am ?640|640(?: ?am)?(?: news)?|global news(?: radio)?|cfiq)\b/,'CFIQ'],[/\b(?:cfrb|newstalk ?1010|news ?talk ?1010|1010)\b/,'CFRB'],[/\b(?:680(?: news)?|city ?news ?680|cftr)\b/,'CFTR'],
+  [/\bcbc music\b|\bcbc 2\b/,'CBC Music Eastern'],[/\bcbc(?: radio)?(?: one| 1)?\b/,'CBC Radio One - Toronto'],[/\btsn(?: 1050)?\b|\b1050\b/,'CHUM TSN 1050'],[/\bsportsnet ?590|\bthe fan(?: 590)?\b|\bfan ?590\b|\b590\b/,'Sportsnet 590 The Fan'],
+  [/\bjazz ?fm\b|\bcjrt\b/,'CJRT'],[/\bclassical(?: ?96(?:\.3)?)?\b/,'CFMZ'],[/\bq ?107\b/,'CILQ'],[/\bchfi\b|\b98\.1\b/,'CHFI'],[/\bthe edge\b|\b102\.1\b|\bcfny\b/,'CFNY'],
+  [/\bkiss(?: ?92(?:\.5)?)?\b/,'KISS 92.5'],[/\bz ?103(?:\.5)?\b/,'Z103.5'],[/\bindie ?88\b/,'Indie88'],[/\bboom(?: ?97(?:\.3)?)?\b/,'CHBM'],[/\bfm ?96\b|\b95\.9\b/,'CFPL-FM'],[/\bam ?980\b|\b980\b/,'CFPL-AM']];
+async function audRadio(q){q=String(q||'').toLowerCase().replace(/\b(?:the|radio|station|on the|please|some)\b/g,' ').replace(/\s+/g,' ').trim();
+  if(!q){const L=NM.get('audlast',null);if(L&&L.url)return audStream(L.url,'radio',L.label,L.sub).then(e=>e||`Here's ${L.label}.`);q='cbc'}
+  let name=q;for(const [re,n] of AUD_ALIAS)if(re.test(q)){name=n;break}
+  const tryOne=async(base,nm)=>{const r=await tfetch(`${base}/json/stations/search?name=${encodeURIComponent(nm)}&limit=40&hidebroken=true&order=clickcount&reverse=true`,7000);return r.json()};
+  let L=[];for(const b of AUD_RB){try{L=await tryOne(b,name);if(!L.length&&name!==q)L=await tryOne(b,q);if(!L.length){const short=name.replace(/\b(?:fm|am|\d+(?:\.\d)?)\b/g,'').trim();if(short&&short!==name)L=await tryOne(b,short)}break}catch(e){}}
+  let ok=L.filter(s=>/^https?:/.test(s.url_resolved||''));{const NA=ok.filter(s=>s.countrycode==='CA'||s.countrycode==='US');ok=NA.length||/\b(?:bbc|uk|british|england|ireland|irish|australia|france|french|germany|german|italy|italian|spain|spanish|mexico)\b/.test(q)?(NA.length?NA:ok):[]}const sc=s=>(+s.hls?-6:0)+(/^https:/.test(s.url_resolved)?2:0)+(s.countrycode==='CA'?40:s.countrycode==='US'?10:0)+(/ontario/i.test(s.state||'')?25:0)+(/toronto|london|woodstock|kitchener/i.test(s.name+' '+(s.state||''))?8:0)+(/mp3|aac/i.test(s.codec||'')?5:0)+Math.log10(1+(+s.clickcount||0))*3+Math.log10(1+(+s.votes||0));
+  const C=ok.sort((a,b)=>sc(b)-sc(a)).slice(0,3);if(!C.length)return `I couldn't find a station called ${q}. Some stations, like Virgin and Move, aren't in the free station list.`;
+  let last='';for(const st of C){
+    const url=String(st.url_resolved).replace(/^http:\/\/([^/]+?\.streamtheworld\.com):\d+\//,'https://$1/').replace(/^http:/,'https:');
+    const cs=(String(st.name).match(/^(C[A-Z]{3}(?:-[A-Z]{2})?)\b/)||[])[1],FR={CHFI:'CHFI 98.1',CFRB:'Newstalk 1010',CFTR:'CityNews 680',CFIQ:'Global News Radio 640','CFPL-AM':'AM980 London','CFPL-FM':'FM96 London',CILQ:'Q107',CHUM:'TSN 1050',CFNY:'102.1 The Edge',CHBM:'Boom 97.3',CFMZ:'Classical 96.3'};
+    const label=FR[cs]||String(st.name).replace(/^C[A-Z]{3}(?:-[A-Z]{2})?\s+/,'').replace(/\s+-\s*(?=[A-Z][a-z]+,\s*ON)/,' ').replace(/^(\d+(?:\.\d)?)-(\w)/,'$1 $2').replace(/"/g,'').replace(/\s*\([^)]*\)\s*$/,'').replace(/,?\s*(?:Toronto|London|Ottawa)?,?\s*ON\s*$/,'').trim().slice(0,40)||st.name,sub=[st.state,st.country].filter(Boolean).join(', ');
+    const e=await audStream(url,'radio',label,sub);if(!e){NM.set('audlast',{url,label,sub});return `Here's ${label}.`}last=e}
+  return last}
+const AUD_SLEEP={snow:'Snowy night',evening:'Evening breeze',rain:'Rain',thunderstorm:'Thunderstorm',ocean:'Ocean waves',stream:'Babbling brook',fireplace:'Fireplace',fan:'Fan',white:'White noise',pink:'Pink noise',brown:'Brown noise'};
+function audNoise(c,kind){const n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let last=0,p=[0,0,0,0,0,0,0];
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else if(kind==='pink'){p[0]=.99886*p[0]+w*.0555179;p[1]=.99332*p[1]+w*.0750759;p[2]=.969*p[2]+w*.153852;p[3]=.8665*p[3]+w*.3104856;p[4]=.55*p[4]+w*.5329522;p[5]=-.7616*p[5]-w*.016898;d[i]=(p[0]+p[1]+p[2]+p[3]+p[4]+p[5]+p[6]+w*.5362)*.11;p[6]=w*.115926}else d[i]=w*.5}
+  const s=c.createBufferSource();s.buffer=b;s.loop=true;return s}
+function audSleep(kind,mins,amb){audStop(true);if(!amb)audMusicPause();const A=window.AudioContext||window.webkitAudioContext;if(!A)return "Sound isn't available here.";
+  const c=AUD.ctx||(AUD.ctx=new A());if(c.state==='suspended')c.resume();const g=c.createGain();g.gain.value=0;g.connect(c.destination);AUD.g=g;const N=[g];
+  const WB=audNoise(c,'white').buffer,hit=()=>{const x=c.createBufferSource();x.buffer=WB;x.loop=true;return x},tk=(f)=>{const x=c.createBiquadFilter();x.type='bandpass';x.frequency.value=f;x.Q.value=.7;return x};
+  const chain=(src,...fs)=>{let x=src;fs.forEach(f=>{x.connect(f);x=f});return x};
+  const filt=(type,f,q)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;N.push(x);return x};
+  const lfo=(rate,depth,target,base)=>{const o=c.createOscillator(),og=c.createGain();o.frequency.value=rate;og.gain.value=depth;o.connect(og).connect(target);target.value=base;o.start();N.push(o,og)};
+  const layer=(noise,vol,...fs)=>{const s=audNoise(c,noise),lg=c.createGain();lg.gain.value=vol;chain(s,...fs).connect(lg);lg.connect(g);s.start();N.push(s,lg);return lg};
+  if(kind==='rain'||kind==='thunderstorm'){layer('pink',.9,filt('highpass',500),filt('lowpass',7000));layer('white',.12,filt('bandpass',3500,.6));
+    const dr=()=>{if(!AUD.kind)return;const s=hit(),e=c.createGain(),f=tk(1500+Math.random()*3500);e.gain.value=0;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.14*Math.random(),t+.004);e.gain.exponentialRampToValueAtTime(.001,t+.05);s.start(t,Math.random()*3);s.stop(t+.07)};
+    AUD.crk=setInterval(()=>{for(let i=0;i<3;i++)setTimeout(dr,Math.random()*200)},180);
+    if(kind==='thunderstorm'){const th=()=>{if(AUD.kind!=='sleep')return;const s=audNoise(c,'brown'),e=c.createGain(),f=filt('lowpass',140);s.connect(f).connect(e).connect(g);const t=c.currentTime,d=3+Math.random()*4;
+        e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(1.6,t+.4+Math.random());e.gain.exponentialRampToValueAtTime(.001,t+d);s.start(t);s.stop(t+d+.1);AUD.thT=setTimeout(th,15000+Math.random()*30000)};AUD.thT=setTimeout(th,4000)}}
+  else if(kind==='ocean'){const lg=layer('brown',.9,filt('lowpass',700));lfo(.075,.45,lg.gain,.55);const lg2=layer('pink',.25,filt('highpass',800),filt('lowpass',3000));lfo(.075,.22,lg2.gain,.25)}
+  else if(kind==='stream'){const lg=layer('white',.35,filt('bandpass',1800,.7),filt('lowpass',5000));lfo(.9,.08,lg.gain,.35);layer('pink',.4,filt('lowpass',900))}
+  else if(kind==='fireplace'){layer('brown',.8,filt('lowpass',400));const cr=()=>{if(!AUD.kind)return;const s=hit(),e=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1500;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(.4*Math.random(),t);e.gain.exponentialRampToValueAtTime(.001,t+.02+Math.random()*.05);s.start(t,Math.random()*3);s.stop(t+.1)};
+    AUD.crk=setInterval(()=>{if(Math.random()<.5)cr();if(Math.random()<.15)setTimeout(cr,60)},120)}
+  else if(kind==='snow'){   /* snowy night: low winter wind that gusts, a faint whistle, and a quiet fire crackling inside */
+    const w=layer('brown',.7,filt('lowpass',520));lfo(.06,.35,w.gain,.55);
+    const wh=layer('pink',.12,filt('bandpass',750,2.5));lfo(.045,.1,wh.gain,.1);
+    const cr=()=>{if(!AUD.kind)return;const s=hit(),e=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1800;s.connect(f).connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(.12*Math.random(),t);e.gain.exponentialRampToValueAtTime(.001,t+.02+Math.random()*.04);s.start(t,Math.random()*3);s.stop(t+.08)};
+    AUD.crk=setInterval(()=>{if(Math.random()<.25)cr()},160)}
+  else if(kind==='evening'){   /* sunset: a soft breeze and crickets */
+    const w=layer('pink',.35,filt('lowpass',900));lfo(.08,.15,w.gain,.3);
+    const ck=()=>{if(!AUD.kind)return;const o=c.createOscillator(),e=c.createGain();o.frequency.value=4300+Math.random()*400;o.connect(e).connect(g);const t=c.currentTime;e.gain.setValueAtTime(0,t);
+      for(let i=0;i<3;i++){e.gain.setValueAtTime(.025,t+i*.05);e.gain.setValueAtTime(0,t+i*.05+.025)}o.start(t);o.stop(t+.2)};
+    AUD.crk=setInterval(()=>{if(Math.random()<.35)ck()},400)}
+  else if(kind==='fan'){layer('brown',1,filt('lowpass',800));layer('pink',.15,filt('bandpass',230,3))}
+  else layer(kind,kind==='white'?.5:kind==='brown'?1:.9);
+  AUD.nodes=N;AUD.kind='sleep';AUD.label=AUD_SLEEP[kind]||'Sleep sounds';AUD.sub='sleep sounds';AUD.off=mins?Date.now()+mins*60000:0;audLevel();audPill();try{fmDiag('player: sleep '+kind)}catch(e){}
+  return `${AUD.label}${mins?` for ${mins>=60&&mins%60===0?(mins/60)+' hour'+(mins>60?'s':''):mins+' minutes'}`:''}. Say stop when you're done.`}
+async function audStream(url,kind,label,sub,startAt){audStop(true);audMusicPause();const el=AUD.el||(AUD.el=new Audio());
+  if(!el._wired){el._wired=1;el.addEventListener('error',()=>{if(AUD.stopping||!AUD.kind||AUD.kind==='sleep')return;const k=AUD.label;audStop(true);reply(`${k} won't play right now. The stream might be down.`)})}
+  AUD.kind=kind;AUD.label=label;AUD.sub=sub||'';AUD.url=url;el.volume=AUD.vol;
+  if(/\.m3u8(\?|$)|\/hls\/|playlist\.m3u/i.test(url)&&el.canPlayType('application/vnd.apple.mpegurl')!=='probably'){
+    try{if(!window.Hls)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+      const h=new Hls({lowLatencyMode:false});AUD.hls=h;h.on(Hls.Events.ERROR,(x,d)=>{if(d.fatal&&AUD.kind===kind&&!AUD.stopping){const k=AUD.label;audStop(true);reply(`${k} won't play right now. The stream might be down.`)}});h.loadSource(url);h.attachMedia(el)}
+    catch(e){audStop(true);return `I couldn't start ${label}.`}}
+  else el.src=url;try{if(startAt)el.currentTime=startAt}catch(e){}
+  try{await el.play()}catch(e){if(AUD.kind===kind){audStop(true);return `I couldn't start ${label}.`}}
+  if(startAt){try{el.currentTime=startAt}catch(e){}}audPill();try{fmDiag(`player: ${kind} ${label}`)}catch(e){}return ''}
+const WL_BAD=/\b(eat|eating|prey|kill|killed|carcass|hunt|hunting|dead|death|mating|copulat|skull|bone|bones|skeleton|fossil|blood|wound|nude|naked|crucifi|martyr|execution|battle|war\b|corpse|taxiderm|specimen|museum|zoo)\b/i;
+const WL_FOLK=/\b(m[ae]n|wom[ae]n|person|people|boys?|girls?|child|children|kids?|family|portrait|tourists?|hikers?|climbers?|fisherm[ae]n|farmers?|soldiers?|crew|astronauts?|spacecraft|satellite|nasa)\b/i;
+const WL_NAT=['Featured pictures of landscapes','Featured pictures of mountains','Featured pictures of lakes','Featured pictures of waterfalls','Featured pictures of sunsets','Featured pictures of forests','Featured pictures of coasts','Featured pictures of flowers'];
+const wlPick=a=>a[Math.floor(Math.random()*a.length)];
+const wlClean=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\s+/g,' ').trim();
+async function wlCommons(cats){const cat=wlPick(cats),api='https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query';
+  const s=await tfetch(`${api}&list=search&srnamespace=6&srlimit=50&srinfo=totalhits&srsearch=${encodeURIComponent(`deepcat:"${cat}" filetype:bitmap`)}`,9000).then(r=>r.json());
+  const tot=(s.query&&s.query.searchinfo.totalhits)||0;let L=(s.query&&s.query.search)||[];
+  if(tot>60){const off=Math.floor(Math.random()*Math.min(tot-50,950));const s2=await tfetch(`${api}&list=search&srnamespace=6&srlimit=50&sroffset=${off}&srsearch=${encodeURIComponent(`deepcat:"${cat}" filetype:bitmap`)}`,9000).then(r=>r.json()).catch(()=>null);if(s2&&s2.query&&s2.query.search.length)L=s2.query.search}
+  L=L.filter(x=>!WL_BAD.test(x.title)&&!WL_FOLK.test(x.title)&&!WL.seen.includes(x.title));if(!L.length)return null;
+  for(let n=0;n<4;n++){const f=wlPick(L);const j=await tfetch(`${api}&titles=${encodeURIComponent(f.title)}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlheight=1920&iiextmetadatafilter=ObjectName|Artist|LicenseShortName|ImageDescription`,9000).then(r=>r.json()).catch(()=>null);
+    const ii=j&&Object.values(j.query.pages)[0].imageinfo&&Object.values(j.query.pages)[0].imageinfo[0];if(!ii||ii.width<900||ii.height<700)continue;const M=ii.extmetadata||{};
+    const desc=wlClean((M.ImageDescription||{}).value);if(WL_BAD.test(desc)||WL_FOLK.test(desc))continue;
+    const name=(wlClean((M.ObjectName||{}).value)||f.title.replace(/^File:/,'').replace(/\.\w+$/,'')).replace(/\s+(?:PP|edit|edited|crop|cropped|\d+)$/i,'')||f.title.replace(/^File:/,'').replace(/\.\w+$/,'').replace(/[_]/g,' ');
+    return {url:ii.thumburl||ii.url,title:name.replace(/\s*\((?:[A-Z][a-z]+ ){0,2}[a-z]+\)\s*/,' ').replace(/\s+\d{4}[-\s]\d{2}.*$/,'').replace(/\s{2,}/g,' ').trim().slice(0,70),
+      by:`Photo: ${wlClean((M.Artist||{}).value).slice(0,40)||'Wikimedia Commons'}${(M.LicenseShortName||{}).value?' · '+wlClean(M.LicenseShortName.value):''}`,desc:desc.slice(0,400),key:f.title}}
+  return null}
+class OWWEngine{
+  constructor(ort,s){this.ort=ort;this.s=s;this.raw=new Float32Array(480);this.pend=new Float32Array(0);
+    this.mel=[];for(let i=0;i<76;i++)this.mel.push(new Float32Array(32).fill(1));this.feat=[];this.ms=[];this.wins=[]}
+  static async create(ort,bytes){
+    const o={executionProviders:['wasm'],graphOptimizationLevel:'all'};
+    const m=await ort.InferenceSession.create(bytes.mel,o),e=await ort.InferenceSession.create(bytes.emb,o),w=await ort.InferenceSession.create(bytes.wake,o);
+    return new OWWEngine(ort,{m,e,w});
+  }
+  async push(samples){
+    const p=new Float32Array(this.pend.length+samples.length);p.set(this.pend);p.set(samples,this.pend.length);this.pend=p;
+    const out=[];this.wins=[];
+    while(this.pend.length>=1280){
+      const chunk=this.pend.slice(0,1280);this.pend=this.pend.slice(1280);
+      const t0=performance.now();const sc=await this.step(chunk);out.push(sc);this.wins.push(sc===null?null:this.win);
+      this.ms.push(performance.now()-t0);if(this.ms.length>100)this.ms.shift();
+    }
+    return out;
+  }
+  async step(chunk){
+    const T=this.ort.Tensor,s=this.s,buf=new Float32Array(1760);buf.set(this.raw);
+    for(let i=0;i<1280;i++)buf[480+i]=chunk[i]*32768;
+    this.raw=buf.slice(1280);
+    const mo=await s.m.run({[s.m.inputNames[0]]:new T('float32',buf,[1,buf.length])});
+    const md=mo[s.m.outputNames[0]].data,n=md.length/32;
+    for(let r=0;r<n;r++){const row=new Float32Array(32);for(let c=0;c<32;c++)row[c]=md[r*32+c]/10+2;this.mel.push(row)}
+    if(this.mel.length>200)this.mel.splice(0,this.mel.length-200);
+    const win=new Float32Array(76*32);for(let r=0;r<76;r++)win.set(this.mel[this.mel.length-76+r],r*32);
+    const eo=await s.e.run({[s.e.inputNames[0]]:new T('float32',win,[1,76,32,1])});
+    this.feat.push(Float32Array.from(eo[s.e.outputNames[0]].data));if(this.feat.length>20)this.feat.shift();
+    if(this.feat.length<16)return null;
+    const fin=new Float32Array(16*96);for(let r=0;r<16;r++)fin.set(this.feat[this.feat.length-16+r],r*96);
+    const wo=await s.w.run({[s.w.inputNames[0]]:new T('float32',fin,[1,16,96])});
+    this.win=fin;return wo[s.w.outputNames[0]].data[0];
+  }
+  avgMs(){return this.ms.length?this.ms.reduce((a,b)=>a+b,0)/this.ms.length:0}
+}
+const OWW_WORKLET="class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice());return true}}registerProcessor('oww-cap',P);";
+let kcK=null;
+const kcKey=()=>kcK||(kcK=(async()=>{const e=new TextEncoder(),b=await crypto.subtle.importKey('raw',e.encode(SECRETS.calkey),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:e.encode('nova-kitchen-camera'),iterations:200000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})());
+async function kcSeal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await kcKey(),new TextEncoder().encode(JSON.stringify({...o,t:Date.now()}))));let s='';for(const x of iv)s+=String.fromCharCode(x);for(const x of c)s+=String.fromCharCode(x);return btoa(s)}
+async function kcOpen(d){try{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0)),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await kcKey(),b.slice(12))));return Math.abs(Date.now()-o.t)<120000?o:null}catch(e){return null}}
+const NB={ok:null,wait:null};
+const nbBase=()=>String(CFG.bus||'').replace(/\/$/,'');
+function nbCheck(){if(NB.ok!==null)return Promise.resolve(NB.ok);if(NB.wait)return NB.wait;const b=nbBase();if(!b){NB.ok=false;return Promise.resolve(false)}
+  const ac=new AbortController();setTimeout(()=>ac.abort(),8000);
+  NB.wait=fetch(b+'/bus/ping',{signal:ac.signal,cache:'no-store'}).then(r=>r.json()).then(j=>NB.ok=!!(j&&j.ok)).catch(()=>NB.ok=false).finally(()=>{NB.wait=null});return NB.wait}
+function nbPub(topic,body){return nbCheck().then(ok=>fetch(ok?`${nbBase()}/bus/${topic}`:`https://ntfy.sh/${topic}`,{method:'POST',body}))}
+function nbSub(topic,since,onMsg,onState){nbCheck().then(ok=>{
+  if(!ok){if(!window.EventSource)return;const es=new EventSource(`https://ntfy.sh/${topic}/sse${since?'?since='+since:''}`);
+    es.onopen=()=>onState&&onState(true);es.onerror=()=>onState&&onState(es.readyState===1);es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}onMsg(d)};return}
+  let ws,back=2000,pinger,last=0,rt;
+  const go=()=>{try{ws=new WebSocket(nbBase().replace(/^http/,'ws')+`/bus/${topic}/ws`+(last?'?since='+last:since?'?since='+since:''))}catch(e){rt=setTimeout(go,back);return}
+    ws.onopen=()=>{back=2000;onState&&onState(true);clearInterval(pinger);pinger=setInterval(()=>{try{ws.send('ping')}catch(e){}},30000)};
+    ws.onmessage=e=>{if(e.data==='pong')return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.event==='message'&&d.time)last=Math.max(last,d.time);onMsg(d)};
+    ws.onclose=()=>{clearInterval(pinger);onState&&onState(false);clearTimeout(rt);rt=setTimeout(go,back);back=Math.min(30000,Math.round(back*1.6))};
+    ws.onerror=()=>{try{ws.close()}catch(e){}}};
+  go();
+  /* phones pause pages in the background: reconnect straight away when it comes back */
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ws&&ws.readyState===3){clearTimeout(rt);back=2000;go()}});
+})}
+function hmNames(list){const R={'office light':'Hallway Light'};
+  try{for(const [k,v] of Object.entries((CFG.home&&CFG.home.rename)||{}))R[String(k).toLowerCase()]=v}catch(e){}
+  const have=new Set((list||[]).map(d=>String(d.name||'').toLowerCase()));
+  for(const d of list||[]){const to=R[String(d.name||'').toLowerCase()];if(to&&!have.has(String(to).toLowerCase())){d.hbName=d.name;d.name=to}}
+  return list||[]}
+const hmKind=d=>/\bfan\b/i.test(d.name)?'fan':/roku|\btv\b|television/i.test(d.name)?'tv':d.type;
+
+function audStop(){AUD.stopping=true;try{AUD.hls&&AUD.hls.destroy()}catch(e){}AUD.hls=null;try{if(AUD.el){AUD.el.pause();AUD.el.removeAttribute('src');AUD.el.load()}}catch(e){}AUD.nodes.forEach(n=>{try{n.stop&&n.stop()}catch(e){}try{n.disconnect()}catch(e){}});clearInterval(AUD.crk);clearTimeout(AUD.thT);AUD.nodes=[];AUD.g=null;AUD.kind=AUD.label=AUD.sub='';setTimeout(()=>{AUD.stopping=false},300);return ''}
+function audLevel(){const v=Math.max(0,Math.min(1,AUD.vol*(window._duck?.18:1)));if(AUD.el&&AUD.kind!=='sleep')AUD.el.volume=v;if(AUD.g&&AUD.ctx)AUD.g.gain.setTargetAtTime(v,AUD.ctx.currentTime,.15)}
+const audSave=()=>NM.set('vol',AUD.vol);setInterval(()=>{if(AUD.kind)audLevel()},400);
+/* ---- its own weather, calendar and settings ---- */
+let WXD=null,EV=[],calAt=0,calErr='';
+async function loadCfg(){try{const r=await get('/config');if(!r.ok)return;const j=await r.json(),o={lat:j.lat||0,lon:j.lon||0,home:{rooms:(j.home&&j.home.rooms)||[],rename:(j.home&&j.home.rename)||{}}},t=JSON.stringify(o),n=!CFG.lat;ls('nk-cfg',t);Object.assign(CFG,o);if(n)loadWx()}catch(e){}}
+async function loadWx(){if(!CFG.lat)return;try{const d=await (await tfetch(`https://api.open-meteo.com/v1/forecast?latitude=${CFG.lat}&longitude=${CFG.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&forecast_days=10&timezone=auto`,15000)).json();if(d.current&&d.daily)WXD={c:d.current,dl:d.daily,hr:d.hourly}}catch(e){setTimeout(loadWx,60000)}}
+async function loadCal(){try{const r=await get('/calendar');const t=await r.text();if(r.status===403)throw new Error('The calendar key is wrong');if(!r.ok||!/BEGIN:VCALENDAR/.test(t))throw new Error("The calendar isn't answering");
+  EV=icsExpand(icsParse(t),new Date(dayStart(new Date()).getTime()-2*864e5),new Date(dayStart(new Date()).getTime()+45*864e5)).map(e=>({t:e.title,start:+e.start,end:+(e.end||e.start),all:!!e.allDay}));calAt=Date.now();calErr=''}catch(e){calErr=/^The cal/.test(e.message)?e.message:"The calendar isn't answering";setTimeout(loadCal,120000)}}
+/* ---- messages to the house ---- */
+const T=SECRETS.topic,LIST={list:[],at:0},LT={devs:[],at:0,pend:{}};let JB=null,CC=null;
+function post(o,bad){if(!T){bad&&bad();return}nbPub(T,JSON.stringify(o)).then(r=>{if(r&&r.ok===false)throw 0}).catch(()=>bad&&bad())}
+const each=(k,since,f,st)=>nbSub(T+k,since,d=>{if(d.event&&d.event!=='message')return;try{f(d.message)}catch(e){}},st);
+if(T){each('-tasks','latest',m=>{const j=JSON.parse(m);LIST.list=j.list||[];LIST.at=j.at||Date.now()},ok=>{if(ok)post({tk:{ping:1}})});
+  each('-home','latest',m=>{const j=JSON.parse(m);LT.devs=hmNames((j.devices||[]).map(x=>({name:x.n,type:x.t,on:!!x.on,bri:x.b,reach:x.r!==false})));LT.at=Date.now()},ok=>{if(ok)post({hm:{ping:1}})});
+  each('-bank','',m=>{if(JB)JB(JSON.parse(m))});each('-cam','',m=>{kcOpen(m).then(o=>{if(o&&CC)CC(o)})})}
+/* ---- its own timers: they ring here and nowhere else ---- */
+let TM=NM.get('timers',[]).filter(x=>x.end>Date.now()-9e4);const tsave=()=>NM.set('timers',TM);
+function tk(o,bad){if(o.timer){TM.push({id:Date.now()+Math.floor(Math.random()*999),name:o.name||'',end:Date.now()+o.timer,dur:o.timer});tsave();return}if(o.cancel){TM=TM.filter(x=>x.id!==o.cancel);tsave();return}if(o.dismiss)return;post({tk:o},bad)}
+/* ---- lights: shown right away, put back if the house doesn't confirm ---- */
+function devs(){return LT.devs.map(d=>{const q=LT.pend[d.name];if(!q)return d;const v=q.v;if((v.on==null||d.on===v.on)&&(v.bri==null||Math.abs((d.bri||0)-v.bri)<=3)){delete LT.pend[d.name];return d}return {...d,on:v.bri!=null?true:v.on,bri:v.bri!=null?v.bri:d.bri}})}
+function setLight(n,v,say){const id=Math.random(),undo=t=>{if(LT.pend[n]&&LT.pend[n].id===id){delete LT.pend[n];say&&say(t)}};LT.pend[n]={v,id};post({hm:{n,v}},()=>undo("Couldn't reach the house. "+n+" wasn't changed."));setTimeout(()=>undo(n+" didn't answer."),12000)}
+const lights=()=>{const R=CFG.home.rooms||[],of={},c=s=>String(s).toLowerCase();R.forEach(r=>(r.devices||[]).forEach(n=>{const f=LT.devs.find(d=>c(d.name)===c(n)||(d.hbName&&c(d.hbName)===c(n)));if(f&&!of[f.name])of[f.name]=r.name}));const o=R.map(r=>r.name),ix=x=>{const i=o.indexOf(x);return i<0?99:i};
+  return devs().map(d=>({n:d.name,k:hmKind(d),on:!!d.on,ok:d.reach!==false,b:d.bri,r:of[d.name]||(R.length?'Other':'Lights')})).sort((x,y)=>ix(x.r)-ix(y.r))};
+/* ---- pictures ---- */
+async function scenery(){for(let i=0;i<3;i++){let r=null;try{const j=await (await get('/wall?orient=wide&theme='+(Math.random()<.75?'nature':'animals')+'&seen='+encodeURIComponent(WL.seen.filter(x=>/pexels|pixabay/.test(x)).slice(-40).join(',')),12000)).json();if(j&&j.photo)r={url:j.photo.url,key:j.photo.link}}catch(e){}
+  if(!r)try{r=await wlCommons(WL_NAT)}catch(e){}if(r&&r.url){WL.seen=WL.seen.concat(r.key||r.url).slice(-120);NM.set('seen',WL.seen);return r}}return null}
+let PICS=null;async function pics(){if(PICS&&Date.now()-PICS.at<18e5)return PICS;try{const j=await (await get('/photos')).json();if(j.error)throw 0;PICS={ids:[...new Set((j.files||[]).map(f=>f.id))],msg:j.note||'No photos in the family folder yet.',at:Date.now()};return PICS}catch(e){return PICS||{ids:[],msg:"The photos aren't loading right now."}}}
+window.__nk={
+  tasks:()=>({list:LIST.list,at:LIST.at,timers:TM,ring:[1]}),tk,
+  data:()=>({wx:WXD,calOk:!!calAt,calErr,events:EV,audio:{kind:AUD.kind,label:AUD.label,vol:AUD.vol}}),
+  photo:scenery,pics,play:q=>Promise.resolve(q[0]==='~'?audSleep(q.slice(1),0):audRadio(q)).then(m=>AUD.kind?'':(m||"That didn't start. Try another one.")).catch(()=>"That didn't start. Try another one."),
+  stop:audStop,vol:d=>{AUD.vol=Math.max(.1,Math.min(1,Math.round((AUD.vol+d)*10)/10));audSave();audLevel()},
+  jar:(ok,bad)=>{let d=0;const end=f=>x=>{if(!d){d=1;JB=null;f(x)}};JB=end(ok);post({tk:{bank:1}},end(bad));setTimeout(end(bad),8000)},
+  home:lights,set:setLight,camAsk:(o,bad)=>{kcSeal(o).then(d=>post({tk:{cam:d}},bad)).catch(bad||(()=>{}))},camOn:f=>{CC=f}};
+    var EAR={mode:'off',why:'',ctx:null,ring:[],rn:0,rec:null,log:[],eng:null,acc:[],an:0,busy:0,last:0,asks:[],peak:0,pt:0,h:null,on:1,loud:0,quiet:0,fl:.004,lv:[],slow:0,gen:0},THR=.85,MAYBE=.35;   /* under THR she double-checks with Whisper before lighting up */
+    try{EAR.on=localStorage.getItem('nk-mic')!=='0'?1:0}catch(e){}
+    function elog(t){EAR.log.push([Date.now(),t]);if(EAR.log.length>60)EAR.log.shift()}
+    function emode(m,why){EAR.mode=m;EAR.why=why||'';if(EAR.h)EAR.h.state(m,EAR.why)}
+    function relay(path,body,type,rt,ms){return new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('POST',relayBase()+path);x.setRequestHeader('X-Nova-Key',SECRETS.calkey);x.setRequestHeader('Content-Type',type);x.responseType=rt;x.timeout=ms;
+      x.onload=function(){x.status>=200&&x.status<300?ok(x.response):no(new Error('said '+x.status))};x.onerror=function(){no(new Error('no connection'))};x.ontimeout=function(){no(new Error('too slow'))};x.send(body)})}
+    function wav(L){var n=0,o=44;L.forEach(function(b){n+=b.length});var v=new DataView(new ArrayBuffer(44+n*2)),w=function(p,t){for(var i=0;i<t.length;i++)v.setUint8(p+i,t.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+      var pk=0;L.forEach(function(b){for(var i=0;i<b.length;i++)pk=Math.max(pk,Math.abs(b[i]))});var up=pk>0?Math.max(1,Math.min(20,.6/pk)):1;
+      L.forEach(function(b){for(var i=0;i<b.length;i++,o+=2)v.setInt16(o,Math.max(-1,Math.min(1,b[i]*up))*32767,true)});return new Blob([v.buffer],{type:'audio/wav'})}
+    function hear(L){return relay('/stt?who=Rosemary',wav(L),'audio/wav','json',12000).then(function(j){if(!j||j.error){elog('hearing: '+(j&&j.error||'nothing back'));throw new Error(j&&j.capped?'capped':'stt')}return String(j.text||'').trim()})}
+    var HN=/\b(?:hey|hay|hi|ok|okay|a)?[,.!\s]*(?:n[ou]va|nover|innova|anova|no va)\b[,.!?\s]*/i;
+    function tail(ms){var n=ms*16,o=[],i=EAR.ring.length;while(n>0&&i>0){var b=EAR.ring[--i];o.unshift(b);n-=b.length}return o}
+    function duck(on){window._duck=on?1:0;audLevel();try{NovaApp.duck(window.__novaTok,!!on)}catch(e){}}
+    /* listen for a request. pre: also use the last moment before the wake word was noticed, so "hey Nova add milk" in one breath isn't cut */
+    function arm(pre){if(EAR.mode==='off')return;EAR.gen++;EAR.rec=pre?tail(1300):[];EAR.t0=Date.now();EAR.loud=0;EAR.quiet=0;EAR.said=0;var s=EAR.lv.slice().sort(function(a,b){return a-b});EAR.fl=Math.max(.0008,s.length?s[Math.floor(s.length*.3)]:.004);duck(1);emode('listen')}
+    function rest(){EAR.rec=null;duck(0);EAR.last=Date.now();if(EAR.mode!=='off')emode('idle')}
+    function strip(t){var m=t.match(HN),c=m&&m.index<14?t.slice(m.index+m[0].length):t;return c.replace(/^[\s,.!?-]+/,'').trim()}
+    function finish(){var L=EAR.rec;EAR.rec=null;run(hear(L))}
+    function run(P){var g=EAR.gen;emode('think');
+      P.then(function(t){if(g!==EAR.gen)return;var c=strip(t);elog('heard "'+t.slice(0,90)+'"');
+        if(!c||/^(?:you|thank you\.?|thanks for watching.*|bye\.?|\.+)$/i.test(c)){EAR.h.answer("Sorry, I didn't catch that.",0).then(rest,rest);return}
+        return EAR.h.cmd(c).then(function(a){if(g!==EAR.gen)return;elog('said "'+String(a&&a.say||'').slice(0,90)+'"');emode('speak');return EAR.h.answer(a&&a.say||'',a&&a.show).then(function(){if(g!==EAR.gen)return;a&&a.ask?arm(0):rest();if(a&&a.after)a.after()})})
+      }).catch(function(e){if(g!==EAR.gen)return;elog('problem: '+(e&&e.message));emode('speak');EAR.h.answer(e&&e.message==='capped'?"I've used up today's free hearing. I'll be back tomorrow.":"I couldn't reach the internet just now.",0).then(rest,rest)})}
+    function maybe(sc){var now=Date.now();EAR.asks=EAR.asks.filter(function(t){return now-t<36e5});if(EAR.asks.length>=15||now-(EAR.askAt||0)<2500)return;EAR.askAt=now;EAR.asks.push(now);var g=EAR.gen;
+      setTimeout(function(){if(EAR.mode!=='idle')return;hear(tail(2600)).then(function(t){var hit=/\b(?:hey|hay|hi|ok|okay)[,.!\s]+(?:nova|innova|anova|nover)\b/i.test(t);elog('maybe '+sc.toFixed(2)+', heard "'+t.slice(0,50)+'"'+(hit?', yes':', no'));if(!hit||EAR.mode!=='idle'||g!==EAR.gen)return;
+          /* they may have said the whole thing already: use it if they've stopped talking, otherwise keep everything heard so far and listen on */
+          var c=strip(t.slice(t.search(HN))),lv=EAR.lv.slice(-9),s=EAR.lv.slice().sort(function(a,b){return a-b}),fl=Math.max(.0008,s[Math.floor(s.length*.3)]||.004),talking=lv.some(function(x){return x>Math.max(.0022,fl*2.6)});
+          if(c.split(/\s+/).length>1&&!talking){EAR.gen++;duck(1);run(Promise.resolve(t.slice(t.search(HN))))}else{arm(1);if(c){EAR.rec=tail(3000);EAR.said=1}}}).catch(function(){})},350)}
+    function info(){return 'Mic level '+((EAR.now||0)*1000).toFixed(1)+', loudest '+((EAR.top||0)*1000).toFixed(1)+', boost x'+(EAR.gain||1).toFixed(1)+' | thinking '+(EAR.eng?EAR.eng.avgMs().toFixed(0):'?')+' of 80 ms | last score '+(EAR.sc||0).toFixed(2)+', best '+(EAR.best||0).toFixed(2)}
+    function onAudio(b){var e=0,i;for(i=0;i<b.length;i++)e+=b[i]*b[i];EAR.ring.push(b);EAR.rn+=b.length;while(EAR.rn>48000)EAR.rn-=EAR.ring.shift().length;
+      EAR.sq=(EAR.sq||0)+e;EAR.sn=(EAR.sn||0)+b.length;
+      if(EAR.sn>=1280){var rms=Math.sqrt(EAR.sq/EAR.sn);EAR.sq=EAR.sn=0;if(EAR.mode==='idle'){EAR.lv.push(rms);if(EAR.lv.length>60)EAR.lv.shift()}
+        EAR.top=Math.max(rms,(EAR.top||0)*.996);EAR.gain=Math.max(1,Math.min(14,.11/Math.max(.004,EAR.top)));EAR.now=rms;
+        if(rms>1e-6)EAR.alive=Date.now();var dead=Date.now()-(EAR.alive||0)>8000;if(dead!==!!EAR.dead){EAR.dead=dead;elog(dead?'the mic is silent (switch on top of the Portal?)':'the mic is back');if(EAR.h)EAR.h.state(EAR.mode,dead?'silent':'')}
+        if(EAR.mode==='listen'){var dt=Date.now()-EAR.t0,on=rms>Math.max(.0022,EAR.fl*2.6);if(on&&dt>250){EAR.loud++;EAR.quiet=0}else EAR.quiet++;if(EAR.h)EAR.h.level(Math.min(1,rms*12));
+          if(EAR.loud>=3)EAR.said=1;if((EAR.said&&EAR.quiet>=11)||dt>10000){finish()}else if(!EAR.said&&dt>5500){elog('nobody said anything');rest()}}}
+      if(EAR.mode==='listen'&&EAR.rec)EAR.rec.push(b);
+      EAR.acc.push(b);EAR.an+=b.length;if(EAR.an>48000){EAR.acc=[];EAR.an=0;elog('fell behind, skipped some sound');return}if(!EAR.busy&&EAR.an>=1280)drain()}
+    async function drain(){EAR.busy=1;try{while(EAR.an>=1280&&EAR.eng){var a=new Float32Array(EAR.an),o=0;EAR.acc.forEach(function(x){a.set(x,o);o+=x.length});EAR.acc=[];EAR.an=0;var g=EAR.gain||1;if(g>1.05)for(var k=0;k<a.length;k++)a[k]=Math.max(-1,Math.min(1,a[k]*g));var S=await EAR.eng.push(a);
+        for(var i=0;i<S.length;i++){var sc=S[i],now=Date.now();if(sc==null)continue;EAR.sc=sc;EAR.best=Math.max(sc,(EAR.best||0)*.998);if(sc>=.12){if(now-EAR.pt>2500&&EAR.peak)elog('best guess '+EAR.peak.toFixed(2));if(now-EAR.pt>2500)EAR.peak=0;EAR.peak=Math.max(EAR.peak,sc);EAR.pt=now}
+          if(EAR.mode!=='idle'||now-EAR.last<1200)continue;if(sc>=THR){EAR.last=now;elog('woke '+sc.toFixed(2));arm(1)}else if(sc>=MAYBE)maybe(sc)}
+        if(EAR.eng.avgMs()>74){if(++EAR.slow>40){elog('too slow: '+EAR.eng.avgMs().toFixed(0)+' ms for every 80');earStop('slow')}}else EAR.slow=0}}catch(e){elog('stopped: '+(e&&e.message));earStop('error');setTimeout(earStart,60000)}EAR.busy=0}
+    function earStop(why){EAR.gen++;try{EAR.stream&&EAR.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{EAR.ctx&&EAR.ctx.close()}catch(e){}try{EAR.eng&&EAR.eng.end()}catch(e){}EAR.ctx=EAR.stream=EAR.eng=EAR.rec=null;EAR.acc=[];EAR.an=0;EAR.ring=[];EAR.rn=0;duck(0);emode('off',why)}
+    /* the wake word runs in its own thread, so the page being busy can't make her deaf */
+    function engine(){return new Promise(function(ok,no){
+      var src="var E=null,Q=Promise.resolve();onmessage=function(e){var d=e.data;if(d.init){Q=(async function(){try{importScripts('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js');ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';ort.env.wasm.numThreads=1;E=await OWWEngine.create(ort,d.init);postMessage({ready:1})}catch(x){postMessage({bad:String(x&&x.message||x)})}})();return}Q=Q.then(async function(){try{var s=await E.push(d.pcm);postMessage({s:s,ms:E.avgMs()})}catch(x){postMessage({s:[],err:String(x&&x.message||x)})}})};\n"+OWWEngine.toString();
+      var w=new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'}))),wait=null,t=setTimeout(function(){no(new Error('the wake word took too long to load'))},60000);
+      var eng={ms:[],avg:0,avgMs:function(){return eng.avg},push:function(a){return new Promise(function(y,n){wait={y:y,n:n};w.postMessage({pcm:a},[a.buffer])})},end:function(){try{w.terminate()}catch(e){}}};
+      w.onmessage=function(e){var d=e.data;if(d.ready){clearTimeout(t);ok(eng)}else if(d.bad){clearTimeout(t);no(new Error(d.bad))}else{eng.avg=d.ms||eng.avg;var q=wait;wait=null;if(q)d.err?q.n(new Error(d.err)):q.y(d.s)}};
+      w.onerror=function(e){clearTimeout(t);no(new Error('thread: '+(e.message||'failed')))};
+      Promise.all(['mel','emb','wake'].map(function(n){return fetch('ear/'+n+'.onnx').then(function(r){if(!r.ok)throw new Error('ear file '+n);return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})})).then(function(m){w.postMessage({init:{mel:m[0],emb:m[1],wake:m[2]}})},function(e){clearTimeout(t);no(e)})})}
+    async function earStart(){if(EAR.mode!=='off'||EAR.starting||!EAR.on)return;EAR.starting=1;try{
+        var st=await MediaDevices.prototype.getUserMedia.call(navigator.mediaDevices,{audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+        EAR.eng=await engine();
+        var c=EAR.ctx=new AudioContext({sampleRate:16000});EAR.stream=st;var src=c.createMediaStreamSource(st);
+        await c.audioWorklet.addModule(URL.createObjectURL(new Blob([OWW_WORKLET],{type:'application/javascript'})));var nd=EAR.node=new AudioWorkletNode(c,'oww-cap');nd.port.onmessage=function(e){onAudio(e.data)};src.connect(nd);
+        if(c.state!=='running')await c.resume();st.getAudioTracks()[0].onended=function(){elog('the mic went away');earStop('mic');setTimeout(earStart,15000)};EAR.alive=Date.now();EAR.dead=false;elog('listening');emode('idle')
+      }catch(e){elog("couldn't start: "+(e&&(e.name+' '+e.message)));earStop(/NotAllowed|denied|Permission/i.test(e&&(e.name+e.message))?'mic':'error');if(EAR.on)setTimeout(earStart,/NotAllowed/.test(e&&e.name)?60000:30000)}EAR.starting=0}
+    window.__nk.ear={use:function(h){EAR.h=h;h.state(EAR.mode,EAR.why);if(window.NovaApp||window.__earTest)earStart()},talk:function(){if(EAR.mode==='speak'||EAR.mode==='think'||EAR.mode==='listen'){EAR.gen++;rest()}else arm(0)},hush:function(){if(EAR.mode==='speak'||EAR.mode==='think'||EAR.mode==='listen'){EAR.gen++;rest()}},
+      on:function(){return !!EAR.on},set:function(v){EAR.on=v?1:0;try{localStorage.setItem('nk-mic',v?'1':'0')}catch(e){}v?earStart():earStop('off')},log:function(){return EAR.log.slice(-14)},info:info,app:function(){return !!window.NovaApp}};
+    window.__nk.tts=function(t){return relay('/tts',JSON.stringify({t:t}),'text/plain','blob',9000).catch(function(e){elog('no voice: '+(e&&e.message));throw e})};
+    window.__nk.ask=function(q,ctx){return relay('/ask',JSON.stringify({q:q,ctx:ctx,who:''}),'text/plain','json',35000).then(function(j){if(!j||!j.answer)throw new Error('no answer');return j.answer})};
+    /* the app's own abilities (Apple Music, the Portal's volume). The token keeps other sites' frames from using them */
+    window.__nk.app=function(f){try{var a=[window.__novaTok].concat([].slice.call(arguments,1));return window.NovaApp?NovaApp[f].apply(NovaApp,a):null}catch(e){return null}};
+
+if(SECRETS.calkey&&SECRETS.relay){loadCfg();loadWx();loadCal();setInterval(loadCfg,6*36e5);setInterval(loadWx,15*6e4);setInterval(loadCal,10*6e4)}else calErr='This screen needs its link. Hold the top left corner, then Change the Nova link';
+if(CFG.lat)loadWx();
+/* a newer kitchen? load it once nobody's around */
+let seenPg=null,lastT=0;addEventListener('touchstart',()=>{lastT=Date.now()},{passive:true,capture:true});
+setInterval(()=>{fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!/Nova kitchen/.test(t))return;if(seenPg&&t!==seenPg&&Date.now()-lastT>18e4&&!AUD.kind&&!TM.length&&!/listen|think|speak/.test(EAR.mode))location.reload();else if(!seenPg)seenPg=t}).catch(()=>{})},3e5);
+fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(/Nova kitchen/.test(t))seenPg=t}).catch(()=>{});
+})()</script><script>(()=>{const IC={"shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","cooking-pot":"<path d=\"M2 12h20\" /> <path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"m4 8 16-4\" /> <path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />","calendar-days":"<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />","music":"<path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" />","piggy-bank":"<path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\" /> <path d=\"M2 9v1c0 1.1.9 2 2 2h1\" /> <path d=\"M16 11h.01\" />","cloud-sun":"<path d=\"M12 2v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"M20 12h2\" /> <path d=\"m19.07 4.93-1.41 1.41\" /> <path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /> <path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","tv":"<rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /> <polyline points=\"17 2 12 7 7 2\" />","fan":"<path d=\"M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z\" /> <path d=\"M12 12v.01\" />","plug":"<path d=\"M12 22v-5\" /> <path d=\"M9 8V2\" /> <path d=\"M15 8V2\" /> <path d=\"M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z\" />","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" /> <rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />","mic":"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />","milk":"<path d=\"M8 2h8\" /> <path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\" /> <path d=\"M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0\" />","egg":"<path d=\"M12 22c6.23-.05 7.87-5.57 7.5-10-.36-4.34-3.95-9.96-7.5-10-3.55.04-7.14 5.66-7.5 10-.37 4.43 1.27 9.95 7.5 10z\" />","sandwich":"<path d=\"m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777\" /> <path d=\"M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25\" /> <path d=\"M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9\" /> <path d=\"m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2\" /> <rect width=\"20\" height=\"4\" x=\"2\" y=\"11\" rx=\"1\" />","banana":"<path d=\"M4 13c3.5-2 8-2 10 2a5.5 5.5 0 0 1 8 5\" /> <path d=\"M5.15 17.89c5.52-1.52 8.65-6.89 7-12C11.55 4 11.5 2 13 2c3.22 0 5 5.5 5 8 0 6.5-4.2 12-10.49 12C5.11 22 2 22 2 20c0-1.5 1.14-1.55 3.15-2.11Z\" />","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\" /> <path d=\"M10 2c1 .5 2 2 2 5\" />","carrot":"<path d=\"M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46\" /> <path d=\"M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z\" /> <path d=\"M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z\" />","beef":"<circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\" /> <path d=\"M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z\" /> <path d=\"m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\" />","croissant":"<path d=\"m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z\" /> <path d=\"m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83\" /> <path d=\"M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4\" /> <path d=\"m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2\" /> <path d=\"M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5\" />","cookie":"<path d=\"M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5\" /> <path d=\"M8.5 8.5v.01\" /> <path d=\"M16 15.5v.01\" /> <path d=\"M12 12v.01\" /> <path d=\"M11 17v.01\" /> <path d=\"M7 14v.01\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />","cloud-fog":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 17H7\" /> <path d=\"M17 21H9\" />","cloud-drizzle":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 19v1\" /> <path d=\"M8 14v1\" /> <path d=\"M16 19v1\" /> <path d=\"M16 14v1\" /> <path d=\"M12 21v1\" /> <path d=\"M12 16v1\" />","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />","cloud-snow":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 15h.01\" /> <path d=\"M8 19h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M12 21h.01\" /> <path d=\"M16 15h.01\" /> <path d=\"M16 19h.01\" />","cloud-lightning":"<path d=\"M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973\" /> <path d=\"m13 12-3 5h4l-3 5\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />","volume-1":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" />","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />","radio":"<path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\" /> <path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\" /> <path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\" />","cloud-moon":"<path d=\"M10.188 8.5A6 6 0 0 1 16 4a1 1 0 0 0 6 6 6 6 0 0 1-3 5.197\" /> <path d=\"M13 16a3 3 0 1 1 0 6H7a5 5 0 1 1 4.9-6Z\" />","waves":"<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" /> <path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" /> <path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\" />","flame-kindling":"<path d=\"M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2Z\" /> <path d=\"m5 22 14-4\" /> <path d=\"m5 18 14 4\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />"},JP='M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z';
 const I=n=>'<svg viewBox="0 0 24 24">'+(IC[n]||'')+'</svg>',$=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let N=null;try{N=parent!==window&&parent.__nk||null}catch(e){}
+const N=window.__nk;window.__toast=t=>toast(t);
 const st=$('#st');let cur='main',from='main',touch=Date.now(),typing=0;
 function size(){if(typing)return;const k=Math.min(innerWidth/1280,innerHeight/800);st.style.transform='scale('+k+') translate(-50%,-50%)'}addEventListener('resize',size);size();
 function toast(t){const e=$('#to');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4000)}
@@ -73,21 +402,21 @@ let gone=[],pend=[];const low=s=>String(s).trim().toLowerCase(),cap=s=>s.charAt(
 function list(){let L=(N&&N.tasks().list||[]).map(x=>x.t);const t=Date.now();pend=pend.filter(p=>t-p.at<9000);
   for(const p of pend){if(p.add&&!L.some(x=>low(x)===low(p.n)))L=L.concat(p.n);if(!p.add)L=L.filter(x=>low(x)!==low(p.n))}return L}
 function change(n,add){if(!N){toast('Open this in the Nova app');return}if(!add){const real=(N.tasks().list||[]).map(x=>x.t).find(x=>low(x)===low(n));n=real||n}
-  const p={n,add,at:Date.now()};pend=pend.filter(q=>low(q.n)!==low(n)).concat(p);N.tk(add?{add:n}:{del:n},()=>{pend=pend.filter(q=>q!==p);gone=gone.filter(g=>g.n!==n);toast("Couldn't reach Nova. The list wasn't changed.");draw()});draw()}
+  const p={n,add,at:Date.now()};pend=pend.filter(q=>low(q.n)!==low(n)).concat(p);N.tk(add?{add:n}:{del:n},()=>{pend=pend.filter(q=>q!==p);gone=gone.filter(g=>g.n!==n);toast("Couldn't reach the house. The list wasn't changed.");draw()});draw()}
 $('#ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;if(b.classList.contains('d')){gone=gone.filter(g=>g.n!==n);change(n,true)}else{gone=gone.filter(g=>g.n!==n).concat({n,at:Date.now()});change(n,false)}};
 $('.us').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,on=list().find(x=>low(x)===low(n));gone=gone.filter(g=>low(g.n)!==low(n));change(on||n,!on)};
 $('#more').onclick=()=>ask('What do you need?','',v=>{if(v)change(v,true)});
 /* ---- timers: shared with Nova ---- */
 let known={},off={},mine=[],ringing=null,rat=0;
 $('.tg').innerHTML=[1,3,5,10,15,20,30,45,60].map(m=>'<button data-m="'+m+'"><b>'+m+'</b>min</button>').join('');
-$('.tg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!N){toast('Open this in the Nova app');return}audio();const m=+b.dataset.m,p={id:'p'+Date.now(),end:Date.now()+m*6e4,dur:m*6e4,name:'',at:Date.now(),wait:1};mine.push(p);N.tk({timer:m*6e4},()=>{mine=mine.filter(x=>x!==p);toast("Couldn't reach Nova. The timer didn't start.");draw()});draw()};
-$('#tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;off[id]=1;delete known[id];N&&N.tk({cancel:+id},()=>{delete off[id];toast("Couldn't reach Nova. The timer is still going.");draw()});draw()};
+$('.tg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!N){toast('Open this in the Nova app');return}audio();const m=+b.dataset.m,p={id:'p'+Date.now(),end:Date.now()+m*6e4,dur:m*6e4,name:'',at:Date.now(),wait:1};mine.push(p);N.tk({timer:m*6e4},()=>{mine=mine.filter(x=>x!==p);toast("The timer didn't start.");draw()});draw()};
+$('#tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;off[id]=1;delete known[id];N&&N.tk({cancel:+id},()=>{delete off[id];toast("Couldn't reach the house. The timer is still going.");draw()});draw()};
 function timers(){const now=Date.now(),L=(N&&N.tasks().timers||[]).filter(x=>!off[x.id]);
   /* our own tap shows right away, until Nova sends the real one back */
   mine=mine.filter(p=>now-p.at<9000&&!L.some(x=>x.dur===p.dur&&Math.abs(x.end-p.end)<8000));
   for(const id in known)if(!L.some(x=>String(x.id)===id)&&known[id].end-now>3000)delete known[id];
   L.forEach(x=>{if(!known[x.id])known[x.id]={end:x.end,name:x.name,id:x.id}});
-  for(const id in known){const k=known[id];if(now>=k.end){delete known[id];off[id]=1;if(now-k.end<120000)ring(k)}}
+  for(const id in known){const k=known[id];if(now>=k.end){delete known[id];off[id]=1;N.tk({cancel:+k.id});if(now-k.end<120000)ring(k)}}
   return L.concat(mine).filter(x=>x.end>now).sort((a,b)=>a.end-b.end)}
 const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 let AC=null;function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -125,7 +454,7 @@ async function camStart(){camEnd();if(!N||!N.camAsk){camSay('Open this in the No
   N.camOn(async m=>{if(cam!==c||m.id!==c.id)return;if(m.err){fail(m.err==='desk'?'The hallway camera isn\'t on right now.':m.err==='none'?'No camera is set up on the dashboard Mac.':'The hallway camera isn\'t answering. Is Sentinel running on the iMac?');return}
     if(m.sdp&&!pc.currentRemoteDescription)try{await pc.setRemoteDescription({type:'answer',sdp:m.sdp});clearTimeout(c.t);c.t=setTimeout(()=>fail("Nova answered, but the picture couldn't get through on the Wi-Fi."),15000)}catch(e){fail('That didn\'t work. Try again.')}});
   try{await pc.setLocalDescription(await pc.createOffer());await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,2000)})}catch(e){fail('That didn\'t work. Try again.');return}
-  if(cam!==c)return;c.t=setTimeout(()=>fail("Nova didn't answer."),20000);N.camAsk({id:c.id,sdp:pc.localDescription.sdp},()=>fail("Couldn't reach Nova."))}
+  if(cam!==c)return;c.t=setTimeout(()=>fail("Nova didn't answer."),20000);N.camAsk({id:c.id,sdp:pc.localDescription.sdp},()=>fail("Couldn't reach the house."))}
 $('#cm button').onclick=camStart;
 /* ---- family photos: 5 to 7 at once from the same Drive folder Nova uses, a new set every 45 seconds. Stays up like a photo frame until someone goes back ---- */
 const Q={ids:[],order:[],pool:[],busy:0,bad:0,at:0,on:0,big:0};
@@ -229,7 +558,7 @@ function vtimer(t){const T=timers(),nm=x=>{const m=x.match(/\b(?:called|named|fo
   if(/\b(?:how (?:much|long)|time left|left on|check|what's|status)\b/.test(t)&&!/\bset\b/.test(t)){if(!T.length)return {say:'No timers are running.'};const n=nm(t),L=n?T.filter(x=>low(x.name).includes(n)):T;return {say:(L.length?L:T).slice(0,3).map(x=>sayMs(x.end-Date.now())+' left'+(x.name?' on the '+x.name+' timer':(L.length||T.length)>1?' on the '+adjMs(x.dur)+' one':'')).join(', ')+'.'}}
   const d=vdur(t);if(!d){go('tim');return {say:'For how long?',ask:'timer'}}if(d.ms<5000)return {say:"That's a bit short for a timer."};if(d.ms>864e5)return {say:'I can only do timers up to a day.'};
   let n=nm(d.rest.replace(/\bfor\s*$/,'').replace(/\btimer for (?=(?:the |my )?[a-z])/,'timer for '));if(/^(?:and|to|in|please|me|now|it|that)?$/.test(n))n='';
-  const p={id:'p'+Date.now(),end:Date.now()+d.ms,dur:d.ms,name:n,at:Date.now(),wait:1};mine.push(p);N.tk({timer:d.ms,name:n},()=>{mine=mine.filter(x=>x!==p);toast("Couldn't reach Nova. The timer didn't start.");draw()});draw();return {say:(d.ms%6e4===0&&(d.ms<36e5||d.ms%36e5===0)?cap(adjMs(d.ms))+' '+(n?n+' ':'')+'timer, starting now.':cap(n?n+' timer':'timer')+' set for '+sayMs(d.ms)+'.')}}
+  const p={id:'p'+Date.now(),end:Date.now()+d.ms,dur:d.ms,name:n,at:Date.now(),wait:1};mine.push(p);N.tk({timer:d.ms,name:n},()=>{mine=mine.filter(x=>x!==p);toast("The timer didn't start.");draw()});draw();return {say:(d.ms%6e4===0&&(d.ms<36e5||d.ms%36e5===0)?cap(adjMs(d.ms))+' '+(n?n+' ':'')+'timer, starting now.':cap(n?n+' timer':'timer')+' set for '+sayMs(d.ms)+'.')}}
 async function vplay(x){let q=x.replace(/^(?:me |us )?(?:some |the |a )?(?:song |music by |songs by |album |playlist |radio station |station )?/,'').replace(/ (?:on|from|in|with) (?:the )?(?:kitchen|portal|speakers?|apple music|radio)$/,'').replace(/ radio$/,'').trim();
   const st=ST.find(s=>s[1][0]!=='~'&&(low(s[0])===q||s[1]===q||low(s[0]).replace(/[^a-z]/g,'')===q.replace(/[^a-z]/g,'')||q.replace(/[^a-z0-9]/g,'')===low(s[0]).replace(/[^a-z0-9]/g,''))),snd=/^(?:(?:some )?(rain|ocean|waves|fireplace|stream|fire)(?: sounds?| noises?)?)$/.exec(q);
   if(snd||st){const w=snd?'~'+({waves:'ocean',fire:'fireplace'}[snd[1]]||snd[1]):st[1];want=w;N.app('media','pause');const er=await N.play(w);if(er){want='';return {say:er}}go('mus');return {say:snd?'Okay.':'Here\'s '+st[0]+'.'}}
@@ -244,7 +573,7 @@ function vstop(){const r=!!ringing;if(r){hush();N.tk({dismiss:1},()=>{})}const a
 const PAGES=[[/^(?:the )?(?:hallway |hall |front )?(?:cameras?|hallway|sentinel)(?: feed| view)?$/,'cam'],[/^(?:(?:the|my|our|family) )*(?:photos?|pictures?|slideshow)$/,'pics'],[/^(?:the |my |our )?calendar$/,'cal'],[/^(?:the )?lights$/,'lit'],[/^(?:the |my |our )?(?:grocer(?:y|ies)|shopping)(?: list)?$|^(?:the )?list$/,'list'],[/^(?:the |my )?timers?$/,'tim'],[/^(?:the )?(?:weather|forecast)$/,'wxp'],[/^(?:the )?music$/,'mus'],[/^(?:the )?menu$/,'menu'],[/^(?:the )?(?:home|main|clock)(?: screen| page)?$/,'main'],[/^(?:the |rosemary's |her )*(?:money|money jar|jar|piggy bank)$/,'jar']];
 async function vcmd(raw){let t=vnorm(raw),m;const was=vask;vask=null;if(!was&&/^\W*(?:okay |ok |no )?(?:thanks|thank you)\b[^a-z]*(?:nova|so much|very much)?\W*$/i.test(raw))return {say:"You're welcome."};if(!N)return {say:''};
   if(was){if(/^(?:no|nope|never ?mind|cancel|forget it|nothing|stop)\b/.test(t))return {say:'Okay.'};
-    if(was==='clear'){if(/^(?:yes|yeah|yep|yup|sure|ok|okay|do it|clear it|go ahead)\b/.test(t)){N.tk({clear:1},()=>toast("Couldn't reach Nova."));pend=[];gone=[];list().forEach(n=>pend.push({n,add:false,at:Date.now()}));draw();return {say:'Cleared.'}}}
+    if(was==='clear'){if(/^(?:yes|yeah|yep|yup|sure|ok|okay|do it|clear it|go ahead)\b/.test(t)){N.tk({clear:1},()=>toast("Couldn't reach the house."));pend=[];gone=[];list().forEach(n=>pend.push({n,add:false,at:Date.now()}));draw();return {say:'Cleared.'}}}
     else if(was==='timer'&&vdur(t))return vtimer('set a timer for '+t);else if(was==='cancelwhich')return vtimer('cancel the '+t.replace(/^(?:the )/,'').replace(/(?: timer| one)?$/,' timer'));else if(was==='additem'){const L=items(t);if(L.length){L.forEach(i=>change(i,true));return {say:'Added '+joinL(L)+'.'}}}}
   if(/^(?:stop|shut up|be quiet|quiet|enough|never ?mind|cancel|stop it|stop that|dismiss|done|turn (?:it|that) off|hush|stop (?:the )?(?:music|radio|playing|sound|sounds|rain|alarm|timer sound)|turn off (?:the )?(?:music|radio|sound|rain)|(?:pause|stop)(?: (?:the )?(?:music|song|radio|it))?)$/.test(t))return vstop();
   if(/^(?:next|skip)(?: (?:song|track|this|this song|it|one))*$/.test(t)){N.app('media','next');return {say:''}}if(/^(?:previous|last|go back a)(?: (?:song|track|one))$/.test(t)){N.app('media','previous');return {say:''}}
@@ -300,7 +629,7 @@ function vanswer(text,show){vquiet();const say=String(text||'').trim();touch=Dat
     N.tts(say.replace(/°/g,' degrees').replace(/(^|\s)-(?=\d)/g,'$1minus ')).then(b=>{if(done)return;const a=vau=new Audio(URL.createObjectURL(b));a.onended=()=>setTimeout(end,350);a.onerror=soft;const h=new Date().getHours();a.volume=h>=21||h<7?.6:1;a.play().catch(soft);setTimeout(end,45000)}).catch(soft)})}
 if(N&&N.ear){N.ear.use({state:vstate,level:v=>{$('#vr').style.opacity=(.55+v*.45).toFixed(2)},cmd:vcmd,answer:vanswer});
   $('#mic').onclick=()=>{if(!N.ear.on()){N.ear.set(true);toast('Hey Nova is on')}else N.ear.talk()};$('#vo').onclick=()=>N.ear.hush();
-  $('#mo').onclick=()=>{N.ear.set(!N.ear.on());draw()};let hp=0;$('#mic').addEventListener('touchstart',()=>{hp=setTimeout(()=>{$('#vl').innerHTML='<b>What Nova heard</b>'+N.ear.log().map(x=>'<p>'+new Date(x[0]).toLocaleTimeString('en-US')+' '+E(x[1])+'</p>').join('');$('#vl').style.display='block'},2500)},{passive:true});['touchend','touchcancel'].forEach(k=>$('#mic').addEventListener(k,()=>clearTimeout(hp),{passive:true}));$('#vl').onclick=()=>{$('#vl').style.display='none'}}
+  $('#mo').onclick=()=>{N.ear.set(!N.ear.on());draw()};let hp=0,vli=0;$('#mic').addEventListener('touchstart',()=>{hp=setTimeout(()=>{const show=()=>{$('#vl').innerHTML='<b>What Nova heard</b><p>'+E(N.ear.info())+'</p>'+N.ear.log().slice().reverse().map(x=>'<p>'+new Date(x[0]).toLocaleTimeString('en-US')+' '+E(x[1])+'</p>').join('')};show();clearInterval(vli);vli=setInterval(show,250);$('#vl').style.display='block'},2500)},{passive:true});['touchend','touchcancel'].forEach(k=>$('#mic').addEventListener(k,()=>clearTimeout(hp),{passive:true}));$('#vl').onclick=()=>{clearInterval(vli);$('#vl').style.display='none'}}
 window.__v={cmd:vcmd,norm:vnorm,dur:vdur,items};
 
 setInterval(()=>{draw();photo();dim();idle();if(Date.now()-touch>(cur==='cam'||cur==='list'?6e5:cur==='jar'?3e4:12e4)&&cur!=='main'&&cur!=='pics'&&!typing)go('main')},1000);draw();photo();addEventListener('pagehide',camEnd);window.__go=go;

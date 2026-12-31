@@ -1,4 +1,5 @@
-// Writes index.html. Needs: npm i lucide-static@0.460.0 in this folder. voice.js is what people can say.
+// Writes index.html from core.js (the kitchen's own data, ears and sound), lib.js (small helpers), voice.js (what people can say) and the page below.
+// Needs: npm i lucide-static@0.460.0 @fontsource-variable/figtree in this folder.
 const fs=require('fs');const P=n=>fs.readFileSync(`node_modules/lucide-static/icons/${n}.svg`,'utf8').replace(/<!--.*?-->/s,'').replace(/<svg[^>]*>/s,'').replace('</svg>','').replace(/\s+/g,' ').trim();
 const names=['shopping-basket','cooking-pot','timer','calendar-days','lightbulb','layout-grid','music','piggy-bank','cloud-sun','image','tv','fan','plug','video','mic','chevron-left','plus','check','x','milk','egg','sandwich','banana','apple','carrot','beef','croissant','cookie','sun','moon','cloud','cloud-fog','cloud-drizzle','cloud-rain','cloud-snow','cloud-lightning','pencil','square','volume-1','volume-2','radio','cloud-moon','waves','flame-kindling','utensils'];
 const IC=Object.fromEntries(names.map(n=>[n,P(n)]));
@@ -31,7 +32,7 @@ h2{font-size:24px;font-weight:650;margin-bottom:14px}.sc{overflow-y:auto;scrollb
 const hd=t=>`<header><button class="bk" data-go="back" aria-label="Back">${'${I("chevron-left")}'}</button><h1>${t}</h1><time></time></header>`;
 const app=function(){
 const I=n=>'<svg viewBox="0 0 24 24">'+(IC[n]||'')+'</svg>',$=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let N=null;try{N=parent!==window&&parent.__nk||null}catch(e){}
+const N=window.__nk;window.__toast=t=>toast(t);
 const st=$('#st');let cur='main',from='main',touch=Date.now(),typing=0;
 function size(){if(typing)return;const k=Math.min(innerWidth/1280,innerHeight/800);st.style.transform='scale('+k+') translate(-50%,-50%)'}addEventListener('resize',size);size();
 function toast(t){const e=$('#to');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4000)}
@@ -69,21 +70,21 @@ let gone=[],pend=[];const low=s=>String(s).trim().toLowerCase(),cap=s=>s.charAt(
 function list(){let L=(N&&N.tasks().list||[]).map(x=>x.t);const t=Date.now();pend=pend.filter(p=>t-p.at<9000);
   for(const p of pend){if(p.add&&!L.some(x=>low(x)===low(p.n)))L=L.concat(p.n);if(!p.add)L=L.filter(x=>low(x)!==low(p.n))}return L}
 function change(n,add){if(!N){toast('Open this in the Nova app');return}if(!add){const real=(N.tasks().list||[]).map(x=>x.t).find(x=>low(x)===low(n));n=real||n}
-  const p={n,add,at:Date.now()};pend=pend.filter(q=>low(q.n)!==low(n)).concat(p);N.tk(add?{add:n}:{del:n},()=>{pend=pend.filter(q=>q!==p);gone=gone.filter(g=>g.n!==n);toast("Couldn't reach Nova. The list wasn't changed.");draw()});draw()}
+  const p={n,add,at:Date.now()};pend=pend.filter(q=>low(q.n)!==low(n)).concat(p);N.tk(add?{add:n}:{del:n},()=>{pend=pend.filter(q=>q!==p);gone=gone.filter(g=>g.n!==n);toast("Couldn't reach the house. The list wasn't changed.");draw()});draw()}
 $('#ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;if(b.classList.contains('d')){gone=gone.filter(g=>g.n!==n);change(n,true)}else{gone=gone.filter(g=>g.n!==n).concat({n,at:Date.now()});change(n,false)}};
 $('.us').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,on=list().find(x=>low(x)===low(n));gone=gone.filter(g=>low(g.n)!==low(n));change(on||n,!on)};
 $('#more').onclick=()=>ask('What do you need?','',v=>{if(v)change(v,true)});
 /* ---- timers: shared with Nova ---- */
 let known={},off={},mine=[],ringing=null,rat=0;
 $('.tg').innerHTML=[1,3,5,10,15,20,30,45,60].map(m=>'<button data-m="'+m+'"><b>'+m+'</b>min</button>').join('');
-$('.tg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!N){toast('Open this in the Nova app');return}audio();const m=+b.dataset.m,p={id:'p'+Date.now(),end:Date.now()+m*6e4,dur:m*6e4,name:'',at:Date.now(),wait:1};mine.push(p);N.tk({timer:m*6e4},()=>{mine=mine.filter(x=>x!==p);toast("Couldn't reach Nova. The timer didn't start.");draw()});draw()};
-$('#tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;off[id]=1;delete known[id];N&&N.tk({cancel:+id},()=>{delete off[id];toast("Couldn't reach Nova. The timer is still going.");draw()});draw()};
+$('.tg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!N){toast('Open this in the Nova app');return}audio();const m=+b.dataset.m,p={id:'p'+Date.now(),end:Date.now()+m*6e4,dur:m*6e4,name:'',at:Date.now(),wait:1};mine.push(p);N.tk({timer:m*6e4},()=>{mine=mine.filter(x=>x!==p);toast("The timer didn't start.");draw()});draw()};
+$('#tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;off[id]=1;delete known[id];N&&N.tk({cancel:+id},()=>{delete off[id];toast("Couldn't reach the house. The timer is still going.");draw()});draw()};
 function timers(){const now=Date.now(),L=(N&&N.tasks().timers||[]).filter(x=>!off[x.id]);
   /* our own tap shows right away, until Nova sends the real one back */
   mine=mine.filter(p=>now-p.at<9000&&!L.some(x=>x.dur===p.dur&&Math.abs(x.end-p.end)<8000));
   for(const id in known)if(!L.some(x=>String(x.id)===id)&&known[id].end-now>3000)delete known[id];
   L.forEach(x=>{if(!known[x.id])known[x.id]={end:x.end,name:x.name,id:x.id}});
-  for(const id in known){const k=known[id];if(now>=k.end){delete known[id];off[id]=1;if(now-k.end<120000)ring(k)}}
+  for(const id in known){const k=known[id];if(now>=k.end){delete known[id];off[id]=1;N.tk({cancel:+k.id});if(now-k.end<120000)ring(k)}}
   return L.concat(mine).filter(x=>x.end>now).sort((a,b)=>a.end-b.end)}
 const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 let AC=null;function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -121,7 +122,7 @@ async function camStart(){camEnd();if(!N||!N.camAsk){camSay('Open this in the No
   N.camOn(async m=>{if(cam!==c||m.id!==c.id)return;if(m.err){fail(m.err==='desk'?'The hallway camera isn\'t on right now.':m.err==='none'?'No camera is set up on the dashboard Mac.':'The hallway camera isn\'t answering. Is Sentinel running on the iMac?');return}
     if(m.sdp&&!pc.currentRemoteDescription)try{await pc.setRemoteDescription({type:'answer',sdp:m.sdp});clearTimeout(c.t);c.t=setTimeout(()=>fail("Nova answered, but the picture couldn't get through on the Wi-Fi."),15000)}catch(e){fail('That didn\'t work. Try again.')}});
   try{await pc.setLocalDescription(await pc.createOffer());await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,2000)})}catch(e){fail('That didn\'t work. Try again.');return}
-  if(cam!==c)return;c.t=setTimeout(()=>fail("Nova didn't answer."),20000);N.camAsk({id:c.id,sdp:pc.localDescription.sdp},()=>fail("Couldn't reach Nova."))}
+  if(cam!==c)return;c.t=setTimeout(()=>fail("Nova didn't answer."),20000);N.camAsk({id:c.id,sdp:pc.localDescription.sdp},()=>fail("Couldn't reach the house."))}
 $('#cm button').onclick=camStart;
 /* ---- family photos: 5 to 7 at once from the same Drive folder Nova uses, a new set every 45 seconds. Stays up like a photo frame until someone goes back ---- */
 const Q={ids:[],order:[],pool:[],busy:0,bad:0,at:0,on:0,big:0};
@@ -189,4 +190,4 @@ ${page('cam','Cameras','<div id="cs"></div><video id="cv" muted playsinline auto
 ${page('jar','Money jar','<div class="mny"></div><div class="jr"></div>')}
 <div id="vo"><div id="vr"></div><div id="vt"></div></div><div id="vl"></div><div id="to"></div><div id="ask"><form><label></label><input autocomplete="off" maxlength="60" enterkeyhint="done"><div><button type="button" class="c">Cancel</button><button class="p">Save</button></div></form></div><div id="al"><p>Timer</p><b></b><button>Stop</button></div></div><div id="dim"></div>`;
 let js=app.toString();js=js.slice(js.indexOf('{')+1,js.lastIndexOf('}')).replace('/*VOICE*/',()=>fs.readFileSync(__dirname+'/voice.js','utf8'));
-fs.writeFileSync(__dirname+'/index.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova kitchen</title><style>${css}</style></head><body>${body}<script>(()=>{const IC=${JSON.stringify(IC)},JP='${J}';${js}})()</script></body></html>`);
+fs.writeFileSync(__dirname+'/index.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova kitchen</title><style>${css}</style></head><body>${body}<script>(()=>{${fs.readFileSync(__dirname+'/core.js','utf8').replace('/*LIB*/',()=>fs.readFileSync(__dirname+'/lib.js','utf8'))}})()</script><script>(()=>{const IC=${JSON.stringify(IC)},JP='${J}';${js}})()</script></body></html>`);
