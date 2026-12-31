@@ -83,7 +83,7 @@ final class Tunes {
   private final Runnable home = new Runnable() { public void run() { hide(); } };
   void show() {
     open(); if (shown) return; shown = true; send("show(1)"); w.setTranslationY(0); w.bringToFront(); if (pop != null) pop.bringToFront(); w.setFocusable(true); w.setFocusableInTouchMode(true); w.requestFocus();
-    TextView b = new TextView(a); b.setText("Back to the kitchen"); b.setTextColor(0xFF17324D); b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22); b.setGravity(Gravity.CENTER); b.setPadding(dp(26), dp(10), dp(26), dp(10));
+    TextView b = new TextView(a); b.setText("Back to Nova"); b.setTextColor(0xFF17324D); b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22); b.setGravity(Gravity.CENTER); b.setPadding(dp(26), dp(10), dp(26), dp(10));
     GradientDrawable g = new GradientDrawable(); g.setColor(0xFFFFC98A); g.setCornerRadius(dp(30)); b.setBackground(g); b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { hide(); } });
     /* its own strip along the top, the website starts below it: it must never cover Apple's buttons */
     FrameLayout strip = new FrameLayout(a); strip.setBackgroundColor(0xFF17324D); strip.setClickable(true); strip.addView(b, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)); root.addView(strip, new FrameLayout.LayoutParams(-1, dp(STRIP), Gravity.TOP)); bar = strip; w.setLayoutParams(below()); touched();
