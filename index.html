@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* the kitchen Portal: never show Nova's own pages, not even while loading (portal/assets/portal.js turns this on for that screen only) */
+try{if(localStorage.getItem('nova-kitchen')==='1'&&/view=1/.test(location.hash)){document.documentElement.className+=' nvKitchen';document.write('<style>html.nvKitchen,html.nvKitchen body{background:#17324d!important}html.nvKitchen body>*:not(#pvKitchen){visibility:hidden!important}</style>');setTimeout(function(){if(!document.getElementById('pvKitchen'))location.reload()},60000)}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shield Dashboard</title>
@@ -14265,7 +14267,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 606';
+document.getElementById('ver').textContent='build nova 607';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
