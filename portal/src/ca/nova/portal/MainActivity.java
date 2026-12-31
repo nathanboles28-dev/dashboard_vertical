@@ -2,8 +2,10 @@ package ca.nova.portal;
 import android.app.*;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.*;
+import android.util.TypedValue;
 import android.view.*;
 import android.webkit.*;
 import android.widget.*;
@@ -13,7 +15,7 @@ import java.util.*;
 /** Nova, full screen and sideways. Hold the top-left corner for 3 seconds for the menu. */
 public class MainActivity extends Activity {
   private final Handler ui = new Handler(Looper.getMainLooper());
-  private FrameLayout root; private WebView web; private SetupServer srv; private String js = ""; private boolean failed;
+  private FrameLayout root; private WebView web; private SetupServer srv; private String js = ""; private boolean failed, asking; private View panel;
   private final Runnable menu = new Runnable() { public void run() { showMenu(); } };
   private final Runnable retry = new Runnable() { public void run() { load(); } };
 
@@ -96,13 +98,13 @@ public class MainActivity extends Activity {
   @Override protected void onResume() { super.onResume(); hideBars(); if (web != null) web.onResume(); }
   @Override protected void onPause() { if (web != null && System.currentTimeMillis() > hopUntil) web.onPause(); super.onPause(); }
   @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); stopServer(); dropWeb(); super.onDestroy(); }
-  @Override public void onBackPressed() { showMenu(); }
+  @Override public void onBackPressed() { if (panel != null) closeMenu(); else showMenu(); }
 
   private void dropWeb() { if (web != null) { root.removeView(web); web.destroy(); web = null; } }
   private void stopServer() { if (srv != null) { srv.close(); srv = null; } }
 
   private void load() {
-    ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); failed = false;
+    asking = false; ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); panel = null; failed = false;
     String u = link(); if (u == null) { setup(); return; }
     web = new WebView(this); web.setBackgroundColor(Color.BLACK);
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true);
@@ -128,11 +130,11 @@ public class MainActivity extends Activity {
       /* Android 8+: the web engine ran out of memory or crashed. Start it again instead of closing the app. */
       public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) { ui.post(new Runnable() { public void run() { dropWeb(); ui.postDelayed(retry, 2000); } }); } return true; }
     });
-    root.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(u); hideBars();
+    root.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(u.replace(Link.BASE + "#", Link.BASE + "portal/kitchen/index.html?v=" + System.currentTimeMillis() + "#")); hideBars();
   }
   private void offline() {
     if (failed) return; failed = true;
-    ui.post(new Runnable() { public void run() { dropWeb(); root.removeAllViews(); root.addView(text("Can't reach Nova. Trying again in a few seconds…", 26)); ui.removeCallbacks(retry); ui.postDelayed(retry, 10000); } });
+    ui.post(new Runnable() { public void run() { dropWeb(); root.removeAllViews(); panel = null; root.addView(text("Can't reach Nova. Trying again in a few seconds…", 26)); ui.removeCallbacks(retry); ui.postDelayed(retry, 10000); } });
   }
 
   private TextView text(String t, int sp) { TextView v = new TextView(this); v.setText(t); v.setTextSize(sp); v.setTextColor(Color.WHITE); v.setGravity(Gravity.CENTER); v.setLayoutParams(new FrameLayout.LayoutParams(-1, -1)); return v; }
@@ -142,11 +144,11 @@ public class MainActivity extends Activity {
     return null;
   }
   private void setup() {
-    ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews();
+    asking = true; ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); panel = null;
     String ip = ip();
-    if (ip == null) { root.addView(text("Connect the Portal to your Wi-Fi first.\nThis screen will carry on by itself.", 28)); ui.postDelayed(new Runnable() { public void run() { if (link() == null) setup(); } }, 5000); return; }
+    if (ip == null) { root.addView(text("Connect the Portal to your Wi-Fi first.\nThis screen will carry on by itself.", 28)); ui.postDelayed(new Runnable() { public void run() { if (asking) setup(); } }, 5000); return; }
     String code = String.format(Locale.US, "%04d", new java.security.SecureRandom().nextInt(10000));
-    root.addView(text("Set up Nova\n\n1.  On your phone, open the Nova remote in your browser and tap View dashboard\n2.  Copy that page's whole address\n3.  On your phone, go to   http://" + ip + ":" + SetupServer.PORT + "\n4.  Type the code   " + code + "   and paste the address", 26));
+    root.addView(text("Set up Nova\n\n1.  On your phone, open the Nova remote in your browser\n2.  Tap Copy link for the Portal\n3.  On your phone, go to   http://" + ip + ":" + SetupServer.PORT + "\n4.  Type the code   " + code + "   and paste the link" + (link() == null ? "" : "\n\nChanged your mind? Hold the top left corner, then tap Reload."), 26));
     srv = new SetupServer(code, new SetupServer.Got() { public void link(final String u) { ui.post(new Runnable() { public void run() { prefs().edit().putString("link", u).apply(); load(); } }); } });
     srv.start();
   }
@@ -157,10 +159,27 @@ public class MainActivity extends Activity {
     else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL || (a == MotionEvent.ACTION_MOVE && (e.getX() > edge || e.getY() > edge))) ui.removeCallbacks(menu);
     return super.dispatchTouchEvent(e);
   }
+  /* The Portal draws Android's own pop-ups white on white, so this menu brings its own colours for everything. */
+  private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+  private final Runnable shut = new Runnable() { public void run() { closeMenu(); } };
+  private void closeMenu() { ui.removeCallbacks(shut); if (panel != null) { root.removeView(panel); panel = null; } }
+  private TextView choice(LinearLayout box, String t, int bg, int fg, View.OnClickListener go) {
+    TextView v = new TextView(this); v.setText(t); v.setTextColor(fg); v.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26); v.setGravity(Gravity.CENTER); v.setPadding(dp(20), dp(18), dp(20), dp(18));
+    GradientDrawable g = new GradientDrawable(); g.setColor(bg); g.setCornerRadius(dp(18)); v.setBackground(g);
+    LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = dp(14); box.addView(v, l); if (go != null) v.setOnClickListener(go); return v;
+  }
   private void showMenu() {
-    if (isFinishing()) return;
-    new AlertDialog.Builder(this).setTitle("Nova").setItems(new String[]{"Reload", "Change the Nova link", "Close Nova"}, new DialogInterface.OnClickListener() {
-      public void onClick(DialogInterface d, int w) { if (w == 0) { if (link() == null) setup(); else load(); } else if (w == 1) { prefs().edit().remove("link").apply(); setup(); } else finish(); }
-    }).show();
+    if (isFinishing() || panel != null) return;
+    final int white = Color.WHITE, navy = 0xFF17324D, blue = 0xFF2B5278, amber = 0xFFFFC98A;
+    FrameLayout back = new FrameLayout(this); back.setBackgroundColor(0xB3000000); back.setClickable(true); back.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeMenu(); } });
+    LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(30), dp(16), dp(30), dp(30)); box.setClickable(true);
+    GradientDrawable g = new GradientDrawable(); g.setColor(navy); g.setCornerRadius(dp(28)); box.setBackground(g);
+    choice(box, "Reload", amber, navy, new View.OnClickListener() { public void onClick(View v) { closeMenu(); if (link() == null) setup(); else load(); } });
+    choice(box, "Go back", blue, white, new View.OnClickListener() { public void onClick(View v) { closeMenu(); } });
+    choice(box, "Close Nova", blue, white, new View.OnClickListener() { public void onClick(View v) { finish(); } });
+    /* needs two taps, and the old link is kept until a new one is sent */
+    choice(box, "Change the link", blue, white, new View.OnClickListener() { boolean sure; public void onClick(View v) { if (!sure) { sure = true; ((TextView) v).setText("Tap again to change the link"); } else { closeMenu(); setup(); } } });
+    back.addView(box, new FrameLayout.LayoutParams(dp(520), -2, Gravity.CENTER)); root.addView(back, new FrameLayout.LayoutParams(-1, -1)); panel = back;
+    ui.removeCallbacks(shut); ui.postDelayed(shut, 30000);
   }
 }
