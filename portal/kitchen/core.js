@@ -124,7 +124,7 @@ window.__nk={
           return out}}}
     /* some devices never answer: give up after 12 seconds, and close the mic if it turns up late */
     function mic(o){return new Promise(function(ok,no){var over=0,t=setTimeout(function(){over=1;no(new Error('the mic never answered'))},12000);MediaDevices.prototype.getUserMedia.call(navigator.mediaDevices,{audio:o}).then(function(s){clearTimeout(t);over?s.getTracks().forEach(function(x){x.stop()}):ok(s)},function(e){clearTimeout(t);over||no(e)})})}
-    function music(){return !!(AUD.kind||(window.__nk.app&&__nk.app('playing')))}
+    function music(){return !!(AUD.kind||(window.__nk.app&&__nk.app('hasMusic')&&__nk.app('playing')))}
     function how(){return {channelCount:1,echoCancellation:EAR.ec,noiseSuppression:false,autoGainControl:false}}
     async function swap(){if(EAR.mode!=='idle'||!EAR.ctx||EAR.swapping||music()===EAR.ec)return;EAR.swapping=1;var c=EAR.ctx;EAR.ec=!EAR.ec;try{EAR.stream.getTracks().forEach(function(t){t.onended=null;t.stop()});EAR.src.disconnect();var st=await mic(how());if(EAR.ctx!==c){st.getTracks().forEach(function(t){t.stop()})}else{EAR.stream=st;EAR.src=c.createMediaStreamSource(st);EAR.src.connect(EAR.node);ended(st);EAR.alive=Date.now();elog(EAR.ec?'music on: removing it from what I hear':'music off: plain mic')}}catch(e){if(EAR.ctx===c){elog('mic change: '+(e&&e.message));earStop('error');setTimeout(earStart,2000)}}EAR.swapping=0}
     function ended(st){st.getAudioTracks()[0].onended=function(){if(EAR.stream!==st)return;elog('the mic went away');earStop('mic');setTimeout(earStart,15000)}}
@@ -132,7 +132,7 @@ window.__nk={
     async function earStart(){if(EAR.mode!=='off'||EAR.starting||!EAR.on)return;EAR.starting=1;try{
         elog('asking for the mic');EAR.ec=music();var st=await mic(how()).catch(function(e){if(/NotAllowed/.test(e&&e.name))throw e;elog('mic, first try: '+(e&&(e.name+' '+e.message)));return mic(true)});
         EAR.stream=st;elog('mic is open, loading the wake word');EAR.eng=await engine();EAR.busy=0;EAR.slow=0;
-        var c=EAR.ctx=new AudioContext({sampleRate:16000});EAR.stream=st;var src=EAR.src=c.createMediaStreamSource(st);
+        var c;try{c=new AudioContext({sampleRate:16000,sinkId:{type:'none'}})}catch(e){c=new AudioContext({sampleRate:16000})}EAR.ctx=c;/* no speaker for this one: otherwise Android says music is always playing */EAR.stream=st;var src=EAR.src=c.createMediaStreamSource(st);
         await c.audioWorklet.addModule(URL.createObjectURL(new Blob([OWW_WORKLET],{type:'application/javascript'})));var nd=EAR.node=new AudioWorkletNode(c,'oww-cap');nd.port.onmessage=function(e){onAudio(e.data)};src.connect(nd);
         if(c.state!=='running')await c.resume();ended(st);EAR.alive=Date.now();EAR.dead=false;elog('listening');EAR.last=Date.now()+1300;emode('idle')
       }catch(e){elog("couldn't start: "+(e&&(e.name+' '+e.message)));earStop(/NotAllowed|denied|Permission/i.test(e&&(e.name+e.message))?'mic':'error');if(EAR.on)setTimeout(earStart,/NotAllowed/.test(e&&e.name)?60000:30000)}EAR.starting=0;if(!EAR.on&&EAR.mode!=='off')earStop('off')}

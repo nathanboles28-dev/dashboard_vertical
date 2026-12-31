@@ -15,7 +15,7 @@ import java.util.*;
 /** Nova, full screen and sideways. Hold the top-left corner for 3 seconds for the menu. */
 public class MainActivity extends Activity {
   private final Handler ui = new Handler(Looper.getMainLooper());
-  private FrameLayout root; private WebView web; private SetupServer srv; private String js = ""; private boolean failed, asking; private View panel;
+  private FrameLayout root; private Tunes tunes; private WebView web; private SetupServer srv; private String js = ""; private boolean failed, asking; private View panel;
   private final Runnable menu = new Runnable() { public void run() { showMenu(); } };
   private final Runnable retry = new Runnable() { public void run() { load(); } };
 
@@ -23,9 +23,10 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     root = new FrameLayout(this); root.setBackgroundColor(Color.BLACK); setContentView(root);
-    try (InputStream in = getAssets().open("portal.js")) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] x = new byte[8192]; int n; while ((n = in.read(x)) > 0) o.write(x, 0, n); js = o.toString("UTF-8"); } catch (IOException e) { }
+    js = asset("portal.js"); tunes = new Tunes(this, root, asset("tunes.js"));
     if (link() == null) setup(); else load();
   }
+  private String asset(String f) { try (InputStream in = getAssets().open(f)) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] x = new byte[8192]; int n; while ((n = in.read(x)) > 0) o.write(x, 0, n); return o.toString("UTF-8"); } catch (IOException e) { return ""; } }
   /** The newest portal.js from Nathan's own Nova page; the copy inside the app if that can't be loaded in 8 seconds. */
   private String boot() {
     return "(function(){if(window.__novaBoot)return;window.__novaBoot=1;window.__novaTok=" + org.json.JSONObject.quote(tok) + ";var done=0;function own(){if(done)return;done=1;(0,eval)(" + org.json.JSONObject.quote(js) + ")}"
@@ -36,44 +37,27 @@ public class MainActivity extends Activity {
   private String link() { return Link.clean(prefs().getString("link", null)); }
 
   private final String tok = new java.math.BigInteger(130, new java.security.SecureRandom()).toString(32);
-  private PermissionRequest micAsk; private long hopUntil; private boolean ducked;
-  private final android.media.AudioManager.OnAudioFocusChangeListener ear = new android.media.AudioManager.OnAudioFocusChangeListener() { public void onAudioFocusChange(int f) { } };
+  private PermissionRequest micAsk;
   @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) {
     PermissionRequest q = micAsk; micAsk = null; if (q == null) return;
     if (g.length > 0 && g[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) q.grant(q.getResources()); else q.deny();
   }
   private android.media.AudioManager sound() { return (android.media.AudioManager) getSystemService(AUDIO_SERVICE); }
-  private void key(int k) { sound().dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, k)); sound().dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, k)); }
-  private final Runnable comeBack = new Runnable() { public void run() { try { startActivity(new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } } };
-  private static final String AM = "com.apple.android.music";
   /** What the kitchen page can ask this app to do. Every call needs the token only Nova's own page is given. */
   private final class Hands {
     private boolean ok(String t) { return tok.equals(t); }
-    @JavascriptInterface public boolean hasMusic(String t) { return ok(t) && getPackageManager().getLaunchIntentForPackage(AM) != null; }
-    @JavascriptInterface public boolean playing(String t) { return ok(t) && sound().isMusicActive(); }
-    /** Ask Apple Music for a song, artist or playlist, then bring the kitchen screen back. link: the song's music.apple.com page, if it was found. */
-    @JavascriptInterface public String music(String t, final String q, final String link) {
-      if (!ok(t) || q == null || q.length() > 120) return "no";
-      if (!hasMusic(t)) return "missing";
-      Intent s = new Intent("android.media.action.MEDIA_PLAY_FROM_SEARCH").setPackage(AM).putExtra(SearchManager.QUERY, q).putExtra("android.intent.extra.focus", "vnd.android.cursor.item/*");
-      Intent l = link != null && link.startsWith("https://music.apple.com/") ? new Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(AM) : null;
-      final Intent go = s.resolveActivity(getPackageManager()) != null ? s : l != null && l.resolveActivity(getPackageManager()) != null ? l : getPackageManager().getLaunchIntentForPackage(AM);
-      final String how = go == s ? "search" : go == l ? "link" : "open";
-      ui.post(new Runnable() { public void run() {
-        hopUntil = System.currentTimeMillis() + 20000; ui.removeCallbacks(comeBack);
-        try { startActivity(go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { return; }
-        ui.postDelayed(new Runnable() { public void run() { if (!sound().isMusicActive()) key(KeyEvent.KEYCODE_MEDIA_PLAY); } }, 5000);
-        ui.postDelayed(comeBack, 8500);
-      } });
-      return how;
+    /* Apple Music, through its website (see Tunes). hasMusic: someone has signed in. */
+    @JavascriptInterface public boolean hasMusic(String t) { return ok(t) && tunes.auth; }
+    @JavascriptInterface public boolean canMusic(String t) { return ok(t); }
+    @JavascriptInterface public boolean playing(String t) { return ok(t) && tunes.playing; }
+    @JavascriptInterface public String song(String t) { return ok(t) ? tunes.song : ""; }
+    @JavascriptInterface public String musicErr(String t) { return ok(t) ? tunes.err : ""; }
+    @JavascriptInterface public String music(String t, final String q, String link) {
+      if (!ok(t) || q == null || q.length() > 120) return "no"; if (!tunes.auth) return "missing";
+      ui.post(new Runnable() { public void run() { tunes.play(q); } }); return "web";
     }
-    /** Open Apple Music to browse; the kitchen screen comes back by itself after 4 minutes. */
-    @JavascriptInterface public boolean openMusic(String t) {
-      if (!hasMusic(t)) return false;
-      ui.post(new Runnable() { public void run() { ui.removeCallbacks(comeBack); try { startActivity(getPackageManager().getLaunchIntentForPackage(AM)); ui.postDelayed(comeBack, 240000); } catch (Exception e) { } } });
-      return true;
-    }
-    @JavascriptInterface public void media(String t, String k) { if (!ok(t)) return; key("play".equals(k) ? KeyEvent.KEYCODE_MEDIA_PLAY : "next".equals(k) ? KeyEvent.KEYCODE_MEDIA_NEXT : "previous".equals(k) ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PAUSE); }
+    @JavascriptInterface public boolean openMusic(String t) { if (!ok(t)) return false; ui.post(new Runnable() { public void run() { closeMenu(); tunes.show(); } }); return true; }
+    @JavascriptInterface public void media(String t, final String k) { if (ok(t)) ui.post(new Runnable() { public void run() { tunes.media("play".equals(k) || "next".equals(k) || "previous".equals(k) ? k : "pause"); } }); }
     /** The Portal's own volume, 0 to 100. Pass -1 to only read it. */
     @JavascriptInterface public int volume(String t, int v) {
       if (!ok(t)) return -1; android.media.AudioManager a = sound(); int m = a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
@@ -81,14 +65,7 @@ public class MainActivity extends Activity {
       return Math.round(a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100f / m);
     }
     /** Turns Apple Music down while Nova listens and talks. */
-    @JavascriptInterface public void duck(String t, final boolean on) {
-      if (!ok(t)) return;
-      ui.post(new Runnable() { public void run() { try {
-        if (on && !ducked) sound().requestAudioFocus(ear, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
-        else if (!on && ducked) sound().abandonAudioFocus(ear);
-        ducked = on;
-      } catch (Throwable e) { } } });
-    }
+    @JavascriptInterface public void duck(String t, final boolean on) { if (ok(t)) ui.post(new Runnable() { public void run() { tunes.duck(on); } }); }
   }
   private void hideBars() {
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -96,16 +73,17 @@ public class MainActivity extends Activity {
   }
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
   @Override protected void onResume() { super.onResume(); hideBars(); if (web != null) web.onResume(); }
-  @Override protected void onPause() { if (web != null && System.currentTimeMillis() > hopUntil) web.onPause(); super.onPause(); }
-  @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); stopServer(); dropWeb(); super.onDestroy(); }
-  @Override public void onBackPressed() { if (panel != null) closeMenu(); else showMenu(); }
+  @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
+  @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); stopServer(); tunes.end(); dropWeb(); super.onDestroy(); }
+  @Override public void onBackPressed() { if (panel != null) closeMenu(); else if (!tunes.back()) showMenu(); }
 
-  private static void note(String t) { android.util.Log.e("NOVA", t.length() > 400 ? t.substring(0, 400) : t); }
+  static void note(String t) { android.util.Log.e("NOVA", t.length() > 400 ? t.substring(0, 400) : t); }
+  private final Runnable warm = new Runnable() { public void run() { if (web != null) tunes.warm(); } };
   private void dropWeb() { if (web != null) { root.removeView(web); web.destroy(); web = null; } }
   private void stopServer() { if (srv != null) { srv.close(); srv = null; } }
 
   private void load() {
-    asking = false; ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); panel = null; failed = false;
+    asking = false; ui.removeCallbacks(retry); stopServer(); tunes.end(); dropWeb(); root.removeAllViews(); panel = null; failed = false;
     String u = link(); if (u == null) { setup(); return; }
     web = new WebView(this); web.setBackgroundColor(Color.BLACK);
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true);
@@ -134,11 +112,11 @@ public class MainActivity extends Activity {
       /* Android 8+: the web engine ran out of memory or crashed. Start it again instead of closing the app. */
       public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) { ui.post(new Runnable() { public void run() { dropWeb(); ui.postDelayed(retry, 2000); } }); } return true; }
     });
-    root.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(u.replace(Link.BASE + "#", Link.BASE + "portal/kitchen/index.html?v=" + System.currentTimeMillis() + "#")); hideBars();
+    root.addView(web, new FrameLayout.LayoutParams(-1, -1)); ui.removeCallbacks(warm); ui.postDelayed(warm, 45000); web.loadUrl(u.replace(Link.BASE + "#", Link.BASE + "portal/kitchen/index.html?v=" + System.currentTimeMillis() + "#")); hideBars();
   }
   private void offline() {
     if (failed) return; failed = true; note("can't reach the page");
-    ui.post(new Runnable() { public void run() { dropWeb(); root.removeAllViews(); panel = null; root.addView(text("Can't reach Nova. Trying again in a few seconds…", 26)); ui.removeCallbacks(retry); ui.postDelayed(retry, 10000); } });
+    ui.post(new Runnable() { public void run() { tunes.end(); dropWeb(); root.removeAllViews(); panel = null; root.addView(text("Can't reach Nova. Trying again in a few seconds…", 26)); ui.removeCallbacks(retry); ui.postDelayed(retry, 10000); } });
   }
 
   private TextView text(String t, int sp) { TextView v = new TextView(this); v.setText(t); v.setTextSize(sp); v.setTextColor(Color.WHITE); v.setGravity(Gravity.CENTER); v.setLayoutParams(new FrameLayout.LayoutParams(-1, -1)); return v; }
@@ -148,7 +126,7 @@ public class MainActivity extends Activity {
     return null;
   }
   private void setup() {
-    note("setup screen"); asking = true; ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); panel = null;
+    note("setup screen"); asking = true; ui.removeCallbacks(retry); stopServer(); tunes.end(); dropWeb(); root.removeAllViews(); panel = null;
     String ip = ip();
     if (ip == null) { root.addView(text("Connect the Portal to your Wi-Fi first.\nThis screen will carry on by itself.", 28)); ui.postDelayed(new Runnable() { public void run() { if (asking) setup(); } }, 5000); return; }
     String code = String.format(Locale.US, "%04d", new java.security.SecureRandom().nextInt(10000));
@@ -158,7 +136,7 @@ public class MainActivity extends Activity {
   }
 
   @Override public boolean dispatchTouchEvent(MotionEvent e) {
-    int a = e.getActionMasked(); float edge = 90 * getResources().getDisplayMetrics().density;
+    tunes.touched(); int a = e.getActionMasked(); float edge = 90 * getResources().getDisplayMetrics().density;
     if (a == MotionEvent.ACTION_DOWN && e.getX() < edge && e.getY() < edge) ui.postDelayed(menu, 3000);
     else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL || (a == MotionEvent.ACTION_MOVE && (e.getX() > edge || e.getY() > edge))) ui.removeCallbacks(menu);
     return super.dispatchTouchEvent(e);
