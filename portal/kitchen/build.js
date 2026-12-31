@@ -54,7 +54,7 @@ function go(k){
   if(k!==cur)from=cur==='menu'?'menu':'main';if(k==='main'||k==='menu')from='main';
   cur=k;$$('.s').forEach(e=>e.classList.toggle('show',e.id===k));if(k==='jar')askJar();if(k==='cam')camStart();else camEnd();if(k==='pics')picsStart();else picsEnd();draw()}
 document.addEventListener('click',e=>{touch=Date.now();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-document.addEventListener('touchstart',()=>{touch=Date.now();dim()},{passive:true});
+document.addEventListener('touchstart',()=>{touch=window.__used=Date.now();dim()},{passive:true});
 /* nobody around for 10 minutes: family photos by themselves; the first tap anywhere brings the main screen back (and does nothing else).
    Not from 10 at night to 6 in the morning, and not while a timer is running, because the main screen shows it big. */
 let auto=0,noAuto=0;const IDLE=6e5;
@@ -161,6 +161,20 @@ function now1(){const a=(N&&N.data().audio)||{};if(a.kind){NP.t='';return {b:a.l
   if(NP.t&&Date.now()-NP.at<6e5){const i=NP.t.lastIndexOf(' by ');return {b:i>0?NP.t.slice(0,i):NP.t,p:i>0?NP.t.slice(i+4)+', paused':'Paused',on:0,web:1}}return null}
 $('#npp').onclick=()=>{const x=now1();if(!x)return;if(!x.web){want='';N.stop()}else{NP.hold=Date.now()+3000;NP.want=!x.on;NP.at=Date.now();N.app('media',x.on?'pause':'play')}draw()};
 $('#npn').onclick=()=>{N.app('media','next');toast('Next song')};
+/* the phone remote can stop, start, skip and turn down the kitchen's music, and see what's on */
+let KS='';
+function kstate(){const x=now1(),v=nv(),a=(N.data().audio)||{};return {on:!!(x&&x.on),t:x?x.b:'',p:x?x.p:'',web:!!(x&&x.web),vol:v!=null?v:Math.round((a.vol||0)*100)}}
+function ksend(force){if(!N||!N.kpub)return;const k=JSON.stringify(kstate());if(force||k!==KS){KS=k;N.kpub({...JSON.parse(k),at:Date.now()})}}
+if(N&&N.kon)N.kon(o=>{if(!o||o.at&&Math.abs(Date.now()-o.at)>90000)return;
+  if(o.c==='ping'){ksend(1);return}window.__used=Date.now();
+  if(o.c==='stop'){NP.hold=0;vstop();NP.t=''}
+  else if(o.c==='pause'&&now1()&&now1().on||o.c==='play'&&now1()&&!now1().on)$('#npp').onclick();
+  else if(o.c==='next')N.app('media','next');
+  else if(o.c==='vol'){const v=nv(),k=+o.v||0;if(v!=null)N.app('volume',Math.max(0,Math.min(100,v+k)));else N.vol(k/100)}
+  draw();setTimeout(()=>ksend(1),1500)});
+setInterval(()=>ksend(),2000);
+/* between 1 and 6 in the morning, music nobody has touched or asked for in an hour stops by itself. Rain and other sleep sounds carry on */
+let msAt=0;setInterval(()=>{const h=new Date().getHours(),x=N&&now1();if(!x||!x.on){msAt=0;return}if(!msAt)msAt=Date.now();if(h>=1&&h<6&&(N.data().audio||{}).kind!=='sleep'&&Date.now()-Math.max(msAt,window.__used||0)>36e5){vstop();NP.t='';msAt=0}},30000);
 /* ---- draw ---- */
 function draw(){const now=new Date(),h=now.getHours()%12||12,clk=h+':'+String(now.getMinutes()).padStart(2,'0');$('.clk b').textContent=clk;$$('header time').forEach(e=>e.textContent=clk);$('.clk p').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   const T=timers(),D=N?N.data():{},w=D.wx;

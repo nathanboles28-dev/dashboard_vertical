@@ -289,7 +289,7 @@ window.__nk={
   photo:scenery,pics,play:q=>Promise.resolve(q[0]==='~'?audSleep(q.slice(1),0):audRadio(q)).then(m=>AUD.kind?'':(m||"That didn't start. Try another one.")).catch(()=>"That didn't start. Try another one."),
   stop:audStop,vol:d=>{AUD.vol=Math.max(.1,Math.min(1,Math.round((AUD.vol+d)*10)/10));audSave();audLevel()},
   jar:(ok,bad)=>{let d=0;const end=f=>x=>{if(!d){d=1;JB=null;f(x)}};JB=end(ok);post({tk:{bank:1}},end(bad));setTimeout(end(bad),8000)},
-  home:lights,set:setLight,camAsk:(o,bad)=>{kcSeal(o).then(d=>post({tk:{cam:d}},bad)).catch(bad||(()=>{}))},camOn:f=>{CC=f}};
+  home:lights,set:setLight,camAsk:(o,bad)=>{kcSeal(o).then(d=>post({tk:{cam:d}},bad)).catch(bad||(()=>{}))},camOn:f=>{CC=f},kpub:o=>{if(T)nbPub(T+'-kstate',JSON.stringify(o)).catch(()=>{})},kon:f=>{if(T)each('-kitchen','',m=>{try{f(JSON.parse(m))}catch(e){}})}};
     var EAR={mode:'off',why:'',ctx:null,ring:[],rn:0,rec:null,log:[],eng:null,acc:[],an:0,busy:0,last:0,asks:[],peak:0,pt:0,h:null,on:1,loud:0,quiet:0,fl:.004,lv:[],slow:0,gen:0},SURE=.85,THR=.22,MAYBE=.1;   /* under THR she double-checks with Whisper before lighting up */
     try{EAR.on=localStorage.getItem('nk-mic')!=='0'?1:0}catch(e){}
     function elog(t){if(window.NovaApp)console.log('NOVAEAR '+t);EAR.log.push([Date.now(),t]);if(EAR.log.length>60)EAR.log.shift()}
@@ -430,7 +430,7 @@ function go(k){
   if(k!==cur)from=cur==='menu'?'menu':'main';if(k==='main'||k==='menu')from='main';
   cur=k;$$('.s').forEach(e=>e.classList.toggle('show',e.id===k));if(k==='jar')askJar();if(k==='cam')camStart();else camEnd();if(k==='pics')picsStart();else picsEnd();draw()}
 document.addEventListener('click',e=>{touch=Date.now();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-document.addEventListener('touchstart',()=>{touch=Date.now();dim()},{passive:true});
+document.addEventListener('touchstart',()=>{touch=window.__used=Date.now();dim()},{passive:true});
 /* nobody around for 10 minutes: family photos by themselves; the first tap anywhere brings the main screen back (and does nothing else).
    Not from 10 at night to 6 in the morning, and not while a timer is running, because the main screen shows it big. */
 let auto=0,noAuto=0;const IDLE=6e5;
@@ -537,6 +537,20 @@ function now1(){const a=(N&&N.data().audio)||{};if(a.kind){NP.t='';return {b:a.l
   if(NP.t&&Date.now()-NP.at<6e5){const i=NP.t.lastIndexOf(' by ');return {b:i>0?NP.t.slice(0,i):NP.t,p:i>0?NP.t.slice(i+4)+', paused':'Paused',on:0,web:1}}return null}
 $('#npp').onclick=()=>{const x=now1();if(!x)return;if(!x.web){want='';N.stop()}else{NP.hold=Date.now()+3000;NP.want=!x.on;NP.at=Date.now();N.app('media',x.on?'pause':'play')}draw()};
 $('#npn').onclick=()=>{N.app('media','next');toast('Next song')};
+/* the phone remote can stop, start, skip and turn down the kitchen's music, and see what's on */
+let KS='';
+function kstate(){const x=now1(),v=nv(),a=(N.data().audio)||{};return {on:!!(x&&x.on),t:x?x.b:'',p:x?x.p:'',web:!!(x&&x.web),vol:v!=null?v:Math.round((a.vol||0)*100)}}
+function ksend(force){if(!N||!N.kpub)return;const k=JSON.stringify(kstate());if(force||k!==KS){KS=k;N.kpub({...JSON.parse(k),at:Date.now()})}}
+if(N&&N.kon)N.kon(o=>{if(!o||o.at&&Math.abs(Date.now()-o.at)>90000)return;
+  if(o.c==='ping'){ksend(1);return}window.__used=Date.now();
+  if(o.c==='stop'){NP.hold=0;vstop();NP.t=''}
+  else if(o.c==='pause'&&now1()&&now1().on||o.c==='play'&&now1()&&!now1().on)$('#npp').onclick();
+  else if(o.c==='next')N.app('media','next');
+  else if(o.c==='vol'){const v=nv(),k=+o.v||0;if(v!=null)N.app('volume',Math.max(0,Math.min(100,v+k)));else N.vol(k/100)}
+  draw();setTimeout(()=>ksend(1),1500)});
+setInterval(()=>ksend(),2000);
+/* between 1 and 6 in the morning, music nobody has touched or asked for in an hour stops by itself. Rain and other sleep sounds carry on */
+let msAt=0;setInterval(()=>{const h=new Date().getHours(),x=N&&now1();if(!x||!x.on){msAt=0;return}if(!msAt)msAt=Date.now();if(h>=1&&h<6&&(N.data().audio||{}).kind!=='sleep'&&Date.now()-Math.max(msAt,window.__used||0)>36e5){vstop();NP.t='';msAt=0}},30000);
 /* ---- draw ---- */
 function draw(){const now=new Date(),h=now.getHours()%12||12,clk=h+':'+String(now.getMinutes()).padStart(2,'0');$('.clk b').textContent=clk;$$('header time').forEach(e=>e.textContent=clk);$('.clk p').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   const T=timers(),D=N?N.data():{},w=D.wx;
@@ -627,7 +641,7 @@ function vvol(t){const m=vnums(t).match(/\b(\d{1,3})\b/),app=N.app('volume',-1),
   v=Math.max(0,Math.min(100,v));if(app!=null&&app>=0)N.app('volume',v);else N.vol(v/100-(N.data().audio.vol||0));return {say:v===0?'':'Okay.'}}
 function vstop(){const r=!!ringing;if(r){hush();N.tk({dismiss:1},()=>{})}const a=(N.data().audio||{}).kind,m=N.app('playing');want='';if(a)N.stop();if(m)N.app('media','pause');draw();return {say:''}}
 const PAGES=[[/^(?:the )?(?:hallway |hall |front )?(?:cameras?|hallway|sentinel)(?: feed| view)?$/,'cam'],[/^(?:(?:the|my|our|family) )*(?:photos?|pictures?|slideshow)$/,'pics'],[/^(?:the |my |our )?calendar$/,'cal'],[/^(?:the )?lights$/,'lit'],[/^(?:the |my |our )?(?:grocer(?:y|ies)|shopping)(?: list)?$|^(?:the )?list$/,'list'],[/^(?:the |my )?timers?$/,'tim'],[/^(?:the )?(?:weather|forecast)$/,'wxp'],[/^(?:the )?music$/,'mus'],[/^(?:the )?menu$/,'menu'],[/^(?:the )?(?:home|main|clock)(?: screen| page)?$/,'main'],[/^(?:the |rosemary's |her )*(?:money|money jar|jar|piggy bank)$/,'jar']];
-async function vcmd(raw){let t=vnorm(raw),m;const was=vask;vask=null;if(!was&&/^\W*(?:okay |ok |no )?(?:thanks|thank you)\b[^a-z]*(?:nova|so much|very much)?\W*$/i.test(raw))return {say:"You're welcome."};if(!N)return {say:''};
+async function vcmd(raw){window.__used=Date.now();let t=vnorm(raw),m;const was=vask;vask=null;if(!was&&/^\W*(?:okay |ok |no )?(?:thanks|thank you)\b[^a-z]*(?:nova|so much|very much)?\W*$/i.test(raw))return {say:"You're welcome."};if(!N)return {say:''};
   if(was){if(/^(?:no|nope|never ?mind|cancel|forget it|nothing|stop)\b/.test(t))return {say:'Okay.'};
     if(was==='clear'){if(/^(?:yes|yeah|yep|yup|sure|ok|okay|do it|clear it|go ahead)\b/.test(t)){N.tk({clear:1},()=>toast("Couldn't reach the house."));pend=[];gone=[];list().forEach(n=>pend.push({n,add:false,at:Date.now()}));draw();return {say:'Cleared.'}}}
     else if(was==='timer'&&vdur(t))return vtimer('set a timer for '+t);else if(was==='cancelwhich')return vtimer('cancel the '+t.replace(/^(?:the )/,'').replace(/(?: timer| one)?$/,' timer'));else if(was==='additem'){const L=items(t);if(L.length){L.forEach(i=>change(i,true));return {say:'Added '+joinL(L)+'.'}}}}

@@ -43,7 +43,7 @@ window.__nk={
   photo:scenery,pics,play:q=>Promise.resolve(q[0]==='~'?audSleep(q.slice(1),0):audRadio(q)).then(m=>AUD.kind?'':(m||"That didn't start. Try another one.")).catch(()=>"That didn't start. Try another one."),
   stop:audStop,vol:d=>{AUD.vol=Math.max(.1,Math.min(1,Math.round((AUD.vol+d)*10)/10));audSave();audLevel()},
   jar:(ok,bad)=>{let d=0;const end=f=>x=>{if(!d){d=1;JB=null;f(x)}};JB=end(ok);post({tk:{bank:1}},end(bad));setTimeout(end(bad),8000)},
-  home:lights,set:setLight,camAsk:(o,bad)=>{kcSeal(o).then(d=>post({tk:{cam:d}},bad)).catch(bad||(()=>{}))},camOn:f=>{CC=f}};
+  home:lights,set:setLight,camAsk:(o,bad)=>{kcSeal(o).then(d=>post({tk:{cam:d}},bad)).catch(bad||(()=>{}))},camOn:f=>{CC=f},kpub:o=>{if(T)nbPub(T+'-kstate',JSON.stringify(o)).catch(()=>{})},kon:f=>{if(T)each('-kitchen','',m=>{try{f(JSON.parse(m))}catch(e){}})}};
     var EAR={mode:'off',why:'',ctx:null,ring:[],rn:0,rec:null,log:[],eng:null,acc:[],an:0,busy:0,last:0,asks:[],peak:0,pt:0,h:null,on:1,loud:0,quiet:0,fl:.004,lv:[],slow:0,gen:0},SURE=.85,THR=.22,MAYBE=.1;   /* under THR she double-checks with Whisper before lighting up */
     try{EAR.on=localStorage.getItem('nk-mic')!=='0'?1:0}catch(e){}
     function elog(t){if(window.NovaApp)console.log('NOVAEAR '+t);EAR.log.push([Date.now(),t]);if(EAR.log.length>60)EAR.log.shift()}
