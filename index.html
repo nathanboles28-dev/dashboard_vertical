@@ -5722,7 +5722,33 @@ function tkCmd(t){
   /* dismiss an alert */
   if(tkRing.length&&/^(done|stop|ok|okay|dismiss|got it|thanks|thank you|snooze)\b/.test(t)){if(/snooze/.test(t)){tkRing.forEach(a=>{if(a.k==='rem')TK.rems.push({id:Date.now(),text:a.text,at:Date.now()+10*60e3});if(a.k==='alarm')TK.rems.push({id:Date.now()+1,text:'alarm',alarm:true,at:Date.now()+9*60e3,snd:a.snd||null})});tkDismiss.snz=1}const al=tkRing.some(a=>a.k==='alarm');tkDismiss();return /snooze/.test(t)?(al?'Snoozed 9 minutes.':'Snoozed 10 minutes.'):'Okay.'}
   return null}
+/* ---------- the kitchen screen's Cameras page: this Mac passes on just the hallway picture, straight over the home Wi-Fi (WebRTC, no outside server).
+   View only: Sentinel's key, arming and settings never leave here. ---------- */
+/* messages about the camera are sealed with the calendar key, so someone who only has the channel name (a shared lights remote) can't ask for the picture */
+let kcK=null;const kcKey=()=>kcK||(kcK=(async()=>{const e=new TextEncoder(),b=await crypto.subtle.importKey('raw',e.encode(SECRETS.calkey),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:e.encode('nova-kitchen-camera'),iterations:200000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})());
+async function kcSeal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await kcKey(),new TextEncoder().encode(JSON.stringify({...o,t:Date.now()}))));let s='';for(const x of iv)s+=String.fromCharCode(x);for(const x of c)s+=String.fromCharCode(x);return btoa(s)}
+async function kcOpen(d){try{const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0)),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await kcKey(),b.slice(12))));return Math.abs(Date.now()-o.t)<120000?o:null}catch(e){return null}}
+const KC={id:'',pc:null,iv:0,mx:0,im:null,snap:0};
+function kcStop(){clearInterval(KC.iv);clearTimeout(KC.mx);KC.snap++;try{KC.im&&KC.im.removeAttribute('src')}catch(e){}try{KC.pc&&KC.pc.close()}catch(e){}KC.pc=KC.im=null}
+async function kcam(d){const m=await kcOpen(d);if(!m||!m.id)return;if(m.bye){if(m.id===KC.id)kcStop();return}if(m.id===KC.id||!m.sdp)return;
+  kcStop();KC.id=m.id;const say=async o=>nbPub(`${SECRETS.topic}-cam`,await kcSeal({id:m.id,...o})).catch(()=>{}),mine=()=>KC.id===m.id;
+  try{if(!hlBase())throw new Error('none');
+    const st=await hlFetch('status',{ms:5000}).catch(()=>null);if(!st||st.error||!st.camera||st.camera.connected===false)throw new Error('off');
+    /* the live stream when the browser lets us read it, otherwise one picture after another */
+    let pic=null;const im=KC.im=new Image();im.crossOrigin='anonymous';const src=await hlStreamSrc(hlBase());
+    await new Promise(ok=>{const t=setTimeout(ok,5000);im.onload=()=>{pic=im;clearTimeout(t);ok()};im.onerror=()=>{clearTimeout(t);ok()};im.src=src});if(!mine())return;
+    if(!pic){const me=++KC.snap,k=hlKey(),one=async()=>{const q=await fetch(hlBase()+'/snapshot?t='+Date.now(),{cache:'no-store',headers:k?{'X-Nova-Sk':k}:{}});if(!q.ok)throw new Error('off');pic=await createImageBitmap(await q.blob())};
+      await one();(async()=>{while(KC.snap===me){await new Promise(z=>setTimeout(z,150));try{await one()}catch(e){await new Promise(z=>setTimeout(z,1000))}}})()}
+    if(!mine())return;const W=()=>pic.naturalWidth||pic.width,H=()=>pic.naturalHeight||pic.height;
+    if(!(H()>W()*1.05)&&/desk|imac|facetime/i.test(String(st.camera.kind||st.camera.source||st.camera.name||'')))throw new Error('desk');   /* the office camera is never shown in the kitchen */
+    const z=Math.min(1,1280/Math.max(W(),H())),cv=document.createElement('canvas');cv.width=Math.round(W()*z);cv.height=Math.round(H()*z);const x=cv.getContext('2d'),dr=()=>{try{x.drawImage(pic,0,0,cv.width,cv.height)}catch(e){}};dr();KC.iv=setInterval(dr,100);
+    const pc=KC.pc=new RTCPeerConnection();pc.onconnectionstatechange=()=>{if(KC.pc===pc&&/failed|closed|disconnected/.test(pc.connectionState))kcStop()};
+    await pc.setRemoteDescription({type:'offer',sdp:m.sdp});cv.captureStream(10).getVideoTracks().forEach(t=>pc.addTrack(t));await pc.setLocalDescription(await pc.createAnswer());
+    await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,2500)});
+    if(!mine()||KC.pc!==pc)return;say({sdp:pc.localDescription.sdp});KC.mx=setTimeout(kcStop,11*60000);fmDiag('kitchen: showing the hallway camera')
+  }catch(e){if(!mine())return;kcStop();say({err:/^(none|desk)$/.test(e.message)?e.message:'off'});fmDiag('kitchen camera: '+String(e.message||e).slice(0,60))}}
 function tkRemote(o){if(o.ping){tkSig='';tkPub();return}
+  if(o.cam){kcam(o.cam);return}
   if(o.bank){const b=bkGet();nbPub(`${SECRETS.topic}-bank`,JSON.stringify({c:b.c,goal:b.goal?{name:b.goal.name,c:b.goal.c}:null,name:KIDC().name,at:Date.now()})).catch(()=>{});return}   /* the kitchen screen's money jar */
   if(o.cancel){TK.timers=TK.timers.filter(x=>x.id!==o.cancel)}if(o.unrem){TK.rems=TK.rems.filter(x=>x.id!==o.unrem)}
   if(o.add){o.add.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!TK.list.some(y=>y.t===x))TK.list.push({t:x})})}
@@ -14268,7 +14294,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 608';
+document.getElementById('ver').textContent='build nova 609';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
