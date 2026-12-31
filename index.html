@@ -5769,7 +5769,9 @@ function dkState(){const T=(f,d)=>{try{const v=f();return v===undefined?d:v}catc
   o.net=T(()=>{const n=Object.values((TS&&TS.machines)||{}).find(d=>d&&(d.speeds||d.pings));if(!n)return null;const sp=(n.speeds||[]).slice(-1)[0];return {sp:sp||null,ping:n.ping!=null?n.ping:null}},null);
   return o}
 function dkPub(force){try{if(!SECRETS||!SECRETS.topic||(!force&&Date.now()>DK.till))return;const o=dkState(),sig=JSON.stringify({...o,np:o.np&&{...o.np,pos:0},live:o.live&&{...o.live,clk:o.live.st==='in'?Math.floor(Date.now()/15000):o.live.clk}});
-  if(!force&&sig===DK.sig&&Date.now()-DK.at<60000)return;DK.sig=sig;DK.at=Date.now();nbPub(`${SECRETS.topic}-desk`,JSON.stringify({...o,at:Date.now()})).catch(()=>{})}catch(e){}}
+  if(!force&&sig===DK.sig&&Date.now()-DK.at<60000)return;DK.sig=sig;DK.at=Date.now();const snd=x=>nbPub(`${SECRETS.topic}-desk`,JSON.stringify({...x,at:Date.now()})).then(r=>!!(r&&r.ok));
+  /* too big for the channel? send a shorter one, then just the basics, and leave a line in the log */
+  snd(o).then(ok=>ok||snd({...o,lg:o.lg.slice(0,8),live:o.live&&{...o.live,sh:o.live.sh.slice(-40),goals:o.live.goals.slice(-6)},xb:o.xb&&{...o.xb,ti:o.xb.ti.slice(0,2),fr:o.xb.fr.slice(0,4)}})).then(ok=>ok||(fmDiag('desk panel: the full update was refused'),snd({...o,lg:[],live:null,xb:null,mac:[]}))).catch(()=>{})}catch(e){try{nvErr('desk panel',e.message)}catch(x){}}}
 setInterval(()=>{dkPub();if(Date.now()<DK.till&&liveGames().length&&Date.now()-lvAt>12000)loadLive()},2500);
 function dkRemote(o){if(o.ping){DK.till=Date.now()+150000;dkPub(true);return}DK.till=Math.max(DK.till,Date.now()+60000);
   window._userNav=Date.now();window._inCmd=true;try{if(typeof o.go==='string'&&PAGE_EL[o.go]&&canShow0({type:o.go})){if(paused)NM.set('pgPause',null);paused=false;hideOverlays();nextPage(o.go,300)}
@@ -14323,7 +14325,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 613';
+document.getElementById('ver').textContent='build nova 614';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){

@@ -23,7 +23,7 @@ function post(o,bad){if(!T){bad&&bad();return}nbPub(T,JSON.stringify(o)).then(r=
 const each=(k,since,f,st)=>nbSub(T+k,since,d=>{if(d.event&&d.event!=='message')return;try{f(d.message)}catch(e){}},st);
 if(T){each('-tasks','latest',m=>{const j=JSON.parse(m);LIST.list=j.list||[];TM=j.timers||[];RING=j.ring||[];LIST.at=j.at||Date.now()},ok=>{if(ok)post({tk:{ping:1}})});
   each('-home','latest',m=>{const j=JSON.parse(m);LT.sc=(j.scenes||[]).map(x=>x.n);LT.devs=hmNames((j.devices||[]).map(x=>({name:x.n,type:x.t,on:!!x.on,bri:x.b,reach:x.r!==false,col:x.c||''})));LT.at=Date.now()},ok=>{if(ok)post({hm:{ping:1}})});
-  each('-desk','',m=>{DESK=JSON.parse(m);DESK.got=Date.now();if(DB)DB()},ok=>{if(ok)post({tk:{desk:{ping:1}}})});setInterval(()=>post({tk:{desk:{ping:1}}}),45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)post({tk:{desk:{ping:1}}})});each('-cam','',m=>{kcOpen(m).then(o=>{if(o&&CC)CC(o)})})}
+  each('-desk','',m=>{DESK=JSON.parse(m);DESK.got=Date.now();if(DB)DB()},ok=>{if(ok)post({tk:{desk:{ping:1}}})});setInterval(()=>{post({tk:{desk:{ping:1}}});if(!DESK||Date.now()-DESK.got>12e4)post({tk:{ping:1}})},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)post({tk:{desk:{ping:1}}})});each('-cam','',m=>{kcOpen(m).then(o=>{if(o&&CC)CC(o)})})}
 /* ---- timers and lists are the main Nova's ---- */
 let TM=[],RING=[],DESK=null,DB=null;const tk=(o,bad)=>post({tk:o},bad);
 /* ---- lights: shown right away, put back if the house doesn't confirm ---- */
