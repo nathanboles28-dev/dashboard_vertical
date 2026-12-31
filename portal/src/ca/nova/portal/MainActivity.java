@@ -100,6 +100,7 @@ public class MainActivity extends Activity {
   @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); stopServer(); dropWeb(); super.onDestroy(); }
   @Override public void onBackPressed() { if (panel != null) closeMenu(); else showMenu(); }
 
+  private static void note(String t) { android.util.Log.e("NOVA", t.length() > 400 ? t.substring(0, 400) : t); }
   private void dropWeb() { if (web != null) { root.removeView(web); web.destroy(); web = null; } }
   private void stopServer() { if (srv != null) { srv.close(); srv = null; } }
 
@@ -114,16 +115,19 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Hands(), "NovaApp");
     web.setWebChromeClient(new WebChromeClient() {
+      /* Nova's own notes and page crashes, readable with: adb logcat -s NOVA. Nothing with an address in it, so the private link can't show up. */
+      @Override public boolean onConsoleMessage(ConsoleMessage m) { String t = String.valueOf(m.message()); if ((t.startsWith("NOVA") || t.startsWith("Uncaught")) && !t.contains("://")) note(t); return true; }
       /* the microphone, for Nova's own page only; never the camera */
       @Override public void onPermissionRequest(final PermissionRequest q) {
         final Uri o = q.getOrigin(); boolean mic = q.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(q.getResources()[0]);
+        note("mic asked for: " + Arrays.toString(q.getResources()) + ", ours: " + Link.HOST.equals(o.getHost()));
         if (!mic || !"https".equals(o.getScheme()) || !Link.HOST.equals(o.getHost())) { q.deny(); return; }
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) q.grant(q.getResources());
         else { micAsk = q; requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 1); }
       }
     });
     web.setWebViewClient(new WebViewClient() {
-      @Override public void onPageFinished(WebView v, String url) { if (!failed && Link.HOST.equals(Uri.parse(url).getHost())) v.evaluateJavascript(boot(), null); }
+      @Override public void onPageFinished(WebView v, String url) { note("page open: " + Uri.parse(url).getPath()); if (!failed && Link.HOST.equals(Uri.parse(url).getHost())) v.evaluateJavascript(boot(), null); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith(Link.BASE); }
       @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) { if (q.isForMainFrame()) offline(); }
       @Override public void onReceivedHttpError(WebView v, WebResourceRequest q, WebResourceResponse r) { if (q.isForMainFrame()) offline(); }
@@ -133,7 +137,7 @@ public class MainActivity extends Activity {
     root.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(u.replace(Link.BASE + "#", Link.BASE + "portal/kitchen/index.html?v=" + System.currentTimeMillis() + "#")); hideBars();
   }
   private void offline() {
-    if (failed) return; failed = true;
+    if (failed) return; failed = true; note("can't reach the page");
     ui.post(new Runnable() { public void run() { dropWeb(); root.removeAllViews(); panel = null; root.addView(text("Can't reach Nova. Trying again in a few seconds…", 26)); ui.removeCallbacks(retry); ui.postDelayed(retry, 10000); } });
   }
 
@@ -144,7 +148,7 @@ public class MainActivity extends Activity {
     return null;
   }
   private void setup() {
-    asking = true; ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); panel = null;
+    note("setup screen"); asking = true; ui.removeCallbacks(retry); stopServer(); dropWeb(); root.removeAllViews(); panel = null;
     String ip = ip();
     if (ip == null) { root.addView(text("Connect the Portal to your Wi-Fi first.\nThis screen will carry on by itself.", 28)); ui.postDelayed(new Runnable() { public void run() { if (asking) setup(); } }, 5000); return; }
     String code = String.format(Locale.US, "%04d", new java.security.SecureRandom().nextInt(10000));
