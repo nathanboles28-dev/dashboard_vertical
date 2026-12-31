@@ -332,6 +332,17 @@ hmListen();
     if(!T){askTopic();return}window._wantView=1;b.textContent='Asking the dashboard…';nbPub(T,JSON.stringify({viewlink:1})).catch(()=>{});
     setTimeout(()=>{if(window._wantView){window._wantView=0;b.innerHTML='🖥️ View dashboard';setConn(false,"Dashboard didn't answer")}},15000)}})();
 
+/* ---------- copy the private view link, to paste into the Nova app's setup page for the Portal ---------- */
+(function(){const c=document.createElement('button');c.id='portalLink';const L='📋 Copy link for the Portal';c.textContent=L;const v=$('viewDash');if(!v)return;c.style.cssText=v.style.cssText;v.after(c);
+  const link=()=>{let u='';try{u=localStorage.getItem('nova-viewlink')||''}catch(e){}return /[#&]calkey=[^&]+/.test(u)?u:''};
+  const say=(t,ms)=>{c.textContent=t;if(ms)setTimeout(()=>{c.textContent=L},ms)};
+  const old=u=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();t.setSelectionRange(0,u.length);const ok=document.execCommand('copy');t.remove();return ok};
+  const copy=u=>(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).catch(()=>{if(!old(u))throw 0}).then(()=>say('Copied ✓ Now paste it on the setup page',8000)).catch(()=>say("Couldn't copy. Tap to try again",6000));
+  let iv=0;
+  c.onclick=()=>{const u=link();if(u){copy(u);return}if(!T){askTopic();return}if(iv)return;
+    say('Asking the dashboard…');nbPub(T,JSON.stringify({viewlink:1})).catch(()=>{});let n=0;
+    iv=setInterval(()=>{if(link()){clearInterval(iv);iv=0;say('Got it. Tap again to copy')}else if(++n>30){clearInterval(iv);iv=0;say("Dashboard didn't answer. Tap to try again",8000)}},500)}})();
+
 /* ---------- share a lights-only remote (for someone else's phone) ---------- */
 (function(){const w=document.createElement('button');w.id='shareLights';w.textContent='Share lights remote';
   w.style.cssText='font:inherit;font-size:15px;font-weight:600;color:var(--ink);border:1px solid var(--edge);background:var(--glass);border-radius:16px;padding:14px;margin-top:4px;width:100%';
