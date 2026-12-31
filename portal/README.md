@@ -1,6 +1,6 @@
 # Nova for the Portal
 
-A small Android app that opens Nova full screen and sideways on a Facebook/Meta Portal 10" (2nd gen).
+A small Android app that opens Nova full screen, sideways or upright, on a Facebook/Meta Portal 10" (2nd gen).
 
 - `Nova-Portal.apk`: the app to install
 - `assets/portal.js`: which pages show, and the sideways layout
