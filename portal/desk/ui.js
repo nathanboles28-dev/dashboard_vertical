@@ -136,7 +136,7 @@ let used=0,mat=0;setInterval(()=>{const h=new Date().getHours(),x=here();if(!x||
 /* left alone: back to Home after three minutes, and the dim clock late at night */
 setInterval(()=>{const h=new Date().getHours(),i=Date.now()-touch,late=h>=23||h<6;if(!typing){if(late&&i>3e5&&cur!=='night'&&auto!=='game'&&auto!=='xbox'){go('night',1);nAuto=1}else if(!late&&cur==='night'&&nAuto)go('home',1);else if(i>(cur==='cam'||cur==='game'||cur==='xbox'?6e5:18e4)&&!auto&&cur!=='home'&&cur!=='night')go('home',1)}draw()},1000);
 /* ---- hey Nova: this Portal hears it, the main Nova does it and answers. Music that plays on this Portal is handled right here ---- */
-let vm='off',vw='',vat=0,capped=0,acks={};
+let tookMs=0,vm='off',vw='',vat=0,capped=0,acks={};
 const portalOn=()=>{const x=here();return !!(x&&x.on)};
 const PGV=[[/^(?:the )?(?:home|dash|dashboard)$/,'home'],[/^(?:the )?big screen$/,'big'],[/^(?:the |my )?lights$/,'lights'],[/^(?:the |my )?music$/,'music'],[/^(?:the )?(?:game|games|score|scores)$/,'game'],[/^(?:the |my )?xbox$/,'xbox'],[/^(?:the |my )?(?:timers?|list|shopping list|grocery list|groceries)$/,'time'],[/^(?:the )?(?:hallway|hallway camera|camera)$/,'cam'],[/^(?:the |my )?macs$/,'macs'],[/^(?:the )?(?:night clock|clock)$/,'night']];
 /* returns true when it was for this Portal, false when it's for the main Nova */
@@ -162,15 +162,15 @@ function localSay(raw){let t=low(raw).replace(/[’‘]/g,"'").replace(/[.?!,]+/
     if(!ap('hasMusic')){if(!mine)return false;toast('Sign in to Apple Music on the Music page first.');return true}keepOut(()=>play(q));return true}
   return false}
 function keepOut(f){const o=out;out='here';f();out=o;draw()}
-function vsend(t){const id=Math.random().toString(36).slice(2),bad=()=>{if(acks[id])return;acks[id]=1;toast("Your main Nova didn't answer. Is the big screen on?")};N.go({voice:'say',id,t,at:Date.now()},bad);setTimeout(bad,6000);acks[id]=0}
+function vsend(t){const id=Math.random().toString(36).slice(2),bad=()=>{if(acks[id])return;acks[id]=1;toast("Your main Nova didn't answer. Is the big screen on?")};N.go({voice:'say',id,t,ms:tookMs,at:Date.now()},bad);setTimeout(bad,6000);acks[id]=0}
 function vui(){const e=$('#vb'),L=vm==='listen',T=vm==='think';e.classList.toggle('show',L||T);$('#vb b').textContent=L?'Listening…':'One second…';const ok=earLive();$$('.mic').forEach(b=>{b.classList.toggle('dead',!ok);b.setAttribute('aria-label',ok?'Talk to Nova':'Hey Nova is off here')});
-  const s=!N.ear.on()?'Off':capped>Date.now()?'Resting until tomorrow':vw==='silent'?'The mic switch on top is off':vw==='mic'?'Needs the microphone':vm==='off'?'Starting…':'On';$('#hn2').textContent=s}
+  const s=!N.ear.on()?'Off':capped>Date.now()?'Resting until tomorrow':vw==='silent'?'The mic switch on top is off':vw==='mic'?'Needs the microphone':vm==='off'?'Starting…':'On'+(tookMs?', understood in '+(tookMs/1000).toFixed(1)+' s':'');$('#hn2').textContent=s}
 const earLive=()=>N.ear.on()&&vm!=='off'&&vw!=='silent'&&capped<Date.now()?1:0;N.earOn(earLive);
 let lastEar=0;setInterval(()=>{const v=earLive();if(v!==lastEar){/* a quick change of mic for music isn't "off" */if(!v&&!vat){vat=Date.now();return}if(!v&&Date.now()-vat<8000)return;lastEar=v;vat=0;N.earPing()}else vat=0},1000);
 N.onEv(j=>{if(j.ack){acks[j.ack]=1;return}if(j.listen&&Math.abs(Date.now()-j.at)<15000&&vm==='idle'&&earLive())N.ear.talk()});
 let vsaid=0;N.ear.use({state(m,why){const was=vm;vm=m;vw=why;if(m==='listen'&&was!=='listen'){touch=Date.now();vsaid=0;if(N.ear.sure()&&!portalOn()&&!((Dk()||{}).xb||{}).play)N.go({voice:'wake',at:Date.now()})}if(m==='idle'&&(was==='listen'||was==='think')&&!vsaid)N.go({voice:'none',at:Date.now()});vui()},level(x){$('#vb i').style.transform='scale('+(1+x*.8).toFixed(2)+')'},
   strict:()=>{const d=Dk();return !!(d&&(d.xb&&d.xb.play||d.aud||d.np))||portalOn()},
-  async cmd(t){vsaid=1;touch=Date.now();if(/^\W*(?:never ?mind|cancel|nothing|forget it)\W*$/i.test(t)){vsaid=0;return {say:''}}toast('Heard: '+t);if(localSay(t))vsaid=0;else vsend(t);return {say:''}},
+  async cmd(t){vsaid=1;tookMs=N.ear.late();touch=Date.now();if(/^\W*(?:never ?mind|cancel|nothing|forget it)\W*$/i.test(t)){vsaid=0;return {say:''}}toast('Heard: '+t);if(localSay(t))vsaid=0;else vsend(t);return {say:''}},
   answer(t){if(t){toast(t);if(/used up/.test(t)){const d=new Date();d.setHours(24,2,0,0);capped=+d}}return Promise.resolve()}});
 document.addEventListener('click',e=>{if(e.target.closest('.mic')){if(!earLive()){if(!N.ear.app()){toast('This only works in the Nova app on the Portal.');return}if(!N.ear.on()){N.ear.set(1);toast('Hey Nova is on')}else toast($('#hn2').textContent);return}N.ear.talk()}if(e.target.closest('#hnt')){const v=!N.ear.on();N.ear.set(v);toast(v?'This Portal is listening now':'Hey Nova is off here. The big screen uses its own mic.');vui()}});
 $('#vb').onclick=()=>N.ear.hush();
