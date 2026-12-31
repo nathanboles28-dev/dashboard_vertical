@@ -345,15 +345,15 @@ hmListen();
 
 /* ---------- the kitchen Portal's music: see it, stop it, skip it, turn it down ---------- */
 (function(){const v=$('viewDash');if(!v||!T)return;const c=document.createElement('div');c.id='kitCard';c.style.cssText=v.style.cssText+';text-align:left';
-  c.innerHTML='<div style="font-size:14px;opacity:.75">Kitchen</div><div id="kitT" style="font-size:18px;margin:3px 0 12px">Checking…</div><button id="kitS" data-k="stop" style="width:100%;font:inherit;font-size:19px;font-weight:700;padding:16px;border-radius:14px;border:0;background:#e8a45c;color:#17324d">Stop kitchen music</button><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+[['pause','Pause'],['next','Next'],['dn','Quieter'],['up','Louder']].map(b=>'<button data-k="'+b[0]+'" style="font:inherit;font-size:15px;padding:14px 2px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:var(--ink)">'+b[1]+'</button>').join('')+'</div>';
+  c.innerHTML='<div style="font-size:14px;opacity:.75">Portal</div><div id="kitT" style="font-size:18px;margin:3px 0 12px">Checking…</div><button id="kitS" data-k="stop" style="width:100%;font:inherit;font-size:19px;font-weight:700;padding:16px;border-radius:14px;border:0;background:#e8a45c;color:#17324d">Stop Portal music</button><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+[['pause','Pause'],['next','Next'],['dn','Quieter'],['up','Louder']].map(b=>'<button data-k="'+b[0]+'" style="font:inherit;font-size:15px;padding:14px 2px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:var(--ink)">'+b[1]+'</button>').join('')+'</div>';
   const after=$('portalLink')||v;after.after(c);let S=null,ask=0,wait=0;
   const t=x=>{$('kitT').textContent=x},send=o=>nbPub(T+'-kitchen',JSON.stringify({...o,at:Date.now()})).then(r=>{if(!r.ok)throw 0});
   const show=()=>{if(!S)return;t(S.t?(S.on?'Playing: ':'Paused: ')+S.t+(S.p&&S.on&&S.web?' by '+S.p:'')+', volume '+S.vol:'Nothing playing');c.querySelector('[data-k=pause]').textContent=S.on||!S.t?'Pause':'Play'};
   /* only believe it once the kitchen answers: no answer means the button did nothing */
-  const expect=()=>{ask=Date.now();clearTimeout(wait);wait=setTimeout(()=>{t("The kitchen isn't answering. Is the Portal on?")},9000)};
-  const ping=()=>{expect();send({c:'ping'}).catch(()=>t("Can't reach the kitchen"))};
+  const expect=()=>{ask=Date.now();clearTimeout(wait);wait=setTimeout(()=>{t("The Portal isn't answering. Is it on?")},9000)};
+  const ping=()=>{expect();send({c:'ping'}).catch(()=>t("Can't reach the Portal"))};
   c.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,o=k==='dn'?{c:'vol',v:-15}:k==='up'?{c:'vol',v:15}:k==='pause'?{c:S&&!S.on&&S.t?'play':'pause'}:{c:k};
-    if(k==='stop')t('Stopping…');expect();send(o).catch(()=>t("Can't reach the kitchen"))};
+    if(k==='stop')t('Stopping…');expect();send(o).catch(()=>t("Can't reach the Portal"))};
   nbSub(T+'-kstate','',d=>{if(d.event&&d.event!=='message')return;try{S=JSON.parse(d.message);clearTimeout(wait);show()}catch(e){}},ok=>{if(ok)ping()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()})})();
 

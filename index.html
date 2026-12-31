@@ -5749,7 +5749,34 @@ async function kcam(d){const m=await kcOpen(d);if(!m||!m.id)return;if(m.bye){if(
     await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&ok();setTimeout(ok,2500)});
     if(!mine()||KC.pc!==pc)return;say({sdp:pc.localDescription.sdp});KC.mx=setTimeout(kcStop,11*60000);fmDiag('kitchen: showing the hallway camera')
   }catch(e){if(!mine())return;kcStop();say({err:/^(none|desk)$/.test(e.message)?e.message:'off'});fmDiag('kitchen camera: '+String(e.message||e).slice(0,60))}}
+/* ---- the desk panel (portal/desk): while it's on, tell it what's on this screen, the game, the Xbox, the computer's music and how the Macs are. It can turn the page too ---- */
+const DK={till:0,sig:'',at:0};
+function dkGame(L,g){return {l:L.label||'',a:g.A,h:g.H,na:g.nA||g.A,nh:g.nH||g.H,sa:g.sA,sh:g.sH,st:g.state,d:+g.date||0,la:g.lA||'',lh:g.lH||'',tv:g.tv||'',x:g.state==='pre'?'':String((g.live&&g.live.text)||g.det||''),f:isFav(L,g)?1:0,ra:g.rA||'',rh:g.rH||''}}
+function dkState(){const T=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}},o={p:window._curPage||'',hold:!!paused};
+  o.av=T(()=>Object.keys(PAGE_EL).filter(t=>canShow0({type:t})),[]);
+  o.np=T(()=>{const s=npState();return s&&s.title?{t:s.title,a:s.artist||'',al:s.album||'',art:npvArt(s)||'',pos:Math.round(s.cur||0),dur:Math.round(s.dur||0),yt:npYT(s)?1:0}:null},null);
+  o.fm=T(()=>!!FM.on,false);o.aud=T(()=>AUD.kind?{k:AUD.kind,l:AUD.label||'',v:Math.round(AUD.vol*100)}:null,null);
+  o.lg=T(()=>lastRes.flatMap(r=>r.games.filter(g=>Math.abs(+g.date-Date.now())<(isFav(r.L,g)?8*864e5:16*36e5)).map(g=>dkGame(r.L,g))).sort((x,y)=>(y.st==='in')-(x.st==='in')||y.f-x.f||x.d-y.d).slice(0,24),[]);
+  o.nx=T(()=>{const G=ecGame();if(!G)return null;const w=G.r;return {me:w.me||w.L.label||'',at:w.at,opp:w.opp,when:G.when,d:+w.date,tv:w.tv||'',logo:w.logo||'',more:G.more?`${G.more.me||G.more.L.label} ${G.more.at} ${G.more.opp}, ${G.more.date.toLocaleDateString([],{weekday:'short'})} ${fmt(G.more.date)}`:''}},null);
+  o.live=T(()=>{if(!liveGames().length||!LV||Date.now()-(LV._at||0)>10*60000&&LV.state!=='final')return null;const S=x=>({n:nick(x.name),ab:x.abbr,s:LV.sport==='baseball'?x.runs:x.score,sog:x.sog||0,logo:x.logo||''}),g=(LV.goals&&LV.goals[0]&&LV.goals[0].t!=null?LV.goals:LV.goalsT)||[];
+    return {sp:LV.sport,lg:LV.league||'',st:LV.state,per:LV.per||LV.inning||'',clk:lvClockTxt(),a:S(LV.away),h:S(LV.home),pp:LV.pp?{s:LV.pp.s,t:LV.pp.time||''}:null,fav:lvFav('a')&&!lvFav('h')?'a':'h',
+      goals:g.slice(-14).map(q=>({n:q.name||'',s:q.s,p:q.per||'',t:q.time||'',str:q.str||'',a:q.a,h:q.h})),pr:(LV.periods||[]).map(q=>[q.p,q.as||0,q.hs||0]),
+      sh:(LV.shots||[]).filter(q=>q.t==='sog'||q.t==='goal').slice(-110).map(q=>[q.s==='h'?1:0,Math.round(q.x),Math.round(q.y),q.t==='goal'?1:0])}},null);
+  o.xb=T(()=>{if(!xbOn()||!XB.tag)return null;let since=0;try{const z=JSON.parse(localStorage.getItem('nova-xb-start')||'null');if(z&&XB.playing&&z.name===XB.playing.name)since=z.at}catch(e){}
+    const P=t=>Math.round(t.pct!=null?t.pct:t.total?t.got/t.total*100:t.gsTotal?t.gs/t.gsTotal*100:0);
+    return {tag:XB.tag,pic:xbImg(XB.pic,208),score:XB.score,on:/online/i.test(XB.state||''),play:XB.playing?xbN(XB.playing.name):'',since,ach:XB.weekAch||0,fo:XB.friendsOnline||0,ti:(XB.titles||[]).slice(0,5).map(t=>({n:xbN(t.name),i:xbImg(t.img),p:P(t),l:xbAgo(t.last)})),fr:(XB.friends||[]).slice(0,8).map(f=>({n:f.tag,d:xbN(f.doing),ps:f.psn?1:0,i:xbImg(f.pic,64)}))}},null);
+  o.mac=T(()=>TC().machines.map(m=>{const d=((TS&&TS.machines)||{})[m.name];return {n:m.name,ok:!!d&&Date.now()-(d.received||0)<1500e3,cpu:d&&d.cpu!=null?d.cpu:null,mem:d&&d.mem!=null?d.mem:null,up:d&&d.up?upTxt(d.up+(Date.now()/1000-(d.at||Date.now()/1000))):'',dr:d?tsDrv(m.name,d.drives).filter(x=>x.total>=2e9).slice(0,3).map(x=>({n:x.name,u:Math.round((1-x.free/x.total)*100),f:fmtB(x.free)})):[]}}),[]);
+  o.net=T(()=>{const n=Object.values((TS&&TS.machines)||{}).find(d=>d&&(d.speeds||d.pings));if(!n)return null;const sp=(n.speeds||[]).slice(-1)[0];return {sp:sp||null,ping:n.ping!=null?n.ping:null}},null);
+  return o}
+function dkPub(force){try{if(!SECRETS||!SECRETS.topic||(!force&&Date.now()>DK.till))return;const o=dkState(),sig=JSON.stringify({...o,np:o.np&&{...o.np,pos:0},live:o.live&&{...o.live,clk:o.live.st==='in'?Math.floor(Date.now()/15000):o.live.clk}});
+  if(!force&&sig===DK.sig&&Date.now()-DK.at<60000)return;DK.sig=sig;DK.at=Date.now();nbPub(`${SECRETS.topic}-desk`,JSON.stringify({...o,at:Date.now()})).catch(()=>{})}catch(e){}}
+setInterval(()=>{dkPub();if(Date.now()<DK.till&&liveGames().length&&Date.now()-lvAt>12000)loadLive()},2500);
+function dkRemote(o){if(o.ping){DK.till=Date.now()+150000;dkPub(true);return}DK.till=Math.max(DK.till,Date.now()+60000);
+  window._userNav=Date.now();window._inCmd=true;try{if(typeof o.go==='string'&&PAGE_EL[o.go]&&canShow0({type:o.go})){if(paused)NM.set('pgPause',null);paused=false;hideOverlays();nextPage(o.go,300)}
+    else if(o.nav==='next'||o.nav==='back')handleCommand(o.nav==='next'?'next page':'go back');else if(o.nav==='hold'){if(!paused)handleCommand('pause the page')}else if(o.nav==='run'){if(paused)handleCommand('resume the page')}
+    else if(o.nav==='reload'){setTimeout(()=>location.reload(),300)}}finally{window._inCmd=false}setTimeout(()=>dkPub(true),700)}
 function tkRemote(o){if(o.ping){tkSig='';tkPub();return}
+  if(o.desk){dkRemote(o.desk);return}
   if(o.cam){kcam(o.cam);return}
   if(o.bank){const b=bkGet();nbPub(`${SECRETS.topic}-bank`,JSON.stringify({c:b.c,goal:b.goal?{name:b.goal.name,c:b.goal.c}:null,name:KIDC().name,at:Date.now()})).catch(()=>{});return}   /* the kitchen screen's money jar */
   if(o.cancel){TK.timers=TK.timers.filter(x=>x.id!==o.cancel)}if(o.unrem){TK.rems=TK.rems.filter(x=>x.id!==o.unrem)}
@@ -10565,7 +10592,7 @@ function remote(){if(NOVA_VIEW)return;
   const T=SECRETS.topic;if(!T)return;
   const onCmd=d=>{if(d.event&&d.event!=='message')return;
     if(d.time&&Date.now()/1000-d.time>30)return;   /* ignore old commands after a reconnect */
-    if(!/^fmstate /.test(String(d.message||''))){window._lastCmd=Date.now();if(!/^(musicresult|fmstate|presence|alarm|ping|upnext)\b/i.test(String(d.message||'')))window._userNav=Date.now();try{const mm=String(d.message||'');if(mm.length<80&&!/^[\[{]|^(presence|alarm|ping)\b/i.test(mm))fmDiag(`remote: [${mm}]`)}catch(e){}if(!/^(presence|alarm)\b/i.test(String(d.message||'')))hudSeen('remote')}
+    if(!/^fmstate |^\{"tk":\{"desk":\{"ping"/.test(String(d.message||''))){window._lastCmd=Date.now();if(!/^(musicresult|fmstate|presence|alarm|ping|upnext)\b/i.test(String(d.message||'')))window._userNav=Date.now();try{const mm=String(d.message||'');if(mm.length<80&&!/^[\[{]|^(presence|alarm|ping)\b/i.test(mm))fmDiag(`remote: [${mm}]`)}catch(e){}if(!/^(presence|alarm)\b/i.test(String(d.message||'')))hudSeen('remote')}
     let m=d.message;try{const j=JSON.parse(m);if(j.viewlink){nbPub(`${T}-reply`,'VIEWLINK|'+location.origin+location.pathname+'#view=1&calkey='+encodeURIComponent(SECRETS.calkey||'')+'&topic='+encodeURIComponent(SECRETS.topic||'')+(SECRETS.bus?'&bus='+encodeURIComponent(SECRETS.bus):'')+(SECRETS.relay?'&relay='+encodeURIComponent(SECRETS.relay):'')).catch(()=>{});return}if(j.hm){hmRemote(j.hm);return}if(j.tk){tkRemote(j.tk);return}m=j.text||j.cmd||m}catch(x){}
     /* the remote's Pause / Resume buttons always mean the page (an old copy of the remote sends just "pause") */
     {const b=String(m||'').trim().toLowerCase();if(b==='pause')m='pause the page';else if(b==='resume')m='resume the page'}
@@ -14296,7 +14323,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 612';
+document.getElementById('ver').textContent='build nova 613';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
