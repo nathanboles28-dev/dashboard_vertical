@@ -290,7 +290,7 @@ window.__nk={
   stop:audStop,vol:d=>{AUD.vol=Math.max(.1,Math.min(1,Math.round((AUD.vol+d)*10)/10));audSave();audLevel()},
   jar:(ok,bad)=>{let d=0;const end=f=>x=>{if(!d){d=1;JB=null;f(x)}};JB=end(ok);post({tk:{bank:1}},end(bad));setTimeout(end(bad),8000)},
   home:lights,set:setLight,camAsk:(o,bad)=>{kcSeal(o).then(d=>post({tk:{cam:d}},bad)).catch(bad||(()=>{}))},camOn:f=>{CC=f}};
-    var EAR={mode:'off',why:'',ctx:null,ring:[],rn:0,rec:null,log:[],eng:null,acc:[],an:0,busy:0,last:0,asks:[],peak:0,pt:0,h:null,on:1,loud:0,quiet:0,fl:.004,lv:[],slow:0,gen:0},THR=.85,MAYBE=.14;   /* under THR she double-checks with Whisper before lighting up */
+    var EAR={mode:'off',why:'',ctx:null,ring:[],rn:0,rec:null,log:[],eng:null,acc:[],an:0,busy:0,last:0,asks:[],peak:0,pt:0,h:null,on:1,loud:0,quiet:0,fl:.004,lv:[],slow:0,gen:0},SURE=.85,THR=.5,MAYBE=.14;   /* under THR she double-checks with Whisper before lighting up */
     try{EAR.on=localStorage.getItem('nk-mic')!=='0'?1:0}catch(e){}
     function elog(t){if(window.NovaApp)console.log('NOVAEAR '+t);EAR.log.push([Date.now(),t]);if(EAR.log.length>60)EAR.log.shift()}
     function emode(m,why){EAR.mode=m;EAR.why=why||'';if(EAR.h)EAR.h.state(m,EAR.why)}
@@ -302,37 +302,41 @@ window.__nk={
       L.forEach(function(b){for(var i=0;i<b.length;i++,o+=2)v.setInt16(o,Math.max(-1,Math.min(1,b[i]*up))*32767,true)});return new Blob([v.buffer],{type:'audio/wav'})}
     function hear(L){return relay('/stt?who=Rosemary',wav(L),'audio/wav','json',12000).then(function(j){if(!j||j.error){elog('hearing: '+(j&&j.error||'nothing back'));throw new Error(j&&j.capped?'capped':'stt')}return String(j.text||'').trim()})}
     var HN=/\b(?:hey|hay|hi|ok|okay|a)?[,.!\s]*(?:n[ou]va|nover|innova|anova|no va)\b[,.!?\s]*/i;
+    var NAME=/\b(?:n[ou]v[aeo]\w{0,2}|nover|i+n+ova|an+ova|han+ova|no va|noah|nora|nola)\b/i,HEY=/\b(?:hey|hay|hi|ok|okay|a)[,.!\s]+(?:nova|nover|innova|anova|no va)\b[,.!?\s]*/ig;
     function tail(ms){var n=ms*16,o=[],i=EAR.ring.length;while(n>0&&i>0){var b=EAR.ring[--i];o.unshift(b);n-=b.length}return o}
     function duck(on){window._duck=on?1:0;audLevel();try{NovaApp.duck(window.__novaTok,!!on)}catch(e){}}
     /* listen for a request. pre: also use the last moment before the wake word was noticed, so "hey Nova add milk" in one breath isn't cut */
-    function arm(pre){if(EAR.mode==='off')return;EAR.gen++;EAR.rec=pre?tail(1300):[];EAR.t0=Date.now();EAR.loud=0;EAR.quiet=0;EAR.said=0;var s=EAR.lv.slice().sort(function(a,b){return a-b});EAR.fl=Math.max(.0008,s.length?s[Math.floor(s.length*.3)]:.004);duck(1);emode('listen')}
-    function rest(){EAR.rec=null;duck(0);EAR.last=Date.now();if(EAR.mode!=='off')emode('idle')}
-    function strip(t){var m=t.match(HN),c=m&&m.index<14?t.slice(m.index+m[0].length):t;return c.replace(/^[\s,.!?-]+/,'').trim()}
-    function finish(){var L=EAR.rec;EAR.rec=null;run(hear(L))}
+    function arm(pre,sc){if(EAR.mode==='off')return;EAR.gen++;EAR.rec=pre?tail(3200):[];EAR.pre=pre?1:0;EAR.probed=0;EAR.unsure=pre&&sc<SURE?1:0;EAR.t0=Date.now();EAR.loud=0;EAR.quiet=0;EAR.said=0;var s=EAR.lv.slice().sort(function(a,b){return a-b});EAR.fl=Math.max(.0008,s.length?s[Math.floor(s.length*.2)]:.004);duck(1);emode('listen')}
+    function rest(){EAR.rec=null;EAR.ring=[];EAR.rn=0;/* what's been dealt with is never heard again */duck(0);EAR.last=Date.now();if(EAR.mode!=='off')emode('idle')}
+    function strip(t){var x,last=null;HEY.lastIndex=0;while((x=HEY.exec(t)))last=x;if(last)return t.slice(last.index+last[0].length).replace(/^[\s,.!?-]+/,'').trim();   /* she may have caught two tries in one go: the last one counts */
+      var m=t.match(HN)||t.match(NAME),c=m&&m.index<14?t.slice(m.index+m[0].length):t;return c.replace(/^[\s,.!?-]+/,'').trim()}
+    function finish(){var L=EAR.rec,u=EAR.unsure;EAR.rec=null;run(hear(L).then(function(t){if(u&&!NAME.test(t)){elog('not for me: "'+t.slice(0,40)+'"');var e=new Error('notme');throw e}return t}))}
+    /* said in one breath, the question can be over before she lights up. If it goes quiet, check what she already has */
+    function probe(){EAR.probed=1;var g=EAR.gen;hear(EAR.rec.slice()).then(function(t){if(g!==EAR.gen||EAR.mode!=='listen'||EAR.said)return;var c=NAME.test(t)?strip(t):'';elog('already said: "'+t.slice(0,60)+'"');if(c&&/\w{2}/.test(c)){EAR.rec=null;EAR.gen++;run(Promise.resolve(t))}}).catch(function(){})}
     function run(P){var g=EAR.gen;emode('think');
       P.then(function(t){if(g!==EAR.gen)return;var c=strip(t);elog('heard "'+t.slice(0,90)+'"');
         if(!c||/^(?:you|thank you\.?|thanks for watching.*|bye\.?|\.+)$/i.test(c)){EAR.h.answer("Sorry, I didn't catch that.",0).then(rest,rest);return}
         return EAR.h.cmd(c).then(function(a){if(g!==EAR.gen)return;elog('said "'+String(a&&a.say||'').slice(0,90)+'"');emode('speak');return EAR.h.answer(a&&a.say||'',a&&a.show).then(function(){if(g!==EAR.gen)return;a&&a.ask?arm(0):rest();if(a&&a.after)a.after()})})
-      }).catch(function(e){if(g!==EAR.gen)return;elog('problem: '+(e&&e.message));emode('speak');EAR.h.answer(e&&e.message==='capped'?"I've used up today's free hearing. I'll be back tomorrow.":"I couldn't reach the internet just now.",0).then(rest,rest)})}
+      }).catch(function(e){if(g!==EAR.gen)return;if(e&&e.message==='notme'){rest();return}elog('problem: '+(e&&e.message));emode('speak');EAR.h.answer(e&&e.message==='capped'?"I've used up today's free hearing. I'll be back tomorrow.":"I couldn't reach the internet just now.",0).then(rest,rest)})}
     function maybe(sc){var now=Date.now();EAR.asks=EAR.asks.filter(function(t){return now-t<36e5});/* weak guesses are capped lower, so a noisy evening can't use up the free hearing (400 a day) */
       if(EAR.asks.length>=(sc>=.35?30:20)){if(now-(EAR.capAt||0)>6e5){EAR.capAt=now;elog('enough double-checks for this hour')}return}if(now-(EAR.askAt||0)<2500)return;EAR.askAt=now;EAR.asks.push(now);var g=EAR.gen;
-      setTimeout(function(){if(EAR.mode!=='idle')return;hear(tail(2600)).then(function(t){var hit=/\b(?:hey|hay|hi|ok|okay)[,.!\s]+(?:nova|innova|anova|nover)\b/i.test(t);elog('maybe '+sc.toFixed(2)+', heard "'+t.slice(0,50)+'"'+(hit?', yes':', no'));if(!hit||EAR.mode!=='idle'||g!==EAR.gen)return;
+      setTimeout(function(){if(EAR.mode!=='idle')return;hear(tail(2600)).then(function(t){var hit=/\b(?:hey|hay|hi|ok|okay)[,.!\s]+(?:nova|innova|anova|nover)\b/i.test(t)||/^\W*(?:a |an |in |i )?(?:i?n+ova|an+ova|han+ova)\b/i.test(t)||(sc>=.35&&NAME.test(t));elog('maybe '+sc.toFixed(2)+', heard "'+t.slice(0,50)+'"'+(hit?', yes':', no'));if(!hit||EAR.mode!=='idle'||g!==EAR.gen)return;
           /* they may have said the whole thing already: use it if they've stopped talking, otherwise keep everything heard so far and listen on */
-          var c=strip(t.slice(t.search(HN))),lv=EAR.lv.slice(-9),s=EAR.lv.slice().sort(function(a,b){return a-b}),fl=Math.max(.0008,s[Math.floor(s.length*.3)]||.004),talking=lv.some(function(x){return x>Math.max(.0022,fl*2.6)});
-          if(c.split(/\s+/).length>1&&!talking){EAR.gen++;duck(1);run(Promise.resolve(t.slice(t.search(HN))))}else{arm(1);if(c){EAR.rec=tail(3000);EAR.said=1}}}).catch(function(){})},350)}
+          var c=strip(t),lv=EAR.lv.slice(-9),s=EAR.lv.slice().sort(function(a,b){return a-b}),fl=Math.max(.0008,s[Math.floor(s.length*.2)]||.004),talking=lv.some(function(x){return x>Math.max(.0022,fl*2.6)});
+          if(c.split(/\s+/).length>1&&!talking){EAR.gen++;duck(1);run(Promise.resolve(t))}else{arm(1,1);if(c)EAR.said=1}}).catch(function(){})},350)}
     function info(){return 'Mic level '+((EAR.now||0)*1000).toFixed(1)+', loudest '+((EAR.top||0)*1000).toFixed(1)+', boost x'+(EAR.gain||1).toFixed(1)+' | thinking '+(EAR.eng?EAR.eng.avgMs().toFixed(0):'?')+' of 80 ms | last score '+(EAR.sc||0).toFixed(2)+', best '+(EAR.best||0).toFixed(2)}
-    function onAudio(b){var e=0,i;for(i=0;i<b.length;i++)e+=b[i]*b[i];EAR.ring.push(b);EAR.rn+=b.length;while(EAR.rn>48000)EAR.rn-=EAR.ring.shift().length;
+    function onAudio(b){var e=0,i;for(i=0;i<b.length;i++)e+=b[i]*b[i];EAR.ring.push(b);EAR.rn+=b.length;while(EAR.rn>72000)EAR.rn-=EAR.ring.shift().length;
       EAR.sq=(EAR.sq||0)+e;EAR.sn=(EAR.sn||0)+b.length;
-      if(EAR.sn>=1280){var rms=Math.sqrt(EAR.sq/EAR.sn);EAR.sq=EAR.sn=0;if(EAR.mode==='idle'){EAR.lv.push(rms);if(EAR.lv.length>60)EAR.lv.shift()}
+      if(EAR.sn>=1280){var rms=Math.sqrt(EAR.sq/EAR.sn);EAR.sq=EAR.sn=0;if(EAR.mode==='idle'){EAR.lv.push(rms);if(EAR.lv.length>250)EAR.lv.shift()}
         EAR.top=Math.max(rms,(EAR.top||0)*.996);EAR.gain=Math.max(1,Math.min(14,.11/Math.max(.004,EAR.top)));EAR.now=rms;
         if(rms>1e-6)EAR.alive=Date.now();var dead=Date.now()-(EAR.alive||0)>8000;if(dead!==!!EAR.dead){EAR.dead=dead;elog(dead?'the mic is silent (switch on top of the Portal?)':'the mic is back');if(EAR.h)EAR.h.state(EAR.mode,dead?'silent':'')}
         if(EAR.mode==='listen'){var dt=Date.now()-EAR.t0,on=rms>Math.max(.0022,EAR.fl*2.6);if(on&&dt>250){EAR.loud++;EAR.quiet=0}else EAR.quiet++;if(EAR.h)EAR.h.level(Math.min(1,rms*12));
-          if(EAR.loud>=3)EAR.said=1;if((EAR.said&&EAR.quiet>=11)||dt>10000){finish()}else if(!EAR.said&&dt>5500){elog('nobody said anything');rest()}}}
+          if(EAR.loud>=3)EAR.said=1;if((EAR.said&&EAR.quiet>=11)||dt>10000){finish()}else if(!EAR.said&&EAR.pre&&!EAR.probed&&EAR.quiet>=7&&dt>600){probe()}else if(!EAR.said&&dt>7500){elog('nobody said anything');rest()}}}
       if(EAR.mode==='listen'&&EAR.rec)EAR.rec.push(b);
       EAR.acc.push(b);EAR.an+=b.length;if(EAR.an>48000){EAR.acc=[];EAR.an=0;elog('fell behind, skipped some sound');return}if(!EAR.busy&&EAR.an>=1280)drain()}
     async function drain(){EAR.busy=1;var E0=EAR.eng;try{while(EAR.an>=1280&&EAR.eng&&EAR.eng===E0){var a=new Float32Array(EAR.an),o=0;EAR.acc.forEach(function(x){a.set(x,o);o+=x.length});EAR.acc=[];EAR.an=0;var g=EAR.gain||1;if(g>1.05)for(var k=0;k<a.length;k++)a[k]=Math.max(-1,Math.min(1,a[k]*g));var S=await E0.push(a);if(EAR.eng!==E0)break;
         for(var i=0;i<S.length;i++){var sc=S[i],now=Date.now();if(sc==null)continue;EAR.sc=sc;EAR.best=Math.max(sc,(EAR.best||0)*.998);if(sc>=.12){if(now-EAR.pt>2500&&EAR.peak)elog('best guess '+EAR.peak.toFixed(2));if(now-EAR.pt>2500)EAR.peak=0;EAR.peak=Math.max(EAR.peak,sc);EAR.pt=now}
-          if(EAR.mode!=='idle'||now-EAR.last<1200)continue;if(sc>=THR){EAR.last=now;elog('woke '+sc.toFixed(2));arm(1)}else if(sc>=MAYBE)maybe(sc)}
+          if(EAR.mode!=='idle'||now-EAR.last<1200)continue;if(sc>=THR){EAR.last=now;elog('woke '+sc.toFixed(2));arm(1,sc)}else if(sc>=MAYBE)maybe(sc)}
         if(E0.avgMs()>74){if(++EAR.slow>40){elog('too slow: '+E0.avgMs().toFixed(0)+' ms for every 80, trying again soon');EAR.slow=0;earStop('slow');setTimeout(earStart,20000)}}else EAR.slow=0}}catch(e){if(EAR.eng===E0){elog('stopped: '+(e&&e.message));earStop('error');setTimeout(earStart,5000)}}if(!EAR.eng||EAR.eng===E0)EAR.busy=0}
     function earStop(why){EAR.gen++;try{EAR.stream&&EAR.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{EAR.ctx&&EAR.ctx.close()}catch(e){}try{EAR.eng&&EAR.eng.end()}catch(e){}EAR.ctx=EAR.stream=EAR.eng=EAR.rec=null;EAR.busy=0;EAR.acc=[];EAR.an=0;EAR.ring=[];EAR.rn=0;duck(0);emode('off',why)}
     /* the wake word runs in its own thread, so the page being busy can't make her deaf */
@@ -350,7 +354,7 @@ window.__nk={
         EAR.stream=st;elog('mic is open, loading the wake word');EAR.eng=await engine();EAR.busy=0;EAR.slow=0;
         var c=EAR.ctx=new AudioContext({sampleRate:16000});EAR.stream=st;var src=c.createMediaStreamSource(st);
         await c.audioWorklet.addModule(URL.createObjectURL(new Blob([OWW_WORKLET],{type:'application/javascript'})));var nd=EAR.node=new AudioWorkletNode(c,'oww-cap');nd.port.onmessage=function(e){onAudio(e.data)};src.connect(nd);
-        if(c.state!=='running')await c.resume();st.getAudioTracks()[0].onended=function(){elog('the mic went away');earStop('mic');setTimeout(earStart,15000)};EAR.alive=Date.now();EAR.dead=false;elog('listening');emode('idle')
+        if(c.state!=='running')await c.resume();st.getAudioTracks()[0].onended=function(){elog('the mic went away');earStop('mic');setTimeout(earStart,15000)};EAR.alive=Date.now();EAR.dead=false;elog('listening');EAR.last=Date.now()+1300;emode('idle')
       }catch(e){elog("couldn't start: "+(e&&(e.name+' '+e.message)));earStop(/NotAllowed|denied|Permission/i.test(e&&(e.name+e.message))?'mic':'error');if(EAR.on)setTimeout(earStart,/NotAllowed/.test(e&&e.name)?60000:30000)}EAR.starting=0;if(!EAR.on&&EAR.mode!=='off')earStop('off')}
     setInterval(function(){if(window.NovaApp){if(EAR.ctx&&EAR.ctx.state==='suspended')EAR.ctx.resume();console.log('NOVAEAR status '+EAR.mode+' '+(EAR.why||'')+' on='+EAR.on+' starting='+(EAR.starting||0)+' sound='+(EAR.ctx?EAR.ctx.state:'none')+' page='+document.visibilityState+' | '+info()+' | '+(window.__fit||''))}},10000);
     window.__nk.ear={use:function(h){EAR.h=h;h.state(EAR.mode,EAR.why);if(window.NovaApp||window.__earTest)earStart()},talk:function(){if(EAR.mode==='speak'||EAR.mode==='think'||EAR.mode==='listen'){EAR.gen++;rest()}else arm(0)},hush:function(){if(EAR.mode==='speak'||EAR.mode==='think'||EAR.mode==='listen'){EAR.gen++;rest()}},
