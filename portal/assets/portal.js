@@ -128,6 +128,15 @@
   addEventListener('touchstart',function(){PV.any=Date.now()},{passive:true,capture:true});
   if(window.__novaPortalSrc)setInterval(function(){if(Date.now()-(PV.any||0)<180000)return;
     fetch('portal/assets/portal.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){if(t.indexOf('__novaPortal')>=0&&t!==window.__novaPortalSrc)location.reload()}).catch(function(){})},600000);
+  /* ---------- Kitchen preview: mockups laid over Nova. Set KITCHEN to 0 to go back to regular Nova. ---------- */
+  var KITCHEN=1;
+  function kClose(p){var f=document.getElementById('pvKitchen');if(f)f.remove();if(p==='home'){PV.touch=Date.now();window.nextPage('home',90)}}
+  function kOpen(){if(document.getElementById('pvKitchen'))return;var f=document.createElement('iframe');f.id='pvKitchen';f.src='portal/kitchen/index.html?t='+Date.now();
+    f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#17324d';document.body.appendChild(f)}
+  if(KITCHEN){addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.novaKitchen==='close')kClose(e.data.page)});
+    var kb=document.createElement('button');kb.textContent='Kitchen';kb.id='pvKBtn';kb.style.cssText='position:fixed;right:84px;bottom:18px;height:52px;padding:0 20px;border:0;border-radius:26px;background:#1f354d;color:#fff;font:600 17px Inter,Roboto,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:900';
+    ['touchstart','touchend'].forEach(function(n){kb.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});kb.onclick=kOpen;document.body.appendChild(kb);
+    fetch('portal/kitchen/index.html',{cache:'no-store'}).then(function(r){if(r.ok)kOpen()}).catch(function(){})}
   pages(); setInterval(pages,2000); setInterval(fit,400);
   window.novaFit=fit;
 })();

@@ -1,0 +1,472 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova kitchen preview</title><style>@font-face{font-family:F;src:url(figtree.woff2);font-weight:300 900}*{box-sizing:border-box;margin:0}body{width:1280px;height:800px;overflow:hidden;font-family:F;color:#17324d}button{font:inherit;color:inherit;border:0;background:none}svg{display:block}
+.s{position:relative;width:1280px;height:800px;overflow:hidden;background:linear-gradient(#7db8e0,#cfe8f0)}p{font-size:24px;line-height:1.3}
+nav{position:absolute;left:36px;right:36px;bottom:28px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}nav button{height:92px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;font-weight:650}nav svg{width:32px;height:32px;stroke:#c2762a}
+.A{background:url(scene.jpg) center/cover;color:#fff}.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,24,38,.45),rgba(9,24,38,.05) 38%,rgba(9,24,38,.6))}.A nav button{color:#17324d}
+.clk{position:absolute;left:48px;top:30px}.clk b{font-size:172px;font-weight:600;letter-spacing:-.045em;line-height:1}.clk p{font-size:32px;font-weight:550;margin-left:6px}.wx{position:absolute;right:48px;top:48px;text-align:right}.wx svg{width:64px;height:64px;display:inline-block;vertical-align:-8px;margin-right:12px}.wx b{font-size:76px;font-weight:600;line-height:1}.wx p{font-size:26px}
+.next{position:absolute;left:48px;bottom:196px;width:570px}.next.sup{left:680px;width:520px}.next small{font-size:24px;font-weight:600;color:#ffd9a3}.next b{display:block;font-size:56px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.next p{font-size:25px;margin-top:4px}.hint{position:absolute;left:52px;bottom:144px;font-size:21px;opacity:.95}
+.M .hills{height:230px!important}.hills{position:absolute;left:0;right:0;bottom:0;width:1280px;height:430px}.day{position:absolute;left:0;top:40px;width:1280px}.tl{position:absolute;margin-top:40px}.tl b{font-size:25px;font-weight:700;line-height:1}.tl p{font-size:21px}
+.bclk{position:absolute;left:44px;top:22px}.bclk b{font-size:112px;font-weight:700;letter-spacing:-.045em;line-height:1}.bclk p{font-size:25px;font-weight:600;margin-left:4px}.bwx{position:absolute;right:44px;top:32px;text-align:right}.bwx svg{width:48px;height:48px;display:inline-block;vertical-align:-6px;margin-right:10px}.bwx b{font-size:58px;font-weight:700;line-height:1}.bwx p{font-size:23px;font-weight:550}
+.row{position:absolute;left:36px;right:36px;bottom:146px;display:grid;grid-template-columns:1.2fr 1fr 1fr;color:#fff}.c{padding:0 28px}.c+.c{border-left:2px solid rgba(255,255,255,.35)}.c h2{font-size:22px;font-weight:600;color:#ffe0b0}.c b{font-size:52px;font-weight:750;letter-spacing:-.02em;line-height:1.1}.c p{font-size:24px;font-weight:550}
+header{height:112px;display:flex;align-items:center;gap:20px;padding:0 36px}header h1{font-size:46px;font-weight:750;letter-spacing:-.02em;flex:1}header time{font-size:38px;font-weight:650}.bk{width:68px;height:68px;border-radius:50%;background:#fff;display:grid;place-items:center}.bk svg{width:34px}
+.g2{display:grid;grid-template-columns:790px 1fr;gap:32px;padding:0 36px}.g2 h2{font-size:24px;font-weight:650;margin-bottom:14px}.us{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.us button{height:140px;border-radius:28px;background:#fff;font-size:25px;font-weight:650;display:grid;place-content:center;justify-items:center;gap:10px}.us svg{width:46px;height:46px;stroke-width:1.6}.us .on{background:#17324d;color:#fff}.us .on svg{stroke:#ffc98a}.add{margin-top:14px;width:100%;height:84px;border-radius:26px;background:#e8a45c;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}.add svg{width:30px}
+.ls div{font-size:29px;font-weight:600;height:74px;display:flex;align-items:center;gap:18px;border-bottom:2px solid rgba(23,50,77,.16)}.ls i{width:38px;height:38px;border:3px solid #17324d;border-radius:12px;display:grid;place-items:center}.ls .d{opacity:.6;text-decoration:line-through}.ls .d i{background:#17324d;color:#fff}.ls i svg{width:26px;stroke-width:3}
+.r2{display:grid;grid-template-columns:1fr 360px;gap:40px;padding:14px 48px 0}.st p{font-size:26px;font-weight:600}.st b{display:block;font-size:58px;font-weight:700;line-height:1.14;letter-spacing:-.025em;margin:12px 0 34px;text-wrap:balance}.btn{display:flex;gap:16px}.btn button{height:92px;padding:0 44px;border-radius:28px;background:#fff;font-size:28px;font-weight:700}.btn .p{background:#17324d;color:#fff;flex:1}.tm{position:relative;text-align:center}.tm svg{width:320px;margin:0 auto}.tm b{position:absolute;left:0;right:0;top:106px;font-size:84px;font-weight:700;letter-spacing:-.03em;line-height:1}.tm p{position:absolute;left:0;right:0;top:196px;font-weight:600}.tm button{margin-top:20px;height:72px;padding:0 34px;border-radius:24px;background:#fff;font-size:24px;font-weight:700}.ing{position:absolute;left:48px;right:48px;bottom:34px;display:flex;gap:44px;font-size:25px;font-weight:600;border-top:2px solid rgba(23,50,77,.18);padding-top:24px}
+.q{position:absolute;left:64px;top:60px;font-size:34px;font-weight:600}.mny{position:absolute;left:64px;top:170px}.mny b{font-size:250px;font-weight:800;letter-spacing:-.05em;line-height:1}.mny p{font-size:36px;font-weight:600;margin-top:10px}.jar{position:absolute;right:110px;top:44px;width:470px}.ring{position:absolute;inset:0;border:12px solid #e8a45c;box-shadow:inset 0 0 60px rgba(232,164,92,.8)}
+html,body{width:100%;height:100%;background:#17324d;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#st{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:0 0;overflow:hidden}#st>.s{display:none}#st>.s.show{display:block}button{cursor:pointer;touch-action:manipulation}button:active{filter:brightness(.92)}
+#pv{position:absolute;z-index:9;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:24px;background:rgba(23,50,77,.82)}#pv button{height:44px;padding:0 18px;border-radius:20px;color:#fff;font-size:18px;font-weight:650;white-space:nowrap}#pv .on{background:#fff;color:#17324d}
+#to{position:absolute;z-index:10;left:50%;bottom:150px;transform:translateX(-50%);background:#17324d;color:#fff;font-size:26px;font-weight:600;padding:20px 32px;border-radius:26px;display:none}.ls div{cursor:pointer}.ls{max-height:640px;overflow:hidden}</style></head><body><div id="st"><div class="s A"><div class="shade"></div><div class="clk"><b>4:12</b><p>Wednesday, December 30</p></div><div class="wx">
+<svg
+  class="lucide lucide-cloud-snow"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+  <path d="M8 15h.01" />
+  <path d="M8 19h.01" />
+  <path d="M12 17h.01" />
+  <path d="M12 21h.01" />
+  <path d="M16 15h.01" />
+  <path d="M16 19h.01" />
+</svg>
+<b>-3°</b><p>Snow after supper</p></div>
+<div class="next"><small>Next</small><b>Swimming</b><p>5:00 at the pool. Leave in 25 minutes.</p></div>
+<div class="next sup"><small>Supper</small><b>Tacos</b><p>Lettuce is on the grocery list.</p></div><nav><button class="">
+<svg
+  class="lucide lucide-shopping-basket"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m15 11-1 9" />
+  <path d="m19 11-4-7" />
+  <path d="M2 11h20" />
+  <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />
+  <path d="M4.5 15.5h15" />
+  <path d="m5 11 4-7" />
+  <path d="m9 11 1 9" />
+</svg>
+<span>Groceries</span></button><button class="">
+<svg
+  class="lucide lucide-cooking-pot"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 12h20" />
+  <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+  <path d="m4 8 16-4" />
+  <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8" />
+</svg>
+<span>Recipes</span></button><button class="">
+<svg
+  class="lucide lucide-timer"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />
+</svg>
+<span>Timers</span></button><button class="">
+<svg
+  class="lucide lucide-calendar-days"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</svg>
+<span>Calendar</span></button><button class="">
+<svg
+  class="lucide lucide-lightbulb"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+  <path d="M9 18h6" />
+  <path d="M10 22h4" />
+</svg>
+<span>Lights</span></button></nav><div class="hint">Try “Hey Nova, add milk to the list”</div></div>
+<div class="s B"><svg class="hills" viewBox="0 0 1280 300" preserveAspectRatio="none"><path d="M0 50C200 5 380 20 560 48S960 70 1280 14V300H0Z" fill="#5d9c86"/><path d="M0 92C240 62 440 96 660 88S1040 58 1280 84V300H0Z" fill="#3a7a63"/><path d="M0 255C300 205 560 250 800 238S1130 215 1280 240V300H0Z" fill="#255747"/></svg><svg class="day" viewBox="0 0 1280 480"><path d="M90.0 330.0L109.6 321.6L129.3 313.2L148.9 304.9L168.6 296.6L188.2 288.5L207.9 280.5L227.5 272.6L247.1 264.9L266.8 257.4L286.4 250.2L306.1 243.2L325.7 236.5L345.4 230.0L365.0 223.9L384.6 218.2L404.3 212.7L423.9 207.7L443.6 203.0L463.2 198.7L482.9 194.9L502.5 191.4L522.1 188.4L541.8 185.9L561.4 183.8L581.1 182.1L600.7 180.9L620.4 180.2L640.0 180.0L659.6 180.2L679.3 180.9L698.9 182.1L718.6 183.8L738.2 185.9L757.9 188.4L777.5 191.4L797.1 194.9L816.8 198.7L836.4 203.0L856.1 207.7L875.7 212.7L895.4 218.2L915.0 223.9L934.6 230.0L954.3 236.5L973.9 243.2L993.6 250.2L1013.2 257.4L1032.9 264.9L1052.5 272.6L1072.1 280.5L1091.8 288.5L1111.4 296.6L1131.1 304.9L1150.7 313.2L1170.4 321.6L1190.0 330.0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/><path d="M90.0 330.0L105.7 323.3L121.4 316.6L137.1 309.9L152.9 303.2L168.6 296.6L184.3 290.1L200.0 283.6L215.7 277.3L231.4 271.0L247.1 264.9L262.9 258.9L278.6 253.1L294.3 247.4L310.0 241.8L325.7 236.5L341.4 231.3L357.1 226.3L372.9 221.6L388.6 217.0L404.3 212.7L420.0 208.6L435.7 204.8L451.4 201.2L467.1 197.9L482.9 194.9L498.6 192.1L514.3 189.6L530.0 187.3L545.7 185.4L561.4 183.8L577.1 182.4L592.9 181.4L608.6 180.6L624.3 180.2L640.0 180.0L655.7 180.2L671.4 180.6L687.1 181.4L702.9 182.4L718.6 183.8L734.3 185.4L750.0 187.3L765.7 189.6L781.4 192.1L797.1 194.9L812.9 197.9" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="812.8571428571429" cy="197.9106702214893" r="58" fill="#ffd98a" fill-opacity=".45"/><circle cx="812.8571428571429" cy="197.9106702214893" r="36" fill="#ffc95c"/><circle cx="907.142857142857" cy="221.58077042589122" r="12" fill="#17324d" stroke="#fff" stroke-width="5"/><circle cx="993.5714285714286" cy="250.19518852269948" r="12" fill="#17324d" stroke="#fff" stroke-width="5"/><circle cx="1111.4285714285716" cy="296.6218599065528" r="12" fill="#17324d" stroke="#fff" stroke-width="5"/><circle cx="247.14285714285714" cy="264.91743913236627" r="10" fill="#fff"/></svg>
+<div class="tl" style="left:227.14285714285714px;top:286.91743913236627px;opacity:.85"><b>Library</b><p>9:00</p></div><div class="tl" style="left:909.142857142857px;top:113.58077042589122px"><b>Swimming</b><p>5:00</p></div><div class="tl" style="left:1015.5714285714286px;top:184.19518852269948px"><b>Supper</b><p>6:00</p></div><div class="tl" style="left:1131.4285714285716px;top:232.6218599065528px"><b>Bed</b><p>7:30</p></div>
+<div class="bclk"><b>4:12</b><p>Wednesday, December 30</p></div><div class="bwx">
+<svg
+  class="lucide lucide-cloud-snow"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+  <path d="M8 15h.01" />
+  <path d="M8 19h.01" />
+  <path d="M12 17h.01" />
+  <path d="M12 21h.01" />
+  <path d="M16 15h.01" />
+  <path d="M16 19h.01" />
+</svg>
+<b>-3°</b><p>Snow after supper</p></div>
+<div class="row"><div class="c wide"><h2>Supper</h2><b>Tacos</b><p>About 30 minutes to make</p></div><div class="c"><h2>Groceries</h2><p>Milk, lettuce, bananas</p><p>and 4 more</p></div><div class="c"><h2>Tomorrow</h2><p>New Year's Eve</p><p>Grandma's at 4:00</p></div></div><nav><button class="">
+<svg
+  class="lucide lucide-shopping-basket"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m15 11-1 9" />
+  <path d="m19 11-4-7" />
+  <path d="M2 11h20" />
+  <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />
+  <path d="M4.5 15.5h15" />
+  <path d="m5 11 4-7" />
+  <path d="m9 11 1 9" />
+</svg>
+<span>Groceries</span></button><button class="">
+<svg
+  class="lucide lucide-cooking-pot"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 12h20" />
+  <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+  <path d="m4 8 16-4" />
+  <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8" />
+</svg>
+<span>Recipes</span></button><button class="">
+<svg
+  class="lucide lucide-timer"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />
+</svg>
+<span>Timers</span></button><button class="">
+<svg
+  class="lucide lucide-calendar-days"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</svg>
+<span>Calendar</span></button><button class="">
+<svg
+  class="lucide lucide-lightbulb"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+  <path d="M9 18h6" />
+  <path d="M10 22h4" />
+</svg>
+<span>Lights</span></button></nav></div>
+<div class="s G"><header><button class="bk">
+<svg
+  class="lucide lucide-chevron-left"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m15 18-6-6 6-6" />
+</svg>
+</button><h1>Groceries</h1><time>4:12</time></header><div class="g2"><section><h2>Tap what you need</h2><div class="us"><button class="on">
+<svg
+  class="lucide lucide-milk"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2h8" />
+  <path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2" />
+  <path d="M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0" />
+</svg>
+<span>Milk</span></button><button class="">
+<svg
+  class="lucide lucide-egg"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 22c6.23-.05 7.87-5.57 7.5-10-.36-4.34-3.95-9.96-7.5-10-3.55.04-7.14 5.66-7.5 10-.37 4.43 1.27 9.95 7.5 10z" />
+</svg>
+<span>Eggs</span></button><button class="">
+<svg
+  class="lucide lucide-sandwich"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777" />
+  <path d="M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25" />
+  <path d="M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9" />
+  <path d="m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2" />
+  <rect width="20" height="4" x="2" y="11" rx="1" />
+</svg>
+<span>Bread</span></button><button class="on">
+<svg
+  class="lucide lucide-banana"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 13c3.5-2 8-2 10 2a5.5 5.5 0 0 1 8 5" />
+  <path d="M5.15 17.89c5.52-1.52 8.65-6.89 7-12C11.55 4 11.5 2 13 2c3.22 0 5 5.5 5 8 0 6.5-4.2 12-10.49 12C5.11 22 2 22 2 20c0-1.5 1.14-1.55 3.15-2.11Z" />
+</svg>
+<span>Bananas</span></button><button class="">
+<svg
+  class="lucide lucide-apple"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" />
+  <path d="M10 2c1 .5 2 2 2 5" />
+</svg>
+<span>Apples</span></button><button class="">
+<svg
+  class="lucide lucide-carrot"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46" />
+  <path d="M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z" />
+  <path d="M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z" />
+</svg>
+<span>Carrots</span></button><button class="on">
+<svg
+  class="lucide lucide-beef"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12.5" cy="8.5" r="2.5" />
+  <path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z" />
+  <path d="m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5" />
+</svg>
+<span>Ground beef</span></button><button class="">
+<svg
+  class="lucide lucide-croissant"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z" />
+  <path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83" />
+  <path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4" />
+  <path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2" />
+  <path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5" />
+</svg>
+<span>Bagels</span></button><button class="">
+<svg
+  class="lucide lucide-cookie"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+  <path d="M8.5 8.5v.01" />
+  <path d="M16 15.5v.01" />
+  <path d="M12 12v.01" />
+  <path d="M11 17v.01" />
+  <path d="M7 14v.01" />
+</svg>
+<span>Snacks</span></button></div><button class="add">
+<svg
+  class="lucide lucide-plus"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg>
+ Something else</button></section><section class="ls"><h2>On the list</h2><div><i></i>Milk</div><div><i></i>Lettuce</div><div><i></i>Bananas</div><div><i></i>Ground beef</div><div><i></i>Taco shells</div><div><i></i>Paper towel</div><div class="d"><i>
+<svg
+  class="lucide lucide-check"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 6 9 17l-5-5" />
+</svg>
+</i>Cheese</div></section></div></div>
+<div class="s Rr"><header><button class="bk">
+<svg
+  class="lucide lucide-chevron-left"
+  xmlns="http://www.w3.org/2000/svg"
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m15 18-6-6 6-6" />
+</svg>
+</button><h1>Tacos</h1><time>4:12</time></header><div class="r2"><div class="st"><p>Step 3 of 6</p><b>Add the seasoning and half a cup of water. Simmer until it thickens.</b><div class="btn"><button>Back</button><button class="p">Next step</button></div></div><div class="tm"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="14"/><circle cx="100" cy="100" r="88" fill="none" stroke="#e8a45c" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="190" transform="rotate(-90 100 100)"/></svg><b>3:17</b><p>Simmer</p><button>Stop timer</button></div></div><div class="ing"><span>1 lb ground beef</span><span>Taco seasoning</span><span>½ cup water</span><span>8 taco shells</span></div></div>
+<div class="s M"><svg class="hills" viewBox="0 0 1280 300" preserveAspectRatio="none"><path d="M0 50C200 5 380 20 560 48S960 70 1280 14V300H0Z" fill="#5d9c86"/><path d="M0 92C240 62 440 96 660 88S1040 58 1280 84V300H0Z" fill="#3a7a63"/><path d="M0 255C300 205 560 250 800 238S1130 215 1280 240V300H0Z" fill="#255747"/></svg><div class="q">“How much money does Rosemary have?”</div><div class="mny"><b>$12</b><p>Rosemary has twelve dollars.</p></div><div class="jar"><svg viewBox="120 30 660 910"><clipPath id="c"><path d="M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z"/></clipPath><path d="M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z" fill="#fff" fill-opacity=".55"/><g clip-path="url(#c)"><g transform="translate(138 922) rotate(-11)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(208 911) rotate(14)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(270 917) rotate(17)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(328 918) rotate(-24)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(392 920) rotate(-21)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(444 917) rotate(4)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(494 912) rotate(18)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(551 913) rotate(-11)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(619 921) rotate(-24)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(672 913) rotate(-17)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(726 912) rotate(9)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(171 886) rotate(-12)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(233 888) rotate(6)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(294 894) rotate(7)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(354 891) rotate(24)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(406 889) rotate(-8)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(477 894) rotate(-21)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(525 881) rotate(-23)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(589 881) rotate(-2)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(654 894) rotate(21)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(708 883) rotate(-27)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(748 890) rotate(-15)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(154 856) rotate(21)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(217 854) rotate(0)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(269 868) rotate(-26)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(335 862) rotate(10)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(375 862) rotate(-25)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(445 860) rotate(-26)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(489 864) rotate(22)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(564 869) rotate(25)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(607 865) rotate(21)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(669 867) rotate(3)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(735 858) rotate(12)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(175 842) rotate(27)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(248 828) rotate(8)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(297 838) rotate(24)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(352 827) rotate(9)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(412 838) rotate(-7)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(465 834) rotate(-16)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(521 836) rotate(-3)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(593 841) rotate(22)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(632 838) rotate(5)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(690 827) rotate(-23)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(748 835) rotate(24)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(142 810) rotate(-14)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(206 810) rotate(15)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(255 802) rotate(17)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(334 807) rotate(-21)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(374 799) rotate(-12)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(439 815) rotate(-23)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(486 798) rotate(-4)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(566 811) rotate(14)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(625 812) rotate(9)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(669 806) rotate(0)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(733 809) rotate(12)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(191 778) rotate(0)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(234 772) rotate(-8)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(301 788) rotate(16)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(361 772) rotate(23)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(417 780) rotate(-3)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(478 775) rotate(10)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(520 781) rotate(-15)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(582 783) rotate(21)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(654 771) rotate(-20)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(706 787) rotate(-18)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(764 774) rotate(-21)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(157 754) rotate(14)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(213 761) rotate(2)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(270 757) rotate(5)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(326 748) rotate(4)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(384 755) rotate(17)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(429 756) rotate(-5)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(505 745) rotate(23)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(554 759) rotate(16)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(622 747) rotate(12)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(682 761) rotate(-24)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(740 759) rotate(25)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(168 725) rotate(3)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(237 721) rotate(-24)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(299 725) rotate(17)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(358 723) rotate(6)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(423 729) rotate(5)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(459 730) rotate(8)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(525 725) rotate(-21)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(582 723) rotate(-16)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(633 717) rotate(18)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(708 722) rotate(-5)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(748 734) rotate(-16)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(138 693) rotate(14)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(216 704) rotate(-10)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(260 705) rotate(20)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(332 704) rotate(17)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(386 695) rotate(11)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(431 705) rotate(8)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(505 704) rotate(-25)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(544 700) rotate(17)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(622 704) rotate(-16)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(669 699) rotate(14)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(729 694) rotate(11)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(174 674) rotate(2)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(233 673) rotate(4)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(287 666) rotate(-21)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(362 674) rotate(-6)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(403 665) rotate(-25)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(460 674) rotate(-5)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(536 667) rotate(-11)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(584 666) rotate(6)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(650 671) rotate(20)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(704 676) rotate(21)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(754 680) rotate(-25)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(158 652) rotate(12)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(208 649) rotate(-17)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(267 653) rotate(-10)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(324 647) rotate(10)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(386 653) rotate(19)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(433 647) rotate(3)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(506 647) rotate(26)"><ellipse cy="7" rx="38" ry="20" fill="#8a5a14"/><ellipse rx="38" ry="20" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(566 646) rotate(6)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(612 643) rotate(-25)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(680 637) rotate(-10)"><ellipse cy="7" rx="38" ry="24" fill="#8a5a14"/><ellipse rx="38" ry="24" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(725 641) rotate(-23)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(183 618) rotate(2)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(247 626) rotate(-2)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(299 616) rotate(7)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(342 624) rotate(-21)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(405 613) rotate(-20)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(472 622) rotate(-27)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(534 626) rotate(-23)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(597 617) rotate(-12)"><ellipse cy="7" rx="38" ry="23" fill="#8a5a14"/><ellipse rx="38" ry="23" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(648 623) rotate(-27)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(707 610) rotate(-11)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(764 620) rotate(-19)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(152 594) rotate(-19)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(204 594) rotate(-4)"><ellipse cy="7" rx="38" ry="22" fill="#8a5a14"/><ellipse rx="38" ry="22" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(264 591) rotate(9)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(316 597) rotate(-9)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(373 590) rotate(0)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(447 589) rotate(-16)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(496 584) rotate(18)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(561 598) rotate(9)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(608 594) rotate(-1)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(662 583) rotate(0)"><ellipse cy="7" rx="38" ry="18" fill="#8a5a14"/><ellipse rx="38" ry="18" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(726 593) rotate(-14)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(186 567) rotate(20)"><ellipse cy="7" rx="38" ry="19" fill="#8a5a14"/><ellipse rx="38" ry="19" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(239 562) rotate(5)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(305 570) rotate(-5)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(359 571) rotate(-14)"><ellipse cy="7" rx="38" ry="28" fill="#8a5a14"/><ellipse rx="38" ry="28" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(417 565) rotate(8)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(469 562) rotate(15)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(530 555) rotate(-11)"><ellipse cy="7" rx="38" ry="26" fill="#8a5a14"/><ellipse rx="38" ry="26" fill="#d99a2b" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(574 564) rotate(23)"><ellipse cy="7" rx="38" ry="17" fill="#8a5a14"/><ellipse rx="38" ry="17" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(648 564) rotate(20)"><ellipse cy="7" rx="38" ry="27" fill="#8a5a14"/><ellipse rx="38" ry="27" fill="#f7cd63" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(691 568) rotate(-7)"><ellipse cy="7" rx="38" ry="25" fill="#8a5a14"/><ellipse rx="38" ry="25" fill="#e9b23c" stroke="#a96f19" stroke-width="3"/></g><g transform="translate(757 556) rotate(-11)"><ellipse cy="7" rx="38" ry="21" fill="#8a5a14"/><ellipse rx="38" ry="21" fill="#f2c14e" stroke="#a96f19" stroke-width="3"/></g></g><path d="M270 120h360c0 45 130 60 130 165v545c0 65-40 95-105 95H245c-65 0-105-30-105-95V285c0-105 130-120 130-165Z" fill="none" stroke="#fff" stroke-width="14"/><path d="M185 330v470" stroke="#fff" stroke-opacity=".5" stroke-width="26" stroke-linecap="round"/><rect x="240" y="45" width="420" height="78" rx="24" fill="#e8a45c"/></svg></div><div class="ring"></div></div><div id="pv"><button data-k="A">A</button><button data-k="B">B</button><button data-k="M">Money jar</button><button data-k="X">Back to Nova</button></div><div id="to"></div></div><script>const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],st=$('#st');let home='B';
+function size(){const k=Math.min(innerWidth/1280,innerHeight/800);st.style.transform='scale('+k+') translate(-50%,-50%)'}addEventListener('resize',size);size();
+function toast(t){const e=$('#to');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function show(k){$$('#st>.s').forEach(e=>e.classList.toggle('show',e.classList.contains(k)));$$('#pv button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#pv').style.display=/^(A|B|M)$/.test(k)?'':'none';if(k==='A'||k==='B')home=k}
+function toNova(p){try{parent.postMessage({novaKitchen:'close',page:p||''},location.origin)}catch(e){}if(parent===window)toast('This is the preview page')}
+$$('#pv button').forEach(b=>b.onclick=()=>b.dataset.k==='X'?toNova():show(b.dataset.k));
+$$('nav button').forEach(b=>b.onclick=()=>{const n=b.textContent.trim();n==='Groceries'?show('G'):n==='Recipes'?show('Rr'):n==='Lights'?toNova('home'):toast(n+' isn\'t drawn yet')});
+$$('.bk').forEach(b=>b.onclick=()=>show(home));$('.M').onclick=()=>show(home);
+const CHECK=$('.ls .d i').innerHTML,ls=$('.ls');
+function sync(){$$('.us button').forEach(b=>b.classList.toggle('on',$$('.ls div:not(.d)').some(d=>d.dataset.n===b.textContent.trim())))}
+$$('.ls div').forEach(d=>d.dataset.n=d.textContent.trim());
+ls.onclick=e=>{const d=e.target.closest('div');if(!d)return;d.classList.toggle('d');$('i',d).innerHTML=d.classList.contains('d')?CHECK:'';sync()};
+$$('.us button').forEach(b=>b.onclick=()=>{const n=b.textContent.trim(),h=$$('.ls div').find(d=>d.dataset.n===n);if(h&&!h.classList.contains('d'))h.remove();else{if(h)h.remove();const d=document.createElement('div');d.dataset.n=n;d.innerHTML='<i></i>'+n;$('.ls h2').after(d)}sync()});
+$('.add').onclick=()=>toast('Typing comes with the real one');sync();
+const S=['Brown the beef in a big pan until no pink is left.','Drain off the fat.','Add the seasoning and half a cup of water. Simmer until it thickens.','Warm the taco shells in the oven.','Chop the lettuce and grate the cheese.','Fill the shells and call everyone to the table.'];let i=2,left=197,run=1;
+function step(){$('.st p').textContent='Step '+(i+1)+' of 6';$('.st b').textContent=S[i];$('.btn .p').textContent=i<5?'Next step':'All done'}
+$('.btn button').onclick=()=>{if(i){i--;step()}};$('.btn .p').onclick=()=>{if(i<5){i++;step()}else{i=0;step();show(home)}};
+function tick(){$('.tm b').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$$('.tm circle')[1].setAttribute('stroke-dashoffset',553*(1-left/300));$('.tm button').textContent=run?'Stop timer':'Start timer'}
+$('.tm button').onclick=()=>{if(!left)left=300;run=!run;tick()};setInterval(()=>{if(run&&left>0){left--;if(!left)run=0;tick()}},1000);tick();step();show('B');</script></body></html>
