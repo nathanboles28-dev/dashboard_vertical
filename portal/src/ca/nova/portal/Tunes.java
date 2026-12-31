@@ -32,7 +32,7 @@ final class Tunes {
         boolean ok = HOST.equals(q.getOrigin().getHost()) && "https".equals(q.getOrigin().getScheme()) && q.getResources().length == 1 && PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(q.getResources()[0]);
         MainActivity.note("tunes asked for protected songs: " + ok); if (ok) q.grant(q.getResources()); else q.deny();
       }
-      @Override public boolean onCreateWindow(WebView v, boolean d, boolean g, Message r) { closePop(); pop = make(true); root.addView(pop, new FrameLayout.LayoutParams(-1, -1)); if (bar != null) bar.bringToFront(); ((WebView.WebViewTransport) r.obj).setWebView(pop); r.sendToTarget(); if (!shown) show(); return true; }
+      @Override public boolean onCreateWindow(WebView v, boolean d, boolean g, Message r) { closePop(); pop = make(true); root.addView(pop, below()); if (bar != null) bar.bringToFront(); ((WebView.WebViewTransport) r.obj).setWebView(pop); r.sendToTarget(); if (!shown) show(); return true; }
       @Override public void onCloseWindow(WebView v) { if (v == pop) closePop(); }
       @Override public boolean onConsoleMessage(ConsoleMessage m) { return true; }
     });
@@ -68,14 +68,16 @@ final class Tunes {
   void play(String q) { open(); err = ""; String c = "play(" + JSONObject.quote(q) + ")"; if (loaded) send(c); else { waiting = c; waitTill = System.currentTimeMillis() + 40000; } }
   void media(String k) { if (w == null) { if ("play".equals(k)) { err = "Nothing is lined up yet. Ask for a song or an artist."; open(); } return; } if (!"play".equals(k) && !"next".equals(k)) waiting = "next".equals(k) ? waiting : null; send("media(" + JSONObject.quote(k) + ")"); }
   void duck(boolean on) { send("setDuck(" + (on ? 1 : 0) + ")"); }
-  boolean shown() { return shown; }
+  private static final int STRIP = 72;
+  private FrameLayout.LayoutParams below() { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(-1, -1); l.topMargin = dp(STRIP); return l; }
   void touched() { ui.removeCallbacks(home); if (shown && auth) ui.postDelayed(home, 240000); }
   private final Runnable home = new Runnable() { public void run() { hide(); } };
   void show() {
     open(); if (shown) return; shown = true; w.setVisibility(View.VISIBLE); w.bringToFront(); if (pop != null) pop.bringToFront(); w.requestFocus();
-    TextView b = new TextView(a); b.setText("Back to the kitchen"); b.setTextColor(0xFF17324D); b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22); b.setGravity(Gravity.CENTER); b.setPadding(dp(26), dp(14), dp(26), dp(14));
-    GradientDrawable g = new GradientDrawable(); g.setColor(0xFFFFC98A); g.setCornerRadius(dp(30)); b.setBackground(g); b.setElevation(dp(8)); b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { hide(); } });
-    FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT); l.setMargins(dp(20), 0, 0, dp(20)); root.addView(b, l); bar = b; touched();
+    TextView b = new TextView(a); b.setText("Back to the kitchen"); b.setTextColor(0xFF17324D); b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22); b.setGravity(Gravity.CENTER); b.setPadding(dp(26), dp(10), dp(26), dp(10));
+    GradientDrawable g = new GradientDrawable(); g.setColor(0xFFFFC98A); g.setCornerRadius(dp(30)); b.setBackground(g); b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { hide(); } });
+    /* its own strip along the top, the website starts below it: it must never cover Apple's buttons */
+    FrameLayout strip = new FrameLayout(a); strip.setBackgroundColor(0xFF17324D); strip.setClickable(true); strip.addView(b, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)); root.addView(strip, new FrameLayout.LayoutParams(-1, dp(STRIP), Gravity.TOP)); bar = strip; w.setLayoutParams(below()); touched();
   }
   void hide() {
     ui.removeCallbacks(home); if (!shown) return; shown = false; closePop(); if (bar != null) { root.removeView(bar); bar = null; }
