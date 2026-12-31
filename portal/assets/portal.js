@@ -140,6 +140,7 @@
       tk:function(o,bad){post({tk:o},bad||function(){})},
       data:function(){return {wx:WXD,calOk:!!calAt,calErr:calErr,events:(calEvents||[]).map(function(e){return {t:e.title,start:+e.start,end:+(e.end||e.start),all:!!e.allDay}}),audio:{kind:AUD.kind,label:AUD.label,vol:AUD.vol}}},
       photo:function(){return wlFetch()},
+      pics:function(){return Promise.resolve(photosOn()?loadPhotos():0).then(function(){var n=0,w=function(ok){if(photos.length||photoMsg||n++>40)ok({ids:photos.map(function(f){return f.id}),msg:photosOn()?photoMsg:'No photo folder is set up in Nova.'});else setTimeout(function(){w(ok)},500)};return new Promise(w)})},
       play:function(q){return Promise.resolve(q.charAt(0)==='~'?audSleep(q.slice(1),0):audRadio(q)).then(function(m){return AUD.kind?'':(m||"That didn't start. Try another one.")}).catch(function(){return "That didn't start. Try another one."})},
       stop:function(){audStop(true)},
       vol:function(d){AUD.vol=Math.max(.1,Math.min(1,Math.round((AUD.vol+d)*10)/10));audSave();audLevel()},
