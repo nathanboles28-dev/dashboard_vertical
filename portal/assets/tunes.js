@@ -31,6 +31,8 @@
       T.vol();await m.setQueue(o);if(g!==gen){return}if(!m.isPlaying)await m.play()}catch(e){if(g===gen)why(e)}finally{if(g===gen)T.busy=0}};
   T.media=async function(k){var m=K();if(!m)return;try{if(k==='next')await m.skipToNextItem();else if(k==='previous')await m.skipToPreviousItem();else if(k==='play'){if(m.queue&&m.queue.length)await m.play();else T.err='Nothing is lined up yet. Ask for a song or an artist.'}else{gen++;T.busy=0;await m.pause()}}catch(e){why(e)}};
   T.vol=function(){var m=K();if(m)try{m.volume=T.duck?.12:1}catch(e){}};
+  /* behind the kitchen nobody sees it, so don't draw it: that's what made everything slow */
+  T.show=function(v){var e=document.getElementById('__nts');if(!e){e=document.createElement('style');e.id='__nts';(document.head||document.documentElement).appendChild(e)}e.textContent=v?'':'body>*{visibility:hidden!important;content-visibility:hidden}*{animation:none!important;transition:none!important}'};
   T.setDuck=function(v){T.duck=v?1:0;T.vol()};
   T.state=function(){var m=K(),i=m&&m.nowPlayingItem;if(m&&!T.hook){T.hook=1;try{m.addEventListener('mediaPlaybackError',why)}catch(e){}}
     return JSON.stringify({ready:!!m,auth:!!(m&&m.isAuthorized),playing:!!(m&&(m.isPlaying||[1,2,6,8].indexOf(m.playbackState)>=0)),busy:T.busy,song:i?(i.title||(i.attributes&&i.attributes.name)||'')+' by '+(i.artistName||(i.attributes&&i.attributes.artistName)||''):'',err:T.err})};

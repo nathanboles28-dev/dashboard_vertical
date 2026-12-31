@@ -13,7 +13,7 @@ import org.json.*;
 final class Tunes {
   private static final String HOME = "https://music.apple.com/ca/new", HOST = "music.apple.com";
   private final Activity a; private final FrameLayout root; private final String js; private final Handler ui = new Handler(Looper.getMainLooper());
-  private WebView w, pop; private View bar; private boolean shown, loaded; private String waiting; private long waitTill, used; private int bad;
+  private WebView w, pop; private View bar; private volatile boolean shown; private boolean loaded; private String waiting; private long waitTill, used; private int bad;
   volatile boolean playing; volatile boolean auth; volatile String song = "", err = "";
   Tunes(Activity a, FrameLayout root, String js) { this.a = a; this.root = root; this.js = js; auth = prefs().getBoolean("tunes", false); }
   private android.content.SharedPreferences prefs() { return a.getSharedPreferences("nova", 0); }
@@ -38,14 +38,14 @@ final class Tunes {
     });
     v.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return !apple(u); }
-      @Override public void onPageFinished(WebView v, String u) { if (v == w && HOST.equals(Uri.parse(u).getHost())) { loaded = true; v.evaluateJavascript(js, null); MainActivity.note("tunes page open"); } }
+      @Override public void onPageFinished(WebView v, String u) { if (v == w && HOST.equals(Uri.parse(u).getHost())) { loaded = true; v.evaluateJavascript(js, null); send(shown ? "show(1)" : "show(0)"); MainActivity.note("tunes page open"); } }
       @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) { if (v == w && q.isForMainFrame()) { MainActivity.note("tunes can't load"); err = "I can't reach Apple Music."; end(); } }
       public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { MainActivity.note("tunes stopped by Android"); ui.post(new Runnable() { public void run() { end(); } }); return true; }
     });
     return v;
   }
   private void closePop() { if (pop != null) { root.removeView(pop); pop.destroy(); pop = null; } }
-  private void open() { used = System.currentTimeMillis(); if (w != null) return; loaded = false; bad = 0; w = make(false); w.setVisibility(View.INVISIBLE); root.addView(w, 0, new FrameLayout.LayoutParams(-1, -1)); w.loadUrl(HOME); ui.removeCallbacks(tick); ui.postDelayed(tick, 1000); }
+  private void open() { used = System.currentTimeMillis(); if (w != null) return; loaded = false; bad = 0; w = make(false); /* visible but covered by the kitchen: Android won't start songs on a hidden page */ root.addView(w, 0, new FrameLayout.LayoutParams(-1, -1)); w.loadUrl(HOME); ui.removeCallbacks(tick); ui.postDelayed(tick, 1000); }
   /** Load it ahead of time, so the first song starts quickly. */
   void warm() { if (auth) open(); }
   private final Runnable tick = new Runnable() { public void run() {
@@ -68,12 +68,13 @@ final class Tunes {
   void play(String q) { open(); err = ""; String c = "play(" + JSONObject.quote(q) + ")"; if (loaded) send(c); else { waiting = c; waitTill = System.currentTimeMillis() + 40000; } }
   void media(String k) { if (w == null) { if ("play".equals(k)) { err = "Nothing is lined up yet. Ask for a song or an artist."; open(); } return; } if (!"play".equals(k) && !"next".equals(k)) waiting = "next".equals(k) ? waiting : null; send("media(" + JSONObject.quote(k) + ")"); }
   void duck(boolean on) { send("setDuck(" + (on ? 1 : 0) + ")"); }
+  boolean shown() { return shown; }
   private static final int STRIP = 72;
   private FrameLayout.LayoutParams below() { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(-1, -1); l.topMargin = dp(STRIP); return l; }
   void touched() { ui.removeCallbacks(home); if (shown && auth) ui.postDelayed(home, 240000); }
   private final Runnable home = new Runnable() { public void run() { hide(); } };
   void show() {
-    open(); if (shown) return; shown = true; w.setVisibility(View.VISIBLE); w.bringToFront(); if (pop != null) pop.bringToFront(); w.requestFocus();
+    open(); if (shown) return; shown = true; send("show(1)"); w.bringToFront(); if (pop != null) pop.bringToFront(); w.requestFocus();
     TextView b = new TextView(a); b.setText("Back to the kitchen"); b.setTextColor(0xFF17324D); b.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22); b.setGravity(Gravity.CENTER); b.setPadding(dp(26), dp(10), dp(26), dp(10));
     GradientDrawable g = new GradientDrawable(); g.setColor(0xFFFFC98A); g.setCornerRadius(dp(30)); b.setBackground(g); b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { hide(); } });
     /* its own strip along the top, the website starts below it: it must never cover Apple's buttons */
@@ -82,7 +83,7 @@ final class Tunes {
   void hide() {
     ui.removeCallbacks(home); if (!shown) return; shown = false; closePop(); if (bar != null) { root.removeView(bar); bar = null; }
     ((android.view.inputmethod.InputMethodManager) a.getSystemService("input_method")).hideSoftInputFromWindow(root.getWindowToken(), 0);
-    if (w != null) { w.setVisibility(View.INVISIBLE); CookieManager.getInstance().flush(); }
+    if (w != null) { send("show(0)"); root.removeView(w); w.setLayoutParams(new FrameLayout.LayoutParams(-1, -1)); root.addView(w, 0); w.onResume(); CookieManager.getInstance().flush(); }
   }
   boolean back() { if (!shown) return false; if (pop != null) closePop(); else if (w != null && w.canGoBack()) w.goBack(); else hide(); return true; }
   void end() { hide(); ui.removeCallbacks(tick); waiting = null; playing = false; song = ""; loaded = false; if (w != null) { root.removeView(w); w.destroy(); w = null; } }

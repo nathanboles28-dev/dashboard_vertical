@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     private boolean ok(String t) { return tok.equals(t); }
     /* Apple Music, through its website (see Tunes). hasMusic: someone has signed in. */
     @JavascriptInterface public boolean hasMusic(String t) { return ok(t) && tunes.auth; }
+    @JavascriptInterface public boolean musicOpen(String t) { return ok(t) && tunes.shown(); }
     @JavascriptInterface public boolean canMusic(String t) { return ok(t); }
     @JavascriptInterface public boolean playing(String t) { return ok(t) && tunes.playing; }
     @JavascriptInterface public String song(String t) { return ok(t) ? tunes.song : ""; }
