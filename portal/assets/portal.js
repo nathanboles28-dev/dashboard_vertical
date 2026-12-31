@@ -149,7 +149,10 @@
         return L.sort(function(x,y){var i=o.indexOf(x.r),j=o.indexOf(y.r);return (i<0?99:i)-(j<0?99:j)})},
       set:function(n,v,say){PV.say=say;set(n,v)}
     };
+    /* Cameras: ask the dashboard Mac for the picture. Same sealed messages as in Nova (kcSeal/kcOpen there). */
+    var CC=[];window.__nk.camAsk=function(o,bad){kcSeal(o).then(function(d){post({tk:{cam:d}},bad||function(){})}).catch(bad||function(){})};window.__nk.camOn=function(f){CC=[f]};
     if(SECRETS.topic){
+      nbSub(SECRETS.topic+'-cam','',function(d){if(d.event&&d.event!=='message')return;kcOpen(d.message).then(function(m){if(m)CC.forEach(function(f){f(m)})})});
       nbSub(SECRETS.topic+'-tasks','latest',function(d){if(d.event&&d.event!=='message')return;try{var j=JSON.parse(d.message);TT={list:j.list||[],timers:j.timers||[],ring:j.ring||[],at:j.at||Date.now()}}catch(e){}},function(ok){if(ok)post({tk:{ping:1}},function(){})});
       nbSub(SECRETS.topic+'-bank','',function(d){if(d.event&&d.event!=='message')return;try{var j=JSON.parse(d.message);JB.forEach(function(o){o.f(j)})}catch(e){}});
     }
@@ -157,6 +160,9 @@
     try{localStorage.setItem('nova-kitchen','1')}catch(e){}
     var ks=document.createElement('style');ks.textContent='html.nvKitchen,html.nvKitchen body{background:#17324d!important}html.nvKitchen body>*:not(#pvKitchen){visibility:hidden!important}';document.head.appendChild(ks);document.documentElement.classList.add('nvKitchen');
     var pl0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){return this===AUD.el?pl0.apply(this,arguments):Promise.reject(new DOMException('kitchen','NotAllowedError'))};
+    /* sounds Nova makes itself (goal horn, chimes, New Year's) never reach the speakers; only rain and the like started from the kitchen screen do */
+    try{muted=true}catch(e){}
+    if(window.AudioNode){var cn0=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d){if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&this.context!==AUD.ctx){window.__nkMuted=(window.__nkMuted||0)+1;return d}return cn0.apply(this,arguments)}}
     try{hmLoad()}catch(e){}
     /* Nova's own pages don't need to keep turning underneath */
     var np1=window.nextPage,kt=0;window.nextPage=function(){clearTimeout(kt);if(kEl()&&arguments.length<2&&!arguments[0]&&arguments[0]!==0){kt=setTimeout(function(){window.nextPage()},60000);return}return np1.apply(this,arguments)};
