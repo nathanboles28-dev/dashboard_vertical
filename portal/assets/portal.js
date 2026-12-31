@@ -4,7 +4,7 @@
   if(window.__novaPortal||!document.body||typeof CFG==='undefined')return; window.__novaPortal=1;
   /* The kitchen Portal runs its own Nova (portal/kitchen), not this one. Set KITCHEN to 0 to put Nathan's Nova on the Portal instead. */
   var KITCHEN=1;
-  if(KITCHEN){try{localStorage.setItem('nova-kitchen','1')}catch(e){}location.replace('portal/kitchen/index.html'+location.hash);return}
+  if(KITCHEN){try{localStorage.setItem('nova-kitchen','1')}catch(e){}location.replace('portal/kitchen/index.html?v='+Date.now()+location.hash);return}
   try{localStorage.removeItem('nova-kitchen')}catch(e){}
   var KEEP=['wall','echo','np','forecast','coming','week','local','news','home','gameday','live','hub','standings','photos'];
   var st=document.createElement('style'); st.textContent=['@media (orientation:landscape){',
