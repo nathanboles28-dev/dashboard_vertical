@@ -58,6 +58,76 @@
       while(z>MIN&&(bottom(C)>Math.max(floor,C.getBoundingClientRect().bottom)+2||cut(C)||wide(C))){z=Math.round((z-.05)*100)/100;C.style.zoom=z}
       C.__z=z;
     })}catch(e){}}
+
+  /* ---------- Smart home: a touch page. Commands go to the dashboard Mac over your private channel, the same way the phone remote does it. ---------- */
+  var PV={pend:{},drag:0,touch:0,note:'',sig:'',nt:0};
+  function send(o,bad){var T=(SECRETS||{}).topic;if(!T){bad();return}
+    Promise.resolve(nbCheck()).then(function(ok){var x=new XMLHttpRequest();x.open('POST',ok?nbBase()+'/bus/'+T:'https://ntfy.sh/'+T);x.timeout=8000;
+      x.onload=function(){if(x.status<200||x.status>299)bad()};x.onerror=x.ontimeout=bad;x.send(JSON.stringify({hm:o}))}).catch(bad)}
+  function note(t){PV.note=t;clearTimeout(PV.nt);PV.nt=setTimeout(function(){PV.note='';draw()},7000);draw()}
+  function set(name,v){var id=Date.now()+Math.random();PV.pend[name]={v:v,id:id};draw();
+    var mine=function(){return PV.pend[name]&&PV.pend[name].id===id};
+    send({n:name,v:v},function(){if(mine()){delete PV.pend[name];note("Couldn't reach Nova. "+name+" wasn't changed.")}});
+    setTimeout(function(){if(mine()){delete PV.pend[name];note(name+" didn't answer.")}},12000)}
+  function same(d,v){return (v.on==null||!!d.on===v.on)&&(v.bri==null||Math.abs((d.bri||0)-v.bri)<=3)}
+  function devs(){return (HM.devs||[]).map(function(d){var q=PV.pend[d.name];if(!q)return d;if(same(d,q.v)){delete PV.pend[d.name];return d}
+    var c={};for(var k in d)c[k]=d[k];if(q.v.on!=null)c.on=q.v.on;if(q.v.bri!=null){c.bri=q.v.bri;c.on=true}c.wait=1;return c})}
+  function light(d){return hmKind(d)==='light'}
+  function draw(){try{var b=document.getElementById('hmBody');if(!b)return;var L=devs();
+    if(!L.length){if(PV.sig!=='none'||!b.querySelector('.pvh')){PV.sig='none';b.innerHTML='<div class="pvh"><div class="pv-msg">Getting your devices from the dashboard Mac…</div></div>'}return}
+    if(PV.drag)return;
+    var used={},R=((CFG.home||{}).rooms||[]).map(function(r){return {name:r.name,d:(r.devices||[]).map(function(n){var f=hmFind(n);return f&&L.filter(function(x){return x.name===f.name})[0]}).filter(function(x){if(!x||used[x.name])return false;return used[x.name]=1})}}).filter(function(r){return r.d.length});
+    var rest=L.filter(function(d){return !used[d.name]});if(rest.length)R.push({name:R.length?'Other':'Devices',d:rest});
+    var on=L.filter(function(d){return light(d)&&d.on&&d.reach}).length;
+    var sig=JSON.stringify([R.map(function(r){return [r.name,r.d.map(function(d){return [d.name,d.on,d.bri,d.reach,d.wait]})]}),PV.note]);
+    if(sig===PV.sig&&b.querySelector('.pvh .pv-top'))return;PV.sig=sig;
+    b.innerHTML='<div class="pvh"><div class="pv-top"><h2>Home</h2><span>'+esc(PV.note||(on?on+(on===1?' light on':' lights on'):'All lights are off'))+'</span>'+(on?'<button class="pv-off">All lights off</button>':'')+'</div><div class="pv-rooms">'+
+      R.map(function(r){return '<div class="pv-room"><h3>'+esc(r.name)+'</h3><div class="pv-g">'+r.d.map(function(d){var lit=d.on&&d.reach;
+        return '<div class="pv-d'+(lit?' on':'')+(d.reach?'':' gone')+(d.wait?' wait':'')+'" data-n="'+esc(d.name).replace(/"/g,'&quot;')+'"><div class="pv-r">'+ghS(ghDevIc(d))+'<div><b>'+esc(d.name)+'</b><small>'+(!d.reach?'No power':lit?(light(d)&&d.bri!=null?d.bri+'%':'On'):'Off')+'</small></div><i></i></div>'+
+          (lit&&light(d)&&d.bri!=null?'<input type="range" min="1" max="100" value="'+d.bri+'">':'')+'</div>'}).join('')+'</div></div>'}).join('')+'</div></div>';
+  }catch(e){}}
+  function wire(){var b=document.getElementById('hmBody');if(!b||b.__pv)return;b.__pv=1;
+    b.addEventListener('click',function(e){PV.touch=Date.now();if(e.target.closest('input'))return;
+      if(e.target.closest('.pv-off')){devs().forEach(function(d){if(light(d)&&d.on&&d.reach)set(d.name,{on:false})});return}
+      var c=e.target.closest('.pv-d');if(!c)return;var d=devs().filter(function(x){return x.name===c.dataset.n})[0];if(!d)return;
+      if(!d.reach){note(d.name+' has no power or is offline.');return}set(d.name,{on:!d.on})});
+    /* sliding a slider must not also swipe to the next page */
+    ['touchstart','touchmove','touchend'].forEach(function(t){b.addEventListener(t,function(e){PV.touch=Date.now();if(e.target.closest&&e.target.closest('input'))e.stopPropagation()},{passive:true})});
+    b.addEventListener('input',function(e){PV.drag=1;PV.touch=Date.now();var s=e.target.closest('.pv-d').querySelector('small');if(s)s.textContent=e.target.value+'%'});
+    b.addEventListener('change',function(e){PV.drag=0;PV.touch=Date.now();set(e.target.closest('.pv-d').dataset.n,{bri:+e.target.value})});
+    b.addEventListener('touchcancel',function(){PV.drag=0;draw()})}
+  try{window.renderHome=function(){wire();draw()};
+    /* stay on the page while someone is using it; a swipe still leaves */
+    var np0=window.nextPage,wt=0;window.nextPage=function(f,h){clearTimeout(wt);
+      if(arguments.length<2&&!f&&f!==0&&window._curPage==='home'&&Date.now()-PV.touch<60000){wt=setTimeout(function(){window.nextPage()},10000);return}
+      var r=np0.apply(this,arguments);try{hb.style.display=window._curPage==='home'?'none':''}catch(e){}return r};
+    var hb=document.createElement('button');hb.id='pvHomeBtn';hb.innerHTML=ghS('home');hb.setAttribute('aria-label','Smart home');document.body.appendChild(hb);
+    ['touchstart','touchend'].forEach(function(t){hb.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
+    hb.addEventListener('click',function(){PV.touch=Date.now();window.nextPage('home',90)});
+    var s2=document.createElement('style');s2.textContent=[
+      '#pvHomeBtn{position:fixed;right:14px;bottom:14px;width:60px;height:60px;border-radius:50%;border:0;background:#1f354d;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:900;display:grid;place-items:center;padding:0}',
+      '#pvHomeBtn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}',
+      'html body #pHome #hmBody{left:28px;right:28px;top:52px;bottom:64px;display:block!important}',
+      '.pvh{color:#fff;font-family:Inter,Roboto,sans-serif}.pv-msg{font-size:26px;text-align:center;padding-top:30vh}',
+      '.pv-top{display:flex;align-items:center;gap:18px;min-height:56px;margin-bottom:12px}.pv-top h2{font-size:36px;font-weight:700;margin:0;color:#fff}.pv-top span{font-size:19px;flex:1}',
+      '.pv-off{font:600 18px Inter,Roboto,sans-serif;color:#fff;background:#1f354d!important;border:0;border-radius:16px;padding:0 22px;height:54px}',
+      '.pv-room h3{font-size:18px;font-weight:600;margin:0 0 8px 2px;color:#fff}.pv-room{margin-bottom:14px;min-width:0}',
+      '.pv-rooms{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}@media (orientation:portrait){.pv-rooms{grid-template-columns:1fr}.pv-g{grid-template-columns:1fr 1fr!important}}',
+      '.pv-g{display:grid;grid-template-columns:1fr;gap:10px}',
+      'html:not(#_e) body #pHome #hmBody .pv-d{background:#1f354d!important;color:#fff}html:not(#_e) body #pHome #hmBody .pv-d.on{background:#7a5226!important}.pv-d.on svg{color:#ffd9a3}.pv-d{border-radius:18px;padding:0 18px;min-height:72px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}.pv-d.gone{opacity:.55}.pv-d.wait i{opacity:.5}.pv-d:active{filter:brightness(1.12)}',
+      '.pv-r{display:flex;align-items:center;gap:14px;height:72px}.pv-r svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.pv-r>div{flex:1;min-width:0}',
+      '.pv-r b{display:block;font-size:20px;font-weight:600;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv-r small{font-size:16px;color:inherit;opacity:.85}',
+      '.pv-r i{flex:none;width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.2);position:relative}.pv-r i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.pv-d.on i{background:#e8a45c}.pv-d.on i:after{left:25px}',
+      '.pv-d input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;margin:0 0 14px;border-radius:17px;background:rgba(0,0,0,.3);overflow:hidden;touch-action:none}',
+      '.pv-d input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:-1000px 0 0 983px #e8a45c}'
+    ].join('\n');document.head.appendChild(s2);
+    if(window._curPage==='home'){hb.style.display='none';window.renderHome()}
+    setInterval(function(){if(window._curPage==='home')draw()},1000);
+  }catch(e){}
+  /* pick up a new version of this file by itself, once nobody has touched the screen for a few minutes */
+  addEventListener('touchstart',function(){PV.any=Date.now()},{passive:true,capture:true});
+  if(window.__novaPortalSrc)setInterval(function(){if(Date.now()-(PV.any||0)<180000)return;
+    fetch('portal/assets/portal.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){if(t.indexOf('__novaPortal')>=0&&t!==window.__novaPortalSrc)location.reload()}).catch(function(){})},600000);
   pages(); setInterval(pages,2000); setInterval(fit,400);
   window.novaFit=fit;
 })();

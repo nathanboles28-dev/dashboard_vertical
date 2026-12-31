@@ -24,6 +24,12 @@ public class MainActivity extends Activity {
     try (InputStream in = getAssets().open("portal.js")) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] x = new byte[8192]; int n; while ((n = in.read(x)) > 0) o.write(x, 0, n); js = o.toString("UTF-8"); } catch (IOException e) { }
     if (link() == null) setup(); else load();
   }
+  /** The newest portal.js from Nathan's own Nova page; the copy inside the app if that can't be loaded in 8 seconds. */
+  private String boot() {
+    return "(function(){if(window.__novaBoot)return;window.__novaBoot=1;var done=0;function own(){if(done)return;done=1;(0,eval)(" + org.json.JSONObject.quote(js) + ")}"
+      + "setTimeout(own,8000);fetch('portal/assets/portal.js?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()})"
+      + ".then(function(t){if(done)return;if(t.indexOf('__novaPortal')<0)throw 0;new Function(t);done=1;window.__novaPortalSrc=t;(0,eval)(t)}).catch(own)})()";
+  }
   private SharedPreferences prefs() { return getSharedPreferences("nova", MODE_PRIVATE); }
   private String link() { return Link.clean(prefs().getString("link", null)); }
 
@@ -50,7 +56,7 @@ public class MainActivity extends Activity {
     web.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { return true; } });
     web.setWebChromeClient(new WebChromeClient());
     web.setWebViewClient(new WebViewClient() {
-      @Override public void onPageFinished(WebView v, String url) { if (!failed && Link.HOST.equals(Uri.parse(url).getHost())) v.evaluateJavascript(js, null); }
+      @Override public void onPageFinished(WebView v, String url) { if (!failed && Link.HOST.equals(Uri.parse(url).getHost())) v.evaluateJavascript(boot(), null); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith(Link.BASE); }
       @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) { if (q.isForMainFrame()) offline(); }
       @Override public void onReceivedHttpError(WebView v, WebResourceRequest q, WebResourceResponse r) { if (q.isForMainFrame()) offline(); }
