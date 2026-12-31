@@ -116,7 +116,11 @@ window.__nk={
     async function engine(){
       var m=await Promise.all(['mel','emb','wake'].map(function(n){return fetch('ear/'+n+'.onnx').then(function(r){if(!r.ok)throw new Error('ear file '+n);return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})})),k={mel:m[0],emb:m[1],wake:m[2]},G=[await one(k,0)],dead=0,over=0;
       /* the extra two join once the first is already listening */
-      (async function(){for(var o of [480,800]){if(dead||(navigator.hardwareConcurrency||4)<4)return;try{var x=await one(k,o);dead?x.end():G.push(x)}catch(e){elog('extra listener: '+(e&&e.message))}}})();
+      var adding=0,quiet=0;async function more(){if(adding||dead||(navigator.hardwareConcurrency||4)<4)return;adding=1;for(var o of [480,800]){if(dead||EAR.ap||G.length>2)break;try{var x=await one(k,o);dead||EAR.ap?x.end():G.push(x)}catch(e){elog('extra listener: '+(e&&e.message));break}}adding=0}
+      function less(why){if(G.length<2)return;G.splice(1).forEach(function(g){g.end()});elog(why)}
+      more();
+      /* Apple Music's page is heavy. While it plays, one listener is enough, or Android runs out of room and closes everything */
+      var tm=setInterval(function(){if(dead){clearInterval(tm);return}var p=!!(window.__nk.app&&(__nk.app('playing')||__nk.app('musicOpen')));if(p){quiet=0;if(!EAR.ap){EAR.ap=1;less('music on: down to one listener to save room')}}else if(EAR.ap&&++quiet>60){EAR.ap=0;quiet=0;more()}},1000);
       return {avgMs:function(){return G[0]?G[0].avg:0},n:function(){return G.length},nap:function(){return G[0]?G[0].nap:0},end:function(){dead=1;G.forEach(function(g){g.end()});G=[]},
         push:async function(a){var now=G.slice(),R=await Promise.all(now.map(function(g,i){var p=g.push(a.slice());return i?p.catch(function(e){elog('dropped a listener: '+(e&&e.message));g.end();G=G.filter(function(x){return x!==g});return []}):p})),out=R[0]?R[0].slice():[];
           for(var i=1;i<R.length;i++){var r=R[i],n=Math.max(out.length,r.length);for(var c=0;c<n;c++)if(r[c]!=null)out[c]=Math.max(out[c]==null?0:out[c],r[c])}
@@ -148,7 +152,9 @@ window.__nk={
 
 if(SECRETS.calkey&&SECRETS.relay){loadCfg();loadWx();loadCal();setInterval(loadCfg,6*36e5);setInterval(loadWx,15*6e4);setInterval(loadCal,10*6e4)}else calErr='This screen needs its link. Hold the top left corner, then Change the Nova link';
 if(CFG.lat)loadWx();
-/* a newer kitchen? load it once nobody's around */
+/* why the page started, for the box behind the Hey Nova button: an update, or something else (a reload by hand, a restart, Android closing the page) */
+try{const S=JSON.parse(localStorage.getItem('nk-starts')||'[]');S.push([Date.now(),localStorage.getItem('nk-why')||'opened, reloaded, or Android restarted it']);localStorage.setItem('nk-starts',JSON.stringify(S.slice(-6)));localStorage.removeItem('nk-why');S.slice(-4).forEach(x=>EAR.log.push([x[0],'screen started: '+x[1]]))}catch(e){}
+/* a newer kitchen? load it once nobody's around, and never over music */
 let seenPg=null,lastT=0;addEventListener('touchstart',()=>{lastT=Date.now()},{passive:true,capture:true});
-setInterval(()=>{fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!/Nova kitchen/.test(t))return;if(seenPg&&t!==seenPg&&Date.now()-lastT>18e4&&!AUD.kind&&!TM.length&&!/listen|think|speak/.test(EAR.mode))location.reload();else if(!seenPg)seenPg=t}).catch(()=>{})},3e5);
+setInterval(()=>{fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!/Nova kitchen/.test(t))return;if(seenPg&&t!==seenPg&&Date.now()-lastT>18e4&&!AUD.kind&&!__nk.app('playing')&&!__nk.app('musicOpen')&&!TM.length&&!/listen|think|speak/.test(EAR.mode)){try{localStorage.setItem('nk-why','updated itself')}catch(e){}location.reload()}else if(!seenPg)seenPg=t}).catch(()=>{})},3e5);
 fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(/Nova kitchen/.test(t))seenPg=t}).catch(()=>{});

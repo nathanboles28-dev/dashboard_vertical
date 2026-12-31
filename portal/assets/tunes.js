@@ -33,7 +33,11 @@
   T.media=async function(k){var m=K();if(!m)return;try{if(k==='next')await m.skipToNextItem();else if(k==='previous')await m.skipToPreviousItem();else if(k==='play'){if(m.queue&&m.queue.length)await m.play();else T.err='Nothing is lined up yet. Ask for a song or an artist.'}else{gen++;T.busy=0;await m.pause()}}catch(e){why(e)}};
   T.vol=function(){var m=K();if(m)try{m.volume=T.duck?.12:1}catch(e){}};
   /* behind the kitchen nobody sees it, so don't draw it: that's what made everything slow */
-  T.show=function(v){var e=document.getElementById('__nts');if(!e){e=document.createElement('style');e.id='__nts';(document.head||document.documentElement).appendChild(e)}e.textContent=v?'':'html,body{background:#000!important}body>*{visibility:hidden!important}*{animation:none!important;transition:none!important}'};
+  /* pictures are most of what this page costs in memory. Dropped while nobody sees it, put back when it's opened */
+  var bare=0;function strip(){if(!bare)return;document.querySelectorAll('img[src],img[srcset],source[srcset]').forEach(function(e){['src','srcset'].forEach(function(k){var x=e.getAttribute(k);if(x&&x.indexOf('data:')!==0){e.setAttribute('data-nt-'+k,x);e.removeAttribute(k)}})})}
+  function dress(){document.querySelectorAll('[data-nt-src],[data-nt-srcset]').forEach(function(e){['src','srcset'].forEach(function(k){var x=e.getAttribute('data-nt-'+k);if(x){e.setAttribute(k,x);e.removeAttribute('data-nt-'+k)}})})}
+  setInterval(strip,3000);
+  T.show=function(v){bare=v?0:1;v?dress():strip();var e=document.getElementById('__nts');if(!e){e=document.createElement('style');e.id='__nts';(document.head||document.documentElement).appendChild(e)}e.textContent=v?'':'html,body{background:#000!important}body>*{visibility:hidden!important}*{animation:none!important;transition:none!important}'};
   T.setDuck=function(v){T.duck=v?1:0;T.vol()};
   T.state=function(){var m=K(),i=m&&m.nowPlayingItem;if(m&&t0&&m.playbackState!==T.last){T.last=m.playbackState;log('state '+T.last);if(T.last===2)t0=0}if(m&&!T.hook){T.hook=1;try{m.addEventListener('mediaPlaybackError',why)}catch(e){}}
     return JSON.stringify({log:LG.splice(0),ready:!!m,auth:!!(m&&m.isAuthorized),playing:!!(m&&(m.isPlaying||[1,2,6,8].indexOf(m.playbackState)>=0)),busy:T.busy,song:i?(i.title||(i.attributes&&i.attributes.name)||'')+' by '+(i.artistName||(i.attributes&&i.attributes.artistName)||''):'',err:T.err})};
