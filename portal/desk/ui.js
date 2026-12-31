@@ -162,7 +162,7 @@ function localSay(raw){let t=low(raw).replace(/[’‘]/g,"'").replace(/[.?!,]+/
     if(!ap('hasMusic')){if(!mine)return false;toast('Sign in to Apple Music on the Music page first.');return true}keepOut(()=>play(q));return true}
   return false}
 function keepOut(f){const o=out;out='here';f();out=o;draw()}
-function vsend(t){const id=Math.random().toString(36).slice(2),bad=()=>{if(acks[id])return;acks[id]=1;toast("Your main Nova didn't answer. Is the big screen on?")};N.go({voice:'say',id,t,ms:tookMs,at:Date.now()},bad);setTimeout(bad,6000);acks[id]=0}
+function vsend(t){const id=Math.random().toString(36).slice(2),bad=()=>{if(acks[id])return;acks[id]=1;toast("Your main Nova didn't answer. Is the big screen on?")};N.go({voice:'say',id,t,v:2,ms:tookMs,at:Date.now()},bad);setTimeout(bad,6000);acks[id]=0}
 function vui(){const e=$('#vb'),H=N.ear.hid(),L=vm==='listen'&&!H,T=vm==='think'&&!H;e.classList.toggle('show',L||T);$('#vb b').textContent=L?'Listening…':'One second…';const ok=earLive();$$('.mic').forEach(b=>{b.classList.toggle('dead',!ok);b.setAttribute('aria-label',ok?'Talk to Nova':'Hey Nova is off here')});
   const s=!N.ear.on()?'Off':capped>Date.now()?'Resting until tomorrow':vw==='silent'?'The mic switch on top is off':vw==='mic'?'Needs the microphone':vm==='off'?'Starting…':'On'+(tookMs?', understood in '+(tookMs/1000).toFixed(1)+' s':'');$('#hn2').textContent=s}
 const earLive=()=>N.ear.on()&&vm!=='off'&&vw!=='silent'&&capped<Date.now()?1:0;N.earOn(earLive);

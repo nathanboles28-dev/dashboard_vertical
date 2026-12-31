@@ -5785,10 +5785,13 @@ function pmMsg(o){if(!NOVA_MAIN||Math.abs(Date.now()-(o.at||0))>25000)return;
   if(o.voice==='wake'){if(!VOICE.armed)pmArm(Date.now()<PM.fol);return}
   if(o.voice==='none'){PM.fol=0;VOICE.convo=null;pmEnd();return}
   if(o.voice!=='say'||!o.id||PM.seen.includes(o.id))return;PM.seen=PM.seen.concat(o.id).slice(-20);pmSay({ack:o.id});
+  /* an old panel sends on whatever it hears, TV included: until it has reloaded, only act on things that sound like a request */
+  if(!(o.v>=2)&&!/^\W*(?:(?:can|could|would|will) you |please )?(?:play|pause|stop|skip|next|turn|set|show|open|add|put|cancel|start|what|when|who|how|where|is|are|does|did|go|dim|remind|good night|give|change|mute|louder|quieter|close|take|read|find|resume|tell me)\b/i.test(String(o.t||''))){PM.fol=0;pmEnd();try{fmDiag('voice: ignored the desk panel, it is still on the old version ['+String(o.t||'').slice(0,40).replace(/["`\\\[\]]/g,'')+']')}catch(e){}return}
   const q=String(o.t||'').trim().slice(0,300),onAir=typeof FM!=='undefined'&&(FM.air||Date.now()-(FM.airEnd||0)<3000);
   if(!q||(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy()&&!/^(?:stop|cancel|quiet|enough|shut up|skip)\b/i.test(q))||(onAir&&!/^(?:stop|cancel|quiet|enough|shut up|skip|next|pause|louder|quieter|turn)\b/i.test(q))){PM.fol=0;pmEnd();try{fmDiag('voice: panel heard ['+q.slice(0,40).replace(/[\[\]]/g,'')+'] while Nova was on air, ignored')}catch(e){}return}
   clearTimeout(PM.t);PM.arm=0;VOICE.owwArm=0;VOICE.follow=Date.now()<PM.fol?1:0;PM.fol=0;VOICE.armed=1;try{fmDiag('voice: from the desk panel ['+q.slice(0,60).replace(/["`\\\[\]]/g,'')+']'+(o.ms?' '+(o.ms/1000).toFixed(1)+' s after you stopped talking':''))}catch(e){}voiceRun(q)}
 /* after an answer she keeps listening for a moment, on the panel */
+setTimeout(()=>{try{if(NOVA_MAIN&&SECRETS.topic)pmSay({fresh:1})}catch(e){}},20000);
 setInterval(()=>{try{if(!portalEar()||!VOICE.followNext)return;const spk=(window.speechSynthesis&&speechSynthesis.speaking)||window._macSpeaking||window._novaSpeaking||aiBusy||(typeof NovaRoundup!=='undefined'&&NovaRoundup.busy());if(spk){PM.q=0;return}
   if(!PM.q){PM.q=Date.now();return}if(Date.now()-PM.q<500)return;PM.q=0;VOICE.followNext=0;if((gameNow()&&!GX.ask)||VOICE.armed)return;PM.fol=Date.now()+20000;pmSay({listen:1,q:/\?\s*$/.test(String(window._lastSaid||''))||(GX&&GX.ask)||COOK.on?1:0})}catch(e){}},200);
 function dkRemote(o){if(o.voice){pmMsg(o);return}if(o.ping){if(o.ear!=null)pmEar(o.ear);DK.till=Date.now()+150000;dkPub(true);return}DK.till=Math.max(DK.till,Date.now()+60000);
@@ -14343,7 +14346,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 617';
+document.getElementById('ver').textContent='build nova 618';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){

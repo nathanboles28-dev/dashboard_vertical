@@ -23,7 +23,7 @@ function post(o,bad){if(!T){bad&&bad();return}nbPub(T,JSON.stringify(o)).then(r=
 const each=(k,since,f,st)=>nbSub(T+k,since,d=>{if(d.event&&d.event!=='message')return;try{f(d.message)}catch(e){}},st);
 if(T){each('-tasks','latest',m=>{const j=JSON.parse(m);LIST.list=j.list||[];TM=j.timers||[];RING=j.ring||[];LIST.at=j.at||Date.now()},ok=>{if(ok)post({tk:{ping:1}})});
   each('-home','latest',m=>{const j=JSON.parse(m);LT.sc=(j.scenes||[]).map(x=>x.n);LT.devs=hmNames((j.devices||[]).map(x=>({name:x.n,type:x.t,on:!!x.on,bri:x.b,reach:x.r!==false,col:x.c||''})));LT.at=Date.now()},ok=>{if(ok)post({hm:{ping:1}})});
-  each('-desk','',m=>{const j=JSON.parse(m);if(j.ev){if(EV0)EV0(j);return}DESK=j;DESK.got=Date.now();if(DB)DB()},ok=>{if(ok)post({tk:{desk:{ping:1,ear:EARON()}}})});setInterval(()=>{post({tk:{desk:{ping:1,ear:EARON()}}});if(!DESK||Date.now()-DESK.got>12e4)post({tk:{ping:1}})},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)post({tk:{desk:{ping:1,ear:EARON()}}})});each('-cam','',m=>{kcOpen(m).then(o=>{if(o&&CC)CC(o)})})}
+  each('-desk','',m=>{const j=JSON.parse(m);if(j.ev){if(j.fresh&&Math.abs(Date.now()-j.at)<60000){look(1);return}if(EV0)EV0(j);return}DESK=j;DESK.got=Date.now();if(DB)DB()},ok=>{if(ok)post({tk:{desk:{ping:1,ear:EARON()}}})});setInterval(()=>{post({tk:{desk:{ping:1,ear:EARON()}}});if(!DESK||Date.now()-DESK.got>12e4)post({tk:{ping:1}})},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)post({tk:{desk:{ping:1,ear:EARON()}}})});each('-cam','',m=>{kcOpen(m).then(o=>{if(o&&CC)CC(o)})})}
 /* ---- timers and lists are the main Nova's ---- */
 let EV0=null,EARON=()=>0,TM=[],RING=[],DESK=null,DB=null;const tk=(o,bad)=>post({tk:o},bad);
 /* ---- lights: shown right away, put back if the house doesn't confirm ---- */
@@ -56,8 +56,8 @@ window.__nk={
     var HN=/\b(?:hey|hay|hi|ok|okay|a)?[,.!\s]*(?:n[ou]va|nover|innova|anova|no va)\b[,.!?\s]*/i;
     var NAME=/\b(?:n[ou]v[aeo]\w{0,2}|nover|\w{0,5}n[oa]v[ao]|no va|noah|nora|nola)\b/i,HEY=/\b(?:hey|hay|hi|ok|okay|a)[,.!\s]+(?:nova|nover|innova|anova|no va)\b[,.!?\s]*/ig;
     /* Dec 31: the TV said "That really helps to drive..." and it was answered. Every wake is now checked against the words: somebody has to have really said hey Nova */
-    var CALL=/\b(?:hey|hay|hi|hello|ok|okay|yo|eh|a)[,.!?\s]+(?:n[ou]v[aeo]\w?|nover|inn?ova|anova|no va|nava|noah?|nora|nola|nova\w*)\b|\b(?:heynova|hanover|hannover)\b/i,BARE=/^\W*(?:nova|innova|anova|novah)\b/i,ORDER=/^\W*(?:(?:can|could|would|will) you |please )?(?:play|pause|stop|skip|next|turn|set|show|open|add|put|cancel|start|what(?:'?s)?|when(?:'?s)?|who(?:'?s)?|how|where(?:'?s)?|is it|go|dim|remind|good night|call|tell me)\b/i;
-    function isMe(t,sc,loud){t=String(t||'').trim();if(CALL.test(t))return true;if(BARE.test(t))return !loud||sc>=.5;return sc>=.93&&!loud&&t.split(/\s+/).length<=9&&ORDER.test(t)}
+    var CALL=/\b(?:hey|hay|hi|hello|ok|okay|yo|eh|a)[,.!?\s]+(?:n[ou]v[aeo]\w?|nover|inn?ova|anova|no va|nava|noah?|nora|nola|nova\w*)\b|\b(?:heynova|hanover|hannover)\b/i,BARE=/^\W*(?:nova|innova|anova|novah)\b/i,ORDER=/^\W*(?:(?:can|could|would|will) you |please )?(?:play|pause|stop|skip|next|turn|set|show|open|add|put|cancel|start|what(?:'?s)?|when(?:'?s)?|who(?:'?s)?|how|where(?:'?s)?|is it|go|dim|remind|good night|call|tell me|make|give|change|dim|mute|volume|louder|quieter|close|remove|take|read|find|search|do |does|did|are|is|can|could|will|should|resume|repeat|snooze|dismiss|lights?|music|rain|home|weather)\b/i;
+    function isMe(t,sc,loud){t=String(t||'').trim();if(CALL.test(t))return true;if(BARE.test(t)){var r=t.replace(BARE,'').replace(/^[\s,.!?-]+/,'');return sc>=(loud?.5:.2)&&(!r?!loud:ORDER.test(r))}return sc>=.93&&!loud&&t.split(/\s+/).length<=9&&ORDER.test(t)}
     /* is there a TV, music or people talking in the room? steady sound above the quiet spots for a good part of the last 20 seconds */
     function room(){var s=EAR.lv.slice().sort(function(a,b){return a-b}),n=s.length;if(n<100)return {loud:false,bg:0};var f=Math.max(.0008,s[Math.floor(n*.2)]),bg=s[Math.floor(n*.8)];return {loud:s[Math.floor(n*.6)]>Math.max(.002,f*2)||f>.012,bg:bg}}
     function dlog(t){elog(t);try{nbPub(T+'-mcmd','log|desk '+new Date().toLocaleTimeString([],{hour12:false})+' '+String(t).replace(/[|\n"`\\]/g,' ').slice(0,190)).catch(function(){})}catch(e){}}
@@ -160,5 +160,5 @@ if(CFG.lat)loadWx();
 setInterval(()=>{const o=!!__nk.app('musicOpen'),v=o?'hidden':'';if(document.documentElement.style.visibility!==v)document.documentElement.style.visibility=v},1000);
 /* a newer panel? load it once nobody's around, and never over music */
 let seenPg=null,lastT=0;addEventListener('touchstart',()=>{lastT=Date.now()},{passive:true,capture:true});
-const look=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!/Nova desk/.test(t))return;if(seenPg&&t!==seenPg&&Date.now()-lastT>12e4&&!AUD.kind&&!__nk.app('playing')&&!__nk.app('musicOpen'))location.reload();else if(!seenPg)seenPg=t}).catch(()=>{});
-look();setInterval(look,3e5);
+const look=now=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!/Nova desk/.test(t))return;if(seenPg&&t!==seenPg&&Date.now()-lastT>(now?15000:12e4)&&!AUD.kind&&!__nk.app('playing')&&!__nk.app('musicOpen'))location.replace(location.pathname+'?v='+Date.now()+location.hash);else if(!seenPg)seenPg=t}).catch(()=>{});
+look();setInterval(()=>look(),3e5);
