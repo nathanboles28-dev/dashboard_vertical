@@ -45,7 +45,7 @@ function lights(){const D=N.home(),R=[...new Set(D.map(d=>d.r))];if(!R.length){h
   if(drag&&Date.now()-drag<8000)return;const d=L.find(x=>x.n===pick),on=d.on&&d.ok;
   html($('#lp'),'<div class="fx sb"><div><h2>'+E(d.n)+'</h2><p>'+sub(d)+'</p></div><button class="b rd'+(on?' o':'')+'" data-l="'+E(d.n)+'" aria-label="On or off">'+I('power',34)+'</button></div><div class="orb'+(on?' on':'')+'"'+(on&&/^#[0-9a-f]{6}$/i.test(d.c)?' style="background:'+d.c+'"':'')+'>'+I(DI(d),92)+'</div>'+(d.k==='light'?'<label class="sl"><input type="range" min="1" max="100" value="'+(d.b||100)+'" style="--v:'+(on?d.b||100:0)+'%" aria-label="Brightness"><span>'+I('sun',28)+'<span class="bl">Brightness '+(d.b||100)+'%</span></span></label><div><p class="k">Colour</p><div class="fx sb">'+[['#ffcf7a',{ct:400},'Warm'],['#fff3e0',{ct:250},'White'],['#6c4dff',{color:'#6c4dff'},'Purple'],['#2f8cff',{color:'#2f8cff'},'Blue'],['#ff4d6d',{color:'#ff4d6d'},'Red'],['#3ddc84',{color:'#3ddc84'},'Green']].map(c=>'<button class="sw" style="background:'+c[0]+'" aria-label="'+c[2]+'" data-col="'+E(JSON.stringify(c[1]))+'"></button>').join('')+'</div></div>':'<p></p>'))}
 /* ---- music: this Portal, or the computer ---- */
-let out='here',hold=0,want=null,last='',lastAt=0,arts={};
+let out=(()=>{try{return localStorage.getItem('nd-out')||'here'}catch(e){return 'here'}})(),hold=0,want=null,last='',lastAt=0,arts={};
 const ap=(f,...a)=>N.app(f,...a);
 function here(){const a=N.data().audio;if(a.kind)return {t:a.label,a:a.kind==='sleep'?'Sleep sound':'Radio',on:1,web:0};const pl=ap('playing')&&ap('hasMusic'),s=pl?ap('song')||'':'';if(s){last=s;lastAt=Date.now()}const on=hold>Date.now()?want:!!pl,z=s||(Date.now()-lastAt<6e5?last:''),i=z.lastIndexOf(' by ');if(!on&&!z)return null;return {t:z?(i>0?z.slice(0,i):z):'Starting…',a:i>0?z.slice(i+4):'',on:on?1:0,web:1}}
 function there(){const d=Dk();if(!d)return null;if(d.aud)return {t:d.aud.l||'Playing',a:d.aud.k==='sleep'?'Sleep sound on the big screen':'On the big screen',on:1,nova:1};const n=d.np;return n?{t:n.t,a:n.a,al:n.al,art:n.art,pos:n.dur?Math.min(n.dur,n.pos+(Date.now()-d.got)/1000):0,dur:n.dur,on:1}:null}
@@ -60,7 +60,7 @@ function play(q,radio){q=String(q||'').trim();if(!q)return;touch=Date.now();
 function key(k){const x=now();if(out==='there'){if(x&&x.nova){if(k==='pause')N.cmd('stop',gone)}else N.pc((k==='pause'&&!x?'play':k)+'|',gone);return}
   if(k==='pause'){if(!x){toast('Pick something to play.');return}if(!x.web){N.stop();draw();return}hold=Date.now()+3000;want=!x.on;lastAt=Date.now();ap('media',x.on?'pause':'play')}else{if(!x||!x.web)return;ap('media',k);toast(k==='next'?'Next song':'Back one')}draw()}
 const vol=()=>{const v=ap('volume',-1);return v!=null&&v>=0?v:Math.round(N.data().audio.vol*100)},setVol=v=>{v=Math.max(0,Math.min(100,Math.round(v)));if(ap('volume',v)==null)N.vol(v/100-N.data().audio.vol)};
-document.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){key(k.dataset.k);return}const o=e.target.closest('[data-out]');if(o){out=o.dataset.out;draw();return}const q=e.target.closest('[data-q]');if(q)play(q.dataset.q,q.dataset.radio);
+document.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){key(k.dataset.k);return}const o=e.target.closest('[data-out]');if(o){out=o.dataset.out;try{localStorage.setItem('nd-out',out)}catch(e){}draw();return}const q=e.target.closest('[data-q]');if(q)play(q.dataset.q,q.dataset.radio);
   const c=e.target.closest('[data-c]');if(c){N.cmd(c.dataset.c,gone);toast(c.dataset.say||'Okay')}});
 $('#mv').addEventListener('input',e=>{drag=Date.now();e.target.style.setProperty('--v',e.target.value+'%');$('#mvl').textContent='Volume '+e.target.value;setVol(+e.target.value)});$('#mv').addEventListener('change',()=>{drag=0});
 $('#amb').onclick=()=>{if(out==='there'){show('np');return}N.stop();if(!ap('openMusic'))toast('Open this in the Nova app on the Portal.')};
@@ -135,4 +135,44 @@ N.kon(o=>{if(!o||o.at&&Math.abs(Date.now()-o.at)>90000)return;if(o.c==='ping'){k
 let used=0,mat=0;setInterval(()=>{const h=new Date().getHours(),x=here();if(!x||!x.on){mat=0;return}if(!mat)mat=Date.now();if(h>=1&&h<6&&N.data().audio.kind!=='sleep'&&Date.now()-Math.max(mat,used,touch)>36e5){stop();mat=0}},30000);
 /* left alone: back to Home after three minutes, and the dim clock late at night */
 setInterval(()=>{const h=new Date().getHours(),i=Date.now()-touch,late=h>=23||h<6;if(!typing){if(late&&i>3e5&&cur!=='night'&&auto!=='game'&&auto!=='xbox'){go('night',1);nAuto=1}else if(!late&&cur==='night'&&nAuto)go('home',1);else if(i>(cur==='cam'||cur==='game'||cur==='xbox'?6e5:18e4)&&!auto&&cur!=='home'&&cur!=='night')go('home',1)}draw()},1000);
-go('home');
+/* ---- hey Nova: this Portal hears it, the main Nova does it and answers. Music that plays on this Portal is handled right here ---- */
+let vm='off',vw='',vat=0,capped=0,acks={};
+const portalOn=()=>{const x=here();return !!(x&&x.on)};
+const PGV=[[/^(?:the )?(?:home|dash|dashboard)$/,'home'],[/^(?:the )?big screen$/,'big'],[/^(?:the |my )?lights$/,'lights'],[/^(?:the |my )?music$/,'music'],[/^(?:the )?(?:game|games|score|scores)$/,'game'],[/^(?:the |my )?xbox$/,'xbox'],[/^(?:the |my )?(?:timers?|list|shopping list|grocery list|groceries)$/,'time'],[/^(?:the )?(?:hallway|hallway camera|camera)$/,'cam'],[/^(?:the |my )?macs$/,'macs'],[/^(?:the )?(?:night clock|clock)$/,'night']];
+/* returns true when it was for this Portal, false when it's for the main Nova */
+function localSay(raw){let t=low(raw).replace(/[’‘]/g,"'").replace(/[.?!,]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:(?:please|okay|ok|um|uh|so|just|can you|could you|will you|would you|i want you to|go ahead and) )+/,'').replace(/ (?:please|thanks|thank you|for me|now)$/,''),m;
+  const me=/ (?:on|in|from|to|through|over) (?:the |this |my )?(?:portal|panel|desk panel|little screen|small screen|this one)$/,mine=me.test(t);t=t.replace(me,'').trim();
+  const pc=/ (?:on|from|through) (?:the |my )?(?:computer|mac|macbook|big screen|big nova|big one)$/.test(t);
+  if((m=t.match(/^(?:show|open|go to|pull up|bring up|put up)(?: me)? (.+)$/))&&mine){const p=PGV.find(q=>q[0].test(m[1]));if(p){go(p[1]);return true}return false}
+  if(N.tasks().ring&&N.tasks().ring.length&&/^(?:stop|done|dismiss|okay|ok|enough|quiet|turn it off|stop it|shut up)$/.test(t)){N.tk({dismiss:1},gone);return true}
+  const on=portalOn();
+  if(!pc&&(on||mine)){
+    if(/^(?:stop|pause|stop it|pause it|stop that|quiet|be quiet|shut up|enough|turn (?:it|that|the music|the radio|the rain|the song) off|turn off (?:the )?(?:music|radio|song|rain)|(?:stop|pause) (?:the |this )?(?:music|song|radio|playing|rain|sound|sounds))$/.test(t)){stop();return true}
+    if(/^(?:next|skip)(?: (?:the |this )?(?:song|track|one|it))?$|^skip (?:it|this)$/.test(t)){ap('media','next');return true}
+    if(/^(?:previous|last|go back a|play the last)(?: (?:song|track|one))$/.test(t)){ap('media','previous');return true}
+    if(/^(?:what'?s|what is|who'?s|who is|what) (?:this|that|playing|song|singing|the song|this song|song is (?:this|that|playing|on))(?: playing| song| singing| called)?$/.test(t)){const x=here();if(x){toast(x.t+(x.a?' by '+x.a:''));return true}}
+    if(/\b(?:volume|louder|quieter|softer|turn (?:it|that|the music|this) (?:up|down)|mute|unmute)\b/.test(t)&&!/\b(?:tv|soundbar|light|lights|lamp|heat|temperature)\b/.test(t)){m=t.match(/\b(\d{1,3})\b/);let v=vol();if(/\bunmute\b/.test(t))v=50;else if(/\bmute\b/.test(t))v=0;else if(m){v=+m[1];if(v<=10&&!/percent|%/.test(t))v*=10}else if(/\b(?:max|full|all the way up)\b/.test(t))v=100;else if(/\bhalf\b/.test(t))v=50;else if(/\b(?:up|louder)\b/.test(t))v+=/\b(?:bit|little)\b/.test(t)?8:15;else if(/\b(?:down|quieter|softer)\b/.test(t))v-=/\b(?:bit|little)\b/.test(t)?8:15;else return false;setVol(v);toast('Volume '+vol());draw();return true}}
+  if(/^(?:resume|unpause|keep playing|continue|play)(?: (?:the |my )?(?:music|song|playing|it))?$/.test(t)&&!pc&&(mine||(out==='here'&&!there()))){if(on)return true;if(here()||ap('hasMusic')){hold=Date.now()+4000;want=true;ap('media','play');chk(7000,'Nothing is lined up. Ask for an artist or a song.');return true}return false}
+  /* play something: goes wherever the Music page is set to. Videos, shows, the news, rain and the DJ always belong to the main Nova */
+  if((m=t.match(/^(?:play|put on|throw on|listen to|start playing)(?: me| us)?(?: some)? (.+)$/))&&!pc&&(mine||out==='here')){const q=m[1].replace(/^(?:the song |songs by |music by |the artist |the band )/,'').replace(/ on apple music$/,'').trim();
+    if(/\b(?:youtube|video|videos|trailer|movie|movies|show|shows|episode|season|jellyfin|netflix|highlights?|clip|clips|nova fm|podcast|news|game|trivia|quiz|sirius\w*|spotify|channel|tv|screen|sound|sounds|noise|scene|mode|page|lights?|roundup|round up|camera|cams?|satellite|replay|timer|alarm)\b/.test(q)&&!mine)return false;
+    const st=[['chfi','CHFI'],['boom','Boom 97.3'],['kiss','KiSS 92.5']].find(s=>new RegExp('^'+s[0]+'(?: (?:fm|radio|[0-9. ]+))*$').test(q));if(st){keepOut(()=>play(st[1],1));return true}
+    if(/^(?:rain|ocean|fireplace|thunder\w*)(?: sounds?)?$/.test(q)){if(!mine)return false;keepOut(()=>play('~'+q.replace(/ sounds?$/,''),1));return true}
+    if(/\b(?:radio|station|fm|am)\b/.test(q)&&!mine)return false;if(/^(?:music|something|anything)$/.test(q)){if(here()&&!on){key('pause');return true}keepOut(()=>play("today's hits"));return true}
+    if(!ap('hasMusic')){if(!mine)return false;toast('Sign in to Apple Music on the Music page first.');return true}keepOut(()=>play(q));return true}
+  return false}
+function keepOut(f){const o=out;out='here';f();out=o;draw()}
+function vsend(t){const id=Math.random().toString(36).slice(2),bad=()=>{if(acks[id])return;acks[id]=1;toast("Your main Nova didn't answer. Is the big screen on?")};N.go({voice:'say',id,t,at:Date.now()},bad);setTimeout(bad,6000);acks[id]=0}
+function vui(){const e=$('#vb'),L=vm==='listen',T=vm==='think';e.classList.toggle('show',L||T);$('#vb b').textContent=L?'Listening…':'One second…';const ok=earLive();$$('.mic').forEach(b=>{b.classList.toggle('dead',!ok);b.setAttribute('aria-label',ok?'Talk to Nova':'Hey Nova is off here')});
+  const s=!N.ear.on()?'Off':capped>Date.now()?'Resting until tomorrow':vw==='silent'?'The mic switch on top is off':vw==='mic'?'Needs the microphone':vm==='off'?'Starting…':'On';$('#hn2').textContent=s}
+const earLive=()=>N.ear.on()&&vm!=='off'&&vw!=='silent'&&capped<Date.now()?1:0;N.earOn(earLive);
+let lastEar=0;setInterval(()=>{const v=earLive();if(v!==lastEar){/* a quick change of mic for music isn't "off" */if(!v&&!vat){vat=Date.now();return}if(!v&&Date.now()-vat<8000)return;lastEar=v;vat=0;N.earPing()}else vat=0},1000);
+N.onEv(j=>{if(j.ack){acks[j.ack]=1;return}if(j.listen&&Math.abs(Date.now()-j.at)<15000&&vm==='idle'&&earLive())N.ear.talk()});
+let vsaid=0;N.ear.use({state(m,why){const was=vm;vm=m;vw=why;if(m==='listen'&&was!=='listen'){touch=Date.now();vsaid=0;if(N.ear.sure()&&!portalOn()&&!((Dk()||{}).xb||{}).play)N.go({voice:'wake',at:Date.now()})}if(m==='idle'&&(was==='listen'||was==='think')&&!vsaid)N.go({voice:'none',at:Date.now()});vui()},level(x){$('#vb i').style.transform='scale('+(1+x*.8).toFixed(2)+')'},
+  strict:()=>{const d=Dk();return !!(d&&(d.xb&&d.xb.play||d.aud||d.np))||portalOn()},
+  async cmd(t){vsaid=1;touch=Date.now();if(/^\W*(?:never ?mind|cancel|nothing|forget it)\W*$/i.test(t)){vsaid=0;return {say:''}}toast('Heard: '+t);if(localSay(t))vsaid=0;else vsend(t);return {say:''}},
+  answer(t){if(t){toast(t);if(/used up/.test(t)){const d=new Date();d.setHours(24,2,0,0);capped=+d}}return Promise.resolve()}});
+document.addEventListener('click',e=>{if(e.target.closest('.mic')){if(!earLive()){if(!N.ear.app()){toast('This only works in the Nova app on the Portal.');return}if(!N.ear.on()){N.ear.set(1);toast('Hey Nova is on')}else toast($('#hn2').textContent);return}N.ear.talk()}if(e.target.closest('#hnt')){const v=!N.ear.on();N.ear.set(v);toast(v?'This Portal is listening now':'Hey Nova is off here. The big screen uses its own mic.');vui()}});
+$('#vb').onclick=()=>N.ear.hush();
+if(window.__earTest)window.__say=t=>{const r=localSay(t);if(!r)vsend(t);return r};
+vui();go('home');
