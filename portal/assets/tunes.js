@@ -2,6 +2,7 @@
 (function(){
   if(window.__nt)return;
   var T=window.__nt={err:'',busy:0,duck:0,want:''};
+  var LG=[],t0=0;function log(x){LG.push(x+(t0?' after '+((Date.now()-t0)/1000).toFixed(1)+' s':''));if(LG.length>20)LG.shift()}
   function K(){try{return MusicKit.getInstance()}catch(e){return null}}
   function N(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/^the /,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim()}
   function D(r){return (r&&r.data&&r.data.data)||[]}
@@ -26,14 +27,14 @@
   function why(e){var s=String(e&&(e.errorCode||e.name)||'')+' '+String(e&&(e.description||e.message)||e||'');T.err=/CAPABILITY|SUBSCRIPTION/i.test(s)?'This Apple account has no Apple Music subscription.':/AUTHORIZATION|TOKEN|ACCESS_DENIED/i.test(s)?'Apple Music needs you to sign in again.':/MEDIA_KEY|LICENSE|KeySystem|MEDIA_SESSION/i.test(s)?"This Portal can't unlock Apple's songs. ("+s.trim().slice(0,60)+')':"Apple Music didn't play that. ("+s.trim().slice(0,60)+')'}
   var gen=0;
   T.play=async function(q){
-    var m=K(),g=++gen;T.err='';if(!m){T.err="Apple Music hasn't loaded yet.";return}if(!m.isAuthorized){T.err='Sign in to Apple Music first.';return}T.busy=1;
-    try{var w=await T.pick(q);if(g!==gen)return;if(!w){T.err="I couldn't find "+q+' on Apple Music.';return}T.want=w.label;var o={startPlaying:true};if(w.songs)o.songs=w.songs;if(w.album)o.album=w.album;if(w.playlist)o.playlist=w.playlist;
-      T.vol();await m.setQueue(o);if(g!==gen){return}if(!m.isPlaying)await m.play()}catch(e){if(g===gen)why(e)}finally{if(g===gen)T.busy=0}};
+    var m=K(),g=++gen;T.err='';if(!m){T.err="Apple Music hasn't loaded yet.";return}if(!m.isAuthorized){T.err='Sign in to Apple Music first.';return}T.busy=1;t0=Date.now();T.said=0;log('asked, page '+document.visibilityState);
+    try{var w=await T.pick(q);if(g!==gen)return;if(!w){T.err="I couldn't find "+q+' on Apple Music.';return}T.want=w.label;log('found it');var o={startPlaying:true};if(w.songs)o.songs=w.songs;if(w.album)o.album=w.album;if(w.playlist)o.playlist=w.playlist;
+      T.vol();await m.setQueue(o);log('lined up, state '+m.playbackState);if(g!==gen){return}if(!m.isPlaying)await m.play()}catch(e){if(g===gen)why(e)}finally{if(g===gen)T.busy=0}};
   T.media=async function(k){var m=K();if(!m)return;try{if(k==='next')await m.skipToNextItem();else if(k==='previous')await m.skipToPreviousItem();else if(k==='play'){if(m.queue&&m.queue.length)await m.play();else T.err='Nothing is lined up yet. Ask for a song or an artist.'}else{gen++;T.busy=0;await m.pause()}}catch(e){why(e)}};
   T.vol=function(){var m=K();if(m)try{m.volume=T.duck?.12:1}catch(e){}};
   /* behind the kitchen nobody sees it, so don't draw it: that's what made everything slow */
-  T.show=function(v){var e=document.getElementById('__nts');if(!e){e=document.createElement('style');e.id='__nts';(document.head||document.documentElement).appendChild(e)}e.textContent=v?'':'body>*{visibility:hidden!important;content-visibility:hidden}*{animation:none!important;transition:none!important}'};
+  T.show=function(v){var e=document.getElementById('__nts');if(!e){e=document.createElement('style');e.id='__nts';(document.head||document.documentElement).appendChild(e)}e.textContent=v?'':'html,body{background:#000!important}body>*{visibility:hidden!important}*{animation:none!important;transition:none!important}'};
   T.setDuck=function(v){T.duck=v?1:0;T.vol()};
-  T.state=function(){var m=K(),i=m&&m.nowPlayingItem;if(m&&!T.hook){T.hook=1;try{m.addEventListener('mediaPlaybackError',why)}catch(e){}}
-    return JSON.stringify({ready:!!m,auth:!!(m&&m.isAuthorized),playing:!!(m&&(m.isPlaying||[1,2,6,8].indexOf(m.playbackState)>=0)),busy:T.busy,song:i?(i.title||(i.attributes&&i.attributes.name)||'')+' by '+(i.artistName||(i.attributes&&i.attributes.artistName)||''):'',err:T.err})};
+  T.state=function(){var m=K(),i=m&&m.nowPlayingItem;if(m&&t0&&m.playbackState!==T.last){T.last=m.playbackState;log('state '+T.last);if(T.last===2)t0=0}if(m&&!T.hook){T.hook=1;try{m.addEventListener('mediaPlaybackError',why)}catch(e){}}
+    return JSON.stringify({log:LG.splice(0),ready:!!m,auth:!!(m&&m.isAuthorized),playing:!!(m&&(m.isPlaying||[1,2,6,8].indexOf(m.playbackState)>=0)),busy:T.busy,song:i?(i.title||(i.attributes&&i.attributes.name)||'')+' by '+(i.artistName||(i.attributes&&i.attributes.artistName)||''):'',err:T.err})};
 })();
