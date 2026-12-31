@@ -98,8 +98,10 @@ window.__nk={
        in their own threads. In a quiet room they skip the heavy part. If the Portal can't keep up, the extra ones are dropped, never the first. */
     function napping(C){return class extends C{
       constructor(o,s){super(o,s);this.fl=.004;this.q=0;this.keep=null;this.age=0;this.sk=0}
-      static async create(o,b){var e=await C.create(o,b);return new this(o,e.s)}
-      async step(c){var e=0,i;for(i=0;i<c.length;i++)e+=c[i]*c[i];var r=Math.sqrt(e/c.length);this.fl=r<this.fl?this.fl*.7+r*.3:Math.min(this.fl*1.004,.05);
+      static async create(o,b){var e=await C.create(o,b),x=new this(o,e.s);if(b.two)try{x.two=await o.InferenceSession.create(b.two,{executionProviders:['wasm']})}catch(q){}return x}
+      /* two judges of the same sound: the first is better up close and over music, the second far away and in noise. Either can call it, the second only when it's sure */
+      async step(c){var a=await this.one(c);if(a==null||!this.two||!this.win)return a;var z=await this.two.run({x:new this.ort.Tensor('float32',this.win,[1,16,96])}),n=z.y.data[0];return Math.max(a,n>.8?n:n*.2)}
+      async one(c){var e=0,i;for(i=0;i<c.length;i++)e+=c[i]*c[i];var r=Math.sqrt(e/c.length);this.fl=r<this.fl?this.fl*.7+r*.3:Math.min(this.fl*1.004,.05);
         if(r>Math.max(.0025,this.fl*2)){this.q=0}else this.q++;
         /* 1 s without a peep: every picture of the sound looks the same, so reuse the last one */
         if(this.q>12&&this.keep&&this.age<40){this.age++;this.sk++;var real=this.s.e,k=this.keep;this.s=Object.assign({},this.s,{e:{inputNames:real.inputNames,outputNames:real.outputNames,run:async function(){var o={};o[real.outputNames[0]]={data:k};return o}}});try{var a=await super.step(c)}finally{this.s=Object.assign({},this.s,{e:real})}this.nap=1;return a}
@@ -114,7 +116,7 @@ window.__nk={
       w.onerror=function(e){clearTimeout(t);no(new Error('thread: '+(e.message||'failed')))};
       w.postMessage({init:m,off:off})})}
     async function engine(){
-      var m=await Promise.all(['mel','emb','wake'].map(function(n){return fetch('ear/'+n+'.onnx').then(function(r){if(!r.ok)throw new Error('ear file '+n);return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})})),k={mel:m[0],emb:m[1],wake:m[2]},G=[await one(k,0)],dead=0,over=0;
+      var m=await Promise.all(['mel','emb','wake','wake2'].map(function(n){return fetch('ear/'+n+'.onnx').then(function(r){if(!r.ok)throw new Error('ear file '+n);return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})})),k={mel:m[0],emb:m[1],wake:m[2],two:m[3]},G=[await one(k,0)],dead=0,over=0;
       /* the extra two join once the first is already listening */
       var adding=0,quiet=0;async function more(){if(adding||dead||(navigator.hardwareConcurrency||4)<4)return;adding=1;for(var o of [480,800]){if(dead||EAR.ap||G.length>2)break;try{var x=await one(k,o);dead||EAR.ap?x.end():G.push(x)}catch(e){elog('extra listener: '+(e&&e.message));break}}adding=0}
       function less(why){if(G.length<2)return;G.splice(1).forEach(function(g){g.end()});elog(why)}
