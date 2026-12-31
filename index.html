@@ -5723,6 +5723,7 @@ function tkCmd(t){
   if(tkRing.length&&/^(done|stop|ok|okay|dismiss|got it|thanks|thank you|snooze)\b/.test(t)){if(/snooze/.test(t)){tkRing.forEach(a=>{if(a.k==='rem')TK.rems.push({id:Date.now(),text:a.text,at:Date.now()+10*60e3});if(a.k==='alarm')TK.rems.push({id:Date.now()+1,text:'alarm',alarm:true,at:Date.now()+9*60e3,snd:a.snd||null})});tkDismiss.snz=1}const al=tkRing.some(a=>a.k==='alarm');tkDismiss();return /snooze/.test(t)?(al?'Snoozed 9 minutes.':'Snoozed 10 minutes.'):'Okay.'}
   return null}
 function tkRemote(o){if(o.ping){tkSig='';tkPub();return}
+  if(o.bank){const b=bkGet();nbPub(`${SECRETS.topic}-bank`,JSON.stringify({c:b.c,goal:b.goal?{name:b.goal.name,c:b.goal.c}:null,name:KIDC().name,at:Date.now()})).catch(()=>{});return}   /* the kitchen screen's money jar */
   if(o.cancel){TK.timers=TK.timers.filter(x=>x.id!==o.cancel)}if(o.unrem){TK.rems=TK.rems.filter(x=>x.id!==o.unrem)}
   if(o.add){o.add.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!TK.list.some(y=>y.t===x))TK.list.push({t:x})})}
   if(o.del!=null){TK.list=TK.list.filter(y=>y.t!==o.del)}if(o.clear)TK.list=[];
@@ -10537,7 +10538,7 @@ function remote(){if(NOVA_VIEW)return;
   const onCmd=d=>{if(d.event&&d.event!=='message')return;
     if(d.time&&Date.now()/1000-d.time>30)return;   /* ignore old commands after a reconnect */
     if(!/^fmstate /.test(String(d.message||''))){window._lastCmd=Date.now();if(!/^(musicresult|fmstate|presence|alarm|ping|upnext)\b/i.test(String(d.message||'')))window._userNav=Date.now();try{const mm=String(d.message||'');if(mm.length<80&&!/^[\[{]|^(presence|alarm|ping)\b/i.test(mm))fmDiag(`remote: [${mm}]`)}catch(e){}if(!/^(presence|alarm)\b/i.test(String(d.message||'')))hudSeen('remote')}
-    let m=d.message;try{const j=JSON.parse(m);if(j.viewlink){nbPub(`${T}-reply`,'VIEWLINK|'+location.origin+location.pathname+'#view=1&calkey='+encodeURIComponent(SECRETS.calkey||'')+'&topic='+encodeURIComponent(SECRETS.topic||'')+(SECRETS.bus?'&bus='+encodeURIComponent(SECRETS.bus):'')+(SECRETS.relay?'&relay='+encodeURIComponent(SECRETS.relay):'')).catch(()=>{});return}if(j.hm){hmRemote(j.hm);return}if(j.tk){tkRemote(j.tk);return}if(j.bank){const b=bkGet();nbPub(`${T}-bank`,JSON.stringify({c:b.c,goal:b.goal?{name:b.goal.name,c:b.goal.c}:null,name:KIDC().name,at:Date.now()})).catch(()=>{});return}m=j.text||j.cmd||m}catch(x){}
+    let m=d.message;try{const j=JSON.parse(m);if(j.viewlink){nbPub(`${T}-reply`,'VIEWLINK|'+location.origin+location.pathname+'#view=1&calkey='+encodeURIComponent(SECRETS.calkey||'')+'&topic='+encodeURIComponent(SECRETS.topic||'')+(SECRETS.bus?'&bus='+encodeURIComponent(SECRETS.bus):'')+(SECRETS.relay?'&relay='+encodeURIComponent(SECRETS.relay):'')).catch(()=>{});return}if(j.hm){hmRemote(j.hm);return}if(j.tk){tkRemote(j.tk);return}m=j.text||j.cmd||m}catch(x){}
     /* the remote's Pause / Resume buttons always mean the page (an old copy of the remote sends just "pause") */
     {const b=String(m||'').trim().toLowerCase();if(b==='pause')m='pause the page';else if(b==='resume')m='resume the page'}
     handleCommand(m)};
@@ -14267,7 +14268,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 607';
+document.getElementById('ver').textContent='build nova 608';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
