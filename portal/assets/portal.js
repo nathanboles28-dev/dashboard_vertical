@@ -61,9 +61,10 @@
 
   /* ---------- Smart home: a touch page. Commands go to the dashboard Mac over your private channel, the same way the phone remote does it. ---------- */
   var PV={pend:{},drag:0,touch:0,note:'',sig:'',nt:0};
-  function send(o,bad){var T=(SECRETS||{}).topic;if(!T){bad();return}
+  function send(o,bad){post({hm:o},bad)}
+  function post(o,bad){var T=(SECRETS||{}).topic;if(!T){bad();return}
     Promise.resolve(nbCheck()).then(function(ok){var x=new XMLHttpRequest();x.open('POST',ok?nbBase()+'/bus/'+T:'https://ntfy.sh/'+T);x.timeout=8000;
-      x.onload=function(){if(x.status<200||x.status>299)bad()};x.onerror=x.ontimeout=bad;x.send(JSON.stringify({hm:o}))}).catch(bad)}
+      x.onload=function(){if(x.status<200||x.status>299)bad()};x.onerror=x.ontimeout=bad;x.send(JSON.stringify(o))}).catch(bad)}
   function note(t){PV.note=t;clearTimeout(PV.nt);PV.nt=setTimeout(function(){PV.note='';draw()},7000);draw()}
   function set(name,v){var id=Date.now()+Math.random();PV.pend[name]={v:v,id:id};draw();
     var mine=function(){return PV.pend[name]&&PV.pend[name].id===id};
@@ -126,17 +127,37 @@
   }catch(e){}
   /* pick up a new version of this file by itself, once nobody has touched the screen for a few minutes */
   addEventListener('touchstart',function(){PV.any=Date.now()},{passive:true,capture:true});
-  if(window.__novaPortalSrc)setInterval(function(){if(Date.now()-(PV.any||0)<180000)return;
+  if(window.__novaPortalSrc)setInterval(function(){if(Date.now()-(PV.any||0)<180000||AUD.kind||(TT.timers||[]).length)return;
     fetch('portal/assets/portal.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){if(t.indexOf('__novaPortal')>=0&&t!==window.__novaPortalSrc)location.reload()}).catch(function(){})},600000);
-  /* ---------- Kitchen preview: mockups laid over Nova. Set KITCHEN to 0 to go back to regular Nova. ---------- */
-  var KITCHEN=1;
-  function kClose(p){var f=document.getElementById('pvKitchen');if(f)f.remove();if(p==='home'){PV.touch=Date.now();window.nextPage('home',90)}}
-  function kOpen(){if(document.getElementById('pvKitchen'))return;var f=document.createElement('iframe');f.id='pvKitchen';f.src='portal/kitchen/index.html?t='+Date.now();
+  /* ---------- Kitchen screen: its own page (portal/kitchen) laid over Nova, fed by Nova's own data. Set KITCHEN to 0 for regular Nova only. ---------- */
+  var KITCHEN=1,TT={list:[],timers:[],ring:[],at:0},JB=[],away=0;
+  function kEl(){return document.getElementById('pvKitchen')}
+  function kOpen(){if(kEl())return;away=0;var f=document.createElement('iframe');f.id='pvKitchen';f.src='portal/kitchen/index.html?t='+Date.now();
     f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#17324d';document.body.appendChild(f)}
-  if(KITCHEN){addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.novaKitchen==='close')kClose(e.data.page)});
+  if(KITCHEN){
+    window.__nk={
+      tasks:function(){return TT},
+      tk:function(o,bad){post({tk:o},bad||function(){})},
+      data:function(){return {wx:WXD,calOk:!!calAt,calErr:calErr,events:(calEvents||[]).map(function(e){return {t:e.title,start:+e.start,end:+(e.end||e.start),all:!!e.allDay}}),audio:{kind:AUD.kind,label:AUD.label,vol:AUD.vol}}},
+      photo:function(){return wlFetch()},
+      play:function(q){return Promise.resolve(q.charAt(0)==='~'?audSleep(q.slice(1),0):audRadio(q)).then(function(m){return AUD.kind?'':(m||"That didn't start. Try another one.")}).catch(function(){return "That didn't start. Try another one."})},
+      stop:function(){audStop(true)},
+      vol:function(d){AUD.vol=Math.max(.1,Math.min(1,Math.round((AUD.vol+d)*10)/10));audSave();audLevel()},
+      jar:function(ok,bad){var d=0,o={f:function(j){if(!d){d=1;ok(j)}}};JB=[o];post({bank:1},function(){if(!d){d=1;bad()}});setTimeout(function(){if(!d){d=1;bad()}},8000)},
+      leave:function(k){var f=kEl();if(f)f.remove();PV.any=Date.now();away=k==='lights'?1:0;if(k==='lights'){PV.touch=Date.now();window.nextPage('home',90)}else window.nextPage('wall',30)}
+    };
+    if(SECRETS.topic){
+      nbSub(SECRETS.topic+'-tasks','latest',function(d){if(d.event&&d.event!=='message')return;try{var j=JSON.parse(d.message);TT={list:j.list||[],timers:j.timers||[],ring:j.ring||[],at:j.at||Date.now()}}catch(e){}},function(ok){if(ok)post({tk:{ping:1}},function(){})});
+      nbSub(SECRETS.topic+'-bank','',function(d){if(d.event&&d.event!=='message')return;try{var j=JSON.parse(d.message);JB.forEach(function(o){o.f(j)})}catch(e){}});
+    }
     var kb=document.createElement('button');kb.textContent='Kitchen';kb.id='pvKBtn';kb.style.cssText='position:fixed;right:84px;bottom:18px;height:52px;padding:0 20px;border:0;border-radius:26px;background:#1f354d;color:#fff;font:600 17px Inter,Roboto,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:900';
     ['touchstart','touchend'].forEach(function(n){kb.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});kb.onclick=kOpen;document.body.appendChild(kb);
-    fetch('portal/kitchen/index.html',{cache:'no-store'}).then(function(r){if(r.ok)kOpen()}).catch(function(){})}
+    /* after a look at the lights, go back to the kitchen screen by itself */
+    setInterval(function(){if(!kEl()&&away&&Date.now()-Math.max(PV.any||0,PV.touch)>90000)kOpen()},5000);
+    /* Nova's own pages don't need to keep turning underneath */
+    var np1=window.nextPage,kt=0;window.nextPage=function(){clearTimeout(kt);if(kEl()&&arguments.length<2&&!arguments[0]&&arguments[0]!==0){kt=setTimeout(function(){window.nextPage()},60000);return}return np1.apply(this,arguments)};
+    fetch('portal/kitchen/index.html',{cache:'no-store'}).then(function(r){if(r.ok)kOpen()}).catch(function(){});
+  }
   pages(); setInterval(pages,2000); setInterval(fit,400);
   window.novaFit=fit;
 })();
