@@ -115,7 +115,7 @@ if(/^(?:add|put) (?:something|stuff|things?|an? items?)\b/.test(t)||/^add(?: som
 /* ---- the listening light, and talking back ---- */
 let vau=null,vend=null;
 function vstate(m,why){const o=$('#vo');o.className=m==='listen'||m==='think'||m==='speak'?'show '+m:'';if(m==='listen'){$('#vt').textContent='Listening…';dim()}if(m==='think')$('#vt').textContent='';if(m==='idle'||m==='off'){vquiet()}touch=Date.now();
-  const c=$('#mic');c.style.display=N&&N.ear&&N.ear.app()?'':'none';c.classList.toggle('no',m==='off'||why==='silent');$('span',c).textContent=why==='silent'?"I can't hear. Check the mic switch on top":m==='off'?(why==='off'?'Hey Nova is off':why==='mic'?'Nova needs the microphone':why==='slow'?'Hey Nova is too slow here':'Hey Nova is starting…'):'Say “Hey Nova”'}
+  const c=$('#mic');c.style.display=N&&N.ear&&N.ear.app()?'':'none';c.classList.toggle('no',m==='off'||why==='silent');$('span',c).textContent=why==='silent'?"I can't hear. Check the mic switch on top":m==='off'?(why==='off'?'Hey Nova is off':why==='mic'?'Nova needs the microphone':why==='slow'?'Hey Nova is catching her breath…':why==='error'?'Hey Nova hit a snag, trying again…':'Hey Nova is starting…'):'Say “Hey Nova”'}
 function vquiet(){if(vau){try{vau.pause()}catch(e){}vau=null}if(vend){const f=vend;vend=null;f()}}
 function vanswer(text,show){vquiet();const say=String(text||'').trim();touch=Date.now();if(!say)return Promise.resolve();$('#vt').textContent=say;
   return new Promise(ok=>{let done=0;const least=Date.now()+Math.min(9000,1400+say.split(/\s+/).length*(show?330:240)),end=()=>{if(done)return;done=1;vend=null;vau=null;ok()},soft=()=>setTimeout(end,Math.max(300,least-Date.now()));vend=end;
