@@ -3016,10 +3016,12 @@ html:not(#_a):not(#_b) body.pgNL :is(#nticker,#dots,#ver,#seasonStripe,#mini,.xl
 #nlP .nw .h{position:absolute;left:0;right:0;bottom:0;height:13.889vw;padding:0 1.296vw;display:flex;align-items:center;background:#eef2f3;color:#22323f}#nlP.nlN .nw .h{background:#2c3a44;color:#eef2f3}
 #nlP .nw .h div{flex:1;text-align:center;font-size:4.259vw;font-weight:600;letter-spacing:-.03em}#nlP .nw .h u{display:block;font-size:2.5vw;font-weight:500;letter-spacing:0;opacity:.72;margin-bottom:0.37vw}
 #nlP .nr{grid-column:1/3;grid-row:3/5;background:#d9dedd}#nlP.nlN .nr{background:#232b31}
-#nlP .nr .tl{position:absolute;left:50%;top:44%;width:0;height:0;transform:scale(1.28)}#nlP .nr .tl img{position:absolute;max-width:none}
-#nlP .nr .pn{position:absolute;left:50%;top:44%;width:2.407vw;height:2.407vw;margin:-1.204vw;border-radius:50%;background:#c8352b;border:0.37vw solid #fff}
-#nlP .nr .cp{position:absolute;left:0;right:0;bottom:0;padding:1.481vw 2.778vw 1.852vw;background:#eef2f3;color:#1e2a30;font-size:3.148vw;font-weight:600;line-height:1.15}#nlP.nlN .nr .cp{background:#2c3a44;color:#eef2f3}
-#nlP .nr small{position:absolute;right:1.111vw;top:0.926vw;font-size:1.389vw;color:#1e2a30;opacity:.55}#nlP.nlN .nr small{color:#fff}
+#nlP .nr{display:flex;flex-direction:column}#nlP .nr .mp{position:relative;flex:1;min-height:0;overflow:hidden}#nlP .nr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nlP .nr .pn{position:absolute;left:50%;top:47%;width:2.222vw;height:2.222vw;margin:-1.111vw;border-radius:50%;background:#c8352b;border:0.37vw solid #fff}
+#nlP .nr .pl{position:absolute;font-size:2.13vw;line-height:1;font-weight:500;color:#26363f;white-space:nowrap;text-shadow:0 0 0.463vw #e9edea,0 0 0.463vw #e9edea,0 0 0.278vw #e9edea!important;transform:translate(1.111vw,-50%)}#nlP .nr .pl.l{transform:translate(calc(-100% - 1.111vw),-50%)}#nlP .nr .pl:not(.me)::before{content:"";position:absolute;top:50%;left:-1.481vw;width:0.741vw;height:0.741vw;margin-top:-0.37vw;border-radius:50%;background:#26363f}#nlP .nr .pl.l::before{left:auto!important;right:-1.481vw}
+#nlP .nr .pl.me{left:50%;top:47%;font-size:2.5vw;font-weight:700;transform:translate(1.852vw,-50%)}#nlP.nlN .nr .pl{color:#e9eef0;text-shadow:0 0 0.463vw #1b252c,0 0 0.463vw #1b252c,0 0 0.278vw #1b252c!important}#nlP.nlN .nr .pl::before{background:#e9eef0!important}
+#nlP .nr .cp{flex:none;padding:1.481vw 2.778vw 1.852vw;background:#eef2f3;color:#1e2a30;font-size:3.148vw;font-weight:600;line-height:1.15}#nlP.nlN .nr .cp{background:#2c3a44;color:#eef2f3}
+#nlP .nr small{position:absolute;right:1.111vw;bottom:0.648vw;font-size:1.296vw;color:#1e2a30;opacity:.55}#nlP.nlN .nr small{color:#fff}
 #nlP .nj{grid-column:3/5;grid-row:3/4;color:#fff;padding:1.852vw 2.963vw;background:var(--jc,#2b4a66)}#nlP .nj b{display:block;font-size:5vw;font-weight:700;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nlP .nj span{display:block;font-size:3.241vw;font-weight:500;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nlP .nj::after{content:"";position:absolute;left:0;right:0;bottom:1.389vw;height:2.778vw;border-top:0.833vw solid var(--js,#fff);border-bottom:0.833vw solid var(--js,#fff)}#nlP .nj.none::after{display:none}
 #nlP .ns{grid-row:4/5;grid-column:3/4;background:#39464e center/cover}
@@ -3031,7 +3033,10 @@ html:not(#_a):not(#_b) body.pgNL :is(#nticker,#dots,#ver,#seasonStripe,#mini,.xl
 #nlP .nc .k{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:3.889vw;grid-auto-rows:1fr;text-align:center;align-items:center;font-size:3.056vw}#nlP .nc .k i{font-size:2.315vw;opacity:.55}#nlP .nc .k b{position:relative;font-weight:500;justify-self:center;width:5.37vw;height:5.37vw;line-height:5.37vw}
 #nlP .nc .k .ps{opacity:.42}#nlP .nc .k .ev::after{content:"";position:absolute;left:50%;bottom:1px;width:0.741vw;height:0.741vw;margin-left:-0.37vw;border-radius:50%;background:#d2342a}#nlP .nc .k .n{background:#d2342a;color:#fff;font-weight:700;border-radius:50%}#nlP .nc .k .n::after{display:none}
 #nlP .ne{grid-column:3/5;grid-row:5/7;background:#2d3a40;color:#fff;padding:2.778vw 2.963vw;display:flex;flex-direction:column;justify-content:space-between}#nlP .ne.few{justify-content:flex-start;gap:3.148vw}
-#nlP .ne p{font-size:2.963vw;line-height:1.25;color:#b9c6cb}#nlP .ne p b{display:block;color:#fff;font-size:3.889vw;font-weight:600;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nlP .ne p{font-size:2.407vw;line-height:1.25;color:#b9c6cb}#nlP .ne p b{display:block;color:#fff;font-size:3.056vw;font-weight:600;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nlP:not(#_a):not(#_b):not(#_c) :is(.nk,.nj,.nl,.nc,.ne,.cp,.h),#nlP:not(#_a):not(#_b):not(#_c) :is(.nk,.nj,.nl,.nc,.ne,.cp,.h) *{text-shadow:none!important}
+html:not(#_a):not(#_b) body.pgNL :is(#holfx,#holbg,#xl){display:none!important}
+html:not(#_a):not(#_b) body.pgNL #hdot{left:auto!important;right:.7vw!important;top:auto!important;bottom:.7vw!important}
 
 /* Dec 30: wallpaper covers everything, always */
 html:not(#_a):not(#_b):not(#_c):not(#_d) body #pWall.page{background:#000!important;left:0!important;right:0!important;transform:none!important}
@@ -14133,28 +14138,49 @@ function nlPhoto(c,night){const k=nlKind(c.weather_code),m=new Date().getMonth()
 function nlRain(){const hr=WXD&&WXD.hr,c=WXD&&WXD.c;if(!hr||!c)return '';const wet=x=>x>=51,nm=x=>nlKind(x)==='snow'?'Snow':nlKind(x)==='storm'?'Storms':'Rain',now=Date.now(),hh=i=>new Date(hr.time[i]).toLocaleTimeString([],{hour:'numeric'});
   const F=hr.time.map((t,i)=>i).filter(i=>{const d=+new Date(hr.time[i])-now;return d>0&&d<12*36e5});
   if(wet(c.weather_code)){const e=F.find(i=>!wet(hr.weather_code[i]));return e===undefined?nm(c.weather_code)+' for the next while':`${nm(c.weather_code)} until about ${hh(e)}`}
-  const a=F.find(i=>wet(hr.weather_code[i]));return a===undefined?'Nothing on the way':`${nm(hr.weather_code[a])} around ${hh(a)}`}
-async function nlRadar(night){const el=document.querySelector('#nlP .nr .tl');if(!el||(NL.rN===night&&Date.now()-NL.rAt<300000))return;NL.rN=night;NL.rAt=Date.now();
-  const r=CFG.lat*Math.PI/180,at=z=>{const n=2**z;return {n,x:(CFG.lon+180)/360*n,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n}},A=at(8),cx=Math.floor(A.x),cy=Math.floor(A.y),S=night?'World_Dark_Gray':'World_Light_Gray';
-  const grid=(Z,sz,u,o)=>{let h='';const X=Math.floor(Z.x),Y=Math.floor(Z.y);for(let a=X-1;a<=X+1;a++)for(let b=Y-1;b<=Y+1;b++)h+=`<img src="${u(a,b)}" style="left:${((a-Z.x)*sz).toFixed(1)}px;top:${((b-Z.y)*sz).toFixed(1)}px;width:${sz}px;height:${sz}px;opacity:${o}" alt="" onerror="this.remove()">`;return h};
-  const esri=k=>(a,b)=>`https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/${S}_${k}/MapServer/tile/8/${b}/${a}`;let wet='';
-  try{const j=await (await tfetch('https://api.rainviewer.com/public/weather-maps.json',10000)).json(),fr=((j.radar||{}).past||[]).slice(-1)[0];if(!fr)throw 0;wet=grid(at(7),512,(a,b)=>`${j.host}${fr.path}/256/7/${a}/${b}/2/1_1.png`,.85)}
-  catch(e){const W=40075016.68/A.n,O=20037508.34,bb=[-O+(cx-1)*W,O-(cy+2)*W,-O+(cx+2)*W,O-(cy-1)*W];wet=['RADAR_1KM_RRAI','RADAR_1KM_RSNO'].map(l=>`<img src="https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetMap&layers=${l}&styles=&crs=EPSG:3857&bbox=${bb.join(',')}&width=768&height=768&format=image/png&transparent=true&_=${Date.now()}" style="left:${((cx-1-A.x)*256).toFixed(1)}px;top:${((cy-1-A.y)*256).toFixed(1)}px;width:768px;height:768px;opacity:.85" alt="" onerror="this.remove()">`).join('')}
-  const e2=document.querySelector('#nlP .nr .tl');if(e2)e2.innerHTML=grid(A,256,esri('Base'),1)+wet+grid(A,256,esri('Reference'),.9)}
-const nlDay=(d,timed)=>{const n=daysUntil(d),h=d.getHours(),t=timed?' '+fmt(d):'';return (n===0?(timed&&h>=17?'Tonight':'Today'):n===1?'Tomorrow':n<7?d.toLocaleDateString([],{weekday:'long'}):d.toLocaleDateString([],{month:'long',day:'numeric'}))+t};
+  const a=F.find(i=>wet(hr.weather_code[i]));if(a===undefined&&NL.here>=14)return (c.temperature_2m<2?'Snow':'Rain')+' passing over';return a===undefined?'Nothing on the way':`${nm(hr.weather_code[a])} around ${hh(a)}`}
+/* the radar, redrawn: real RainViewer echoes as a few smooth bands on a flat two-colour map (land and lakes from the Esri tiles), and only a few town names.
+   Anything under about 13 dBZ (the tan haze) is left off. */
+const NL_PL=[['Toronto',43.65,-79.38,'l'],['London',42.98,-81.25,'l'],['Sarnia',42.97,-82.4,'r'],['Owen Sound',44.57,-80.94,'r'],['Kitchener',43.45,-80.49,'r'],['Niagara Falls',43.09,-79.08,'l']];
+const nlBlur=(a,w,h,r)=>{for(let p=0;p<2;p++){const t=new Float32Array(a.length);for(let y=0;y<h;y++){let s=0;for(let x=-r;x<=r;x++)s+=a[y*w+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[y*w+x]=s/(2*r+1);s+=a[y*w+Math.min(w-1,x+r+1)]-a[y*w+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/(2*r+1);s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}}return a};
+const nlDbz=(r,g,b,a)=>a<20?-12:a<255?Math.max(-6,(a-100)/90*14):r<=140?(g>=163?15+(221-g)/58*5:g>=119?20+(163-g)/44*5:25+Math.min(1,(119-g)/34)*7):g>=225&&b<120?35:g>=160&&b<120?40:g>=90&&b<120?45:g<90?52:60;
+async function nlTiles(u,f,miss){const N=768,o=new Float32Array(N*N).fill(miss);let ok=0;await Promise.all([0,1,2,3,4,5,6,7,8].map(async k=>{const a=k%3,b=(k/3)|0;try{const r=await tfetch(u(a-1,b-1),12000);if(!r.ok)return;const im=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,256,256);const d=g.getImageData(0,0,256,256).data;
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4;o[(b*256+y)*N+a*256+x]=f(d[i],d[i+1],d[i+2],d[i+3])}ok++}catch(e){}}));return ok?o:null}
+async function nlRadar(night){const cv=document.querySelector('#nlP .nr canvas');if(!cv||NL.rB||(NL.rN===night&&Date.now()-NL.rAt<300000))return;NL.rB=1;
+  try{const z=7,n=2**z,r=CFG.lat*Math.PI/180,px=(la,lo)=>{const q=la*Math.PI/180;return [(lo+180)/360*n,(1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n]},[X,Y]=px(CFG.lat,CFG.lon),tx=Math.floor(X),ty=Math.floor(Y),N=768;
+    if(!NL.land){const w=await nlTiles((a,b)=>`https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${ty+b}/${tx+a}`,(R,G,B)=>(R+G+B)/3<222?1:0,0);if(w)NL.land=nlBlur(w,N,N,1)}
+    let E=null;try{const j=await (await tfetch('https://api.rainviewer.com/public/weather-maps.json',10000)).json(),fr=((j.radar||{}).past||[]).slice(-1)[0];if(fr)E=await nlTiles((a,b)=>`${j.host}${fr.path}/256/${z}/${tx+a}/${ty+b}/2/0_0.png`,nlDbz,-12)}catch(e){}
+    if(E){NL.echo=nlBlur(E,N,N,2);NL.eAt=Date.now()}else if(NL.eAt&&Date.now()-NL.eAt>18e5)NL.echo=null;   /* a missed update keeps the last picture for up to half an hour */
+    const bx=cv.parentNode.getBoundingClientRect(),W=Math.max(200,Math.round(bx.width*1.5)),H=Math.max(200,Math.round(bx.height*1.5)),S=335/W,cx=(X-tx+1)*256,cy=(Y-ty+1)*256,hy=.47;cv.width=W;cv.height=H;
+    const g=cv.getContext('2d'),im=g.createImageData(W,H),D=im.data,land=night?[49,62,70]:[228,232,228],water=night?[30,41,49]:[181,203,214];
+    const B=night?[[13,[70,104,134]],[18,[92,142,186]],[23,[134,186,224]],[28,[206,230,246]],[34,[242,196,84]],[40,[234,134,62]],[48,[214,64,54]]]:[[13,[158,190,218]],[18,[105,152,201]],[23,[55,107,170]],[28,[28,66,126]],[34,[240,184,58]],[40,[230,122,50]],[48,[204,52,46]]];
+    const at=(F,x,y)=>{x=Math.max(0,Math.min(N-1.01,x));y=Math.max(0,Math.min(N-1.01,y));const i=x|0,j=y|0,u=x-i,v=y-j,k=j*N+i;return (F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+N]*(1-u)+F[k+N+1]*u)*v};
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=cx+(x-W/2)*S,sy=cy+(y-H*hy)*S;let c=land;if(NL.land){const q=Math.max(0,Math.min(1,(at(NL.land,sx,sy)-.5)*5+.5));c=land.map((v,i)=>v+(water[i]-v)*q)}
+      if(NL.echo){const e=at(NL.echo,sx,sy);for(const [lv,k] of B){const q=Math.max(0,Math.min(1,(e-lv)*1.6+.5));if(q<=0)break;c=[c[0]+(k[0]-c[0])*q,c[1]+(k[1]-c[1])*q,c[2]+(k[2]-c[2])*q]}}
+      const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
+    g.putImageData(im,0,0);NL.here=NL.echo?at(NL.echo,cx,cy):null;
+    /* town names: only ones that fit whole, never on top of each other or Woodstock's */
+    const box=cv.parentNode,u=innerWidth/1080,w0=bx.width/u,h0=bx.height/u,k0=w0/335,used=[[w0/2-20,h0*hy-22,w0/2+170,h0*hy+22]];
+    box.querySelectorAll('.pl:not(.me)').forEach(e=>e.remove());for(const [nm,la,lo,sd] of NL_PL){const [a,b]=px(la,lo),x=w0/2+(a-X)*256*k0,y=h0*hy+(b-Y)*256*k0,len=nm.length*12.5+20,q=sd==='l'?[x-len,y-17,x+8,y+17]:[x-8,y-17,x+len,y+17];
+      if(q[0]<14||q[2]>w0-14||q[1]<14||q[3]>h0-26||used.some(z=>q[0]<z[2]&&z[0]<q[2]&&q[1]<z[3]&&z[1]<q[3]))continue;used.push(q);
+      box.insertAdjacentHTML('beforeend',`<span class="pl ${sd}" style="left:${(x/10.8).toFixed(2)}vw;top:${(y/10.8).toFixed(2)}vw">${nm}</span>`)}
+    NL.rN=night;NL.rAt=E?Date.now():Date.now()-240000}catch(e){console.warn('test page radar',e);NL.rAt=Date.now()-240000;NL.rN=night}finally{NL.rB=0}}
+const nlDay=(d,timed)=>{const n=daysUntil(d),h=d.getHours(),t=timed?' at '+fmt(d):'';return (n===0?(timed&&h>=17?'Tonight':'Today'):n===1?'Tomorrow':n<7?d.toLocaleDateString([],{weekday:'long'}):d.toLocaleDateString([],{weekday:'long'})+', '+d.toLocaleDateString([],{month:'short',day:'numeric'}))+t};
 const nlT=v=>String(Math.round(v)).replace('-','\u2212').replace(/^\u22120$/,'0')+'°';
 const nlTeam=x=>String(x||'').replace(/^Maple Leafs$/,'Leafs');
 function nlSoon(){const now=Date.now(),L=[],lv=ecLeave(),gone=new Set();
   ((typeof nextRows!=='undefined'&&nextRows)||[]).filter(g=>+g.date>now).slice(1,4).forEach(g=>L.push({at:+g.date,t:`${nlTeam(g.me||g.L.label)} ${g.at} ${nlTeam(g.opp)}`,w:nlDay(g.date,true)}));
   const opp=((typeof nextRows!=='undefined'&&nextRows)||[]).map(g=>String(g.opp||'').toLowerCase()).filter(Boolean);
   (calEvents||[]).filter(e=>e.start instanceof Date&&!/birthday|anniversary|bday/i.test(e.title)&&(e.allDay?daysUntil(e.start)>=0:+e.start>now-18e5)&&daysUntil(e.start)<=21).sort((a,b)=>a.start-b.start).forEach(e=>{const k=String(e.title||'').trim().toLowerCase();if(!k||gone.has(k)||opp.some(o=>k.includes(o)))return;gone.add(k);L.push({at:e.allDay?+dayStart(e.start)+1:+e.start,t:e.title,w:nlDay(e.start,!e.allDay)})});
+  L.sort((a,b)=>a.at-b.at);
+  try{countdownList().forEach(c=>{const d=daysUntil(c.date),k=c.name.toLowerCase();if((d===0||L.length<5)&&!gone.has(k)){gone.add(k);L.push({at:+dayStart(c.date),t:c.name,w:d===0?'Today':d===1?'Tomorrow':d+' days'})}})}catch(e){}
   L.sort((a,b)=>a.at-b.at);if(lv)L.unshift({t:'Leave by '+fmt(new Date(lv.at)),w:'For '+lv.where});
-  if(L.length<4)try{countdownList().forEach(c=>{const d=daysUntil(c.date),k=c.name.toLowerCase();if(L.length<4&&!gone.has(k)){gone.add(k);L.push({t:c.name,w:d===0?'Today':d===1?'Tomorrow':d+' days'})}})}catch(e){}
-  return L.slice(0,4)}
+  return L.slice(0,5)}
 const NL_J=[[/leafs/i,'#0b2a63','#fff'],[/jays/i,'#134a8e','#e8eef4'],[/knights/i,'#10503a','#c9a94f'],[/canada/i,'#b9202c','#fff']];
 function nlPut(k,html,cls,css){const P=$('nlP'),e=P.querySelector('.'+k),sig=html+'|'+(cls||'')+'|'+(css||'');if(!e||NL.sig[k]===sig)return;NL.sig[k]=sig;e.className=k+(cls?' '+cls:'');e.style.cssText=css||'';e.innerHTML=html}
 function nlDraw(){const P=$('nlP');if(!P||!NL.up)return;const now=new Date(),c=WXD&&WXD.c,dl=WXD&&WXD.dl,night=dlLevel(Date.now())<.35;
-  if(!P.firstChild){NL.sig={};P.innerHTML='<div class="nk"></div><div class="ng"><div class="nw"><div class="ph"></div><div class="nwt"></div></div><div class="nr"><div class="tl"></div><div class="pn"></div><small>Esri, RainViewer</small><div class="cp"></div></div><div class="nj"></div><div class="ns"></div><div class="nl"></div><div class="nc"></div><div class="ne"></div></div>'}
+  if(!P.firstChild){NL.sig={};P.innerHTML=`<div class="nk"></div><div class="ng"><div class="nw"><div class="ph"></div><div class="nwt"></div></div><div class="nr"><div class="mp"><canvas></canvas><div class="pn"></div><span class="pl r me">${esc(CFG.city||'Home')}</span><small>Esri, RainViewer</small></div><div class="cp"></div></div><div class="nj"></div><div class="ns"></div><div class="nl"></div><div class="nc"></div><div class="ne"></div></div>`}
   P.classList.toggle('nlN',night);document.body.classList.toggle('nlNight',night);
   const h=now.getHours();nlPut('nk',`<b>${CFG.clock24?String(h).padStart(2,'0'):h%12||12}:${String(now.getMinutes()).padStart(2,'0')}</b><span>${esc(now.toLocaleDateString([],{weekday:'long'}))}<br>${esc(now.toLocaleDateString([],{month:'long',day:'numeric'}))}</span>`);
   if(c){nlPhoto(c,night);const ph=P.querySelector('.ph'),bg=NL.ph?`url("${NL.ph.replace(/"/g,'%22')}")`:'';if(NL.sig.ph!==bg+c.weather_code){NL.sig.ph=bg+c.weather_code;ph.style.backgroundImage=bg;ph.style.backgroundColor=NL_BG[nlKind(c.weather_code)]}
@@ -14172,7 +14198,7 @@ function nlDraw(){const P=$('nlP');if(!P||!NL.up)return;const now=new Date(),c=W
   const y=now.getFullYear(),m=now.getMonth(),dim=new Date(y,m+1,0).getDate(),td=now.getDate(),evd=new Set((calEvents||[]).filter(e=>e.start instanceof Date&&e.start.getMonth()===m&&e.start.getFullYear()===y).map(e=>e.start.getDate()));
   let k='SMTWTFS'.split('').map(x=>`<i>${x}</i>`).join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());for(let d=1;d<=dim;d++)k+=`<b class="${d===td?'n':(d<td?'ps':'')+(evd.has(d)?' ev':'')}">${d}</b>`;
   nlPut('nc',`<h3>${esc(now.toLocaleDateString([],{month:'long'}))}</h3><div class="k">${k}</div>`);
-  const L=nlSoon();nlPut('ne',L.length?L.map(e=>`<p><b>${esc(e.t)}</b>${esc(e.w)}</p>`).join(''):'<p><b>Nothing coming up</b></p>',L.length<3?'few':'')}
+  const L=nlSoon();nlPut('ne',L.length?L.map(e=>`<p><b>${esc(e.t)}</b>${esc(e.w)}</p>`).join(''):'<p><b>Nothing coming up</b></p>',L.length<4?'few':'')}
 setInterval(()=>{if(NL.up)try{nlDraw()}catch(e){console.warn('test page',e)}},5000);
 /* the first time this arrives, put it up once by itself for five minutes (never over a show, a game page, ambient, sleep or the night clock) */
 {const go=()=>{try{if(!nlOn()||NM.get('nlfirst',0))return;const busy=!NOVA_MAIN||(typeof JW!=='undefined'&&JW.on)||(typeof AMB!=='undefined'&&AMB.on)||$('night').classList.contains('on')||(typeof pgActive==='function'&&pgActive())||(typeof NY!=='undefined'&&nyStay())||paused||!WXD;if(busy){setTimeout(go,20000);return}NM.set('nlfirst',1);nlShow(300)}catch(e){}};setTimeout(go,20000)}
@@ -14583,7 +14609,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 626';
+document.getElementById('ver').textContent='build nova 627';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
