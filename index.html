@@ -4919,7 +4919,7 @@ async function weather(){
   try{
     const u=`https://api.open-meteo.com/v1/forecast?latitude=${CFG.lat}&longitude=${CFG.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,snowfall_sum&forecast_days=10&timezone=auto`;
     const d=await (await tfetch(u)).json(), c=d.current, dl=d.daily;
-    const [ic,tx]=wx(c.weather_code,c.is_day===0);WXD={c,dl,tx,hr:d.hourly};
+    const [ic,tx]=wx(c.weather_code,c.is_day===0);WXD={c,dl,tx,hr:d.hourly,at:Date.now()};setTimeout(()=>{try{clTick()}catch(e){}},1500);
     $('wxicon').innerHTML=ic;$('temp').textContent=Math.round(c.temperature_2m)+'°';$('temp').style.setProperty('--tc',tCol(c.temperature_2m));
     $('wxdesc').textContent=tx;
     $('wxsub').textContent=`${CFG.city} · Feels ${Math.round(c.apparent_temperature)}° · H ${Math.round(dl.temperature_2m_max[0])}° L ${Math.round(dl.temperature_2m_min[0])}°`;
@@ -5583,7 +5583,7 @@ function hmViewLoad(){if(hmViewSub||!SECRETS.topic)return;hmViewSub=true;
 async function hmLoad(){const H=CFG.home;if(!H||!H.on)return;if(NOVA_VIEW){hmViewLoad();return}try{const r=await fetch(H.helper+'/devices',{cache:'no-store'});const j=await r.json();if(j.error)throw new Error(j.error);HM.devs=hmNames(j.devices||[]);HM.err='';HM.at=Date.now();try{hmLog()}catch(e){}}
   catch(e){HM.err=HM.devs.length?'':'Home helper not running on this Mac';}
   if($('pHome')&&$('pHome').classList.contains('on'))renderHome();hmBadge();hmReply()}
-async function hmSet(name,v){if(NOVA_VIEW)return;const d=hmFind(name);if(!d){fmDiag(`home: no device called ${name} (have: ${HM.devs.map(x=>x.name).join(', ').slice(0,120)||'none loaded'}${HM.err?' · '+HM.err:''})`);return}Object.assign(d,v.color?{}:v);if(v.ct)d.mode='ct';if(v.hue!=null)d.mode='hs';renderHome();hmBadge();
+async function hmSet(name,v){if(NOVA_VIEW)return;const d=hmFind(name);if(!d){fmDiag(`home: no device called ${name} (have: ${HM.devs.map(x=>x.name).join(', ').slice(0,120)||'none loaded'}${HM.err?' · '+HM.err:''})`);return}try{clHand(d,v)}catch(e){}Object.assign(d,v.color?{}:v);if(v.ct)d.mode='ct';if(v.hue!=null)d.mode='hs';renderHome();hmBadge();
   try{const r=await fetch(CFG.home.helper+'/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:d.id,name:d.hbName||d.name,...v})});const tx=await r.text().catch(()=>'');fmDiag(`home: ${d.name} ${JSON.stringify(v).replace(/["{}]/g,'')} -> ${r.status} ${tx.replace(/["`\\]/g,'').slice(0,80)}`)}catch(e){fmDiag(`home: ${d.name} -> couldn't reach the home helper on this Mac (${String(e.message||e).slice(0,40)})`)}setTimeout(hmLoad,1500)}
 function hmScene(i){const sc=(CFG.home.scenes||[])[i];if(!sc)return;HM.scene=sc.name;for(const [n,v] of Object.entries(sc.set))hmSet(n,v)}
 function hmTile(n){const d=hmFind(n);if(!d)return `<div class="jf-glass hm-t gone"><div class="ic">${hmSvg('switch')}</div><div><b>${esc(n)}</b><small>Not found</small></div></div>`;
@@ -5689,6 +5689,89 @@ let hmSent='';function hmReply(){try{if(!SECRETS||!SECRETS.topic)return;const st
 function hmWhy(){if(HM.err)return 'home helper not running on this Mac';if(!HM.devs.length)return '';
   const dead=HM.devs.filter(d=>!d.reach).length;if(dead===HM.devs.length)return 'no devices answering: the Alexa sign-in in Homebridge may have expired';
   if(Date.now()-HM.at>15*60000)return 'not updated in 15 min';return ''}
+/* ===== Cloudy-day light (Jan 1) =====
+   When the weather reads cloudy in the daytime, the hallway light comes on by itself; when it has been clear for 30 min it goes off again.
+   - daytime only: from 8 AM (or sunrise if later) to sunset. At sunset Nova lets go and leaves the light how it is, so the hall never goes dark at dusk.
+   - once per cloudy spell. If the light is turned off (or changed) by anyone, Nova leaves it alone until it has cleared up and clouded over again, or the next day.
+   - a light that was already on is never touched, and only a light Nova turned on is turned off.
+   - waits while sleep sounds play (someone's asleep), while the light has no power, and while the weather is over 50 min old.
+   "Cloudy" = overcast, fog, rain or snow. Partly cloudy only counts after "count partly cloudy too". */
+const CL={me:0};
+const clS=()=>Object.assign({on:true,partly:false,from:8,light:'Hallway Light',spell:0,ours:0,seen:0,tries:0,at:0,offAt:0,clearAt:0,skip:''},NM.get('cloudlt',{})||{});
+const clPut=S=>NM.set('cloudlt',S);
+const clRun=()=>NOVA_MAIN&&!NOVA_VIEW&&!!(CFG.home&&CFG.home.on);
+const clLight=S=>hmFind(S.light)||(/hall/i.test(S.light)?HM.devs.find(d=>/\bhall(?:way)?\b/i.test(d.name)&&hmKind(d)==='light'):null)||null;
+/* true = cloudy, false = not, null = don't know (no weather yet, or it's old) */
+function clWx(S){const c=typeof WXD!=='undefined'&&WXD&&WXD.c;if(!c||c.weather_code==null||Date.now()-(WXD.at||0)>50*60000)return null;const k=+c.weather_code;return k>=3||(k===2&&!!S.partly)}
+function clDay(S){const now=Date.now(),dl=WXD&&WXD.dl,key=hmDayKey(now);if(!dl||!dl.sunset)return false;const i=dl.sunset.findIndex(x=>hmDayKey(Date.parse(x))===key);if(i<0)return false;
+  return now>=Math.max(Date.parse(dl.sunrise[i]),new Date(now).setHours(S.from,0,0,0))&&now<Date.parse(dl.sunset[i])}
+const clAsleep=()=>{try{return AUD.kind==='sleep'}catch(e){return false}};
+function clSet(S,on){CL.me=1;try{hmSet(clLight(S).name,{on})}finally{CL.me=0}}
+/* any change made through Nova (voice, phone, Portal, a scene): that person is in charge of the light for this cloudy spell */
+function clHand(d,v){if(CL.me||!clRun())return;const S=clS();if(!S.on||d!==clLight(S))return;if(S.ours||(!S.spell&&clDay(S)&&clWx(S))){S.ours=0;S.offAt=0;if(clDay(S)&&clWx(S))S.spell=1;clPut(S);fmDiag('cloudy light: changed by hand, leaving it alone')}}
+function clTick(){if(!clRun())return;const S=clS();if(!S.on)return;const w=clWx(S),now=Date.now(),was=JSON.stringify(S),d=clLight(S);if(w===null)return;
+  const save=()=>{if(JSON.stringify(S)!==was)clPut(S)};
+  if(!clDay(S)){if(S.spell)fmDiag('cloudy light: day is over, leaving the light as it is');S.spell=S.ours=S.clearAt=S.offAt=0;return save()}
+  if(S.skip&&S.skip!==hmDayKey(now))S.skip='';
+  /* is the light still how Nova left it? Only a reading taken after the change counts */
+  if(S.ours&&d&&d.reach!==false&&!HM.err&&HM.at>S.at+1000){
+    if(d.on){S.seen=1;S.offAt=0}
+    else if(S.seen){if(!S.offAt)S.offAt=HM.at;else if(HM.at-S.offAt>=60000){S.ours=0;S.offAt=0;fmDiag('cloudy light: someone turned it off, leaving it off')}}
+    else if(w&&now-S.at>90000){if(S.tries<3){S.tries++;S.at=now;clPut(S);fmDiag('cloudy light: it did not come on, try '+S.tries);return clSet(S,true)}S.ours=0;fmDiag('cloudy light: gave up, the light is not answering')}}
+  if(w){S.clearAt=0;
+    if(S.spell||S.skip||clAsleep()||!d||d.reach===false||HM.err||Math.abs(now-HM.at)>5*60000)return save();
+    S.spell=1;if(d.on){fmDiag('cloudy light: cloudy, but the light is already on');return save()}
+    S.ours=1;S.seen=0;S.offAt=0;S.tries=1;S.at=now;clPut(S);fmDiag('cloudy light: '+WXD.tx+', turning on '+d.name);clSet(S,true);toast(`<b>${esc(WXD.tx)}</b>${esc(d.name)} is on`);return}
+  if(!S.spell)return save();
+  if(!S.clearAt)S.clearAt=now;if(now-S.clearAt<30*60000)return save();
+  const off=S.ours&&S.seen&&!S.offAt&&d&&d.on;S.spell=S.ours=S.clearAt=S.offAt=0;clPut(S);
+  if(off){fmDiag('cloudy light: clear for 30 min, turning off '+d.name);clSet(S,false)}}
+setInterval(()=>{try{clTick()}catch(e){}},20000);
+const clHr=h=>(h%12||12)+(h<12?' AM':' PM');
+function clSay(){if(!clRun())return '';const S=clS(),d=clLight(S),n=(d?d.name:S.light).toLowerCase(),w=clWx(S);if(!S.on)return `The cloudy light is off. Say turn on the ${n} when it's cloudy to start it.`;
+  const r=`The ${n} comes on by itself when it's ${S.partly?'cloudy or partly cloudy':'cloudy'}, from ${clHr(S.from)} to sunset, and goes off when it clears up.`;
+  return r+(S.skip===hmDayKey(Date.now())?" It's off for today.":!d?` I can't see the ${n} in Homebridge right now.`:S.ours&&d.on?" It's on now because of the clouds.":w&&S.spell&&clDay(S)?" It's cloudy now, but the light was already on or someone changed it, so I'm leaving it alone.":w&&clDay(S)&&clAsleep()?" It's waiting because sleep sounds are on.":w===false?" It isn't cloudy right now.":'')}
+const CL_W='(?:cloudy|cloudier|clouds?(?: over| up)?|overcast|gloomy|gr[ea]y|dull|dreary)',CL_L='(?:lights?|lamps?)(?! (?:rain|snow|drizzle|showers?|winds?|breeze|flurries))';
+const CL_IF='(?:when(?:ever)?|if|while|any ?time|every ?time|as soon as|once|during|on(?! (?:the |my )?(?:cloudy?|overcast|gloomy)(?: days?| weather)? (?:lights?|lamps?|routine|rule)))';
+const CL_COND=new RegExp('\\b'+CL_IF+'(?: (?:the|it|its|is|are|gets?|looks?|turns?|goes|becomes?|reads?|says?|weathers?|sky|skies|outside|there|theres|really|too|very|kinda|kind of|all|a|bit|some|only|fully|completely|mostly|partly|partially))* '+CL_W+'(?: (?:out|outside|there|today|days?|weather|sky|skies|or|and|partly|cloudy|overcast|gloomy|raining|rainy|snowing))*\\b');
+const CL_CLEAR=new RegExp('\\b'+CL_IF+'(?: (?:the|it|its|is|are|gets?|turns?|weather|sky|skies|sun|clouds?))* (?:sunny|clear|clears|clears up|sun comes out|comes out|goes away|go away)(?: (?:up|out|outside|again))*\\b');
+const clNorm=t=>String(t||'').toLowerCase().replace(/[’']/g,'').replace(/[,.?!]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:hey )?nova /,'').replace(/^(?:(?:please|hey|okay|ok|can you|could you|would you|will you|i want you to|i want|id like you to|id like) )+/,'').replace(/(?: (?:please|thanks|thank you|for me))+$/,'');
+/* is this sentence about the cloudy light at all? */
+const clIs=t=>{const u=clNorm(t);return new RegExp('\\b'+CL_L).test(u)&&!/\b(?:northern|aurora|remind|traffic)\b/.test(u)&&(CL_COND.test(u)||new RegExp('\\b(?:cloudy|cloud|overcast|gloomy)(?: days?| weather)? '+CL_L).test(u))};
+function clCmd(raw){if(!clRun())return null;const u=clNorm(raw),S=clS();
+  const nm=()=>{const d=clLight(S);return (d?d.name:S.light).toLowerCase()};
+  const start=()=>{S.on=true;S.skip='';if(!S.ours){S.spell=0;S.clearAt=0}clPut(S);const d=clLight(S),w=clWx(S);setTimeout(()=>{try{clTick()}catch(e){}},300);
+    if(!d)return `Okay, but I can't see the ${nm()} in Homebridge right now. It'll start when it's back.`;
+    return `Okay, the ${nm()} will come on when it's ${S.partly?'cloudy or partly cloudy':'cloudy'}, from ${clHr(S.from)} to sunset, and go off when it clears up.${w&&clDay(S)&&!d.on&&!clAsleep()&&d.reach!==false?" It's cloudy now, so I'm turning it on.":''}`};
+  const stop=today=>{const d=clLight(S),lit=S.ours&&d&&d.on;if(today)S.skip=hmDayKey(Date.now());else S.on=false;S.spell=S.ours=S.clearAt=S.offAt=0;clPut(S);if(lit)clSet(S,false);
+    return `Okay, the ${nm()} won't come on for clouds ${today?'today':'any more'}.${lit?' I turned it off.':''}`};
+  const today=/\b(?:today|for now|for the day|right now|until tomorrow|till tomorrow)\b/.test(u);
+  /* partly cloudy counts / doesn't count */
+  {const p=u.match(/^(dont |do not |stop )?(?:count|include|counting|including|use) (?:the )?(?:partly|partially) cloudy(?: days?)?(?: too| also| as well)?(?: for the (?:\w+ )?lights?)?$/);if(p){S.partly=!p[1];if(S.ours&&p[1]){clPut(S);return 'Okay, only when it\'s fully cloudy.'}if(p[1]){clPut(S);return 'Okay, only when it\'s fully cloudy.'}return start()}}
+  /* "why is the hallway light on" */
+  if(/^why (?:is|did|does|was) (?:the |my )?(?:hall(?:way)? )?lights? (?:on|come on|turn on|go on|turned on|came on)$/.test(u)){const d=clLight(S);return S.ours&&d&&d.on?`Because it's cloudy out. I turned it on. Say turn off the ${nm()} and I'll leave it off.`:null}
+  if(/^(?:turn|switch|shut|lights?|put|hall\w*|\w+ light)\b.*\boff\b/.test(u)&&CL_CLEAR.test(u)&&/\b(?:lights?|lamps?)\b/.test(u)&&!CL_COND.test(u)){if(S.on)return `It already does that. ${clSay()}`;return start()}
+  if(!clIs(u))return null;
+  const q=/^(?:is|does|do|will|are|what|whats|hows|how|when (?:is|does|do|will|did)|why|did|should)\b/.test(u);if(q)return clSay();
+  /* "after 9 am", "not before 10" */
+  let v=u;{const h=u.match(/\b(?:after|from|starting(?: at)?|not before|no earlier than|but not until) (\d{1,2})(?: ?(am|pm|a m|p m|oclock|in the morning))?\b/);if(h){let n=+h[1];if(/^p/.test(h[2]||'')&&n<12)n+=12;if(n>=4&&n<=18)S.from=n;v=v.replace(h[0],' ').replace(/\s+/g,' ').trim()}}
+  const neg=/\b(?:dont|do not|stop|never|quit|no longer|no more|cancel|disable|delete|remove|forget|pause|skip|kill|end|not)\b/.test(v.replace(/\bnot (?:partly|partially)\b/,''));
+  const cm=v.match(CL_COND);
+  if(!cm){/* "cloudy light off", "turn on the cloudy light" */
+    if(neg||/\boff\b/.test(v))return stop(today);
+    if(/\bon\b|\b(?:start|enable|resume|bring back|set up|add)\b/.test(v))return start();
+    return /^(?:the |my )?\w+(?: days?| weather)? lights?(?: status| rule| routine)?$/.test(v)?clSay():null}
+  const r=(v.slice(0,cm.index)+' '+v.slice(cm.index+cm[0].length)).replace(/\s+/g,' ').trim(),on=/\bon\b/.test(r),off=/\boff\b/.test(r);
+  if(neg)return stop(today);
+  if(off&&!on)return S.on?`I turn the ${nm()} on when it's cloudy, not off. Say stop the cloudy light if you don't want that.`:`Say turn on the ${nm()} when it's cloudy if you want that.`;
+  if(!on)return null;
+  /* which light? "the light" / "the hallway light" = the hallway one; another one by name moves the rule to it */
+  const g=r.replace(/\b(?:turn|switch|put|have|keep|make|set|come|comes|go|goes|on|automatically|always|should|to|a|an|the|my|routine|rule|automation|up|where|so|that|it|just|also|you|nova|me|all|and|then|off|i|im|want|need|like|would|id|us|our|this|please|be|turned|switched|lights?|lamps?)\b/g,' ').replace(/\s+/g,' ').trim();
+  if(g&&!/^hall(?:way)?$/.test(g)){const W=g.split(' '),k=HM.devs.filter(d=>/light|plug/.test(hmKind(d))),has=x=>W.every(w=>String(x||'').toLowerCase().split(/\s+/).includes(w)),d=k.find(x=>has(x.name))||k.find(x=>has(x.hbName));
+    if(!d)return `I can't see a ${g} light in Homebridge.`;if(d!==clLight(S)){S.light=d.name;S.spell=S.ours=0}}
+  else if(g&&!/hall/i.test(S.light)){S.light='Hallway Light';S.spell=S.ours=0}
+  if(/\b(?:partly|partially)\b/.test(v))S.partly=!/\bnot (?:partly|partially)\b/.test(v);else if(/\b(?:only|fully|completely) /.test(cm[0]))S.partly=false;
+  return start()}
 let hmWarned='';setInterval(()=>{if(!(CFG.home&&CFG.home.on))return;const w=hmWhy();if(w&&w!==hmWarned)toast(`<b>Home</b>${esc(w)}`);hmWarned=w},60000);
 /* ===== Timers, reminders, list (kept on this screen; the remote sees them on <topic>-tasks) ===== */
 let TK=(()=>{try{return JSON.parse(localStorage.getItem('nova-tasks'))||{}}catch(e){return{}}})();TK.timers=TK.timers||[];TK.rems=TK.rems||[];TK.list=TK.list||[];
@@ -6637,7 +6720,7 @@ const aiOn=()=>!!((CFG.ai||{}).on!==false&&CFG.relay&&SECRETS.calkey);
 function aiContext(){const L=[],add=(k,f)=>{try{const v=typeof f==='function'?f():f;if(v&&String(v).trim())L.push(`## ${k}\n${String(v).replace(/<[^>]+>/g,'').trim()}`)}catch(e){}};
   const D=n=>n.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   add('Conversation so far (answer follow-ups in context)',()=>VOICE.convo&&Date.now()-VOICE.convo.at<180000?VOICE.convo.turns.map(x=>`${(CFG.roundup||{}).name||"You"}: ${x.q}\nNova: ${x.a}`).join('\n'):'');
-  add('Weather now',()=>wxSay());add('Weather tomorrow',()=>wxSay(true));
+  add('Cloudy-day light (a rule Nova runs by itself)',()=>clSay());add('Weather now',()=>wxSay());add('Weather tomorrow',()=>wxSay(true));
   add('Hourly (next 12 h)',()=>{const H=WXD&&WXD.hr;if(!H||!H.time)return '';const i0=H.time.findIndex(t=>Date.parse(t)>=Date.now()-36e5);return H.time.slice(i0,i0+12).map((t,i)=>`${new Date(t).getHours()}:00 ${Math.round(H.temperature_2m[i0+i])}° ${(WXT[H.weather_code[i0+i]]||'').toLowerCase()} ${H.precipitation_probability?H.precipitation_probability[i0+i]+'% precip':''}`).join('; ')});
   add('7-day',()=>{const d=WXD&&WXD.dl;if(!d)return '';return d.time.slice(0,7).map((t,i)=>`${new Date(t+'T12:00').toLocaleDateString([],{weekday:'short'})} ${Math.round(d.temperature_2m_max[i])}/${Math.round(d.temperature_2m_min[i])} ${(WXT[d.weather_code[i]]||'').toLowerCase()} ${(d.precipitation_probability_max||[])[i]||0}%`).join('; ')});
   /* build 293: things on the screen Nova couldn't see before */
@@ -10340,6 +10423,8 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/(\d)\.(\d+)(?= ?(?:hours?|hrs?|minutes?|mins?)\b)/g,'$1\u0001$2').replace(/[?.!]/g,'').replace(/\u0001/g,'.').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
   {const gs=gsCmd(t);if(gs!==null)return reply(gs)}
+  /* Jan 1: the hallway light comes on by itself when it's cloudy */
+  {const cl=clCmd(t);if(cl!==null)return reply(cl)}
   /* Dec 17: "on its own, or in gaming mode?" is waiting for an answer */
   {const ga=gxAskCmd(t);if(ga!==null)return ga}
   /* gaming mode help card (Dec 7) */
@@ -12935,7 +13020,7 @@ function voiceRun(cmd){if(window._vidTrain||VT.on)return;
       /^(?:(?:please |okay |ok )?(?:go (?:back )?home|home(?: page| screen)?|go back|back|previous(?: page)?|next(?: page)?|close(?: it| that| this| the \w+)?|clothes|exit|dismiss|hide(?: it| that| this)?|go to (?:the )?[\w ]+|take me (?:home|back|to (?:the )?[\w ]+))(?: please)?)$/.test(cl);
     /* Dec 1: "cancel the timer" after an AI answer went to the AI, which can only talk. Not a question = a command */
     const question=/^(?:what|why|how|who|whom|whose|when|where|which|is|are|was|were|do|does|did|can|could|would|will|should|shall|tell me|and|so|but|or|also|really|okay so|ok so|then|because|if|maybe|i think|i mean|yeah|yes|no|nah|nope|sure|right|exactly|wait)\b/i.test(cl);
-    return (own||scr||!question||COOK.on||COOK.offer||BK_ASK.test(cmd)||FR_ASK.test(cmd)||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
+    return (own||scr||!question||COOK.on||COOK.offer||BK_ASK.test(cmd)||FR_ASK.test(cmd)||clIs(cmd)||/^(?:(?:can|could|would|will) you |please )?(show|turn|switch|dim|set|open|play|put on|throw on|shuffle|pause|skip|next|start|stop|resume|red alert|self destruct|round ?up)\b/i.test(cmd))?handleCommand('nova '+cmd):askNova(cmd)}
   /* while something plays, a chunk of someone else's sentence ("where they just don't believe but…") isn't a request */
   if(cmd&&nvMediaOn()&&cmd.split(/\s+/).length>=5&&/^(?:where|and|but|so|that|because|cause|which|who|then|or|if|like|just|they|he|she|we|you know|it's|its|there's|i mean|literally|actually|basically|well)\b/i.test(cmd)&&!/\b(nova|play|pause|stop|skip|turn|show|set|what'?s the|weather|time)\b/i.test(cmd)){fmDiag(`voice: ignored, sounds like the ${nvMediaOn()} [${cmd.slice(0,50)}]`);return}
   /* Dec 5: "hey Nova" then silence used to start the whole roundup here; now it does nothing (only "what's the roundup" does) */
@@ -14390,7 +14475,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 623';
+document.getElementById('ver').textContent='build nova 624';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
