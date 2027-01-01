@@ -13821,17 +13821,19 @@ setInterval(loadSpotlight,30*60000);
 
 /* ================= Live ticker along the bottom: scores, team news, weather, roads, birthdays ================= */
 let ntSig='',ntNext=null;
+/* scores in the bar: team names, the side that's ahead first */
+const ntScore=g=>{const nm=x=>esc(nlTeam(g['n'+x]||g[x])),a=parseInt(g.sA),h=parseInt(g.sH);if(g.state==='pre')return nm('A')+' at '+nm('H');if(isNaN(a)||isNaN(h))return esc(g.line);const t=h>a;return `${nm(t?'H':'A')} ${t?h:a}–${t?a:h} ${nm(t?'A':'H')}`};
 function ntItems(){const SKYT=[];try{const p=skyNext(12);if(p)SKYT.push(`<span class="nt-k a">🛰 SPACE STATION</span> <b>${tripT(p.vs)}</b> ${skyWhen(p.vs)} · look ${compass(p.azS)}`);if(SKY.aur)SKYT.push(`<span class="nt-k a">🌌 NORTHERN LIGHTS</span> possible ${skyWhen(SKY.aur.t)} after <b>${tripT(SKY.aur.t)}</b>`)}catch(e){}
   const out=[],tag=(t,c)=>`<span class="nt-k ${c||''}">${esc(t)}</span>`;
   out.push(...SKYT);
   try{const R=CFG.recycling||{},k=recycleIn(),h=new Date().getHours();if(k===1&&h>=(R.eveningFrom??16))out.push(`${tag('♻️ TOMORROW','k')} <b>Recycling day</b> · put it out tonight or by 7 AM`);else if(k===0&&h<12)out.push(`${tag('♻️ TODAY','k')} <b>Recycling day</b>`)}catch(e){}
   /* your teams first: live, today, last result */
   try{lastRes.forEach(r=>r.games.forEach(g=>{if(!isFav(r.L,g))return;const d=g.date,today=d.toDateString()===new Date().toDateString();
-    if(g.state==='in')out.push(`${tag('LIVE','live')} <b>${esc(g.line)}</b> · ${esc(g.det)}`);
-    else if(today&&g.state==='pre')out.push(`${tag(r.L.label)} <b>${esc(g.line)}</b> tonight ${esc(fmt(d))}`);
-    else if(g.state==='post'&&Date.now()-d<20*3600e3)out.push(`${tag(r.L.label)} <b>${scoreHTML(g)}</b> · ${esc(g.det)}`)}))}catch(e){}
+    if(g.state==='in')out.push(`${tag('LIVE','live')} <b>${ntScore(g)}</b> · ${esc(g.det)}`);
+    else if(today&&g.state==='pre')out.push(`${tag(r.L.label)} <b>${ntScore(g)}</b> tonight ${esc(fmt(d))}`);
+    else if(g.state==='post'&&Date.now()-d<20*3600e3)out.push(`${tag(r.L.label)} <b>${ntScore(g)}</b> · ${esc(g.det)}`)}))}catch(e){}
   /* other scores tonight */
-  try{lastRes.forEach(r=>{const o=r.games.filter(g=>{if(isFav(r.L,g))return false;const h=(g.date-Date.now())/3600e3;return g.state==='in'||(g.state==='pre'&&h<4&&h>-1)||(g.state==='post'&&h>-14)});if(o.length)out.push(`${tag(r.L.label+' tonight')} ${o.slice(0,6).map(g=>scoreHTML(g)+(g.state==='in'?' <i class="nt-live">●</i>':'')).join(' &nbsp;·&nbsp; ')}`)})}catch(e){}
+  try{lastRes.forEach(r=>{const o=r.games.filter(g=>{if(isFav(r.L,g))return false;const h=(g.date-Date.now())/3600e3;return g.state==='in'||(g.state==='pre'&&h<4&&h>-1)||(g.state==='post'&&h>-14)});if(o.length)out.push(`${tag(r.L.label+' tonight')} ${o.slice(0,6).map(g=>ntScore(g)+(g.state==='in'?' <i class="nt-live">●</i>':'')).join(' &nbsp;·&nbsp; ')}`)})}catch(e){}
   /* next Leafs / Knights game when it isn't today */
   try{const n=HUB&&(HUB.next||[])[0];if(n&&daysUntil(new Date(n.start))>0)out.push(`${tag('LEAFS')} Next: ${n.home?'vs':'at'} ${esc(n.opp)} ${new Date(n.start).toLocaleDateString([],{weekday:'short'})} ${fmt(new Date(n.start))}${n.nets&&n.nets.length?' · '+esc(n.nets[0]):''}`)}catch(e){}
   try{const n=KH&&(KH.next||[])[0];if(n&&daysUntil(new Date(n.start))>0)out.push(`${tag('KNIGHTS','k')} Next: ${n.home?'vs':'at'} ${esc(n.opp)} ${new Date(n.start).toLocaleDateString([],{weekday:'short'})} ${fmt(new Date(n.start))}`)}catch(e){}
@@ -13853,7 +13855,7 @@ function ntItems(){const SKYT=[];try{const p=skyNext(12);if(p)SKYT.push(`<span c
   return out;
 }
 /* plain words for the bar: no emoji, dots or capitals */
-const ntPlain=h=>String(h).replace(/(<span class="nt-k[^>]*>)([^<]*)/g,(m,a,t)=>{t=t.replace(/[^\p{L}\p{N}&; ’'.-]/gu,'').trim().split(/\s+/).map((w,i)=>/^(NHL|MLB|OHL|AHL|NBA|NFL|CFL|PGA|UFC|US|USA|CBC|F1|TV|WJC|IIHF|PWHL)$/.test(w)?w:w===w.toUpperCase()?(i?w.toLowerCase():w[0]+w.slice(1).toLowerCase()):w).join(' ');return a+t}).replace(/(?:&nbsp;|\s)*[·•](?:&nbsp;|\s)*/g,', ').replace(/<i class="nt-live">●<\/i>/g,'<i class="nt-live">live</i>').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu,'').replace(/ {2,}/g,' ').replace(/\s+,/g,',');
+const ntPlain=h=>String(h).replace(/(<span class="nt-k[^>]*>)([^<]*)/g,(m,a,t)=>{t=t.replace(/[^\p{L}\p{N}&; ’'.-]/gu,'').trim().split(/\s+/).map((w,i)=>/^(NHL|MLB|OHL|AHL|NBA|NFL|CFL|PGA|UFC|US|USA|CBC|F1|TV|WJC|IIHF|PWHL)$/.test(w)?w:w===w.toUpperCase()?(i?w.toLowerCase():w[0]+w.slice(1).toLowerCase()):w).join(' ');return a+t}).replace(/(?:&nbsp;|\s)*[·•](?:&nbsp;|\s)*/g,', ').replace(/<i class="nt-live">●<\/i>/g,'<i class="nt-live">live</i>').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu,'').replace(/ {2,}/g,' ').replace(/\s+,/g,',').replace(/^(<span class="nt-k[^>]*>[^<]*<\/span>)\s*([\s\S]*)$/,'$1<span class="nt-tx">$2</span>');
 function ntBuild(){
   const tk=$('ntTrack');if(!tk)return;const items=ntItems().map(ntPlain);if(!items.length){tk.innerHTML='';return}
   const one=items.map(x=>`<span class="nt-it">${x}</span>`).join('<span class="nt-sep">◆</span>')+'<span class="nt-sep">◆</span>';
@@ -13868,7 +13870,7 @@ function ntBuild(){
 function ntInit(){if(CFG.ticker&&CFG.ticker.on===false){document.body.classList.add('noTicker');return}
 
   const tk=$('ntTrack');tk.addEventListener('animationiteration',()=>{if(ntNext){ntNext=null;ntSig='';tk.innerHTML='';ntBuild()}});
-  ntBuild();setInterval(ntBuild,45000)}
+  ntBuild();setInterval(ntBuild,45000);/* after a refresh it fills in as soon as there's something to say */let n=0;const q=setInterval(()=>{if(++n>20)return clearInterval(q);ntBuild();if(n%4===0&&ntNext&&$('ntTrack').querySelectorAll('.nt-it').length<9){ntNext=null;ntSig='';$('ntTrack').innerHTML='';ntBuild()}},3000)}
 
 /* ================= Watch next: a pick for tonight, new on Jellyfin, what each person watches most ================= */
 let WT=null,wtAt=0,wtSig='',wtVisit=0;
@@ -15230,7 +15232,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 646';
+document.getElementById('ver').textContent='build nova 647';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
