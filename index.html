@@ -14211,8 +14211,8 @@ const nlOn=()=>{if(NOVA_VIEW||innerWidth>innerHeight)return false;const v=NM.get
 const NLQ={home:['nlH',()=>nlHome()],forecast:['nlF',n=>nlFc(n)],games:['nlG',()=>nlTeams()],standings:['nlS',()=>nlStand()],coming:['nlC',()=>nlComing()],news:['nlN',()=>nlNews()],tx:['nlT',()=>nlTrades()],watch:['nlW',()=>nlWatch()],jellyfin:['nlJ',()=>nlJelly()],world:['nlB',()=>nlBig()],cams:['nlV',()=>nlCam('nlV',(CFG.cams&&CFG.cams.title)||'Live cams')],cams2:['nlV2',()=>nlCam('nlV2',(CFG.cams2&&CFG.cams2.title)||'Highway cams')]};
 /* said yes to (Jan 1): these ARE the page now; the rest are previews. "old home page" puts one back */
 /* drawn but not shown anywhere until Nathan has agreed on the pictures (he asked to see the Jellyfin ones first) */
-const NL_HOLD=['jellyfin','watch'];
-const NL_IN=['home','forecast','games','standings','coming','news'],nlIn=T=>NL_IN.includes(T)&&nlOn()&&!(NM.get('nlold',{})||{})[T],nlPvs=()=>{const L=Object.keys(NLQ).filter(k=>!NL_IN.includes(k)&&!NL_HOLD.includes(k)),q=L.filter(k=>{try{return canShow0({type:k})}catch(e){return true}});return q.length?q:L};
+const NL_HOLD=[];
+const NL_IN=['home','forecast','games','standings','coming','news','jellyfin','watch'],nlIn=T=>NL_IN.includes(T)&&nlOn()&&!(NM.get('nlold',{})||{})[T],nlPvs=()=>{const L=Object.keys(NLQ).filter(k=>!NL_IN.includes(k)&&!NL_HOLD.includes(k)),q=L.filter(k=>{try{return canShow0({type:k})}catch(e){return true}});return q.length?q:L};
 const nlPvOn=()=>{if(NOVA_VIEW||innerWidth>innerHeight)return false;const v=NM.get('nlpv',null);return v===null?!!NOVA_PRIV:!!v};
 const nlNext=list=>{const T=window._curPage;return !NL.pv&&nlPvOn()&&!!NLQ[T]&&!NL_IN.includes(T)&&!NL_HOLD.includes(T)};
 function nlSet(t,force){const w=NL.want;NL.want=0;if(force!==undefined&&!w)NL.tour=[];NL.up=t==='echo'&&nlOn();NL.pv=(w&&w===t&&NLQ[t])||nlIn(t)?t:'';const B=document.body.classList,on=NL.up||!!NL.pv;B.toggle('pgNL',on);B.toggle('pgPV',!!NL.pv);B.toggle('pvV',/^cams/.test(NL.pv));
@@ -14868,7 +14868,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 633';
+document.getElementById('ver').textContent='build nova 634';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
