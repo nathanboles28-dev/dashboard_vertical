@@ -7123,8 +7123,8 @@ function jwCmd(t){let m;
     {const vb=()=>HUSH.on&&HUSH.jv!=null?HUSH.jv:vd.volume,vs=x=>{x=Math.max(0,Math.min(1,x));if(HUSH.on&&HUSH.jv!=null)HUSH.jv=x;else vd.volume=x;vd.muted=false;return x};
       if(/^(?:turn (?:it |the volume |the (?:video|tv|show) )?up|louder|volume up|raise the volume|increase the volume|a little louder|(?:a bit|a little) (?:louder|higher))$/.test(t)){const x=vs(vb()+.2);return x>=1?"That's as loud as it goes. Turn up your speakers if you need more.":'Louder.'}
       if(/^(?:turn (?:it |the volume |the (?:video|tv|show) )?down|quieter|softer|volume down|lower the volume|decrease the volume|a little quieter|(?:a bit|a little) (?:quieter|lower|softer))$/.test(t)){vs(vb()-.2);return 'Quieter.'}
-      if(/^mute(?: it| the (?:video|tv|show|sound))?$/.test(t)){vd.muted=true;return 'Muted.'}
-      if(/^unmute(?: it| the (?:video|tv|show|sound))?$/.test(t)){vd.muted=false;return 'Unmuted.'}}
+      if(/^mute(?: it| that| (?:the |this )?(?:live )?(?:video|tv|show|sound|audio|volume|stream|channel|movie|game))?$/.test(t)){vd.muted=true;return 'Muted.'}
+      if(/^un[- ]?mute(?: it| that| (?:the |this )?(?:live )?(?:video|tv|show|sound|audio|volume|stream|channel|movie|game))?$/.test(t)){vd.muted=false;return 'Unmuted.'}}
     if(/^(?:go )?back$|^previous(?: one| episode| show)?$/.test(t))return lv?iptvCmd('last channel'):"I can't go to the previous episode yet. Say rewind and how far, like rewind ten minutes.";
     if(/^(?:change|switch|flip) (?:the )?channel$|^channel (?:up|down)$/.test(t)&&!lv)return "That's a show, not live TV. Say a channel name to switch, like watch TSN.";
     if(/^(?:change|switch|flip) (?:the )?channel$/.test(t)&&lv)return IP.list.length||ipFavs().length?iptvCmd('next channel'):"Which channel? Say a name, like TSN.";
@@ -10319,7 +10319,7 @@ function pwrMiniPaint(){const el=$('pwrMini'),ec=$('ecPwr');if(!el&&!ec)return;i
 setInterval(()=>{try{pwrMiniPaint()}catch(e){}},30000);setTimeout(()=>{try{pwrMiniPaint()}catch(e){}},4000);
 
 /* _inCmd: true while a spoken/remote command runs, so page changes it makes also clear what's covering the page */
-function handleCommand(raw){window._inCmd=(window._inCmd||0)+1;try{return handleCommand0(raw)}finally{window._inCmd--}}
+function handleCommand(raw){const was=window._cmdT;window._inCmd=(window._inCmd||0)+1;window._cmdT=String(raw||'');try{return handleCommand0(raw)}finally{window._inCmd--;window._cmdT=was}}
 function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* "one more hour" said to one screen reaches every dashboard (the kitchen screen and the MacBook each keep their own clock) */
   {const m=String(raw||'').match(/^nlate (\d+)(?: (\d+))?$/);if(m){const a=+m[1],b=+(m[2]||0);
@@ -10597,6 +10597,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(game ?day|matchup|puck drop)\b/)){if(gdToday())showFor('gameday');return reply(gdSay())}
   if(has(/\b(traffic|cameras?|roads?|highway|401|403|construction|accidents?|collisions?)\b/)){showFor('local');return reply(locSay())}
   if(has(/\b(jellyfin|watching|media server)\b/)||has(/\bwhat'?s playing\b/)){showFor('jellyfin');return reply(jfSay())}
+  if(/\b(?:un ?)?mute\b/.test(t)&&/\b(?:videos?|(?:live ?)?streams?|feed|webcast|broadcast|clips?|cams?|cameras?|movie|show|channel|new years?|times square|youtube)\b/.test(t)&&!/\bhorns?\b/.test(t))return reply('There’s no video with sound on the screen right now.');
   if(has(/\bunmute\b/)){muted=false;if(goalsOff())gsSet(0);return reply('Goal horn is back on.')}
   /* "goodnight": straight to the Ember clock until morning (the screen stays on). "Screen off" still turns it off. */
   if(has(/\b(good ?night|night night|lights out)\b/)&&!has(/\b(screen off|turn (it |the screen )?off)\b/)){const w=(CFG.nightClock&&CFG.nightClock.wakeAt)||7,u=new Date();if(u.getHours()>=w)u.setDate(u.getDate()+1);u.setHours(w,0,0,0);
@@ -13893,7 +13894,9 @@ const nyPeak=()=>{const n=Date.now();return nyUp()&&n>=NY_MID-6e4&&n<NY_MID+12e4
 const nyStay=()=>nyUp()||((NY.watch||NY.snd)&&nyOn()&&!nyBlocked());
 const nyEnd=()=>{NY.watch=false;nySound(false)};
 /* you asked for another page */
-function nyLeave(force){if(force!=null)return;nyEnd();const n=Date.now();if(n>=NY_FROM&&n<NY_TO)NY.away=n>=NY_MID-6e4?NY_TO:Math.min(n+5*6e4,NY_MID-6e4)}
+/* Jan 1: "home" only hid it for a minute, then it came back with the sound on. Asking for another page now ends it; a question or a quick job (weather? lights, timers) still comes back */
+const NY_BRIEF=/^(?:what|whats|how|hows|who|whos|when|whens|where|wheres|why|which|is|are|will|does|did|do|can|could|should|tell|turn|switch (?:on|off)|set|dim|brighten|add|remind|start|lock|unlock|cancel|remove|timer)\b/;
+function nyLeave(force){if(force!=null&&NY_BRIEF.test(String(window._cmdT||'').toLowerCase().replace(/['’]/g,'').replace(/^\s*(?:hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').replace(/^(?:please|can you|could you|will you) /,'').trim()))return;nyEnd();const n=Date.now();if(n>=NY_FROM&&n<NY_TO)NY.away=n>=NY_MID-6e4?NY_TO:Math.min(n+5*6e4,NY_MID-6e4)}
 const nySrcs=()=>{const n=Date.now(),w=n>=NY_WEB[0]&&n<NY_WEB[1];return (w?['ndBNcbSdlQk','3Ho_OyHwlek']:[]).concat(['KHy_n-EMWY8','ZxCeWQ3Lcig'])};
 const nyPick=()=>nySrcs().find(k=>!(NY.bad[k]>Date.now()))||'';
 function nySound(on){if(on===NY.snd)return;NY.snd=on;
@@ -13940,19 +13943,25 @@ setInterval(()=>{const n=Date.now();if(n>=NY_END){if(NY.p)nyKill();return}
   if($('nclk')&&$('nclk').classList.contains('on')&&(NY.snd||NY.watch)){NY.mus=false;nyEnd()}
   if(nyUp()&&window._curPage!=='ny'&&(n>(window._userHoldUntil||0)||nyPeak()))nextPage('ny',60)},250);
 const nyLeft=()=>{const m=Math.ceil((NY_MID-Date.now())/6e4),h=Math.floor(m/60),r=m%60,w=(x,u)=>`${x} ${u}${x===1?'':'s'}`;return m<=1?`${Math.ceil((NY_MID-Date.now())/1000)} seconds`:[h?w(h,'hour'):'',r?w(r,'minute'):''].filter(Boolean).join(' and ')};
+/* Jan 1: "mute live video", "mute new years video", "unmute video" all missed and switched the goal horn instead. Words that only name the video don't count */
+function nyWords(f){let g=f.replace(/\bun[- ]mute\b/g,'unmute');
+  if(!/\b(?:mute|unmute|silence|quiet|sound|audio|volume|hear|louder|quieter|softer|loud|lower|turn|shut|switch|stop|close|exit)\b/.test(g)||/\b(?:alerts?|pop ?ups?|notifications?|lights?|lamp|horns?|music|song)\b/.test(g))return g;
+  g=g.replace(/\b(?:happy|new|years?|nye|live|youtube|videos?|(?:live ?)?streams?|streaming|feed|webcast|broadcast|countdown|party|celebrations?|camera|cam|page|dashboard|screen)\b/g,' ').replace(/\s+/g,' ').trim();
+  for(let q='';q!==g;){q=g;g=g.replace(/\s(?:on|for|of|from|at|in) (?:the|that|this|my)$/,'').replace(/\s(?:the|this|my|for|of|from|at|in)$/,'')}
+  return g.replace(/\b(?:the|that|this) (?=(?:up|down|off|on|louder|quieter|softer)\b)/,'it ').replace(/^(turn|shut|switch) (up|down)$/,'$1 it $2').trim()}
 function nyCmd(t0){if(Date.now()>=NY_END)return null;const t=t0.replace(/['’]/g,'').replace(/^(?:please|can you|could you|will you) /,'').replace(/ please$/,'').trim(),n=Date.now(),here=window._curPage==='ny',done=n>=NY_MID;
   const X=/\b(?:new years?(?: eve| day)?(?: countdown)?(?: page)?|times? square|ball ?drop|the ball)\b/,N=X.test(t);
   if(N&&/^(?:hide|remove|stop showing|get rid of|take (?:off|down|away)|dont show)\b/.test(t)){NM.set('nyoff',1);nyEnd();if(here)nextPage();return 'Okay, the New Year’s page is off the screen. Say show the New Year’s page to bring it back.'}
   /* sound */
-  if(here||NY.snd||NY.watch||N){const f=(N?t.replace(X,' ').replace(/(?:\s(?:for|the|at|of|in|from|to))+\s*$/,'').replace(/^\s*(?:the )?/,''):t).replace(/\s+/g,' ').trim(),S='(?:sound|audio|volume)';
-    if(new RegExp(`^(?:(?:turn|put|switch) (?:the |its )?${S} (?:back )?on|(?:turn|put|switch) (?:back )?on (?:the )?${S}|(?:the )?${S} (?:back )?on|unmute(?: it| that)?|(?:play|with|i want|let me hear|hear) (?:the |it with )?${S}|let me hear it|i want to hear it)$`).test(f)){NM.set('nyoff',0);if(!here)showFor('ny');NY.away=0;nySound(true);return 'Sound’s on.'}
+  if(here||NY.snd||NY.watch||N){const f0=(N?t.replace(X,' ').replace(/(?:\s(?:for|the|at|of|in|from|to))+\s*$/,'').replace(/^\s*(?:the )?/,''):t).replace(/\s+/g,' ').trim(),f=nyWords(f0),S='(?:sound|audio|volume)';
+    if(new RegExp(`^(?:(?:turn|put|switch) (?:the |its )?${S} (?:back )?on|(?:turn|put|switch) (?:back )?on (?:the )?${S}|(?:the )?${S} (?:back )?on|unmute(?: it| that|(?: the)? ${S})?|take (?:it|that) off mute|(?:play|with|i want|let me hear|hear|give me|bring back) (?:the |it with )?${S}|let me hear it|i want to hear it|theres no ${S})$`).test(f)||(here&&!NY.snd&&/^i cant hear(?: it| anything| that)?$/.test(f))){NM.set('nyoff',0);if(!here)showFor('ny');NY.away=0;nySound(true);return 'Sound’s on.'}
     if(NY.snd||here){
-      if(new RegExp(`^(?:(?:turn|shut|switch) (?:the )?${S} off|(?:turn|shut|switch) off (?:the )?${S}|(?:the )?${S} off|mute(?: it| that|(?: the)? ${S})?|no ${S}|be quiet|quiet|silence)$`).test(f)){nySound(false);return 'Sound’s off.'}
+      if(new RegExp(`^(?:(?:turn|shut|switch) (?:the )?${S} off|(?:turn|shut|switch) off (?:the )?${S}|(?:the )?${S} off|(?:mute|silence|quiet|kill|cut|stop)(?: the)? ${S}|(?:mute|silence|quiet|shut up)(?: it| that)?|put (?:it|that) on mute|no(?: more)? ${S}|be quiet)$`).test(f)){nySound(false);return 'Sound’s off.'}
       const V=x=>{NY.vol=Math.max(10,Math.min(100,x));if(!NY.snd)nySound(true);NY.v=-1;nyVol();return `Volume ${NY.vol}.`};
       if(NY.snd){const m=f.match(/^(?:set |turn )?(?:the )?volume (?:to |at )?(\d{1,3})(?: percent|%)?$/);if(m)return V(+m[1]);
-        if(/^(?:(?:a (?:bit|little) )?louder|turn (?:it|that|the (?:sound|volume)) up(?: a (?:bit|little|lot))?|turn up(?: the (?:sound|volume))?|volume up|make it louder|i cant hear it)$/.test(f))return V(NY.vol+15);
+        if(/^(?:(?:a (?:bit|little) )?louder|turn (?:it|that|the (?:sound|volume)) up(?: a (?:bit|little|lot))?|turn up(?: the (?:sound|volume))?|volume up|make it louder|i cant hear(?: it| that)?)$/.test(f))return V(NY.vol+15);
         if(/^(?:(?:a (?:bit|little) )?(?:quieter|softer|lower)|turn (?:it|that|the (?:sound|volume)) down(?: a (?:bit|little|lot))?|turn down(?: the (?:sound|volume))?|volume down|make it quieter|(?:its |thats )?too loud)$/.test(f))return V(NY.vol-15)}}
-    if((NY.watch||NY.snd)&&/^(?:stop|stop (?:it|watching|playing)(?: it)?|(?:turn|shut) (?:it|that) off|(?:turn|shut) off|close(?: it| that)?|exit|dismiss|go back|im done|done)$/.test(f)){nyLeave();nextPage();return 'Okay.'}}
+    if((NY.watch||NY.snd||(here&&(N||f!==f0)))&&/^(?:stop|stop (?:it|watching|playing)(?: it)?|(?:turn|shut) (?:it|that) off|(?:turn|shut) off|close(?: it| that)?|exit|dismiss|go back|im done|done)$/.test(f)){nyLeave();nextPage();return 'Okay.'}}
   /* how long / when / who's already there */
   if(/\b(?:how (?:long|much (?:longer|time)|many (?:hours|minutes|seconds|days|sleeps))|countdown)\b/.test(t)&&(N||/\b2027\b/.test(t)||(n>=NY_D(31,0)&&/\b(?:midnight|the countdown)\b/.test(t)))&&!/\b(?:ago|since|last)\b/.test(t)){if(!nyOff()&&!nyBlocked())showFor('ny');return done?'It’s already 2027. Happy New Year!':`${nyLeft()} until 2027.`.replace(/^1 second/,'1 second')}
   if(!done&&/\b(?:when|what time)\b/.test(t)&&/\b(?:times? square|ball ?drop|the ball)\b/.test(t))return n<NY_WEB[0]?'The ball drops at 11:59 tomorrow night and lands at midnight. The show starts at 6.'.replace(n>=NY_D(31,0)?'tomorrow night':'\u0000','tonight').replace('\u0000',''):'The ball drops at 11:59 and lands at midnight.';
@@ -14372,7 +14381,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 621';
+document.getElementById('ver').textContent='build nova 622';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
