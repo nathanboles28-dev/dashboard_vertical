@@ -14250,23 +14250,24 @@ const NLQ={home:['nlH',()=>nlHome()],forecast:['nlF',n=>nlFc(n)],games:['nlG',()
 /* said yes to (Jan 1): these ARE the page now; the rest are previews. "old home page" puts one back */
 /* drawn but not shown anywhere until Nathan has agreed on the pictures (he asked to see the Jellyfin ones first) */
 const NL_HOLD=[];
-const NL_IN=['home','forecast','games','standings','coming','news','jellyfin','watch','wjc','tx','world','cams','cams2'],nlIn=T=>NL_IN.includes(T)&&nlOn()&&!(NM.get('nlold',{})||{})[T],nlPvs=()=>{const L=Object.keys(NLQ).filter(k=>!NL_IN.includes(k)&&!NL_HOLD.includes(k)),q=L.filter(k=>{try{return canShow0({type:k})}catch(e){return true}});return q.length?q:L};
+const NL_IN=['home','forecast','games','standings','coming','news','jellyfin','watch','wjc','tx','world','cams','cams2','local','maps','hub','khub'],nlIn=T=>NL_IN.includes(T)&&nlOn()&&!(NM.get('nlold',{})||{})[T],nlPvs=()=>{const L=Object.keys(NLQ).filter(k=>!NL_IN.includes(k)&&!NL_HOLD.includes(k)),q=L.filter(k=>{try{return canShow0({type:k})}catch(e){return true}});return q.length?q:L};
 const nlPvOn=()=>{if(NOVA_VIEW||innerWidth>innerHeight)return false;const v=NM.get('nlpv',null);return v===null?!!NOVA_PRIV:!!v};
 const nlNext=list=>{const T=window._curPage;return !NL.pv&&nlPvOn()&&!!NLQ[T]&&!NL_IN.includes(T)&&!NL_HOLD.includes(T)};
 function nlSet(t,force){const w=NL.want;NL.want=0;if(force!==undefined&&!w)NL.tour=[];NL.up=t==='echo'&&nlOn();NL.pv=(w&&w===t&&NLQ[t])||nlIn(t)?t:'';const B=document.body.classList,on=NL.up||!!NL.pv;B.toggle('pgNL',on);B.toggle('pgPV',!!NL.pv);B.toggle('pvV',/^cams/.test(NL.pv));
-  for(const k in NLQ)$(NLQ[k][0]).classList.toggle('up',NL.pv===k);if(!on){B.remove('nlNight');return}try{NL.up?nlDraw():nlDrawPv()}catch(e){console.warn('new look',e)}}
+  for(const k in NLQ)$(NLQ[k][0]).classList.toggle('up',NL.pv===k);if(!on){B.remove('nlNight');if(t==='local'&&!$('locBody').innerHTML)renderLocal();return}try{NL.up?nlDraw():nlDrawPv()}catch(e){console.warn('new look',e)}}
 function nlDrawPv(){const q=NLQ[NL.pv];if(!q)return;const night=dlLevel(Date.now())<.35;document.body.classList.toggle('nlNight',night);$(q[0]).classList.toggle('nlN',night);q[1](night);nlSafe($(q[0]));clearTimeout(NL.sfT);NL.sfT=setTimeout(()=>{if(NLQ[NL.pv]===q)nlSafe($(q[0]))},800)}
 /* nothing may run off the bottom of the screen, whatever a feed sends: the lowest tiles step aside until the rest fits (and it goes in the log) */
 function nlSafe(P){const B=P.querySelector(':scope>.qBody')||P;if(!B.offsetHeight)return 0;const K=[...B.children].filter(e=>!e.classList.contains('hd'));K.forEach(e=>{if(e._off){e._off=0;e.style.display=''}});const end=B.clientHeight-(B===P?parseFloat(getComputedStyle(P).paddingBottom)||0:0)+3,low=()=>{const V=K.filter(e=>!e._off&&e.offsetHeight&&getComputedStyle(e).position!=='absolute');if(V.length<2)return null;const t=B===P?0:B.offsetTop,l=V[V.length-1],o=l.offsetParent===B?0:t;return l.offsetTop-o+l.offsetHeight>end?l:null};let n=0,e;while(n<8&&(e=low())){e._off=1;e.style.display='none';n++}
   if(n&&P._cut!==n)try{fmDiag(`new look: ${n} tile${n===1?'':'s'} didn't fit on ${NL.pv} and ${n===1?'was':'were'} left out`)}catch(x){}P._cut=n;return n}
 function nlShow(secs){nextPage('echo',secs)}
 function nlShowPv(k,secs){NL.tour=[];NL.want=k;nextPage(k,secs);NL.want=0}
-function nlTour(n){const L=[];for(let i=0;i<n;i++)L.push(...nlPvs());const f=L.shift();nlShowPv(f,60);NL.tour=L}
+function nlTour(n){if(!nlPvs().length)return;const L=[];for(let i=0;i<n;i++)L.push(...nlPvs());const f=L.shift();nlShowPv(f,60);NL.tour=L}
 const NL_M='new (?:look|design|style|widgets?|layout|main page|main screen|dashboard)',NL_T='(?:test|new|preview|sample|temp(?:orary)?) (?:pages|looks|ones)|(?:test|preview|sample|temp(?:orary)?) page|previews?',
   /* [words for it, what Nova calls it, what to say to get it back, needs the word "page" (or it means something else)] */
   NL_PG={home:['(?:home|house|devices?|lights?)','Home page','new home page'],forecast:['(?:weather|forecast)','forecast','new forecast'],games:['(?:teams?|your teams|my teams|games?|tonight)','teams page','new teams page',1],standings:['(?:standings?|league table)','standings','new standings'],
     coming:['(?:coming up|calendar|events?|week ahead)','Coming up page','new coming up page'],news:['(?:team news|news|headlines)','team news','new team news page',1],tx:['(?:trades?(?: and signings?)?|signings?)','trades page','new trades page',1],watch:['(?:watch next|what to watch|watch|movie picks?)','Watch next page','new watch next page',1],jellyfin:['jellyfin','Jellyfin page','new jellyfin page'],hub:['(?:leafs|leafs hub)','Leafs page','new leafs page'],khub:['(?:knights|knights hub)','Knights page','new knights page'],local:['(?:traffic|roads?|around home|around town|around here|drive times?)','Roads page','new roads page',1],maps:['(?:weather maps?|maps?|radar|satellite)','weather maps page','new weather maps page',1],wjc:['(?:world juniors?|juniors)','World Juniors page','new world juniors page'],world:['(?:breaking(?: news)?|world(?: news)?)','breaking news page','new breaking news page',1],cams2:['(?:highway cam(?:era)?s?|highways?)','highway cams page','new highway cams page',1],cams:['(?:traffic cam(?:era)?s?|cam(?:era)?s?|live cams)','traffic cams page','new traffic cams page',1]},NL_PW='(?: page| screen| look| one)',
   NL_K=Object.keys(NL_PG).filter(k=>!NL_HOLD.includes(k)).map(k=>[k,'(?:new|test|preview)(?: version of the)? '+NL_PG[k][0]+NL_PW+(NL_PG[k][3]?'':'?')]);
+const NL_NONE='There are no test pages right now. Every new page so far is already in.';
 function nlCmd(t){t=t.replace(/[.!?]+$/,'').replace(/ please$/,'').replace(/^(?:can|could) you /,'');const any=NL_T+'|'+NL_K.map(k=>k[1]).join('|'),
     SH="(?:(?:show|open|go to|bring up|put up|put on|pull up|see|let me see|let's see|i want to see|try|switch to|use|turn on|bring back|back to|go back to|display)(?: me)? )?(?:the |my |that )?",EN='(?: on| again| up| back| on the screen)?',HI='(?:hide|stop|turn off|switch off|remove|get rid of|delete|close|no more|take (?:down|off|out)|kill|stop showing)(?: the| my)? ',is=x=>new RegExp('^(?:'+x+')$').test(t);
   /* one swapped page back to its old version, or forward again */
@@ -14276,9 +14277,9 @@ function nlCmd(t){t=t.replace(/[.!?]+$/,'').replace(/ please$/,'').replace(/^(?:
   if(is(HI+'(?:'+any+')|(?:the )?(?:'+any+') off')){const was=nlPvOn();NM.set('nlpv',false);NL.tour=[];if(NL.pv&&!nlIn(NL.pv))nextPage(NL.pv,60);return was?'Okay, no more previews. Say "show the test pages" to bring them back.':'The previews are already off.'}
   if(nlOn()&&(is(HI+'(?:'+NL_M+')')||/^(?:(?:use|switch to|(?:go|switch|change) back to|back to|bring back|show(?: me)?|i want|give me) )?(?:the |my )?(?:old|previous) (?:look|style|design|widgets?|layout|main page|main screen|dashboard)(?: back)?$/.test(t))){NM.set('nlmain',false);nlShow(60);return 'Okay, the old main page is back. Say "new look" to switch again.'}
   if(is('(?:keep|leave|hold|stay on)(?: showing)?(?: the| my| this)? (?:'+any+'|page)'+EN)&&(NL.pv||is('.*(?:'+any+').*'))){const k=(NL_K.find(k=>is('.*'+k[1]+'.*'))||[NL.pv||nlPvs()[0]])[0];if(!k)return null;NM.set('nlpv',true);nlShowPv(k,3600);return 'Okay, it stays up for an hour.'}
-  if(/^(?:show(?: me)? )?(?:the )?(?:next|other) (?:test|new|preview) (?:page|one)$/.test(t)){NM.set('nlpv',true);nlShowPv((L=>L[(L.indexOf(NL.pv)+1)%L.length])(nlPvs()),600);return 'Here it is.'}
+  if(/^(?:show(?: me)? )?(?:the )?(?:next|other) (?:test|new|preview) (?:page|one)$/.test(t)){if(!nlPvs().length)return NL_NONE;NM.set('nlpv',true);nlShowPv((L=>L[(L.indexOf(NL.pv)+1)%L.length])(nlPvs()),600);return 'Here it is.'}
   for(const [k,x] of NL_K)if(is(SH+'(?:'+x+')'+EN)){if(NL_IN.includes(k))continue;NM.set('nlpv',true);nlShowPv(k,600);return `Here's the new ${NL_PG[k][1]}. It stays up for ten minutes.`}
-  if(is(SH+'(?:'+NL_T+')'+EN)){NM.set('nlpv',true);nlTour(nlPvs().length>3?2:5);const n=nlPvs().length;return n>3?`Here they are, ${n} new pages, a minute each.`:`Here they are, ${nlPvs().map(k=>'the '+NL_PG[k][1]).join(' and ')}, a minute each.`}
+  if(is(SH+'(?:'+NL_T+')'+EN)){if(!nlPvs().length)return NL_NONE;NM.set('nlpv',true);nlTour(nlPvs().length>3?2:5);const n=nlPvs().length;return n>3?`Here they are, ${n} new pages, a minute each.`:`Here they are, ${nlPvs().map(k=>'the '+NL_PG[k][1]).join(' and ')}, a minute each.`}
   if(is(SH+'(?:'+NL_M+')'+EN)){if(innerWidth>innerHeight)return 'The new look only fits a tall screen.';NM.set('nlmain',true);nlShow(300);return 'Okay, the new look is on.'}
   return null}
 const nlKind=c=>c<=2?'sky':c===3?'cloud':c<50?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'rain';
@@ -14439,7 +14440,7 @@ function nlBig(){const P=$('nlB');if(!P.firstChild)P.innerHTML='<div class="hd">
 /* ---- the camera pages keep their own pictures (live streams); only the frame around them changes ---- */
 function nlCam(id,t){const P=$(id);if(!P.firstChild)P.innerHTML='<div class="hd"></div>';nlQ(P,'.hd',nlHd(esc(t)))}
 /* ---- pages that keep their live maps or video: the new or the old version holds them, never both ---- */
-function nlHost(type,root,old,reset){const P=$(root),on=NL.pv===type;if(!P.firstChild)P.innerHTML='<div class="hd"></div><div class="qBody"></div>';const q=P.querySelector('.qBody');
+function nlHost(type,root,old,reset){const P=$(root),on=NL.pv===type||nlIn(type);if(!P.firstChild)P.innerHTML='<div class="hd"></div><div class="qBody"></div>';const q=P.querySelector('.qBody');
   if(P._on!==on){P._on=on;q.innerHTML='';q._s=q._f=undefined;$(old).innerHTML='';reset()}return on?q:null}
 /* ---- Roads: how it is right now, the live map, and the drive times as a highway sign ---- */
 function nlLoc(){nlHost('local','nlL','locBody',()=>{locSig='';window._lmAt=0});nlQ($('nlL'),'.hd',nlHd('Roads'));if(!$('nlL').querySelector('.qBody').firstChild)renderLocal()}
@@ -14971,7 +14972,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 638';
+document.getElementById('ver').textContent='build nova 639';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
