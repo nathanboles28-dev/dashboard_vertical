@@ -12730,7 +12730,8 @@ async function wjcGames(){await wjLoad();const today=new Date().toDateString();
 function wjDress(d){['home','away'].forEach(k=>{const T=d[k];if(T&&WJT[T.abbr]){T.name=wjN(T.abbr);T.logo=wjFlag(T.abbr)}});return d}
 function wjSched(L){const gs=wjCan(),W=gs.filter(g=>g.st==='post'&&g.us>g.them).length,Ls=gs.filter(g=>g.st==='post'&&g.us<g.them&&!wjTag(g)).length,O=gs.filter(g=>g.st==='post'&&g.us<g.them&&wjTag(g)).length,R=wjRank('CAN');
   return {L,ab:'CAN',name:'Canada',logo:wjFlag('CAN'),rec:`${W}-${Ls}${O?'-'+O:''}`,stand:R?`${R.pos} in Group ${R.k}`:'',games:gs.map(g=>({id:g.n,date:g.date,home:true,opp:wjN(g.opp),oppLogo:wjFlag(g.opp),done:g.st==='post',us:g.us,them:g.them,win:g.st==='post'?g.us>g.them:undefined,tag:wjTag(g)}))}}
-function wjRank(c){for(const G of (WJ.d&&WJ.d.groups)||[]){const i=G.rows.findIndex(r=>r.c===c);if(i>=0)return {k:G.k,i,row:G.rows[i],pos:(i+1)+(['st','nd','rd'][i]||'th')}}return null}
+const wjGroups=()=>{const m=new Map();((WJ.d&&WJ.d.groups)||[]).forEach(g=>{const o=m.get(g.k);if((g.rows||[]).length>1&&(!o||g.rows.length>o.rows.length))m.set(g.k,g)});return [...m.values()].slice(0,2)};
+function wjRank(c){for(const G of wjGroups()){const i=G.rows.findIndex(r=>r.c===c);if(i>=0)return {k:G.k,i,row:G.rows[i],pos:(i+1)+(['st','nd','rd'][i]||'th')}}return null}
 /* what's left for Canada: rounds the feed hasn't put a team in yet show as "if they get there" */
 function wjRoad(){const gs=wjCan(),A=(WJ.d&&WJ.d.games)||[],has=re=>gs.find(g=>re.test(g.stage)),lost=g=>g&&g.st==='post'&&g.us<g.them,out=[];
   if(has(/relegation/i))return out;const day=re=>{const x=A.filter(g=>re.test(g.stage));return x.length?new Date(x[0].start):null},qf=has(/quarter/i),sf=has(/semi/i),md=has(/gold|bronze/i);
@@ -12752,7 +12753,7 @@ function renderWj(){if(NL.pv==='wjc'){nlDrawPv();return}const b=$('wjBody');if(!
   const fi=c=>WJT[c]?`<img src="${esc(wjFlag(c))}" alt="" onerror="this.style.visibility='hidden'">`:'<i class="wj-q">?</i>';
   const road=wjCan().map(g=>`<div class="wj-g${g.st==='in'?' on':''}"><span>${esc(g.date.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</span>${fi(g.opp)}<b>${esc(wjN(g.opp))}${/preliminary/i.test(g.stage)?'':` <small>${esc(g.stage.replace(/s$/,''))}</small>`}</b><em class="${g.st==='post'?(g.us>g.them?'w':'l'):g.st==='in'?'lv':''}">${g.st==='post'?`${g.us>g.them?'W':'L'} ${esc(scW(g.us,g.them))}${wjTag(g)?' '+wjTag(g):''}`:g.st==='in'?`Live ${g.us}–${g.them}`:esc(fmt(g.date))}</em></div>`).join('')
     +wjRoad().map(r=>`<div class="wj-g dim"><span>${esc(r.d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</span><i class="wj-q">?</i><b>${esc(r.l)}</b><em>${r.l==='Quarterfinal'?'To be set':'If they advance'}</em></div>`).join('');
-  const mine=wjRank('CAN'),G=(WJ.d.groups||[]).slice().sort((x,y)=>(y.k===(mine&&mine.k))-(x.k===(mine&&mine.k)));
+  const mine=wjRank('CAN'),G=wjGroups().sort((x,y)=>(y.k===(mine&&mine.k))-(x.k===(mine&&mine.k)));
   const st=G.map(x=>`<div class="jf-glass gd-card wj-st"><h2>Group ${esc(x.k)}</h2><div class="wj-s hd"><span></span><span></span><b></b><u>GP</u><em>PTS</em></div>${x.rows.map((r,i)=>`<div class="wj-s${r.c==='CAN'?' can':''}"><span>${i+1}</span>${fi(r.c)}<b>${esc(wjN(r.c))}</b><u>${esc(r.gp)}</u><em>${esc(r.pts)}</em></div>`).join('')}</div>`).join('');
   const ld=(WJ.d.leaders||[]).slice(0,4).map(p=>`<div>${ngHs(p.img,p.f+' '+p.n,NGC.CAN)}<b>${esc(p.n)}</b><span>${p.p} PTS</span><small>${p.g}G · ${p.a}A</small></div>`).join('');
   /* the other games: today's, or the next day that has some */
@@ -14228,7 +14229,10 @@ const nlPvOn=()=>{if(NOVA_VIEW||innerWidth>innerHeight)return false;const v=NM.g
 const nlNext=list=>{const T=window._curPage;return !NL.pv&&nlPvOn()&&!!NLQ[T]&&!NL_IN.includes(T)&&!NL_HOLD.includes(T)};
 function nlSet(t,force){const w=NL.want;NL.want=0;if(force!==undefined&&!w)NL.tour=[];NL.up=t==='echo'&&nlOn();NL.pv=(w&&w===t&&NLQ[t])||nlIn(t)?t:'';const B=document.body.classList,on=NL.up||!!NL.pv;B.toggle('pgNL',on);B.toggle('pgPV',!!NL.pv);B.toggle('pvV',/^cams/.test(NL.pv));
   for(const k in NLQ)$(NLQ[k][0]).classList.toggle('up',NL.pv===k);if(!on){B.remove('nlNight');return}try{NL.up?nlDraw():nlDrawPv()}catch(e){console.warn('new look',e)}}
-function nlDrawPv(){const q=NLQ[NL.pv];if(!q)return;const night=dlLevel(Date.now())<.35;document.body.classList.toggle('nlNight',night);$(q[0]).classList.toggle('nlN',night);q[1](night)}
+function nlDrawPv(){const q=NLQ[NL.pv];if(!q)return;const night=dlLevel(Date.now())<.35;document.body.classList.toggle('nlNight',night);$(q[0]).classList.toggle('nlN',night);q[1](night);nlSafe($(q[0]));clearTimeout(NL.sfT);NL.sfT=setTimeout(()=>{if(NLQ[NL.pv]===q)nlSafe($(q[0]))},800)}
+/* nothing may run off the bottom of the screen, whatever a feed sends: the lowest tiles step aside until the rest fits (and it goes in the log) */
+function nlSafe(P){const B=P.querySelector(':scope>.qBody')||P;if(!B.offsetHeight)return 0;const K=[...B.children].filter(e=>!e.classList.contains('hd'));K.forEach(e=>{if(e._off){e._off=0;e.style.display=''}});const end=B.clientHeight-(B===P?parseFloat(getComputedStyle(P).paddingBottom)||0:0)+3,low=()=>{const V=K.filter(e=>!e._off&&e.offsetHeight&&getComputedStyle(e).position!=='absolute');if(V.length<2)return null;const t=B===P?0:B.offsetTop,l=V[V.length-1],o=l.offsetParent===B?0:t;return l.offsetTop-o+l.offsetHeight>end?l:null};let n=0,e;while(n<8&&(e=low())){e._off=1;e.style.display='none';n++}
+  if(n&&P._cut!==n)try{fmDiag(`new look: ${n} tile${n===1?'':'s'} didn't fit on ${NL.pv} and ${n===1?'was':'were'} left out`)}catch(x){}P._cut=n;return n}
 function nlShow(secs){nextPage('echo',secs)}
 function nlShowPv(k,secs){NL.tour=[];NL.want=k;nextPage(k,secs);NL.want=0}
 function nlTour(n){const L=[];for(let i=0;i<n;i++)L.push(...nlPvs());const f=L.shift();nlShowPv(f,60);NL.tour=L}
@@ -14417,8 +14421,8 @@ function nlWj(){const P=$('nlU');if(!P.firstChild)P.innerHTML='<div class="hd"><
     const sub=pre?`${rd}, on TSN${last?`. Last game: ${last.us>last.them?'won':'lost'} ${esc(scW(last.us,last.them))} against ${nm(last.opp)}`:''}`:fin?(next?'Next: '+nx(next):R?`Next: ${esc(R.l.toLowerCase())}, ${esc(wjDay(R.d).replace(/^T/,'t'))}`:rd):`${sh?`Shots ${sh[0]} to ${sh[1]}. `:''}${rd}, on TSN`;
     h+=`<div class="qTp w"><span>${top}</span><div>${tm('CAN')}${pre?`<div class="qSc qTm">${esc(fmt(g.date).replace(/\s*[AP]M$/i,''))}</div>`:`<div class="qSc">${esc(g.us)}<i>–</i>${esc(g.them)}</div>`}${tm(g.opp)}</div><p>${sub}</p></div>`}
   h+=`<div class="qGa w"><div class="qT">Canada’s games</div>${gs.map(x=>`<p><span>${dt(x.date)}</span>${fi(x.opp)}<b>${nm(x.opp)}${/preliminary/i.test(x.stage)?'':`<small>${esc(x.stage.replace(/s$/,''))}</small>`}</b><em class="${x.st==='post'?(x.us>x.them?'qWn':'qLs'):x.st==='in'?'qLv':''}">${x.st==='post'?`${x.us>x.them?'Won':'Lost'} ${esc(scW(x.us,x.them))}${wjTag(x)?' '+wjTag(x):''}`:x.st==='in'?`Live ${esc(x.us)}–${esc(x.them)}`:esc(fmt(x.date))}</em></p>`).join('')}${wjRoad().slice(0,1).map(x=>`<p><span>${dt(x.d)}</span><i class="qFl">?</i><b>${esc(x.l)}</b><em class="qNo">${x.l==='Quarterfinal'?'Opponent to come':'If they advance'}</em></p>`).join('')}</div>`;
-  const mine=wjRank('CAN'),G=(WJ.d.groups||[]).slice().sort((x,y)=>(y.k===(mine&&mine.k))-(x.k===(mine&&mine.k)));
-  if(G.length)h+=`<div class="qGs">${G.map(x=>`<div class="w"><div class="qT">Group ${esc(x.k)}<span>Points</span></div>${x.rows.map(q=>`<p${q.c==='CAN'?' class="qMe"':''}>${fi(q.c)}<b>${nm(q.c)}</b><em>${esc(q.pts)}</em></p>`).join('')}</div>`).join('')}</div>`;
+  const mine=wjRank('CAN'),G=wjGroups().sort((x,y)=>(y.k===(mine&&mine.k))-(x.k===(mine&&mine.k)));
+  if(G.length)h+=`<div class="qGs"${G.length===1?' style="grid-template-columns:1fr"':''}>${G.map(x=>`<div class="w"><div class="qT">Group ${esc(x.k)}<span>Points</span></div>${x.rows.map(q=>`<p${q.c==='CAN'?' class="qMe"':''}>${fi(q.c)}<b>${nm(q.c)}</b><em>${esc(q.pts)}</em></p>`).join('')}</div>`).join('')}</div>`;
   const L=(WJ.d.leaders||[]).slice(0,4);if(L.length)h+=`<div class="qPl w"><div class="qT">Canada’s top scorers</div><div>${L.map(p=>`<div><i>${esc((p.f||'')[0]||'')}${esc((p.n||'')[0]||'')}${p.img?`<img src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}</i><div><b>${esc(p.n)}</b><span>${p.p} point${p.p===1?'':'s'}</span></div></div>`).join('')}</div></div>`;
   const O=WJ.d.games.filter(x=>x.h!=='CAN'&&x.a!=='CAN'&&WJT[x.h]&&WJT[x.a]).map(x=>({...x,date:new Date(x.start)})),td=new Date().toDateString();let D=O.filter(x=>x.date.toDateString()===td),t='Other games today';if(!D.length){const n=O.find(x=>x.date>Date.now());if(n){D=O.filter(x=>x.date.toDateString()===n.date.toDateString());t='Other games '+esc(wjDay(n.date).replace(/^T/,'t'))}}
   if(D.length)h+=`<div class="qOt w"><div class="qT">${t}</div><div>${D.slice(0,4).map(x=>{const f=x.st==='post'&&x.as>x.hs||x.st!=='post',a=f?x.a:x.h,b=f?x.h:x.a;return `<div>${fi(a)}${a}<em>${x.st==='pre'?'':`${f?x.as:x.hs}–${f?x.hs:x.as}`}</em>${b}${fi(b)}<small>${x.st==='post'?'Final'+(wjTag(x)?' '+wjTag(x):''):x.st==='in'?esc(x.per||'Live'):esc(fmt(x.date))}</small></div>`}).join('')}</div></div>`;
@@ -14900,7 +14904,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 635';
+document.getElementById('ver').textContent='build nova 636';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
