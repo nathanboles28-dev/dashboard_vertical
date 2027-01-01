@@ -100,6 +100,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
   <div class="tk-add ask"><input id="askIn" placeholder="Ask Nova or type a command…" enterkeyhint="send" autocomplete="off"><button id="askB">Send</button></div>
   <div class="card say" id="sayCard"><button class="sayx" id="sayX" aria-label="Close">✕</button><small>Nova</small><p id="sayText"></p></div>
 
+  <button class="card" id="gsB" aria-pressed="false" style="display:none;width:100%;font:inherit;color:var(--ink);text-align:left;padding:16px;align-items:center;gap:14px;cursor:pointer"><span style="font-size:26px" id="gsI">📣</span><span style="flex:1;min-width:0"><b style="display:block;font-size:17px" id="gsT">Goal horns are on</b><small style="display:block;color:var(--dim);font-size:14px" id="gsS"></small></span><i class="sw" id="gsW"></i></button>
   <div class="sec" id="hmSec" style="display:none">Home</div>
   <div class="card hm" id="hmCard"></div>
   <div class="sec">Timers &amp; list</div>
@@ -237,7 +238,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
 <script>
 const $=id=>document.getElementById(id);
 const T=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)),v=h.get('topic');
-  if(v){localStorage.setItem('nova-topic',v.trim());history.replaceState(null,'',location.pathname+location.search)}
+  if(v){const b=h.get('bus');if(b)localStorage.setItem('nova-bus',b);/* saved before the address is tidied away */localStorage.setItem('nova-topic',v.trim());history.replaceState(null,'',location.pathname+location.search)}
   return localStorage.getItem('nova-topic')||''}catch(e){return ''}})();
 /* no channel saved yet (e.g. a phone home-screen icon keeps its own storage): let it be typed in once */
 function askTopic(){const h=$('heard');h.innerHTML='<button id="setTopic" style="font:inherit;padding:.6em 1em;border-radius:12px;border:0;background:#4d8bff;color:#fff">Tap to enter your Nova channel name</button>';
@@ -385,8 +386,14 @@ const tkAdd=()=>{const v=$('tkIn').value.trim();if(!v)return;tkSend({add:v});if(
 $('tkAddB').onclick=tkAdd;$('tkIn').onkeydown=e=>{if(e.key==='Enter')tkAdd()};
 setInterval(()=>document.querySelectorAll('#tkTm [data-end]').forEach(b=>b.textContent=tkC(+b.dataset.end-Date.now())),1000);
 function tkListen(){if(!T)return;
-  nbSub(T+'-tasks','latest',d=>{if(d.event&&d.event!=='message')return;try{TKS=JSON.parse(d.message);tkRender()}catch(x){}},ok=>{if(ok)tkSend({ping:1})})}
-tkRender();tkListen();
+  nbSub(T+'-tasks','latest',d=>{if(d.event&&d.event!=='message')return;try{TKS=JSON.parse(d.message);tkRender();gsDraw()}catch(x){}},ok=>{if(ok)tkSend({ping:1})})}
+tkRender();
+/* goal horns off for the game that's on, so the score isn't spoiled */
+let gsP=null,gsPT=0;function gsDraw(){const g=TKS&&TKS.gs;if(!g){$('gsB').style.display='none';return}if(gsP!=null&&g.off===gsP){gsP=null;clearTimeout(gsPT)}const off=gsP!=null?gsP:g.off;
+  $('gsB').style.display='flex';$('gsI').textContent=off?'🤫':'📣';$('gsT').textContent=off?'Goal horns are off':'Goal horns are on';$('gsW').classList.toggle('on',!off);$('gsB').setAttribute('aria-pressed',off?'false':'true');
+  $('gsS').textContent=(g.live?(off?'No spoilers for ':'')+g.g:off?(g.g?'Off for '+g.g:'Off for the next game'):(g.g?'Next: '+g.g:'No game on right now'))+(off?'. Back on after.':'')}
+$('gsB').onclick=()=>{const g=TKS&&TKS.gs;if(!g)return;const off=(gsP!=null?gsP:g.off)?0:1;gsP=off;tkSend({horn:off?0:1});gsDraw();clearTimeout(gsPT);gsPT=setTimeout(()=>{if(gsP==null)return;gsP=null;gsDraw();$('gsS').textContent="Nova didn't answer. Try again."},8000)};
+tkListen();
 
 /* ---------- speaking ---------- */
 let voice=null;

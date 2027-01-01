@@ -5062,7 +5062,7 @@ async function sports(){
     if(g.state==='in'||(f&&g.state==='pre'&&mins<=30&&mins>-10))fav.push({L:r.L,g,at:r.at,f});
     if(!f)return;
     const key=r.L.label+g.id,sc=g.sA+'-'+g.sH;
-    if(g.state==='in'&&prevScore[key]!==undefined&&prevScore[key]!==sc){flashUntil=Date.now()+5000;
+    if(g.state==='in'&&prevScore[key]!==undefined&&prevScore[key]!==sc){if(!goalsOff())flashUntil=Date.now()+5000;
       const [oA,oH]=prevScore[key].split('-').map(Number),side=(+g.sA>oA)?'A':(+g.sH>oH)?'H':'';
       if(side){const mine=(r.L.fav||[]).includes(side==='A'?g.A:g.H);goalAlert(key,side==='A'?(g.fA||g.nA):(g.fH||g.nH),mine);if(mine)celebrate(r.L,g,side)}}
     prevScore[key]=sc;
@@ -5419,9 +5419,34 @@ function smartWhy(t){try{
 function smartOk(p){if(smartOff())return true;const ev=SMART_EVERY[p.type];if(!ev)return true;
   const last=(window._pgLast||{})[p.type];if(!last||Date.now()-last>ev*60000)return true;return smartWhy(p.type)}
 const canShow=p=>canShow0(p)&&smartOk(p);
+/* Dec 31 (Nathan: "a button on portal and remote, to turn off goal horns for whatever game is on. I don't like spoilers"): the data beats his TV, so the horn gives the goal away.
+   Off means the whole goal alert: horn, "goal, scored by", the GOAL! screen and the jump to the game. It comes back by itself once the game (or games) that were on are over. */
+const gsGet=()=>NM.get('gsOff',null),goalsOff=()=>!!gsGet();
+function gsNow(){const nm=x=>nick(x.g.fA||x.g.nA||x.g.A)+' at '+nick(x.g.fH||x.g.nH||x.g.H),L=liveGames();if(L.length)return {live:1,g:L.length>1?L.length+' games':nm(L[0])};
+  const up=[];lastRes.forEach(r=>r.games.forEach(g=>{if(isFav(r.L,g)&&g.state==='pre'&&+g.date>Date.now()-36e5&&g.date-Date.now()<12*36e5)up.push({L:r.L,g})}));up.sort((a,b)=>a.g.date-b.g.date);return {live:0,g:up.length?nm(up[0])+', '+fmt(up[0].g.date):''}}
+const gsSt=()=>{const n=gsNow();return {off:goalsOff()?1:0,live:n.live,g:n.g}};
+function gsSet(off){const was=goalsOff();if(off&&!was)NM.set('gsOff',{at:Date.now(),seen:[],live:0});if(!off)NM.set('gsOff',null);
+  if(off){try{const c=$('celeb');if(c)c.classList.remove('on','out');$('goalFx').classList.remove('on');Object.keys(goals).forEach(k=>delete goals[k])}catch(e){}}
+  if(was!==!!off)fmDiag('goal alerts '+(off?'off':'on'));gsTick();try{tkSig='';tkPub();dkPub(true)}catch(e){}
+  const n=gsNow();return off?(n.live?`Goal horns are off for ${n.g}. They come back on after the game.`:n.g?`Goal horns are off for the next game, ${n.g}.`:`There's no game on right now, so goal horns will be off for the next one.`):'Goal horns are back on.'}
+function gsTick(){try{const z=gsGet();if(z){const k=x=>r_key(x.L,x.g),L=liveGames();
+    if(L.length){const seen=[...new Set([...z.seen,...L.map(k)])];if(seen.length!==z.seen.length||Date.now()-z.live>60000)NM.set('gsOff',{...z,seen,live:Date.now()})}
+    /* over only when the scores say Final, not when they just didn't load */
+    else if(z.seen.length){const st={};lastRes.forEach(r=>r.games.forEach(g=>{st[r_key(r.L,g)]=g.state}));if(z.seen.every(x=>st[x]==='post')&&Date.now()-z.live>90000||Date.now()-z.live>4*36e5){NM.set('gsOff',null);fmDiag('goal alerts on again, the game is over')}}
+    else if(Date.now()-z.at>4*864e5)NM.set('gsOff',null)}
+  tkPub()}catch(e){}}
+setInterval(gsTick,15000);
+function gsCmd(t){if(!/\b(?:goal|goals|horns?|spoilers?|spoil|spoiler-free)\b/.test(t)||/\b(?:savings?|saving|volume|rosemary|jar|song|timer|alarm|list|louder|quieter)\b/.test(t))return null;
+  if(/^(?:turn|shut) (?:off )?(?:the )?(?:spoiler[ -]free|no spoilers?)(?: mode)?(?: off)?$/.test(t)&&/\boff\b/.test(t))return gsSet(0);
+  if(/^(?:please )?(?:no|no more|hide|stop|block|avoid|turn off|disable) (?:the |any |more |all )*(?:goal |game |score )?spoilers?\b|^(?:please )?don'?t spoil\b|^(?:turn on )?(?:spoiler[ -]free|no spoilers?)(?: mode)?(?: on)?$|^i (?:don'?t (?:want|like)|hate) (?:any )?spoilers?$/.test(t)&&!/\boff$/.test(t))return gsSet(1);
+  if(/^(?:spoilers? (?:are )?(?:ok|okay|fine|on|back on)|(?:allow|show|turn on) spoilers|(?:turn off )?(?:spoiler[ -]free|no spoilers?)(?: mode)?(?: off)?)$/.test(t))return gsSet(0);
+  const H=/\b(?:goal (?:horns?|alerts?|alarms?|sounds?|celebrations?|announcements?|notifications?)|goals? horns?|horns?)\b/;if(!H.test(t))return null;
+  if(/^(?:are|is)\b|\?$|^(?:what|did|do)\b/.test(t)){const g=gsSt();return g.off?'Goal horns are off'+(g.g?' for '+g.g:'')+'.':'Goal horns are on.'}
+  if(/\b(?:unmute|enable|resume|bring back|back on|turn on|on)\b/.test(t)&&!/\boff\b/.test(t))return gsSet(0);
+  if(/\b(?:off|mute|stop|no|no more|silence|quiet|disable|kill|don'?t|cancel|hide|shut)\b/.test(t))return gsSet(1);return null}
 const goals={};const r_key=(L,g)=>L.label+g.id;
 function goalAlert(key,team,mine){
-  const G=CFG.goalAlert||{};if(G.on===false)return;if(typeof focusOn==='function'&&focusOn()){focusHold('🚨 '+team+' goal');return}
+  const G=CFG.goalAlert||{};if(G.on===false||goalsOff())return;if(typeof focusOn==='function'&&focusOn()){focusHold('🚨 '+team+' goal');return}
   if(mine)horn();
   if(typeof JW!=='undefined'&&JW.on){toast(`🚨 <b>${esc(team)} goal!</b>`);return}
   const secs=G.secs||25;goals[key]={team,until:Date.now()+secs*1000};
@@ -5755,7 +5780,7 @@ function dkGame(L,g){return {l:L.label||'',a:g.A,h:g.H,na:g.nA||g.A,nh:g.nH||g.H
 function dkState(){const T=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(e){return d}},o={p:window._curPage||'',hold:!!paused};
   o.av=T(()=>Object.keys(PAGE_EL).filter(t=>canShow0({type:t})),[]);
   o.np=T(()=>{const s=npState();return s&&s.title?{t:s.title,a:s.artist||'',al:s.album||'',art:npvArt(s)||'',pos:Math.round(s.cur||0),dur:Math.round(s.dur||0),yt:npYT(s)?1:0}:null},null);
-  o.fm=T(()=>!!FM.on,false);o.aud=T(()=>AUD.kind?{k:AUD.kind,l:AUD.label||'',v:Math.round(AUD.vol*100)}:null,null);
+  o.gs=T(()=>gsSt(),null);o.fm=T(()=>!!FM.on,false);o.aud=T(()=>AUD.kind?{k:AUD.kind,l:AUD.label||'',v:Math.round(AUD.vol*100)}:null,null);
   o.lg=T(()=>lastRes.flatMap(r=>r.games.filter(g=>Math.abs(+g.date-Date.now())<(isFav(r.L,g)?8*864e5:16*36e5)).map(g=>dkGame(r.L,g))).sort((x,y)=>(y.st==='in')-(x.st==='in')||y.f-x.f||x.d-y.d).slice(0,24),[]);
   o.nx=T(()=>{const G=ecGame();if(!G)return null;const w=G.r;return {me:w.me||w.L.label||'',at:w.at,opp:w.opp,when:G.when,d:+w.date,tv:w.tv||'',logo:w.logo||'',more:G.more?`${G.more.me||G.more.L.label} ${G.more.at} ${G.more.opp}, ${G.more.date.toLocaleDateString([],{weekday:'short'})} ${fmt(G.more.date)}`:''}},null);
   o.live=T(()=>{if(!liveGames().length||!LV||Date.now()-(LV._at||0)>10*60000&&LV.state!=='final')return null;const S=x=>({n:nick(x.name),ab:x.abbr,s:LV.sport==='baseball'?x.runs:x.score,sog:x.sog||0,logo:x.logo||''}),g=(LV.goals&&LV.goals[0]&&LV.goals[0].t!=null?LV.goals:LV.goalsT)||[];
@@ -5798,7 +5823,7 @@ function dkRemote(o){if(o.voice){pmMsg(o);return}if(o.ping){if(o.ear!=null)pmEar
   window._userNav=Date.now();window._inCmd=true;try{if(typeof o.go==='string'&&PAGE_EL[o.go]&&canShow0({type:o.go})){if(paused)NM.set('pgPause',null);paused=false;hideOverlays();nextPage(o.go,300)}
     else if(o.nav==='next'||o.nav==='back')handleCommand(o.nav==='next'?'next page':'go back');else if(o.nav==='hold'){if(!paused)handleCommand('pause the page')}else if(o.nav==='run'){if(paused)handleCommand('resume the page')}
     else if(o.nav==='reload'){setTimeout(()=>location.reload(),300)}}finally{window._inCmd=false}setTimeout(()=>dkPub(true),700)}
-function tkRemote(o){if(o.ping){tkSig='';tkPub();return}
+function tkRemote(o){if(o.horn!=null){const r=gsSet(!o.horn);toast((o.horn?'📣 ':'🤫 ')+esc(r));return}if(o.ping){tkSig='';tkPub();return}
   if(o.desk){dkRemote(o.desk);return}
   if(o.cam){kcam(o.cam);return}
   if(o.bank){const b=bkGet();nbPub(`${SECRETS.topic}-bank`,JSON.stringify({c:b.c,goal:b.goal?{name:b.goal.name,c:b.goal.c}:null,name:KIDC().name,at:Date.now()})).catch(()=>{});return}   /* the kitchen screen's money jar */
@@ -5807,7 +5832,7 @@ function tkRemote(o){if(o.ping){tkSig='';tkPub();return}
   if(o.del!=null){TK.list=TK.list.filter(y=>y.t!==o.del)}if(o.clear)TK.list=[];
   if(o.timer){TK.timers.push({id:Date.now(),name:o.name||'',end:Date.now()+o.timer,dur:o.timer})}
   if(o.dismiss)tkDismiss();if(o.say){const r=tkCmd(String(o.say).toLowerCase());if(r)reply(r)}tkSave()}
-function tkPub(){try{if(!SECRETS||!SECRETS.topic)return;const st={timers:TK.timers,rems:TK.rems,list:TK.list,ring:tkRing.map(a=>a.title)},sig=JSON.stringify(st);if(sig===tkSig)return;tkSig=sig;
+function tkPub(){try{if(!SECRETS||!SECRETS.topic)return;const st={timers:TK.timers,rems:TK.rems,list:TK.list,ring:tkRing.map(a=>a.title),gs:gsSt()},sig=JSON.stringify(st);if(sig===tkSig)return;tkSig=sig;
   nbPub(`${SECRETS.topic}-tasks`,JSON.stringify({...st,at:Date.now()})).catch(()=>{})}catch(e){}}
 function tkChime(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=tkChime.c||(tkChime.c=new A());if(c.state==='suspended')c.resume();
   [0,.18,.36,.9,1.08,1.26].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=i%3===2?1318.5:i%3===1?1046.5:880;g.gain.setValueAtTime(0,c.currentTime+d);g.gain.linearRampToValueAtTime(.35,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.35);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.4)})}catch(e){}}
@@ -10310,6 +10335,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   /* Goodnight on the remote ends the late-night Nova FM override */
   if(/^(good ?night|sleep|screen off)$/i.test(String(raw||'').trim()))NM.set('fmwake',0);
   const t0=String(raw||'').toLowerCase().replace(/(\d)\.(\d+)(?= ?(?:hours?|hrs?|minutes?|mins?)\b)/g,'$1\u0001$2').replace(/[?.!]/g,'').replace(/\u0001/g,'.').replace(/\b(?:game and|game in|gay ming|gamin|gaming a|gamer|gameing|demon|damien|gaming moat|gamma)\s+(?:mode|moat|mold|mood)\b/g,'gaming mode').trim(),t=t0.replace(/^\s*(hey|ok|okay|hi|hello|yo)?,?\s*nova[,\s]*/,'').trim();
+  {const gs=gsCmd(t);if(gs!==null)return reply(gs)}
   /* Dec 17: "on its own, or in gaming mode?" is waiting for an answer */
   {const ga=gxAskCmd(t);if(ga!==null)return ga}
   /* gaming mode help card (Dec 7) */
@@ -10571,7 +10597,7 @@ function handleCommand0(raw){if(!NOVA_MAIN)return;window._userNav=Date.now();
   if(has(/\b(game ?day|matchup|puck drop)\b/)){if(gdToday())showFor('gameday');return reply(gdSay())}
   if(has(/\b(traffic|cameras?|roads?|highway|401|403|construction|accidents?|collisions?)\b/)){showFor('local');return reply(locSay())}
   if(has(/\b(jellyfin|watching|media server)\b/)||has(/\bwhat'?s playing\b/)){showFor('jellyfin');return reply(jfSay())}
-  if(has(/\bunmute\b/)){muted=false;return reply('Goal horn is back on.')}
+  if(has(/\bunmute\b/)){muted=false;if(goalsOff())gsSet(0);return reply('Goal horn is back on.')}
   /* "goodnight": straight to the Ember clock until morning (the screen stays on). "Screen off" still turns it off. */
   if(has(/\b(good ?night|night night|lights out)\b/)&&!has(/\b(screen off|turn (it |the screen )?off)\b/)){const w=(CFG.nightClock&&CFG.nightClock.wakeAt)||7,u=new Date();if(u.getHours()>=w)u.setDate(u.getDate()+1);u.setHours(w,0,0,0);
     NM.set('emnow',u.getTime());NM.set('emskip',0);NM.set('nlate',0);NM.set('nlast',0);nclkSnooze=0;try{nclkTick()}catch(e){}return reply('Goodnight!')}
@@ -13148,7 +13174,7 @@ function gameIntro(L,g){
 
 /* ================= Goal celebration (your team scores) ================= */
 async function celebrate(L,g,side){
-  const C=CFG.cinema||{};if(C.goal===false)return false;
+  const C=CFG.cinema||{};if(C.goal===false||goalsOff())return false;
   const el=$('celeb'),T=side==='A'?{ab:g.A,n:g.fA||g.nA,lg:g.lA}:{ab:g.H,n:g.fH||g.nH,lg:g.lH},hockey=L.sport==='hockey'||L.type==='hockeytech';
   if(!hockey)return false;
   el.innerHTML=`<div class="cb-red"></div><div class="cb-light"><div class="cb-beam"></div><i></i></div>
@@ -13156,7 +13182,7 @@ async function celebrate(L,g,side){
     <div class="cb-card" id="cbCard"><div class="cb-ph"></div><div><b>${esc(nick(T.n))} score!</b><span>${esc(g.A)} ${esc(g.sA)} – ${esc(g.sH)} ${esc(g.H)}</span></div></div>`;
   el.classList.remove('on','out');void el.offsetWidth;el.classList.add('on');
   /* fill in the scorer once the play-by-play catches up */
-  const fill=()=>{let sc=null;
+  const fill=()=>{if(goalsOff())return true;let sc=null;
     if(LV&&LV.sport==='hockey'){if(LV.lastGoal&&LV.lastGoal.team===T.ab)sc={name:LV.lastGoal.name,n:LV.lastGoal.n,assists:LV.lastGoal.assists||[],img:LV.lastGoal.img};
       else if(LV.league==='OHL'&&(LV.goals||[]).length){const x=LV.goals[LV.goals.length-1],m=String(x.text).match(/·\s*(.+?)(?:\s*\((\d+)\))?(?:,\s*assists\s+(.+))?$/);if(m)sc={name:m[1],n:m[2],assists:m[3]?m[3].split(/,\s*/):[],img:''}}}
     if(!sc)return false;
@@ -14346,7 +14372,7 @@ async function hnStatus(){const L=await hnAll().catch(()=>[]),n=w=>L.filter(c=>c
 setInterval(()=>{try{if(OWW.st==='on'){OWWT.min++;owwSave()}}catch(e){}},60000);
 setInterval(()=>{try{if(OWW.st!=='on'||!OWW.eng)return;fmDiag(owwTallyLine());fmDiag('oww: last 30 min: '+OWW.n+' wakes ('+OWW.agree+' with chrome, '+OWW.onlyO+' oww only), chrome only '+OWW.onlyC+', '+OWW.eng.avgMs().toFixed(0)+' ms per 80 ms');OWW.n=OWW.agree=OWW.onlyO=OWW.onlyC=0}catch(e){}},1800000);
 setTimeout(()=>{if(navigator.locks&&navigator.locks.request)navigator.locks.request('nova-oww',()=>{owwBoot();return new Promise(()=>{})});else owwBoot()},90000);
-document.getElementById('ver').textContent='build nova 620';
+document.getElementById('ver').textContent='build nova 621';
 /* ---------- Glass theme background: a softly blurred photo from your folder, changes every few minutes ---------- */
 let bgOn=0,bgFails=0;
 function bgCycle(){
